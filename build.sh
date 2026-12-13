@@ -136,3 +136,6 @@ node --check public/cinematic-assets/v38-project-ui.mjs
 
 # V39 source-first restart: build the real original licensed workspace.
 bash cinematic/restart/build-henry.sh
+
+# V40 original MIT Codrops GridZoom layout and zoom runtime; own portfolio images.
+python3 cinematic/restart/build-gridzoom.py

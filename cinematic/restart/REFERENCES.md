@@ -9,3 +9,6 @@ The prior V38 remains accessible at frozen.html; full portfolio at portfolio.htm
 - Igloo, Messenger/Abeto, Active Theory, REJOUICE, Oryzo, Prometheus Fuels, Terminal Industries, Shopify Editions, Olivier Larose: full licensed original source not verified. Codrops: individual demos, inspect each license and assets. Do not copy closed source or third-party media.
 ## Acceptance
 Compare the actual rendered workspace against Henry's reference, verify loading completion, zoom/free camera, local project navigation, console errors and mobile fallback before production. This is a new candidate, not an assertion of visual identity or fusion of every reference.
+
+- Codrops GridZoom: https://github.com/codrops/GridZoom @ a02368f353587619a873380da8e2b7278e4e9583. MIT. Original compiled CSS/JS and layout retained; ten MASCHINE OS images/texts substituted and analytics/ads removed. Integrated as workspace gallery.
+- Igloo candidate ChooChye/igloo reuses original models/audio but no license; not for commercial reuse absent permission. Glowin/messager noncommercial, LAYTAT/igloo-reverse-engineering no license. Olivier Larose parallax-scroll and zoom-parallax lack explicit repo license. Codrops PixelTransition and ImageToGridTransition both MIT verified.
