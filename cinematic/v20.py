@@ -25,6 +25,8 @@ items=json.loads((base/"v20-worlds.json").read_text(encoding="utf-8"))
 e=lambda x:escape(str(x),quote=True)
 nav=[]; worlds=[]
 for i,item in enumerate(items):
+    next_id=items[i+1]["id"] if i+1<len(items) else None
+    next_link=f'<a class="u20-action" href="#universe-{e(next_id)}">Nächste Welt ↓</a>' if next_id else '<a class="u20-action" href="#mos-lab">Zur Simulation ↓</a>'
     ident=e(item["id"]); n=f"{i+1:02d}"; pic=e(media_for(item["keywords"],i))
     nav.append(f'<a href="#universe-{ident}"><span>{n}</span><strong>{e(item["name"])}</strong><i aria-hidden="true">↗</i></a>')
     steps="".join(f'<div class="u20-step" data-step="{j}"><span class="u20-mono">{j+1:02d} / {e(step[0])}</span><h3>{e(step[1])}</h3><p>{e(step[2])}</p></div>' for j,step in enumerate(item["steps"]))
@@ -33,7 +35,7 @@ for i,item in enumerate(items):
     <div class="u20-world-head"><span class="u20-mono">MASCHINE OS / WORLD {n}</span><a href="#u20-index">Alle Welten ↗</a></div>
     <div class="u20-world-visual"><div class="u20-crystal" aria-hidden="true"></div><div class="u20-work-screen"><div class="u20-windowbar"><span>● ● ●</span><span>{e(item["name"])} / ARBEITSPROBE</span></div><div class="u20-screen-body"><div class="u20-screen-label">PROZESS / BEISPIEL</div><strong>{e(item["steps"][0][1])}</strong><p>{e(item["steps"][0][2])}</p><div class="u20-screen-flow" aria-hidden="true"><i></i><i></i><i></i><i></i></div></div></div></div>
     <div class="u20-world-bottom"><span class="u20-mono">SCROLL / {n}</span><div class="u20-world-meter"><i></i></div><span class="u20-counter">01 / 04</span></div></div>
-    <div class="u20-world-copy"><header><span class="u20-mono">{n} / {e(item["tag"])}</span><h2 id="u20-title-{ident}">{e(item["name"])}</h2><p>{e(item["intro"])}</p><small>{e(item["proof"])}</small></header>{steps}<footer><h3>Dein Unternehmensnutzen.</h3><p>{e(item["benefit"])}</p><a class="u20-action" href="{e(item["link"])}">Arbeitsprobe öffnen ↗</a></footer></div></article>''')
+    <div class="u20-world-copy"><header><span class="u20-mono">{n} / {e(item["tag"])}</span><h2 id="u20-title-{ident}">{e(item["name"])}</h2><p>{e(item["intro"])}</p><small>{e(item["proof"])}</small></header>{steps}<footer><h3>Dein Unternehmensnutzen.</h3><p>{e(item["benefit"])}</p><a class="u20-action" href="{e(item["link"])}">Arbeitsprobe öffnen ↗</a>{next_link}</footer></div></article>''')
 opening=(base/"v20.html").read_text(encoding="utf-8").replace("__POSTER__",e(images[0])).replace("__VIDEO__",e(m.videos[0])).replace("__NAV__","".join(nav)).replace("__WORLDS__","".join(worlds))
 anchor='<section class="v18-hero"'
 if s.count(anchor)!=1 or s.count("</head>")!=1: raise RuntimeError("V20 anchors changed")
