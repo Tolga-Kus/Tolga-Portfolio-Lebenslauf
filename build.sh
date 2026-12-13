@@ -92,3 +92,6 @@ python3 cinematic/v31.py
 cp cinematic/v31.css cinematic/v31.mjs cinematic/v31-math.mjs public/cinematic-assets/
 node --check public/cinematic-assets/v31.mjs
 node cinematic/v31-math.test.mjs
+
+cp cinematic/v32-frost.mjs public/cinematic-assets/
+node --check public/cinematic-assets/v32-frost.mjs
