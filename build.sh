@@ -42,3 +42,8 @@ test -s public/cinematic-assets/v20.css
 mkdir -p public/cinematic-assets/upstream
 cp cinematic/upstream/*.mjs cinematic/upstream/*.txt cinematic/upstream/*.md public/cinematic-assets/upstream/
 for f in public/cinematic-assets/upstream/*.mjs; do node --check "$f"; done
+
+# V25: visible studio-first redesign, with full original portfolio retained.
+python3 cinematic/v25.py public/index.html
+cp cinematic/v25.css cinematic/v25.mjs public/cinematic-assets/
+node --check public/cinematic-assets/v25.mjs
