@@ -1,0 +1,122 @@
+[
+  {
+    "id": "logistik",
+    "title": "Lieferabweichung",
+    "station": "Wareneingang",
+    "input": "Soll 120 · Ist 112 Stück",
+    "plan": "Lieferdaten erfassen",
+    "work": "Mengen vergleichen",
+    "check": "Abweichung −8 Stück dokumentieren",
+    "review": "Abweichung zur Klärung vormerken?",
+    "result": "Prüfprotokoll · Soll 120 · Ist 112 · Differenz −8",
+    "benefit": "Bestandsabweichungen früh erkennen; WMS-Anbindung ist ein individuelles Projekt."
+  },
+  {
+    "id": "office",
+    "title": "Kundenanfrage",
+    "station": "Posteingang",
+    "input": "Kunde fragt nach dem Liefertermin; Termin unbekannt.",
+    "plan": "Nachricht einordnen",
+    "work": "Fehlende Lieferinformation markieren",
+    "check": "Antwort ohne erfundenes Lieferdatum entwerfen",
+    "review": "Antwortentwurf intern freigeben?",
+    "result": "Entwurf: Wir prüfen den Lieferstatus und melden uns mit einem bestätigten Termin.",
+    "benefit": "Weniger Schreibarbeit, konsistente Antworten."
+  },
+  {
+    "id": "sales",
+    "title": "Pilotangebot",
+    "station": "Vertrieb",
+    "input": "Beispielkunde: Logistikbetrieb mit manuellen Lieferscheinen.",
+    "plan": "Bedarf strukturieren",
+    "work": "Pilotprozess und Ziel definieren",
+    "check": "Angebotsentwurf mit Abnahmekriterien erstellen",
+    "review": "Angebot intern zur Prüfung freigeben?",
+    "result": "Pilot: Dokumentenerfassung, Soll-/Ist-Vergleich der Bearbeitungszeit, Abnahmebericht.",
+    "benefit": "Konkrete Angebote statt unspezifischer Akquise."
+  },
+  {
+    "id": "shop",
+    "title": "Produktentwurf",
+    "station": "Produktstudio",
+    "input": "Digitale Wareneingangs-Checkliste als Musterprodukt.",
+    "plan": "Zielgruppe und Lieferumfang festlegen",
+    "work": "Produkttext und Bildbriefing vorbereiten",
+    "check": "Preise, Rechte und Angaben zur Prüfung markieren",
+    "review": "Katalogentwurf zur Prüfung freigeben?",
+    "result": "Produkt: Wareneingang kompakt · Checkliste und Abweichungsprotokoll · Preis offen.",
+    "benefit": "Wiederholbare Produktvorbereitung; keine echte Shop-Aktion."
+  },
+  {
+    "id": "social",
+    "title": "Content-Kampagne",
+    "station": "Medienstudio",
+    "input": "Thema: weniger manuelle Arbeit im Wareneingang.",
+    "plan": "Botschaft und Zielgruppe definieren",
+    "work": "Instagram-, TikTok- und YouTube-Formate entwerfen",
+    "check": "Aussagen und Rechte prüfen",
+    "review": "Redaktionsentwurf freigeben?",
+    "result": "Content-Paket: Kurzskript, Hook und Karussell-Outline.",
+    "benefit": "Wiederverwendbare Inhalte und koordinierte Redaktion."
+  },
+  {
+    "id": "web",
+    "title": "Landingpage entwerfen",
+    "station": "Experience Studio",
+    "input": "Angebot: Pilot für Dokumentenautomatisierung.",
+    "plan": "Zielgruppe und Nutzen festlegen",
+    "work": "Seitenstruktur, Story und CTA planen",
+    "check": "Kontaktstrecke und Aussagen prüfen",
+    "review": "Seitenbriefing intern freigeben?",
+    "result": "Landingpage-Briefing: Problem → Demo → Nutzen → Kontakt.",
+    "benefit": "Verständlichere Kundenwege; Veröffentlichung separat prüfen."
+  },
+  {
+    "id": "dev",
+    "title": "Entwicklungsauftrag",
+    "station": "Engineering",
+    "input": "Anforderung: fehlende Lieferreferenzen markieren.",
+    "plan": "Akzeptanzkriterien definieren",
+    "work": "Implementierungsplan erstellen",
+    "check": "Testfälle gültig / fehlt / doppelt formulieren",
+    "review": "Spezifikation zur Umsetzung freigeben?",
+    "result": "Auftrag: Validierungsregel, Fehlerpfad, Testplan und Review.",
+    "benefit": "Überprüfbare Entwicklung statt unstrukturierter Einzelaufgaben."
+  },
+  {
+    "id": "automation",
+    "title": "Workflow definieren",
+    "station": "Integration",
+    "input": "Neue Lieferanfrage soll Prüfaufgabe werden.",
+    "plan": "Trigger und Eingangsfelder erfassen",
+    "work": "Validierung und Zuständigkeit festlegen",
+    "check": "Fehlerpfad und Freigabe entwerfen",
+    "review": "Workflow-Spezifikation freigeben?",
+    "result": "Trigger → Prüfung → Aufgabenentwurf → menschliche Kontrolle.",
+    "benefit": "Weniger Medienbrüche; reale Systeme separat anbinden."
+  },
+  {
+    "id": "production",
+    "title": "Medienauftrag",
+    "station": "Production Studio",
+    "input": "Produktfilm für einen Logistik-Pilotprozess.",
+    "plan": "Ziel, Format und Botschaft erfassen",
+    "work": "Storyboard und Bildbriefing erstellen",
+    "check": "Rechte, Qualität und Quellen prüfen",
+    "review": "Storyboard zur Produktion freigeben?",
+    "result": "Storyboard: Warenannahme → Scan → Abweichung → Prüfentscheidung.",
+    "benefit": "Konsistente kreative Produktion; kein fertig gerendertes Video."
+  },
+  {
+    "id": "control",
+    "title": "Mission koordinieren",
+    "station": "Command Center",
+    "input": "Auftrag: eine Lieferabweichung nachvollziehbar klären.",
+    "plan": "Ziel und Verantwortlichkeit erfassen",
+    "work": "Aufgabenpakete zuordnen",
+    "check": "Prüfstatus und Freigabepunkt zusammenführen",
+    "review": "Nächsten Schritt intern freigeben?",
+    "result": "Mission: Prüfergebnis dokumentieren, Klärung zuweisen, Status offen.",
+    "benefit": "Transparenz über Aufgaben, Entscheidungen und Ergebnisse."
+  }
+]
