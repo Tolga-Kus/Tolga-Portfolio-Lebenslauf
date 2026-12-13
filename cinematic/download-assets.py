@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Download a curated, CC0 Poly Haven asset library. No external runtime dependencies."""
-import argparse, hashlib, json, os, pathlib, shutil, tempfile, urllib.request, urllib.parse
+import argparse, functools, hashlib, json, os, pathlib, shutil, tempfile, urllib.request, urllib.parse
 p=argparse.ArgumentParser()
 p.add_argument("--out",type=pathlib.Path,required=True)
 p.add_argument("--profile",choices=["web","studio"],default="web")
@@ -9,11 +9,26 @@ args.out.mkdir(parents=True,exist_ok=True)
 UA="MASCHINE-OS-Portfolio/1.0 (asset production; Poly Haven attribution in manifest)"
 def request(url):
     return urllib.request.urlopen(urllib.request.Request(url,headers={"User-Agent":UA}),timeout=35)
+@functools.lru_cache(maxsize=32)
 def json_get(url):
     with request(url) as r:return json.load(r)
 def item(asset,kind,size,ext,name):
     data=json_get("https://api.polyhaven.com/files/"+asset)
-    spec=data[kind][size][ext]
+    # Resolve using published filenames, rather than unstable map keys.
+    def walk(obj):
+        if isinstance(obj,dict):
+            if isinstance(obj.get("url"),str):yield obj
+            else:
+                for value in obj.values():yield from walk(value)
+    candidates=[]
+    for spec in walk(data):
+        filename=urllib.parse.unquote(urllib.parse.urlparse(spec["url"]).path).split("/")[-1].lower()
+        if not filename.endswith("."+ext) or "_"+size not in filename:continue
+        if kind=="hdri" or "_"+kind+"_" in filename:
+            candidates.append(spec)
+    if not candidates:
+        raise ValueError(f"No matching {asset}/{kind}/{size}/{ext}; API keys: {list(data)}")
+    spec=sorted(candidates,key=lambda x:x["url"])[0]
     url=spec["url"]
     if urllib.parse.urlparse(url).scheme!="https":raise ValueError("Non-HTTPS asset")
     dst=args.out/name
