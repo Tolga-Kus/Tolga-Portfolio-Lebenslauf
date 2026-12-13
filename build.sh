@@ -57,3 +57,18 @@ from pathlib import Path
 p=Path('public/index.html'); s=p.read_text(); assert s.count('id="studio-fluid-canvas"')==1
 s=s.replace('</head>','<script type="module" src="./cinematic-assets/v26-fluid.mjs"></script></head>',1); p.write_text(s)
 PY26
+
+cp cinematic/v27.mjs public/cinematic-assets/
+node --check public/cinematic-assets/v27.mjs
+python3 - <<'PY27'
+from pathlib import Path
+from html.parser import HTMLParser
+s=Path('public/index.html').read_text()
+assert s.count('id="studio-case"')==1
+assert s.count('class="studio-project studio-reveal"')==10
+assert s.count('class="u20-step"')==40
+assert '__STUDIO_FILM__' not in s
+assert 'id="studio-menu"' in s and 'id="studio-fluid-canvas"' in s
+assert 'id="kontakt"' in s
+print('V27 studio structure acceptance passed')
+PY27
