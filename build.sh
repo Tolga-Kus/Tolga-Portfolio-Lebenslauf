@@ -147,3 +147,6 @@ bash cinematic/restart/build-tsrow.sh
 python3 cinematic/restart/install-effects.py
 for f in public/cinematic-assets/tsrow/*.mjs; do node --check "$f"; done
 node --check public/cinematic-assets/tsrow/app.js
+
+# V43: complete licensed original driving engine, linked to the accepted studio.
+bash cinematic/restart/drive/build.sh

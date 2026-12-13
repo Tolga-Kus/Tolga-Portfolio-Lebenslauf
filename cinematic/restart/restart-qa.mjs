@@ -51,6 +51,16 @@ for(const [name,type,viewport] of [['desktop',chromium,{width:1440,height:900}],
    // The original boot flow requires a user gesture and all source assets.
    await page.waitForTimeout(8000);
    await page.screenshot({path:out+'/workspace-boot.png',timeout:60000});
+   await page.goto(base+'/drive/',{waitUntil:'domcontentloaded'});
+   await page.waitForFunction(()=>document.documentElement.dataset.driveReady==='true',{},{timeout:90000});
+   await page.locator('#drive-start').click();
+   await page.waitForFunction(()=>document.documentElement.dataset.driveStarted==='true',{},{timeout:60000});
+   row.checks.drivingStations=await page.evaluate(()=>window.application.world.sections.projects.items.length);
+   if(row.checks.drivingStations!==10)throw Error('Missing driving stations');
+   await page.locator('#drive-select').selectOption('2');await page.locator('#drive-jump').click();
+   row.checks.drivingJump=await page.evaluate(()=>document.documentElement.dataset.driveStation);
+   if(row.checks.drivingJump!=='3')throw Error('Station jump failed');
+   await page.screenshot({path:out+'/drive.png',timeout:60000});
   }
  }catch(e){row.errors.push(String(e))}finally{await browser?.close()}
  report.push(row);await fs.writeFile(out+'/report.json',JSON.stringify(report,null,2));console.log(JSON.stringify(row));
