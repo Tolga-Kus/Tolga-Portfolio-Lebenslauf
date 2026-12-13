@@ -47,3 +47,13 @@ for f in public/cinematic-assets/upstream/*.mjs; do node --check "$f"; done
 python3 cinematic/v25.py public/index.html
 cp cinematic/v25.css cinematic/v25.mjs public/cinematic-assets/
 node --check public/cinematic-assets/v25.mjs
+
+# V26: genuine interactive flow field in studio About section.
+cp cinematic/v26-flow.mjs cinematic/v26-fluid.mjs public/cinematic-assets/
+node --check public/cinematic-assets/v26-fluid.mjs
+node cinematic/v26-flow.test.mjs
+python3 - <<'PY26'
+from pathlib import Path
+p=Path('public/index.html'); s=p.read_text(); assert s.count('id="studio-fluid-canvas"')==1
+s=s.replace('</head>','<script type="module" src="./cinematic-assets/v26-fluid.mjs"></script></head>',1); p.write_text(s)
+PY26
