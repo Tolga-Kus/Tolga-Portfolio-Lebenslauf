@@ -1,9 +1,9 @@
 // Original implementation based on the publicly documented visual principle, no Igloo assets.
 export function makeTransition(T,renderer){
- const a=new T.WebGLRenderTarget(1,1,{depthBuffer:true}),b=new T.WebGLRenderTarget(1,1,{depthBuffer:true});
+ const a=new T.WebGLRenderTarget(1,1,{depthBuffer:true,type:T.HalfFloatType}),b=new T.WebGLRenderTarget(1,1,{depthBuffer:true,type:T.HalfFloatType});
  const scene=new T.Scene(),camera=new T.Camera(),geometry=new T.PlaneGeometry(2,2);
  const uniforms={a:{value:a.texture},b:{value:b.texture},p:{value:0},time:{value:0}};
- const material=new T.ShaderMaterial({uniforms,depthTest:false,depthWrite:false,toneMapped:false,
+ const material=new T.ShaderMaterial({uniforms,depthTest:false,depthWrite:false,toneMapped:true,
  vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}',
  fragmentShader:`uniform sampler2D a,b;uniform float p,time;varying vec2 vUv;
  float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
@@ -17,7 +17,9 @@ export function makeTransition(T,renderer){
  float chroma=band*.011;c.r=mix(texture2D(a,clamp(pa+vec2(chroma,0.),0.,1.)).r,texture2D(b,clamp(pb+vec2(chroma,0.),0.,1.)).r,mask);
  c.b=mix(texture2D(a,clamp(pa-vec2(chroma,0.),0.,1.)).b,texture2D(b,clamp(pb-vec2(chroma,0.),0.,1.)).b,mask);
  c=mix(c,vec3(.76,.87,.94),band*.32+noise(uv*vec2(240.,170.))*band*.15);
- gl_FragColor=vec4(c,1.);
+ float vignette=smoothstep(.22,.74,length(uv-.5));c*=1.-vignette*.105;c+=(hash(floor(uv*vec2(1440.,900.))+floor(time*13.))-.5)*.018;
+ gl_FragColor=vec4(max(c,vec3(0.)),1.);
+ #include <tonemapping_fragment>
  #include <colorspace_fragment>
  }`});const quad=new T.Mesh(geometry,material);quad.frustumCulled=false;scene.add(quad);
  return {resize(w,h){a.setSize(Math.max(1,w),Math.max(1,h));b.setSize(Math.max(1,w),Math.max(1,h))},

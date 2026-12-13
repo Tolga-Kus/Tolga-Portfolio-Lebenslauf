@@ -21,8 +21,8 @@ for(const [engine,browserType,viewport,reducedMotion] of [
   entry.checks.push(await page.evaluate(()=>({chapters:document.querySelectorAll('[data-chapter]').length,webgl:document.documentElement.classList.contains('has-world'),status:document.querySelector('#world-status')?.textContent,canvas:[document.querySelector('#ice-world')?.width,document.querySelector('#ice-world')?.height],viewport:[innerWidth,innerHeight],lighting:document.documentElement.dataset.lighting,terrain:document.documentElement.dataset.terrain,model:document.documentElement.dataset.model,renderSize:document.documentElement.dataset.renderSize})));
   for(const [name,index] of [['intro',0],['project1',1],['middle',5],['finale',11]]){
    await page.evaluate(i=>{const el=document.querySelector('[data-chapter="'+i+'"]');el?.scrollIntoView({behavior:'instant',block:'center'})},index);
-   await page.waitForTimeout(2500);await page.mouse.move(Math.floor(viewport.width*.73),Math.floor(viewport.height*.4));
-   const file=output+'/'+engine+'-'+name+'.png';await page.screenshot({path:file});entry.screenshots.push(file);
+   await page.waitForFunction(i=>document.querySelector('#chapter-number')?.textContent===String(i).padStart(2,'0'),index,{timeout:25000}).catch(()=>{});await page.waitForTimeout(500);await page.mouse.move(Math.floor(viewport.width*.73),Math.floor(viewport.height*.4));
+   const file=output+'/'+engine+'-'+name+'.png';await page.screenshot({path:file,timeout:60000});entry.screenshots.push(file);
    entry.checks.push({name,chapter:await page.locator('#chapter-number').textContent()});
   }
   await page.locator('.menu').click();entry.menuOpened=await page.locator('#world-menu').isVisible();
@@ -31,5 +31,5 @@ for(const [engine,browserType,viewport,reducedMotion] of [
  }catch(e){entry.errors.push(String(e))}finally{await browser?.close()}
  report.push(entry);await fs.writeFile(output+'/report.json',JSON.stringify(report,null,2));console.log(JSON.stringify(entry));
 }
-const failed=report.some(r=>r.errors.length||r.checks[0]?.chapters!==12||!r.menuOpened||!r.menuClosed||(r.engine==='chromium-desktop'&&!r.checks[0]?.webgl));
+const failed=report.some(r=>r.errors.length||r.checks[0]?.chapters!==12||!r.menuOpened||!r.menuClosed||(r.engine==='chromium-desktop'&&(!r.checks[0]?.webgl||r.checks[0]?.model!=='blender'))||r.checks.slice(1).some(x=>({intro:'00',project1:'01',middle:'05',finale:'11'}[x.name])!==x.chapter));
 if(failed)process.exitCode=1;
