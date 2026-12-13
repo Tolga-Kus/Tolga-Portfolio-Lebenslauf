@@ -12,7 +12,7 @@ command -v node >/dev/null 2>&1 || brew install node
 command -v npm >/dev/null 2>&1 || { echo "npm missing"; exit 1; }
 python3 cinematic/download-assets.py --profile studio --out .studio-assets
 mkdir -p .studio-tools
-npm install --prefix .studio-tools --no-audit --no-fund --save-exact playwright@1.58.2 @gltf-transform/cli@4.3.0
+npm install --prefix .studio-tools --no-audit --no-fund --save-exact playwright @gltf-transform/cli
 .studio-tools/node_modules/.bin/playwright install chromium webkit
 echo "Tools and asset library ready."
 echo "Run bash build.sh to build the portfolio."
