@@ -92,8 +92,45 @@ const labelCanvas=document.createElement('canvas');labelCanvas.width=128;labelCa
 const tex=new T.CanvasTexture(labelCanvas);tex.colorSpace=T.SRGBColorSpace;const sprite=new T.Sprite(new T.SpriteMaterial({map:tex,depthTest:false}));sprite.position.set(0,h+1.6,0);sprite.scale.set(1.2,1.2,1);sprite.userData.station=i;group.add(sprite);targets.push(sprite);markers.push(sprite);
 const road=put(new T.BoxGeometry(.12,.025,4.1),ringMat,x*.66,.05,z*.66);road.rotation.y=Math.PI/2-a;
 });
-let angle=.48,drawPending=false;
-const render=()=>{drawPending=false;if(!loaded||!inView)return;const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();camera.position.set(Math.sin(angle)*29,21,Math.cos(angle)*29);camera.lookAt(0,1,0);renderer.render(scene,camera)};
+// V22: procedural crystal shader, rover and responsive cinematic orbit.
+const crystalUniforms={uTime:{value:0},uGrowth:{value:0}};
+const crystalShader=new T.ShaderMaterial({uniforms:crystalUniforms,vertexShader:`
+varying vec3 vNormal;varying vec3 vPos;uniform float uGrowth;
+void main(){vNormal=normalize(normalMatrix*normal);vPos=position;vec3 p=position;p.y*=max(.02,uGrowth);gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);}
+`,fragmentShader:`
+varying vec3 vNormal;varying vec3 vPos;uniform float uTime;
+void main(){float rim=pow(1.-abs(normalize(vNormal).z),2.);float veins=pow(.5+.5*sin(vPos.y*19.+vPos.x*11.+sin(vPos.z*8.)),12.);vec3 c=mix(vec3(.035,.11,.19),vec3(.39,.75,.98),rim);c+=veins*vec3(.17,.33,.43)+.025*sin(uTime*2.+vPos.y*3.);gl_FragColor=vec4(c,1.);}
+`});
+const shards=new T.Group();scene.add(shards);
+let seed=422;const random=()=>{seed=(1664525*seed+1013904223)>>>0;return seed/4294967296};
+for(let i=0;i<78;i++){const a=random()*Math.PI*2,r=8.6+random()*2.2,h=.5+random()*2.7;
+const shard=put(new T.ConeGeometry(.15+random()*.42,h,5),crystalShader,Math.cos(a)*r,h*.45,Math.sin(a)*r,shards);shard.rotation.set((random()-.5)*.4,random()*6.28,(random()-.5)*.4);}
+const rover=new T.Group();scene.add(rover);rover.position.set(0,.27,5);
+put(new T.BoxGeometry(.85,.32,1.3),mat(0xb2d9ec,.6,.22),0,.22,0,rover);
+put(new T.BoxGeometry(.52,.3,.62),dark,0,.49,-.13,rover);
+for(const x of [-.47,.47])for(const z of [-.42,.42]){const wheel=put(new T.CylinderGeometry(.23,.23,.18,12),dark,x,.16,z,rover);wheel.rotation.z=Math.PI/2}
+for(const x of [-.26,.26])put(new T.BoxGeometry(.16,.1,.03),new T.MeshBasicMaterial({color:0xcaf4ff}),x,.25,-.67,rover);
+const dustPositions=[];for(let i=0;i<450;i++)dustPositions.push((random()-.5)*30,random()*8,(random()-.5)*30);
+const dustGeo=new T.BufferGeometry();dustGeo.setAttribute('position',new T.Float32BufferAttribute(dustPositions,3));
+const dust=new T.Points(dustGeo,new T.PointsMaterial({color:0xa6e5ff,size:.045,transparent:true,opacity:.65}));scene.add(dust);
+const streams=new T.Group();scene.add(streams);
+const streamMat=new T.MeshBasicMaterial({color:0xa9e8ff});
+stations.forEach((s,i)=>{const a=i/stations.length*Math.PI*2-Math.PI/2;const m=put(new T.SphereGeometry(.075,8,6),streamMat,0,.35,0,streams);m.userData.a=a});
+let angle=.48,drawPending=false,actualAngle=angle,nearest=-1,last=0,age=0;
+const drive=q('.u22-drive');const keys=new Set();
+function nearestStation(){let d=Infinity,index=-1;stations.forEach((s,i)=>{const a=i/stations.length*Math.PI*2-Math.PI/2;const dd=Math.hypot(rover.position.x-Math.cos(a)*7.1,rover.position.z-Math.sin(a)*7.1);if(dd<d){d=dd;index=i}});return d<2.8?index:-1}
+function move(dx,dz){const nx=rover.position.x+dx,nz=rover.position.z+dz;if(Math.hypot(nx,nz)>9.7||Math.hypot(nx,nz)<2.1)return;rover.position.x=nx;rover.position.z=nz;rover.rotation.y=Math.atan2(-dx,-dz);const n=nearestStation();if(n!==nearest){nearest=n;q('.u21-hint').textContent=n>=0?'Station in Reichweite: '+stations[n].name+' – Enter zum Öffnen.':'Rover bewegen oder Gebäude anklicken.'}}
+const directions={left:[-1,0],right:[1,0],up:[0,-1],down:[0,1]};
+function direction(k){return {ArrowLeft:'left',a:'left',ArrowRight:'right',d:'right',ArrowUp:'up',w:'up',ArrowDown:'down',s:'down'}[k]}
+const keyDown=e=>{if(e.altKey||e.ctrlKey||e.metaKey)return;const d=direction(e.key);if(d){e.preventDefault();keys.add(d);redraw()}else if(e.key==='Enter'&&nearest>=0){e.preventDefault();select(nearest)}};
+const keyUp=e=>keys.delete(direction(e.key));const clearKeys=()=>keys.clear();
+const driveClick=e=>{const b=e.target.closest('[data-drive]');if(!b)return;const d=b.dataset.drive;if(d==='enter'){if(nearest>=0)select(nearest);else q('.u21-hint').textContent='Fahre näher an eine Station.'}else if(directions[d]){move(...directions[d].map(x=>x*.75));redraw()}};
+canvas.tabIndex=0;canvas.setAttribute('aria-hidden','false');canvas.setAttribute('aria-label','3D-Stadt: Pfeiltasten oder WASD bewegen den Rover; Enter öffnet eine nahe Station.');
+canvas.addEventListener('keydown',keyDown);canvas.addEventListener('keyup',keyUp);canvas.addEventListener('blur',clearKeys);drive.addEventListener('click',driveClick);drive.hidden=false;
+
+const render=(now)=>{drawPending=false;if(!loaded||!inView){last=0;return;}const dt=last?Math.min(.045,(now-last)/1000):.016;last=now;age+=dt;const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;
+if(renderer.domElement.width!==Math.floor(w*renderer.getPixelRatio())||renderer.domElement.height!==Math.floor(h*renderer.getPixelRatio())){renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}
+for(const d of keys)if(directions[d])move(...directions[d].map(x=>x*3.8*dt));actualAngle+=(angle-actualAngle)*Math.min(1,dt*7);camera.position.set(Math.sin(actualAngle)*29,21,Math.cos(actualAngle)*29);camera.lookAt(0,1,0);crystalUniforms.uTime.value=age;crystalUniforms.uGrowth.value=Math.min(1,age*.65);core.rotation.y+=dt*.3;dust.rotation.y+=dt*.018;streams.children.forEach((m,i)=>{const t=(age*.45+i*.17)%1,r=1.6+t*5.5;m.position.set(Math.cos(m.userData.a)*r,.35+Math.sin(t*Math.PI)*.6,Math.sin(m.userData.a)*r)});renderer.render(scene,camera);redraw()};
 redraw=()=>{if(!drawPending){drawPending=true;requestAnimationFrame(render)}};
 highlight=i=>{towerMats.forEach((m,j)=>{m.emissive.setHex(i===j?0x4c9fe9:0x000000);m.emissiveIntensity=i===j?.85:0});markers.forEach((m,j)=>m.scale.setScalar(i===j?1.55:1.2));q('.u21-status').textContent=stations[i].name;redraw()};
 const orbit=e=>{const b=e.target.closest('button[data-orbit]');if(!b)return;const n=Number(b.dataset.orbit);angle=n===0?.48:angle+n*.38;redraw()};q('.u21-orbit').addEventListener('click',orbit);
@@ -103,9 +140,25 @@ const pick=e=>{const r=canvas.getBoundingClientRect();pointer.set((e.clientX-r.l
 const pointerUp=e=>{if(down&&!down.moved)pick(e);down=null};const cancel=()=>{down=null};
 canvas.addEventListener('pointerdown',pointerDown);canvas.addEventListener('pointermove',pointerMove);canvas.addEventListener('pointerup',pointerUp);canvas.addEventListener('pointercancel',cancel);const resize=new ResizeObserver(redraw);resize.observe(view);
 const onLost=e=>{e.preventDefault();cleanup()};canvas.addEventListener('webglcontextlost',onLost);
-cleanup=()=>{if(!loaded)return;loaded=false;resize.disconnect();q('.u21-orbit').removeEventListener('click',orbit);canvas.removeEventListener('pointerdown',pointerDown);canvas.removeEventListener('pointermove',pointerMove);canvas.removeEventListener('pointerup',pointerUp);canvas.removeEventListener('pointercancel',cancel);canvas.removeEventListener('webglcontextlost',onLost);const resources=new Set();scene.traverse(o=>{if(o.geometry)resources.add(o.geometry);if(o.material){resources.add(o.material);if(o.material.map)resources.add(o.material.map)}});resources.forEach(r=>r.dispose?.());renderer.dispose();view.classList.remove('has-world');q('.u21-orbit').hidden=true;q('.u21-status').textContent='Kartenansicht';q('.u21-hint').textContent='Wähle eine Station aus der Liste.';highlight=()=>{};redraw=()=>{}};
-loaded=true;view.classList.add('has-world');q('.u21-orbit').hidden=false;q('.u21-hint').textContent='Ziehen zum Drehen, Gebäude anklicken oder Station rechts auswählen.';highlight(Math.max(0,selected));redraw();
+cleanup=()=>{if(!loaded)return;loaded=false;drive.hidden=true;canvas.removeAttribute('tabindex');canvas.setAttribute('aria-hidden','true');canvas.removeEventListener('keydown',keyDown);canvas.removeEventListener('keyup',keyUp);canvas.removeEventListener('blur',clearKeys);drive.removeEventListener('click',driveClick);clearKeys();resize.disconnect();q('.u21-orbit').removeEventListener('click',orbit);canvas.removeEventListener('pointerdown',pointerDown);canvas.removeEventListener('pointermove',pointerMove);canvas.removeEventListener('pointerup',pointerUp);canvas.removeEventListener('pointercancel',cancel);canvas.removeEventListener('webglcontextlost',onLost);const resources=new Set();scene.traverse(o=>{if(o.geometry)resources.add(o.geometry);if(o.material){resources.add(o.material);if(o.material.map)resources.add(o.material.map)}});resources.forEach(r=>r.dispose?.());renderer.dispose();view.classList.remove('has-world');q('.u21-orbit').hidden=true;q('.u21-status').textContent='Kartenansicht';q('.u21-hint').textContent='Wähle eine Station aus der Liste.';highlight=()=>{};redraw=()=>{}};
+loaded=true;view.classList.add('has-world');q('.u21-orbit').hidden=false;q('.u21-hint').textContent='Rover mit Pfeiltasten (3D-Fläche fokussieren) oder Buttons bewegen; ziehen zum Drehen.';highlight(Math.max(0,selected));redraw();
 }catch(e){renderer?.dispose();view.classList.remove('has-world');q('.u21-orbit').hidden=true;q('.u21-status').textContent='Kartenansicht';}finally{starting=false}
 }
+}
+}
+
+// V22: local desktop panels, progressive motion and pointer-reactive lighting.
+{
+const root=document.querySelector('#u20'),motion=matchMedia('(prefers-reduced-motion:reduce)');
+if(root){
+const desktop=root.querySelector('.u22-desktop');
+const apps={tasks:['Aufträge','Wähle eine Station und bearbeite eine Beispielmission in vier Schritten.'],agents:['Agenten','Beispielrollen: Analyse, Planung, Ausführung und Qualitätsprüfung. Keine Live-Agentenverbindung.'],results:['Ergebnisse','In jeder Mission zeigt der letzte Schritt das mögliche Ergebnis und den Unternehmensnutzen.']};
+desktop?.addEventListener('click',e=>{const b=e.target.closest('[data-app]');if(!b||!apps[b.dataset.app])return;desktop.querySelectorAll('[data-app]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));const [title,detail]=apps[b.dataset.app];desktop.querySelector('.u22-app strong').textContent=title;desktop.querySelector('.u22-app p').textContent=detail;});
+const items=[...root.querySelectorAll('.u20-world-copy header,.u20-step,.u20-end')];
+const reveal=new IntersectionObserver(entries=>{for(const e of entries){if(e.isIntersecting){e.target.classList.add('u22-seen');reveal.unobserve(e.target)}}},{threshold:.08});
+if(!motion.matches){items.forEach(el=>{el.classList.add('u22-reveal');reveal.observe(el)})}
+motion.addEventListener?.('change',()=>{if(motion.matches){reveal.disconnect();items.forEach(el=>el.classList.remove('u22-reveal'))}});
+const fine=matchMedia('(pointer:fine)');
+root.addEventListener('pointermove',e=>{if(motion.matches||!fine.matches)return;const stage=e.target.closest('.u20-world-stage,.u20-pin,.u21-viewport');if(!stage)return;const r=stage.getBoundingClientRect();stage.style.setProperty('--u22-x',((e.clientX-r.left)/r.width*100)+'%');stage.style.setProperty('--u22-y',((e.clientY-r.top)/r.height*100)+'%');stage.classList.add('u22-lit')},{passive:true});
 }
 }
