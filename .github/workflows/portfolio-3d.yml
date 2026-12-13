@@ -1,0 +1,36 @@
+name: Portfolio 3D production
+on:
+  push:
+    branches: [portfolio-v21-explorable-universe]
+    paths:
+      - 'cinematic/blender-ice.py'
+      - '.github/workflows/portfolio-3d.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Blender and FFmpeg
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends blender ffmpeg
+          blender --version
+          ffmpeg -version | head -n 1
+      - name: Generate original 3D assets
+        run: blender --background --python-exit-code 1 --python cinematic/blender-ice.py -- studio-output
+      - name: Verify export
+        run: |
+          test -s studio-output/ice-dome.glb
+          test -s studio-output/ice-dome.png
+          test -s studio-output/ice-dome.blend
+          python3 -c "import struct; p=open('studio-output/ice-dome.glb','rb'); assert p.read(4)==b'glTF'; assert struct.unpack('<I',p.read(4))[0]==2"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: maschine-os-ice-production
+          path: studio-output/
+          retention-days: 7
+          if-no-files-found: error
