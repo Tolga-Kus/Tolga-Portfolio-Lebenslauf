@@ -133,3 +133,6 @@ fi
 cp cinematic/v38-projects.mjs cinematic/v38-project-ui.mjs public/cinematic-assets/
 node --check public/cinematic-assets/v38-projects.mjs
 node --check public/cinematic-assets/v38-project-ui.mjs
+
+# V39 source-first restart: build the real original licensed workspace.
+bash cinematic/restart/build-henry.sh
