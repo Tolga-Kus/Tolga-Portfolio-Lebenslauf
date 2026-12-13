@@ -33,7 +33,7 @@ opening=r"""
   <div class="v18-stage">
    <div class="v18-media"><img class="v18-hero-image" src="__HERO__" alt="" fetchpriority="high"><canvas class="v18-gl" aria-hidden="true"></canvas></div>
    <div class="v18-shade"></div>
-   <div class="v18-top"><span>MASCHINE® OS / PORTFOLIO</span><a href="#demo">Arbeitsproben ↗</a></div>
+   <div class="v18-top"><span>MASCHINE OS / PORTFOLIO</span><a href="#demo">Arbeitsproben ↗</a></div>
    <div class="v18-hero-copy"><p class="v18-index">01 — DIGITAL OPERATIONS / AI &amp; AUTOMATION</p><h1 id="v18-title"><span><b>Arbeit.</b></span><span><b>Neu gedacht.</b></span></h1><p class="v18-description">Software, KI und Prozesse. Ein Systemansatz, der aus komplexen Abläufen klare Entscheidungen macht.</p><a class="v18-link" href="#v18-story">Entdecken <span aria-hidden="true">↓</span></a></div>
    <div class="v18-bottom"><span>DESIGNED FOR REAL WORK</span><span>SCROLL TO EXPLORE ↓</span></div>
   </div>
