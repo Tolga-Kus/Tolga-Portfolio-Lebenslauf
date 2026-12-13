@@ -19,7 +19,7 @@ e=lambda s:escape(str(s),quote=True)
 cards=[]
 for i,item in enumerate(items):
  key=item["id"]; src=m.images[key]
- cards.append(f'''<article class="project"><a class="project-link" href="./portfolio.html#universe-{e(key)}"><figure class="gpu-image"><img src="{e(src)}" alt="" loading="lazy" decoding="async"></figure><div class="project-meta"><div><p>{e(item["tag"])} / 0{i+1}</p><h3>{e(item["name"])}</h3></div><span aria-hidden="true">↗</span></div><p class="project-description">{e(item["intro"])}</p></a></article>''')
+ cards.append(f'''<article class="project"><a class="project-link" href="./portfolio.html#universe-{e(key)}"><figure class="gpu-image"><img src="{e(src)}" alt="" loading="lazy" decoding="async"></figure><div class="project-meta"><div><p>{e(item["tag"])} / {i+1:02d}</p><h3>{e(item["name"])}</h3></div><span aria-hidden="true">↗</span></div><p class="project-description">{e(item["intro"])}</p></a></article>''')
 # Keep the entire earlier portfolio and every existing simulation at a stable URL.
 (root/"portfolio.html").write_text(old,encoding="utf-8")
 template=(base/"v28.html").read_text(encoding="utf-8")

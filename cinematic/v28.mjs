@@ -3,7 +3,7 @@ const pages=[...document.querySelectorAll('[data-page]')],menu=document.querySel
 let current='',pending=0;
 function menuState(open){menu.hidden=!open;btn.setAttribute('aria-expanded',String(open));if(open)menu.querySelector('a').focus()}
 btn.addEventListener('click',()=>menuState(menu.hidden));document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!menu.hidden){menuState(false);btn.focus()}});
-function pageName(){const k=location.hash.slice(1);return pages.some(p=>p.dataset.page===k)?k:'home'}
+function pageName(){const k=location.hash.slice(1);if(k&&!['home','about','projects','main'].includes(k)){location.replace('./portfolio.html'+location.hash);return 'home'}return pages.some(p=>p.dataset.page===k)?k:'home'}
 function display(name){current=name;pages.forEach(p=>p.hidden=p.dataset.page!==name);document.title='MASCHINE OS — '+({home:'Digital Systems',about:'Über uns',projects:'Projekte'}[name]);scrollTo(0,0);dispatchEvent(new Event('mos-route'));menuState(false)}
 function route(name,animate=true){if(name===current)return;clearTimeout(pending);wipe.classList.remove('go');if(!animate||motion.matches){display(name);return}void wipe.offsetWidth;wipe.classList.add('go');pending=setTimeout(()=>display(name),345)}
 document.addEventListener('click',e=>{const a=e.target.closest('a[data-route]');if(!a||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||e.button!==0)return;e.preventDefault();if(a.dataset.route!==current){history.pushState(null,'','#'+a.dataset.route);route(a.dataset.route)}else menuState(false)});
