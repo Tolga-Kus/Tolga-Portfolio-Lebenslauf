@@ -32,3 +32,8 @@ cp "$tmp/package/LICENSE" public/cinematic-assets/vendor/three-LICENSE.txt
 node --check public/cinematic-assets/v19.mjs
 test -s public/cinematic-assets/vendor/three.module.js
 test -s public/cinematic-assets/vendor/three.core.js
+
+python3 cinematic/v20.py public/index.html
+cp cinematic/v20.css cinematic/v20.mjs public/cinematic-assets/
+node --check public/cinematic-assets/v20.mjs
+test -s public/cinematic-assets/v20.css
