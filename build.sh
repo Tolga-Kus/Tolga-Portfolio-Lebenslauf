@@ -72,3 +72,10 @@ assert 'id="studio-menu"' in s and 'id="studio-fluid-canvas"' in s
 assert 'id="kontakt"' in s
 print('V27 studio structure acceptance passed')
 PY27
+
+# V28 replaces the homepage with a clean standalone shell; legacy remains available.
+python3 cinematic/v28.py
+cp cinematic/v28.css cinematic/v28.mjs public/cinematic-assets/
+cp cinematic/upstream/lusion-scroll-shaders.mjs cinematic/upstream/Lusion-LICENSE.txt public/cinematic-assets/upstream/
+node --check public/cinematic-assets/v28.mjs
+node --check public/cinematic-assets/upstream/lusion-scroll-shaders.mjs
