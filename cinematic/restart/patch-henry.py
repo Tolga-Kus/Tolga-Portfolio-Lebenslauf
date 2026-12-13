@@ -19,7 +19,7 @@ def html(s):
     s=s[:start]+'''  <title>MASCHINE OS | Interactive Workspace</title>
   <meta name="description" content="Interaktives Portfolio für KI, Software und Automatisierung.">
   <meta name="referrer" content="no-referrer">
-  <link rel="icon" href="maschine.svg" type="image/svg+xml">
+  <link rel="icon" href="../static/maschine.svg" type="image/svg+xml">
   <style>
   #mos-nav{position:fixed;z-index:10000;right:14px;top:14px;display:flex;gap:8px;align-items:center;font:12px monospace}
   #mos-nav a{color:#d7e9ef;background:#10181ce8;padding:8px 11px;text-decoration:none;border:1px solid #607c85}
