@@ -128,3 +128,8 @@ s=s.replace('<html lang="de">','<html lang="de" data-ice-model="./cinematic-asse
 print('V36 original Blender model verified and published', f.stat().st_size)
 PY36
 fi
+
+# V38: ten original animated project sculptures, forty interactive simulation steps.
+cp cinematic/v38-projects.mjs cinematic/v38-project-ui.mjs public/cinematic-assets/
+node --check public/cinematic-assets/v38-projects.mjs
+node --check public/cinematic-assets/v38-project-ui.mjs
