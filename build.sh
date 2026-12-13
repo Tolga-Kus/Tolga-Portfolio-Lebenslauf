@@ -79,3 +79,7 @@ cp cinematic/v28.css cinematic/v28.mjs public/cinematic-assets/
 cp cinematic/upstream/lusion-scroll-shaders.mjs cinematic/upstream/Lusion-LICENSE.txt public/cinematic-assets/upstream/
 node --check public/cinematic-assets/v28.mjs
 node --check public/cinematic-assets/upstream/lusion-scroll-shaders.mjs
+
+cp cinematic/v29-physics.mjs cinematic/v29-scenes.mjs cinematic/v29-motion.mjs public/cinematic-assets/
+for f in public/cinematic-assets/v29-*.mjs; do node --check "$f"; done
+node cinematic/v29-physics.test.mjs
