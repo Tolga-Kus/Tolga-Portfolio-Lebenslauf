@@ -142,3 +142,8 @@ python3 cinematic/restart/build-gridzoom.py
 
 # V41: full licensed TSROW frontend as the new root, retain all existing experiences.
 bash cinematic/restart/build-tsrow.sh
+
+# V42: original pixel overlay and official Lusion shader in the existing main frontend.
+python3 cinematic/restart/install-effects.py
+for f in public/cinematic-assets/tsrow/*.mjs; do node --check "$f"; done
+node --check public/cinematic-assets/tsrow/app.js

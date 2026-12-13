@@ -15,6 +15,10 @@ for(const [name,type,viewport] of [['desktop',chromium,{width:1440,height:900}],
   await page.goto(base,{waitUntil:'domcontentloaded'});
   await page.waitForFunction(()=>document.body.classList.contains('loaded'),{},{timeout:45000});
   row.checks.home=await page.evaluate(()=>({title:document.title,cards:document.querySelectorAll('.work-card').length,webgl:!!window.BG_ENGINE,forms:document.querySelectorAll('form').length,workspace:!!document.querySelector('a[href="./workspace/"]'),gallery:!!document.querySelector('a[href="./gallery/"]')}));
+  await page.waitForFunction(()=>document.documentElement.dataset.pixelTransition==='ready');
+  row.checks.pixelCells=await page.locator('#mos-pixel-overlay>div').count();
+  if(row.checks.pixelCells!==112)throw Error('Pixel overlay incomplete');
+  if(name==='desktop'){await page.waitForFunction(()=>document.documentElement.dataset.lusion==='ready');row.checks.lusion=true;}
   await page.screenshot({path:out+'/'+name+'-home.png',timeout:60000});
   if(row.checks.home.cards!==5||!row.checks.home.webgl||row.checks.home.forms!==0||!row.checks.home.workspace||!row.checks.home.gallery)throw Error('Homepage structure failed');
   await page.locator('.work-card').first().scrollIntoViewIfNeeded();

@@ -74,7 +74,7 @@ assert s.count('data-case=')==5 and './workspace/' in s and './gallery/' in s an
 j=(src/'app.js').read_text()
 cases={}
 for p in items:
-    cases[p['id']]=dict(title=escape(p['name']),category=escape(p['tag']),subtitle='Interaktive Projekt-Demonstration',image=m.images[p['id']],challenge=escape(p['intro']),approach=' · '.join(escape(x[0]+': '+x[2]) for x in p['steps']),stats=[dict(value='04',label='SIMULATIONSSCHRITTE')],results=[escape(p['benefit'])],tech=['MASCHINE OS','Projektbezogene Integration'],disciplines=['Prozessanalyse','Software','Automatisierung'],liveUrl='./portfolio.html#universe-'+p['id'])
+    cases[p['id']]=dict(title=p['name'],category=p['tag'],subtitle='Interaktive Projekt-Demonstration',image=m.images[p['id']],challenge=p['intro'],approach=' · '.join(escape(x[0]+': '+x[2]) for x in p['steps']),stats=[dict(value='04',label='SIMULATIONSSCHRITTE')],results=[escape(p['benefit'])],tech=['MASCHINE OS','Projektbezogene Integration'],disciplines=['Prozessanalyse','Software','Automatisierung'],liveUrl='./portfolio.html#universe-'+p['id'])
 a=j.index('const CASE_STUDIES =');b=j.index('const caseModal =',a)
 j=j[:a]+'const CASE_STUDIES = '+json.dumps(cases,ensure_ascii=False)+';\n'+j[b:]
 a=j.index('// Form submission (Web3Forms or mailto fallback)');b=j.index('// Close any modal on Escape',a)
