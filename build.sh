@@ -37,3 +37,8 @@ python3 cinematic/v20.py public/index.html
 cp cinematic/v20.css cinematic/v20.mjs public/cinematic-assets/
 node --check public/cinematic-assets/v20.mjs
 test -s public/cinematic-assets/v20.css
+
+python3 cinematic/v21.py public/index.html
+cp cinematic/v21.css cinematic/v21.mjs cinematic/v21-state.mjs public/cinematic-assets/
+node --check public/cinematic-assets/v21.mjs
+node --test cinematic/v21-state.test.mjs
