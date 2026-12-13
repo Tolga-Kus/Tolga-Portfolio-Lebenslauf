@@ -95,3 +95,7 @@ node cinematic/v31-math.test.mjs
 
 cp cinematic/v32-frost.mjs public/cinematic-assets/
 node --check public/cinematic-assets/v32-frost.mjs
+
+cp cinematic/v33-transition.mjs cinematic/v33-particles.mjs public/cinematic-assets/
+node --check public/cinematic-assets/v33-transition.mjs
+node --check public/cinematic-assets/v33-particles.mjs
