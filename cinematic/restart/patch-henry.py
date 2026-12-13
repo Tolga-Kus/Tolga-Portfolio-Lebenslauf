@@ -46,7 +46,7 @@ edit("src/Application/World/MonitorScreen.ts",monitor)
 edit("src/Application/UI/components/InfoOverlay.tsx",lambda s:replace(replace(s,"'Henry Heffernan'","'MASCHINE OS'"),"'Software Engineer'","'KI / Software / Automatisierung'"))
 edit("src/Application/UI/components/HelpPrompt.tsx",lambda s:replace(s,"Click anywhere to begin","Klicken zum Erkunden"))
 def loading(s):
-    for a,b in [('Heffernan,','MASCHINE'),('Henry Inc.','OS'),('HHBIOS (C)2000 Heffernan Henry Inc.,','MOSBIOS / PORTFOLIO'),('Released: 01/13/2000','SYSTEM / INTERACTIVE WORKSPACE')]:
+    for a,b in [('HHBIOS (C)2000 Heffernan Henry Inc.,','MOSBIOS / PORTFOLIO'),('Heffernan,','MASCHINE'),('Henry Inc.','OS'),('Released: 01/13/2000','SYSTEM / INTERACTIVE WORKSPACE')]:
         s=replace(s,a,b)
     return s
 edit("src/Application/UI/components/LoadingScreen.tsx",loading)
