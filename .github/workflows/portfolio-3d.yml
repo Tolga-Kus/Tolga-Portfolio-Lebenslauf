@@ -17,8 +17,9 @@ jobs:
       - name: Install Blender and FFmpeg
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y --no-install-recommends blender ffmpeg
+          sudo apt-get install -y --no-install-recommends blender ffmpeg python3-numpy
           blender --version
+          blender --background --python-exit-code 1 --python-expr "import numpy; print(numpy.__version__)"
           ffmpeg -version | head -n 1
       - name: Generate original 3D assets
         run: blender --background --python-exit-code 1 --python cinematic/blender-ice.py -- studio-output
