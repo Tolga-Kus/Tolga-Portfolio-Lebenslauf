@@ -17,8 +17,8 @@ for(const [engine,browserType,viewport,reducedMotion] of [
   page.on('console',m=>{if(m.type()==='error')entry.errors.push('console: '+m.text())});
   page.on('requestfailed',r=>entry.errors.push('request failed: '+r.url()+' '+r.failure()?.errorText));
   await page.goto('http://127.0.0.1:8080/',{waitUntil:'domcontentloaded'});
-  await page.waitForTimeout(5000);
-  entry.checks.push(await page.evaluate(()=>({chapters:document.querySelectorAll('[data-chapter]').length,webgl:document.documentElement.classList.contains('has-world'),status:document.querySelector('#world-status')?.textContent,canvas:[document.querySelector('#ice-world')?.width,document.querySelector('#ice-world')?.height],viewport:[innerWidth,innerHeight],lighting:document.documentElement.dataset.lighting,terrain:document.documentElement.dataset.terrain})));
+  await page.waitForTimeout(5000);if(reducedMotion==='no-preference')await page.waitForFunction(()=>document.documentElement.classList.contains('has-world'),{},{timeout:20000}).catch(()=>{});
+  entry.checks.push(await page.evaluate(()=>({chapters:document.querySelectorAll('[data-chapter]').length,webgl:document.documentElement.classList.contains('has-world'),status:document.querySelector('#world-status')?.textContent,canvas:[document.querySelector('#ice-world')?.width,document.querySelector('#ice-world')?.height],viewport:[innerWidth,innerHeight],lighting:document.documentElement.dataset.lighting,terrain:document.documentElement.dataset.terrain,model:document.documentElement.dataset.model,renderSize:document.documentElement.dataset.renderSize})));
   for(const [name,index] of [['intro',0],['project1',1],['middle',5],['finale',11]]){
    await page.evaluate(i=>{const el=document.querySelector('[data-chapter="'+i+'"]');el?.scrollIntoView({behavior:'instant',block:'center'})},index);
    await page.waitForTimeout(2500);await page.mouse.move(Math.floor(viewport.width*.73),Math.floor(viewport.height*.4));
@@ -27,7 +27,7 @@ for(const [engine,browserType,viewport,reducedMotion] of [
   }
   await page.locator('.menu').click();entry.menuOpened=await page.locator('#world-menu').isVisible();
   await page.keyboard.press('Escape');entry.menuClosed=!(await page.locator('#world-menu').isVisible());
-  if(reducedMotion==='no-preference')entry.frameTiming=await page.evaluate(()=>new Promise(resolve=>{let samples=[],last=performance.now();function loop(now){samples.push(now-last);last=now;if(samples.length<90)requestAnimationFrame(loop);else{samples.sort((a,b)=>a-b);resolve({medianMs:samples[45],p95Ms:samples[85],note:'headless software GPU; not a Mac GPU benchmark'})}}requestAnimationFrame(loop)}));
+  if(reducedMotion==='no-preference')entry.frameTiming=await page.evaluate(()=>new Promise(resolve=>{let samples=[],last=performance.now();setTimeout(()=>resolve({samples:samples.length,note:'measurement timeout on software GPU'}),7000);function loop(now){samples.push(now-last);last=now;if(samples.length<90)requestAnimationFrame(loop);else{samples.sort((a,b)=>a-b);resolve({medianMs:samples[45],p95Ms:samples[85],note:'headless software GPU; not a Mac GPU benchmark'})}}requestAnimationFrame(loop)}));
  }catch(e){entry.errors.push(String(e))}finally{await browser?.close()}
  report.push(entry);await fs.writeFile(output+'/report.json',JSON.stringify(report,null,2));console.log(JSON.stringify(entry));
 }

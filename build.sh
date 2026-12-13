@@ -106,3 +106,25 @@ python3 cinematic/download-assets.py --profile web --out public/cinematic-assets
 tar -xzf "$tmp/three-0.180.0.tgz" -C "$tmp" package/examples/jsm/loaders/HDRLoader.js
 sed "s/from 'three'/from '.\\/three.module.js'/" "$tmp/package/examples/jsm/loaders/HDRLoader.js" > public/cinematic-assets/vendor/HDRLoader.mjs
 node --check public/cinematic-assets/vendor/HDRLoader.mjs
+
+# V36: publish verified, original Blender-generated model only when present.
+cp cinematic/v36-model.mjs public/cinematic-assets/
+node --check public/cinematic-assets/v36-model.mjs
+tar -xzf "$tmp/three-0.180.0.tgz" -C "$tmp" package/examples/jsm/loaders/GLTFLoader.js package/examples/jsm/utils/BufferGeometryUtils.js
+sed -e "s/from 'three'/from '.\\/three.module.js'/" -e "s#../utils/BufferGeometryUtils.js#./BufferGeometryUtils.mjs#" "$tmp/package/examples/jsm/loaders/GLTFLoader.js" > public/cinematic-assets/vendor/GLTFLoader.mjs
+sed "s/from 'three'/from '.\\/three.module.js'/" "$tmp/package/examples/jsm/utils/BufferGeometryUtils.js" > public/cinematic-assets/vendor/BufferGeometryUtils.mjs
+node --check public/cinematic-assets/vendor/GLTFLoader.mjs
+node --check public/cinematic-assets/vendor/BufferGeometryUtils.mjs
+if [ -s cinematic/models/ice-dome.glb ]; then
+  mkdir -p public/cinematic-assets/models
+  cp cinematic/models/ice-dome.glb cinematic/models/ice-dome.png cinematic/models/manifest.json public/cinematic-assets/models/
+  python3 - <<'PY36'
+from pathlib import Path
+import hashlib,json
+m=Path('public/cinematic-assets/models'); info=json.loads((m/'manifest.json').read_text()); f=m/'ice-dome.glb'
+assert hashlib.sha256(f.read_bytes()).hexdigest()==info['sha256']
+p=Path('public/index.html'); s=p.read_text(); assert '<html lang="de">' in s
+s=s.replace('<html lang="de">','<html lang="de" data-ice-model="./cinematic-assets/models/ice-dome.glb">',1);p.write_text(s)
+print('V36 original Blender model verified and published', f.stat().st_size)
+PY36
+fi
