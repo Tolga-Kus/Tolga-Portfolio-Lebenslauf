@@ -5,3 +5,19 @@ printf '%s  %s\n' a5c331c03adbe11aa6591f9267e2e9c9204395725fc24310d10141c7bd125b
 python3 cinematic/build.py public/index.html
 test -s public/cinematic-assets/motion.css
 test -s public/cinematic-assets/motion.js
+
+
+python3 cinematic/v18.py public/index.html
+cp cinematic/v18.css cinematic/v18.js public/cinematic-assets/
+mkdir -p public/cinematic-assets/vendor
+# Vendor the version-pinned official GSAP distribution; no third-party runtime CDN.
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+npm pack gsap@3.13.0 --ignore-scripts --silent --pack-destination "$tmp"
+tar -xzf "$tmp/gsap-3.13.0.tgz" -C "$tmp" package/dist/gsap.min.js package/dist/ScrollTrigger.min.js
+cp "$tmp/package/dist/gsap.min.js" "$tmp/package/dist/ScrollTrigger.min.js" public/cinematic-assets/vendor/
+test -s public/cinematic-assets/vendor/gsap.min.js
+test -s public/cinematic-assets/vendor/ScrollTrigger.min.js
+node --check public/cinematic-assets/v18.js
+node --check public/cinematic-assets/v17.js
+test -s public/cinematic-assets/v18.css
