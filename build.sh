@@ -86,3 +86,9 @@ node cinematic/v29-physics.test.mjs
 
 cp cinematic/v30-screenpaint.mjs public/cinematic-assets/
 node --check public/cinematic-assets/v30-screenpaint.mjs
+
+# V31 replaces only the public root; legacy and V30 studio remain available.
+python3 cinematic/v31.py
+cp cinematic/v31.css cinematic/v31.mjs cinematic/v31-math.mjs public/cinematic-assets/
+node --check public/cinematic-assets/v31.mjs
+node cinematic/v31-math.test.mjs
