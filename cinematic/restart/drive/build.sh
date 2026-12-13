@@ -23,7 +23,7 @@ python3 - <<'PY'
 from pathlib import Path
 import json
 p=Path('public/index.html');s=p.read_text()
-a='<a href="./workspace/" class="btn-primary magnetic" data-strength="30">'
+a='<a data-mos-transition href="./workspace/" class="btn-primary magnetic" data-strength="30">'
 assert a in s
 s=s.replace(a,'<a data-mos-transition href="./drive/" class="btn-primary magnetic" data-strength="30"><span class="btn-text">3D-FAHRT</span><span class="btn-arrow">↗</span></a>'+a,1)
 s=s.replace('3D-Arbeitsplatz öffnen ↗</a>','3D-Arbeitsplatz öffnen ↗</a> · <a data-mos-transition href="./drive/">Spielwelt fahren ↗</a>',1)
