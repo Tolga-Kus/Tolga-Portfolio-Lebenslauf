@@ -99,3 +99,10 @@ node --check public/cinematic-assets/v32-frost.mjs
 cp cinematic/v33-transition.mjs cinematic/v33-particles.mjs public/cinematic-assets/
 node --check public/cinematic-assets/v33-transition.mjs
 node --check public/cinematic-assets/v33-particles.mjs
+
+# V34: actual photographic snow PBR textures and real HDR lighting; download is required for this build.
+python3 cinematic/download-assets.py --profile web --out public/cinematic-assets/real
+# RGBE loader from the same pinned Three.js package already used above.
+tar -xzf "$tmp/three-0.180.0.tgz" -C "$tmp" package/examples/jsm/loaders/RGBELoader.js
+sed "s/from 'three'/from '.\\/three.module.js'/" "$tmp/package/examples/jsm/loaders/RGBELoader.js" > public/cinematic-assets/vendor/RGBELoader.mjs
+node --check public/cinematic-assets/vendor/RGBELoader.mjs
