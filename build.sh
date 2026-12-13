@@ -21,3 +21,14 @@ test -s public/cinematic-assets/vendor/ScrollTrigger.min.js
 node --check public/cinematic-assets/v18.js
 node --check public/cinematic-assets/v17.js
 test -s public/cinematic-assets/v18.css
+
+
+python3 cinematic/v19.py public/index.html
+cp cinematic/v19.css cinematic/v19.mjs public/cinematic-assets/
+npm pack three@0.180.0 --ignore-scripts --silent --pack-destination "$tmp"
+tar -xzf "$tmp/three-0.180.0.tgz" -C "$tmp" package/build/three.module.js package/build/three.core.js package/LICENSE
+cp "$tmp/package/build/three.module.js" "$tmp/package/build/three.core.js" public/cinematic-assets/vendor/
+cp "$tmp/package/LICENSE" public/cinematic-assets/vendor/three-LICENSE.txt
+node --check public/cinematic-assets/v19.mjs
+test -s public/cinematic-assets/vendor/three.module.js
+test -s public/cinematic-assets/vendor/three.core.js
