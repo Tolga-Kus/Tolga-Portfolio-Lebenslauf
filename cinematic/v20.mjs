@@ -22,6 +22,7 @@ const io=new IntersectionObserver(entries=>{for(const e of entries){if(e.target=
 async function start(){if(started||!desktop.matches||reduce.matches)return;started=true;try{
 const T=await import('./vendor/three.module.js');
 const {Reflector}=await import('./upstream/Reflector.mjs');
+const monitorShader=await import('./upstream/henry-screen.mjs');
 const renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:false,powerPreference:'low-power'});renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5));renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.35;
 const scene=new T.Scene();scene.background=new T.Color(0x080a10);scene.fog=new T.FogExp2(0x080a10,.025);const cam=new T.PerspectiveCamera(42,1,.05,160);
 scene.add(new T.HemisphereLight(0xd8ebff,0x10131e,2.4));
@@ -41,6 +42,7 @@ const lid=new T.Group();lid.position.set(0,.12,-2.1);laptop.add(lid);box(lid,6.8
 const texCanvas=document.createElement('canvas');texCanvas.width=1024;texCanvas.height=600;const ctx=texCanvas.getContext('2d');const tex=new T.CanvasTexture(texCanvas);tex.colorSpace=T.SRGBColorSpace;
 function screen(t){ctx.fillStyle='#0c1421';ctx.fillRect(0,0,1024,600);ctx.fillStyle='#172334';ctx.fillRect(0,0,215,600);ctx.fillStyle='#c9e5ff';ctx.font='bold 22px Arial';ctx.fillText('MASCHINE OS',25,55);ctx.font='18px Arial';['Jarvis','Agenten','Missionen','Freigaben','Ergebnisse'].forEach((x,i)=>{ctx.fillStyle=i===Math.floor(t*4)?'#385b7e':'#223047';ctx.fillRect(20,105+i*63,175,48);ctx.fillStyle='#d5e5f5';ctx.fillText(x,35,135+i*63)});ctx.fillStyle='#b8d9ff';ctx.font='bold 32px Arial';ctx.fillText('JARVIS / COMMAND CENTER',250,65);ctx.strokeStyle='#7dbbff';ctx.lineWidth=2;for(let i=0;i<5;i++){ctx.beginPath();ctx.arc(620,270,45+i*28,0,Math.PI*2);ctx.stroke();}ctx.fillStyle='#93caff';ctx.beginPath();ctx.arc(620,270,35,0,Math.PI*2);ctx.fill();ctx.font='20px Arial';ctx.fillStyle='#d5e5f5';ctx.fillText('ARBEITSPROBE / SIMULATION',440,480);tex.needsUpdate=true}
 screen(0);const screenMat=new T.MeshBasicMaterial({map:tex,toneMapped:false});const display=new T.Mesh(new T.PlaneGeometry(6.43,3.72),screenMat);display.position.set(0,2.05,.115);lid.add(display);
+const grainMaterial=new T.ShaderMaterial({vertexShader:monitorShader.vertexShader,fragmentShader:monitorShader.fragmentShader,uniforms:{u_time:{value:0}},transparent:true,depthWrite:false,toneMapped:false});const grain=new T.Mesh(new T.PlaneGeometry(6.43,3.72),grainMaterial);grain.position.set(0,2.05,.119);lid.add(grain);
 const videoTex=new T.VideoTexture(video);videoTex.colorSpace=T.SRGBColorSpace;
 let videoReady=video.readyState>=2;video.preload='auto';video.addEventListener('loadeddata',()=>{videoReady=true;queue()});video.addEventListener('loadedmetadata',queue);video.addEventListener('seeked',()=>{videoReady=video.readyState>=2;queue()});
 const crystalMat=new T.MeshPhysicalMaterial({color:0x95b5d7,metalness:.38,roughness:.18,clearcoat:1,transparent:true,opacity:.66});const crystalGroup=new T.Group();scene.add(crystalGroup);
@@ -51,8 +53,8 @@ const eye=new T.CatmullRomCurve3([new T.Vector3(10,6.5,15),new T.Vector3(8,4.7,1
 draw=t=>{const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;if(renderer.domElement.width!==Math.floor(w*renderer.getPixelRatio())||renderer.domElement.height!==Math.floor(h*renderer.getPixelRatio())){renderer.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
 lid.rotation.x=lerp(1.46,-.13,smooth(t/.44));const a=smooth(t/.83);cam.position.copy(eye.getPoint(a));cam.lookAt(targetPath.getPoint(a));crystalGroup.rotation.y=t*.18;
 if(t>.36&&t<.77&&Number.isFinite(video.duration)){screenMat.map=videoReady?videoTex:tex;const v=clamp((t-.36)/.41)*Math.max(0,video.duration-.1);if(!video.seeking&&Math.abs(video.currentTime-v)>.25)video.currentTime=v;}
-else {screenMat.map=tex;screen(t);}renderer.render(scene,cam)};
-canvas.addEventListener('webglcontextlost',()=>{canvas.classList.remove('ready');draw=null;mirror.dispose();renderer.dispose()});draw(p);canvas.classList.add('ready');
+else {screenMat.map=tex;screen(t);}grainMaterial.uniforms.u_time.value=t*37;renderer.render(scene,cam)};
+canvas.addEventListener('webglcontextlost',()=>{canvas.classList.remove('ready');draw=null;mirror.dispose();grain.geometry.dispose();grainMaterial.dispose();renderer.dispose()});draw(p);canvas.classList.add('ready');
 }catch(e){canvas.classList.remove('ready');draw=null}}
 }
 
@@ -75,13 +77,18 @@ async function start(){
 if(starting||loaded||motion.matches||!media.matches||!stations.length)return;starting=true;
 let renderer;
 try{
-const T=await import('./vendor/three.module.js');if(motion.matches||!media.matches)return;
+const T=await import('./vendor/three.module.js');const {Water}=await import('./upstream/Water.mjs');if(motion.matches||!media.matches)return;
 renderer=new T.WebGLRenderer({canvas,antialias:true,powerPreference:'low-power'});renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5));renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.1;
 const scene=new T.Scene();scene.background=new T.Color(0x080e17);scene.fog=new T.FogExp2(0x080e17,.013);
 const camera=new T.PerspectiveCamera(42,1,.1,120);scene.add(new T.HemisphereLight(0xc9e7ff,0x263040,2.2));const sun=new T.DirectionalLight(0xe4f6ff,3.8);sun.position.set(6,12,8);scene.add(sun);const rim=new T.DirectionalLight(0x428cff,2.5);rim.position.set(-8,6,-6);scene.add(rim);
 const mat=(color,metalness=.5,roughness=.3)=>new T.MeshStandardMaterial({color,metalness,roughness});
 const obsidian=mat(0x172432,.8,.25),ice=mat(0x7daccd,.55,.2),dark=mat(0x101b2a,.7,.35);
 const put=(g,m,x,y,z,parent=scene)=>{const mesh=new T.Mesh(g,m);mesh.position.set(x,y,z);parent.add(mesh);return mesh};
+// Official Three.js Water, with a locally generated periodic normal texture.
+const normals=new Uint8Array(64*64*4);
+for(let y=0;y<64;y++)for(let x=0;x<64;x++){const a=x*Math.PI/32,b=y*Math.PI/32;const dx=.25*Math.cos(a*3+b*2)+.18*Math.cos(a*7-b*4),dy=.25*Math.sin(a*3+b*2)-.18*Math.sin(a*7-b*4);const len=Math.hypot(dx,dy,1),k=(y*64+x)*4;normals[k]=Math.round(127.5*(1+dx/len));normals[k+1]=Math.round(127.5*(1+dy/len));normals[k+2]=Math.round(127.5*(1+1/len));normals[k+3]=255;}
+const normalMap=new T.DataTexture(normals,64,64);normalMap.wrapS=normalMap.wrapT=T.RepeatWrapping;normalMap.minFilter=normalMap.magFilter=T.LinearFilter;normalMap.needsUpdate=true;
+const ocean=new Water(new T.PlaneGeometry(95,95),{textureWidth:256,textureHeight:256,waterNormals:normalMap,sunDirection:new T.Vector3(6,12,8).normalize(),sunColor:0xb8deff,waterColor:0x102f48,distortionScale:2.5,fog:true});ocean.rotation.x=-Math.PI/2;ocean.position.y=-1.85;scene.add(ocean);
 put(new T.CylinderGeometry(11,8.5,2.1,10),obsidian,0,-1.2,0);put(new T.CylinderGeometry(10.55,10.55,.18,64),dark,0,-.08,0);
 const ringMat=new T.MeshBasicMaterial({color:0x416b91});for(const rad of [3.4,6.7,9.5]){const ring=put(new T.TorusGeometry(rad,.025,6,96),ringMat,0,.03,0);ring.rotation.x=Math.PI/2}
 put(new T.CylinderGeometry(1.45,2,1.2,8),obsidian,0,.6,0);const core=put(new T.OctahedronGeometry(1.5),new T.MeshStandardMaterial({color:0xb8deff,emissive:0x407ac9,emissiveIntensity:.7,metalness:.4,roughness:.16}),0,2.25,0);core.rotation.y=.4;
@@ -138,7 +145,7 @@ drive.addEventListener('click',driveClick);drive.hidden=false;
 
 const render=(now)=>{drawPending=false;if(!loaded||!inView){last=0;return;}const dt=last?Math.min(.045,(now-last)/1000):.016;last=now;age+=dt;const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;
 if(renderer.domElement.width!==Math.floor(w*renderer.getPixelRatio())||renderer.domElement.height!==Math.floor(h*renderer.getPixelRatio())){renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}
-for(const d of keys)if(directions[d])move(...directions[d].map(x=>x*3.8*dt));actualAngle+=(angle-actualAngle)*Math.min(1,dt*7);camera.position.set(Math.sin(actualAngle)*29,21,Math.cos(actualAngle)*29);camera.lookAt(0,1,0);crystalUniforms.uTime.value=age;crystalUniforms.uGrowth.value=Math.min(1,age*.65);core.rotation.y+=dt*.3;dust.rotation.y+=dt*.018;streams.children.forEach((m,i)=>{const t=(age*.45+i*.17)%1,r=1.6+t*5.5;m.position.set(Math.cos(m.userData.a)*r,.35+Math.sin(t*Math.PI)*.6,Math.sin(m.userData.a)*r)});renderer.render(scene,camera);redraw()};
+for(const d of keys)if(directions[d])move(...directions[d].map(x=>x*3.8*dt));actualAngle+=(angle-actualAngle)*Math.min(1,dt*7);camera.position.set(Math.sin(actualAngle)*29,21,Math.cos(actualAngle)*29);camera.lookAt(0,1,0);ocean.material.uniforms.time.value=age;crystalUniforms.uTime.value=age;crystalUniforms.uGrowth.value=Math.min(1,age*.65);core.rotation.y+=dt*.3;dust.rotation.y+=dt*.018;streams.children.forEach((m,i)=>{const t=(age*.45+i*.17)%1,r=1.6+t*5.5;m.position.set(Math.cos(m.userData.a)*r,.35+Math.sin(t*Math.PI)*.6,Math.sin(m.userData.a)*r)});renderer.render(scene,camera);redraw()};
 redraw=()=>{if(!drawPending){drawPending=true;requestAnimationFrame(render)}};
 highlight=i=>{towerMats.forEach((m,j)=>{m.emissive.setHex(i===j?0x4c9fe9:0x000000);m.emissiveIntensity=i===j?.85:0});markers.forEach((m,j)=>m.scale.setScalar(i===j?1.55:1.2));q('.u21-status').textContent=stations[i].name;redraw()};
 const orbit=e=>{const b=e.target.closest('button[data-orbit]');if(!b)return;const n=Number(b.dataset.orbit);angle=n===0?.48:angle+n*.38;redraw()};q('.u21-orbit').addEventListener('click',orbit);
@@ -148,7 +155,7 @@ const pick=e=>{const r=canvas.getBoundingClientRect();pointer.set((e.clientX-r.l
 const pointerUp=e=>{if(down&&!down.moved)pick(e);down=null};const cancel=()=>{down=null};
 canvas.addEventListener('pointerdown',pointerDown);canvas.addEventListener('pointermove',pointerMove);canvas.addEventListener('pointerup',pointerUp);canvas.addEventListener('pointercancel',cancel);const resize=new ResizeObserver(redraw);resize.observe(view);
 const onLost=e=>{e.preventDefault();cleanup()};canvas.addEventListener('webglcontextlost',onLost);
-cleanup=()=>{if(!loaded)return;loaded=false;drive.hidden=true;canvas.removeAttribute('tabindex');canvas.setAttribute('aria-hidden','true');keyboard.dispose();drive.removeEventListener('click',driveClick);clearKeys();resize.disconnect();q('.u21-orbit').removeEventListener('click',orbit);canvas.removeEventListener('pointerdown',pointerDown);canvas.removeEventListener('pointermove',pointerMove);canvas.removeEventListener('pointerup',pointerUp);canvas.removeEventListener('pointercancel',cancel);canvas.removeEventListener('webglcontextlost',onLost);const resources=new Set();scene.traverse(o=>{if(o.geometry)resources.add(o.geometry);if(o.material){resources.add(o.material);if(o.material.map)resources.add(o.material.map)}});resources.forEach(r=>r.dispose?.());renderer.dispose();view.classList.remove('has-world');q('.u21-orbit').hidden=true;q('.u21-status').textContent='Kartenansicht';q('.u21-hint').textContent='Wähle eine Station aus der Liste.';highlight=()=>{};redraw=()=>{}};
+cleanup=()=>{if(!loaded)return;loaded=false;drive.hidden=true;canvas.removeAttribute('tabindex');canvas.setAttribute('aria-hidden','true');keyboard.dispose();drive.removeEventListener('click',driveClick);clearKeys();resize.disconnect();q('.u21-orbit').removeEventListener('click',orbit);canvas.removeEventListener('pointerdown',pointerDown);canvas.removeEventListener('pointermove',pointerMove);canvas.removeEventListener('pointerup',pointerUp);canvas.removeEventListener('pointercancel',cancel);canvas.removeEventListener('webglcontextlost',onLost);const resources=new Set();scene.traverse(o=>{if(o.geometry)resources.add(o.geometry);if(o.material){resources.add(o.material);if(o.material.map)resources.add(o.material.map)}});resources.forEach(r=>r.dispose?.());ocean.dispose();normalMap.dispose();renderer.dispose();view.classList.remove('has-world');q('.u21-orbit').hidden=true;q('.u21-status').textContent='Kartenansicht';q('.u21-hint').textContent='Wähle eine Station aus der Liste.';highlight=()=>{};redraw=()=>{}};
 loaded=true;view.classList.add('has-world');q('.u21-orbit').hidden=false;q('.u21-hint').textContent='Rover mit Pfeiltasten (3D-Fläche fokussieren) oder Buttons bewegen; ziehen zum Drehen.';highlight(Math.max(0,selected));redraw();
 }catch(e){renderer?.dispose();view.classList.remove('has-world');q('.u21-orbit').hidden=true;q('.u21-status').textContent='Kartenansicht';}finally{starting=false}
 }
@@ -173,3 +180,17 @@ root.addEventListener('pointermove',e=>{if(motion.matches||!fine.matches)return;
 
 // V23: real MIT-licensed Codrops magnetic motion, scoped to portfolio CTAs.
 import('./upstream/magnetic.mjs').then(({mountMagneticButtons})=>mountMagneticButtons(document.querySelector('#u20'))).catch(()=>{});
+
+// V24: custom lightweight optical displacement on existing portfolio images.
+{
+const root=document.querySelector('#u20'),motion=matchMedia('(prefers-reduced-motion: no-preference) and (hover:hover) and (pointer:fine)');
+if(root){
+const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg');svg.setAttribute('width','0');svg.setAttribute('height','0');svg.setAttribute('aria-hidden','true');svg.style.position='absolute';
+const defs=document.createElementNS(ns,'defs'),filter=document.createElementNS(ns,'filter'),noise=document.createElementNS(ns,'feTurbulence'),disp=document.createElementNS(ns,'feDisplacementMap');
+filter.id='mos-v24-optical';filter.setAttribute('x','-10%');filter.setAttribute('y','-10%');filter.setAttribute('width','120%');filter.setAttribute('height','120%');noise.setAttribute('type','fractalNoise');noise.setAttribute('baseFrequency','.013 .026');noise.setAttribute('numOctaves','2');noise.setAttribute('result','wave');disp.setAttribute('in','SourceGraphic');disp.setAttribute('in2','wave');disp.setAttribute('scale','0');disp.setAttribute('xChannelSelector','R');disp.setAttribute('yChannelSelector','G');filter.append(noise,disp);defs.append(filter);svg.append(defs);root.append(svg);
+let current=null,last=null,amount=0,target=0,frame=0;
+function reset(){cancelAnimationFrame(frame);frame=0;if(current)current.classList.remove('u24-optical');current=null;last=null;amount=target=0;disp.setAttribute('scale','0')}
+function tick(){frame=0;amount+=(target-amount)*.18;target*=.84;disp.setAttribute('scale',String(amount));if(amount>.15||target>.15)frame=requestAnimationFrame(tick);else{amount=target=0;disp.setAttribute('scale','0')}}
+root.addEventListener('pointermove',e=>{if(!motion.matches)return;const stage=e.target.closest('.u20-world-stage');const image=stage?.querySelector(':scope > img');if(!image){reset();return}if(current!==image){reset();current=image;current.classList.add('u24-optical')}if(last)target=Math.min(23,Math.hypot(e.clientX-last.x,e.clientY-last.y)*.65);last={x:e.clientX,y:e.clientY};if(!frame)frame=requestAnimationFrame(tick)},{passive:true});root.addEventListener('pointerleave',reset);motion.addEventListener('change',reset);addEventListener('blur',reset);addEventListener('scroll',reset,{passive:true});
+}
+}
