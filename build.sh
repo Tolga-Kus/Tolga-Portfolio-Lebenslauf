@@ -37,3 +37,8 @@ python3 cinematic/v20.py public/index.html
 cp cinematic/v20.css cinematic/v20.mjs public/cinematic-assets/
 node --check public/cinematic-assets/v20.mjs
 test -s public/cinematic-assets/v20.css
+
+# V23 upstream MIT modules and corresponding attribution, all served locally.
+mkdir -p public/cinematic-assets/upstream
+cp cinematic/upstream/*.mjs cinematic/upstream/*.txt cinematic/upstream/*.md public/cinematic-assets/upstream/
+for f in public/cinematic-assets/upstream/*.mjs; do node --check "$f"; done

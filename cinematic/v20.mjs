@@ -21,6 +21,7 @@ addEventListener('scroll',queue,{passive:true});addEventListener('resize',queue,
 const io=new IntersectionObserver(entries=>{for(const e of entries){if(e.target===pin){visible=e.isIntersecting;if(visible)start();else video.pause();}else{const w=worlds.find(x=>x.el===e.target);if(w)w.visible=e.isIntersecting;}}queue()},{rootMargin:'150px'});io.observe(pin);worlds.forEach(w=>io.observe(w.el));reduce.addEventListener?.('change',()=>{if(reduce.matches)canvas.classList.remove('ready');else if(draw)canvas.classList.add('ready');else start();queue()});desktop.addEventListener?.('change',()=>{start();queue()});queue();
 async function start(){if(started||!desktop.matches||reduce.matches)return;started=true;try{
 const T=await import('./vendor/three.module.js');
+const {Reflector}=await import('./upstream/Reflector.mjs');
 const renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:false,powerPreference:'low-power'});renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5));renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.35;
 const scene=new T.Scene();scene.background=new T.Color(0x080a10);scene.fog=new T.FogExp2(0x080a10,.025);const cam=new T.PerspectiveCamera(42,1,.05,160);
 scene.add(new T.HemisphereLight(0xd8ebff,0x10131e,2.4));
@@ -28,6 +29,9 @@ const light=(color,intensity,x,y,z)=>{const l=new T.DirectionalLight(color,inten
 light(0xd2e9ff,5,4,8,7);light(0x5189ff,3,-8,3,-4);light(0xffffff,2,2,7,-8);
 const metal=new T.MeshStandardMaterial({color:0x596573,metalness:.8,roughness:.27}),dark=new T.MeshStandardMaterial({color:0x111722,metalness:.6,roughness:.34}),key=new T.MeshStandardMaterial({color:0x222c3c,metalness:.3,roughness:.6});
 const ground=new T.Mesh(new T.PlaneGeometry(200,200),new T.MeshStandardMaterial({color:0x080b12,metalness:.45,roughness:.4}));ground.rotation.x=-Math.PI/2;ground.position.y=-1.05;scene.add(ground);
+// Actual Three.js r180 Reflector addon. One bounded planar reflection pass.
+const mirror=new Reflector(new T.PlaneGeometry(34,28),{clipBias:.003,textureWidth:512,textureHeight:512,color:0x35485d,multisample:0});
+mirror.rotation.x=-Math.PI/2;mirror.position.set(1,-1.035,-1);scene.add(mirror);
 const laptop=new T.Group();laptop.position.set(1.8,-.25,0);scene.add(laptop);
 const box=(group,w,h,d,x,y,z,mat)=>{const mesh=new T.Mesh(new T.BoxGeometry(w,h,d),mat);mesh.position.set(x,y,z);group.add(mesh);return mesh};
 box(laptop,6.8,.18,4.25,0,0,0,metal);box(laptop,6.65,.05,4.1,0,.11,0,dark);
@@ -48,7 +52,7 @@ draw=t=>{const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;if(re
 lid.rotation.x=lerp(1.46,-.13,smooth(t/.44));const a=smooth(t/.83);cam.position.copy(eye.getPoint(a));cam.lookAt(targetPath.getPoint(a));crystalGroup.rotation.y=t*.18;
 if(t>.36&&t<.77&&Number.isFinite(video.duration)){screenMat.map=videoReady?videoTex:tex;const v=clamp((t-.36)/.41)*Math.max(0,video.duration-.1);if(!video.seeking&&Math.abs(video.currentTime-v)>.25)video.currentTime=v;}
 else {screenMat.map=tex;screen(t);}renderer.render(scene,cam)};
-canvas.addEventListener('webglcontextlost',()=>{canvas.classList.remove('ready');draw=null});draw(p);canvas.classList.add('ready');
+canvas.addEventListener('webglcontextlost',()=>{canvas.classList.remove('ready');draw=null;mirror.dispose();renderer.dispose()});draw(p);canvas.classList.add('ready');
 }catch(e){canvas.classList.remove('ready');draw=null}}
 }
 
@@ -118,6 +122,7 @@ const streamMat=new T.MeshBasicMaterial({color:0xa9e8ff});
 stations.forEach((s,i)=>{const a=i/stations.length*Math.PI*2-Math.PI/2;const m=put(new T.SphereGeometry(.075,8,6),streamMat,0,.35,0,streams);m.userData.a=a});
 let angle=.48,drawPending=false,actualAngle=angle,nearest=-1,last=0,age=0;
 const drive=q('.u22-drive');const keys=new Set();
+const {default: Keyboard}=await import('./upstream/bruno-keyboard.mjs');
 function nearestStation(){let d=Infinity,index=-1;stations.forEach((s,i)=>{const a=i/stations.length*Math.PI*2-Math.PI/2;const dd=Math.hypot(rover.position.x-Math.cos(a)*7.1,rover.position.z-Math.sin(a)*7.1);if(dd<d){d=dd;index=i}});return d<2.8?index:-1}
 function move(dx,dz){const nx=rover.position.x+dx,nz=rover.position.z+dz;if(Math.hypot(nx,nz)>9.7||Math.hypot(nx,nz)<2.1)return;rover.position.x=nx;rover.position.z=nz;rover.rotation.y=Math.atan2(-dx,-dz);const n=nearestStation();if(n!==nearest){nearest=n;q('.u21-hint').textContent=n>=0?'Station in Reichweite: '+stations[n].name+' – Enter zum Öffnen.':'Rover bewegen oder Gebäude anklicken.'}}
 const directions={left:[-1,0],right:[1,0],up:[0,-1],down:[0,1]};
@@ -126,7 +131,10 @@ const keyDown=e=>{if(e.altKey||e.ctrlKey||e.metaKey)return;const d=direction(e.k
 const keyUp=e=>keys.delete(direction(e.key));const clearKeys=()=>keys.clear();
 const driveClick=e=>{const b=e.target.closest('[data-drive]');if(!b)return;const d=b.dataset.drive;if(d==='enter'){if(nearest>=0)select(nearest);else q('.u21-hint').textContent='Fahre näher an eine Station.'}else if(directions[d]){move(...directions[d].map(x=>x*.75));redraw()}};
 canvas.tabIndex=0;canvas.setAttribute('aria-hidden','false');canvas.setAttribute('aria-label','3D-Stadt: Pfeiltasten oder WASD bewegen den Rover; Enter öffnet eine nahe Station.');
-canvas.addEventListener('keydown',keyDown);canvas.addEventListener('keyup',keyUp);canvas.addEventListener('blur',clearKeys);drive.addEventListener('click',driveClick);drive.hidden=false;
+const keyboard=new Keyboard(canvas);
+keyboard.events.on('down',(_code,_key,e)=>keyDown(e));
+keyboard.events.on('up',(_code,_key,e)=>{if(e)keyUp(e);else clearKeys()});
+drive.addEventListener('click',driveClick);drive.hidden=false;
 
 const render=(now)=>{drawPending=false;if(!loaded||!inView){last=0;return;}const dt=last?Math.min(.045,(now-last)/1000):.016;last=now;age+=dt;const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;
 if(renderer.domElement.width!==Math.floor(w*renderer.getPixelRatio())||renderer.domElement.height!==Math.floor(h*renderer.getPixelRatio())){renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}
@@ -140,7 +148,7 @@ const pick=e=>{const r=canvas.getBoundingClientRect();pointer.set((e.clientX-r.l
 const pointerUp=e=>{if(down&&!down.moved)pick(e);down=null};const cancel=()=>{down=null};
 canvas.addEventListener('pointerdown',pointerDown);canvas.addEventListener('pointermove',pointerMove);canvas.addEventListener('pointerup',pointerUp);canvas.addEventListener('pointercancel',cancel);const resize=new ResizeObserver(redraw);resize.observe(view);
 const onLost=e=>{e.preventDefault();cleanup()};canvas.addEventListener('webglcontextlost',onLost);
-cleanup=()=>{if(!loaded)return;loaded=false;drive.hidden=true;canvas.removeAttribute('tabindex');canvas.setAttribute('aria-hidden','true');canvas.removeEventListener('keydown',keyDown);canvas.removeEventListener('keyup',keyUp);canvas.removeEventListener('blur',clearKeys);drive.removeEventListener('click',driveClick);clearKeys();resize.disconnect();q('.u21-orbit').removeEventListener('click',orbit);canvas.removeEventListener('pointerdown',pointerDown);canvas.removeEventListener('pointermove',pointerMove);canvas.removeEventListener('pointerup',pointerUp);canvas.removeEventListener('pointercancel',cancel);canvas.removeEventListener('webglcontextlost',onLost);const resources=new Set();scene.traverse(o=>{if(o.geometry)resources.add(o.geometry);if(o.material){resources.add(o.material);if(o.material.map)resources.add(o.material.map)}});resources.forEach(r=>r.dispose?.());renderer.dispose();view.classList.remove('has-world');q('.u21-orbit').hidden=true;q('.u21-status').textContent='Kartenansicht';q('.u21-hint').textContent='Wähle eine Station aus der Liste.';highlight=()=>{};redraw=()=>{}};
+cleanup=()=>{if(!loaded)return;loaded=false;drive.hidden=true;canvas.removeAttribute('tabindex');canvas.setAttribute('aria-hidden','true');keyboard.dispose();drive.removeEventListener('click',driveClick);clearKeys();resize.disconnect();q('.u21-orbit').removeEventListener('click',orbit);canvas.removeEventListener('pointerdown',pointerDown);canvas.removeEventListener('pointermove',pointerMove);canvas.removeEventListener('pointerup',pointerUp);canvas.removeEventListener('pointercancel',cancel);canvas.removeEventListener('webglcontextlost',onLost);const resources=new Set();scene.traverse(o=>{if(o.geometry)resources.add(o.geometry);if(o.material){resources.add(o.material);if(o.material.map)resources.add(o.material.map)}});resources.forEach(r=>r.dispose?.());renderer.dispose();view.classList.remove('has-world');q('.u21-orbit').hidden=true;q('.u21-status').textContent='Kartenansicht';q('.u21-hint').textContent='Wähle eine Station aus der Liste.';highlight=()=>{};redraw=()=>{}};
 loaded=true;view.classList.add('has-world');q('.u21-orbit').hidden=false;q('.u21-hint').textContent='Rover mit Pfeiltasten (3D-Fläche fokussieren) oder Buttons bewegen; ziehen zum Drehen.';highlight(Math.max(0,selected));redraw();
 }catch(e){renderer?.dispose();view.classList.remove('has-world');q('.u21-orbit').hidden=true;q('.u21-status').textContent='Kartenansicht';}finally{starting=false}
 }
@@ -162,3 +170,6 @@ const fine=matchMedia('(pointer:fine)');
 root.addEventListener('pointermove',e=>{if(motion.matches||!fine.matches)return;const stage=e.target.closest('.u20-world-stage,.u20-pin,.u21-viewport');if(!stage)return;const r=stage.getBoundingClientRect();stage.style.setProperty('--u22-x',((e.clientX-r.left)/r.width*100)+'%');stage.style.setProperty('--u22-y',((e.clientY-r.top)/r.height*100)+'%');stage.classList.add('u22-lit')},{passive:true});
 }
 }
+
+// V23: real MIT-licensed Codrops magnetic motion, scoped to portfolio CTAs.
+import('./upstream/magnetic.mjs').then(({mountMagneticButtons})=>mountMagneticButtons(document.querySelector('#u20'))).catch(()=>{});
