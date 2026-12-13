@@ -1,0 +1,362 @@
+[
+  {
+    "id": "logistik",
+    "name": "Logistik & Warenfluss",
+    "tag": "OPERATIONS",
+    "intro": "Lieferdaten und Warenbewegungen zu einem strukturierten Prüfprozess verbinden.",
+    "proof": "Individuelle WMS-/ERP-Projektlösung; Simulation.",
+    "benefit": "Abweichungen früher erkennen und Rückfragen nachvollziehbar vorbereiten.",
+    "keywords": [
+      "logistik",
+      "lager",
+      "warehouse"
+    ],
+    "steps": [
+      [
+        "Eingang",
+        "120 bestellt.",
+        "112 Einheiten werden erfasst."
+      ],
+      [
+        "Prüfung",
+        "8 fehlen.",
+        "Soll- und Ist-Menge werden abgeglichen."
+      ],
+      [
+        "Kontrolle",
+        "Abweichung prüfen.",
+        "Ein Prüfprotokoll wird zur Freigabe vorbereitet."
+      ],
+      [
+        "Ergebnis",
+        "Klarer nächster Schritt.",
+        "Verantwortliche klären den fehlenden Bestand."
+      ]
+    ],
+    "link": "#mos-lab"
+  },
+  {
+    "id": "office",
+    "name": "Büro & E-Mail",
+    "tag": "BACKOFFICE",
+    "intro": "Aus Nachrichten werden nachvollziehbare Aufgaben und Antwortentwürfe.",
+    "proof": "Posteingangslesen historisch nachgewiesen; Antwortprozess als Demo.",
+    "benefit": "Weniger wiederkehrende Schreibarbeit und strukturierte Übergaben.",
+    "keywords": [
+      "mail",
+      "office",
+      "büro"
+    ],
+    "steps": [
+      [
+        "Eingang",
+        "Eine Anfrage kommt an.",
+        "Kunden möchten einen Liefertermin wissen."
+      ],
+      [
+        "Analyse",
+        "Kontext erfassen.",
+        "Fehlende Lieferdaten werden gekennzeichnet."
+      ],
+      [
+        "Entwurf",
+        "Antwort vorbereiten.",
+        "Keine unbestätigten Termine erfinden."
+      ],
+      [
+        "Freigabe",
+        "Entwurf prüfen.",
+        "Der Mensch entscheidet über die weitere Bearbeitung."
+      ]
+    ],
+    "link": "#mos-lab"
+  },
+  {
+    "id": "sales",
+    "name": "Vertrieb & Akquise",
+    "tag": "SALES",
+    "intro": "Aus einem konkreten Bedarf entsteht ein passender Angebotsentwurf.",
+    "proof": "Recherche und Entwurfsfunktionen; historische Angebotsmail-Ausführung.",
+    "benefit": "Gezieltere Ansprache mit klaren Projektzielen.",
+    "keywords": [
+      "vertrieb",
+      "sales",
+      "angebot"
+    ],
+    "steps": [
+      [
+        "Recherche",
+        "Unternehmen verstehen.",
+        "Branche, Angebot und Bedarf untersuchen."
+      ],
+      [
+        "Analyse",
+        "Problem definieren.",
+        "Einen möglichen Pilotprozess auswählen."
+      ],
+      [
+        "Entwurf",
+        "Angebot strukturieren.",
+        "Leistung, Umfang und Abnahmekriterien festhalten."
+      ],
+      [
+        "Kontrolle",
+        "Angebot prüfen.",
+        "Erst nach Prüfung eine zulässige Kontaktaufnahme vornehmen."
+      ]
+    ],
+    "link": "#mos-lab"
+  },
+  {
+    "id": "shop",
+    "name": "E-Commerce",
+    "tag": "COMMERCE",
+    "intro": "Produktinformationen, Medien, Preise und Shop-Abläufe koordinieren.",
+    "proof": "Shopify-Produktanlage und Preisänderung historisch bestätigt.",
+    "benefit": "Wiederholbare Produktvorbereitung und kontrollierte Veröffentlichungen.",
+    "keywords": [
+      "shop",
+      "produkt",
+      "commerce"
+    ],
+    "steps": [
+      [
+        "Briefing",
+        "Produkt definieren.",
+        "Zielgruppe und Lieferumfang beschreiben."
+      ],
+      [
+        "Medien",
+        "Material vorbereiten.",
+        "Produkttexte und Bildbriefings zusammenstellen."
+      ],
+      [
+        "Prüfung",
+        "Katalog prüfen.",
+        "Preis, Rechte und Produktinformationen kontrollieren."
+      ],
+      [
+        "Ergebnis",
+        "Shop-Prozess.",
+        "Nach Freigabe eine geeignete Shop-Aktion ausführen."
+      ]
+    ],
+    "link": "#mos-lab"
+  },
+  {
+    "id": "social",
+    "name": "Social Media",
+    "tag": "MEDIA",
+    "intro": "Ein Thema wird zu plattformspezifischen Content-Entwürfen.",
+    "proof": "Instagram-, TikTok- und YouTube-Veröffentlichungen historisch bestätigt.",
+    "benefit": "Konsistente Inhalte und weniger doppelte Arbeit.",
+    "keywords": [
+      "social",
+      "marketing",
+      "content"
+    ],
+    "steps": [
+      [
+        "Idee",
+        "Ein Thema.",
+        "Eine Botschaft für die Zielgruppe definieren."
+      ],
+      [
+        "Formate",
+        "Drei Plattformen.",
+        "Reel, Kurzvideo und YouTube-Konzept vorbereiten."
+      ],
+      [
+        "Redaktion",
+        "Inhalte prüfen.",
+        "Rechte, Aussagen und Medien vor Veröffentlichung kontrollieren."
+      ],
+      [
+        "Publikation",
+        "Kanäle koordinieren.",
+        "Zulässige Freigaben und Schnittstellen prüfen."
+      ]
+    ],
+    "link": "#mos-lab"
+  },
+  {
+    "id": "web",
+    "name": "Webseiten & Funnel",
+    "tag": "EXPERIENCE",
+    "intro": "Von einem Angebot zu einer digitalen Kundenstrecke.",
+    "proof": "Landingpage- und Funnel-Veröffentlichung historisch bestätigt.",
+    "benefit": "Klarere Kundenwege und überprüfbare Kontaktmöglichkeiten.",
+    "keywords": [
+      "web",
+      "landing",
+      "funnel"
+    ],
+    "steps": [
+      [
+        "Strategie",
+        "Ziel festlegen.",
+        "Angebot und Zielgruppe strukturieren."
+      ],
+      [
+        "Design",
+        "Seite aufbauen.",
+        "Inhalte, Medien und Kontaktpunkte gestalten."
+      ],
+      [
+        "Test",
+        "Funktion kontrollieren.",
+        "Links, Darstellung und Formulare prüfen."
+      ],
+      [
+        "Live",
+        "Veröffentlichen.",
+        "Freigegebene Seite bereitstellen und überprüfen."
+      ]
+    ],
+    "link": "#demo"
+  },
+  {
+    "id": "dev",
+    "name": "KI-Coding",
+    "tag": "ENGINEERING",
+    "intro": "Anforderungen, Entwicklungsarbeit und Qualitätsprüfung verbinden.",
+    "proof": "GitHub-PR-Erstellung historisch bestätigt; Umsetzung projektabhängig.",
+    "benefit": "Nachvollziehbare Änderungen und überprüfbare Ergebnisse.",
+    "keywords": [
+      "code",
+      "software",
+      "entwicklung"
+    ],
+    "steps": [
+      [
+        "Auftrag",
+        "Anforderung erfassen.",
+        "Ziel, Umfang und Akzeptanzkriterien definieren."
+      ],
+      [
+        "Implementierung",
+        "Änderung entwickeln.",
+        "Code in einem isolierten Branch bearbeiten."
+      ],
+      [
+        "Qualität",
+        "Tests durchführen.",
+        "Fehlerfälle und Regressionen überprüfen."
+      ],
+      [
+        "Review",
+        "Pull Request.",
+        "Änderung dokumentieren und zur Prüfung vorlegen."
+      ]
+    ],
+    "link": "#mos-lab"
+  },
+  {
+    "id": "automation",
+    "name": "Workflow-Automatisierung",
+    "tag": "CONNECTIVITY",
+    "intro": "Daten und Aktionen mit Regeln und Freigaben verknüpfen.",
+    "proof": "Make-Webhooks historisch bestätigt; weitere Integrationen projektabhängig.",
+    "benefit": "Weniger manuelle Übergaben und klare Fehlerpfade.",
+    "keywords": [
+      "automatisierung",
+      "workflow",
+      "system"
+    ],
+    "steps": [
+      [
+        "Trigger",
+        "Ereignis erkannt.",
+        "Neue Daten lösen einen definierten Vorgang aus."
+      ],
+      [
+        "Validierung",
+        "Regeln anwenden.",
+        "Pflichtfelder und Dubletten prüfen."
+      ],
+      [
+        "Orchestrierung",
+        "Aktion vorbereiten.",
+        "Passende Schnittstelle und Freigabe bestimmen."
+      ],
+      [
+        "Kontrolle",
+        "Ergebnis dokumentieren.",
+        "Ausführung und Fehlerpfad nachvollziehbar machen."
+      ]
+    ],
+    "link": "#mos-lab"
+  },
+  {
+    "id": "production",
+    "name": "Medienproduktion",
+    "tag": "STUDIO",
+    "intro": "Bild-, Video- und Sprachkonzepte zu einem Produktionsauftrag bündeln.",
+    "proof": "Entwurfs- und Auftragsfunktionen; Medienerstellung anbieterabhängig.",
+    "benefit": "Konsistente Briefings und strukturierte Medienproduktion.",
+    "keywords": [
+      "video",
+      "bild",
+      "studio"
+    ],
+    "steps": [
+      [
+        "Briefing",
+        "Eine kreative Idee.",
+        "Botschaft, Zielgruppe und Format festlegen."
+      ],
+      [
+        "Storyboard",
+        "Szenen planen.",
+        "Bildsprache und Skript vorbereiten."
+      ],
+      [
+        "Produktion",
+        "Medienauftrag.",
+        "Geeignete Produktionswerkzeuge auswählen."
+      ],
+      [
+        "Abnahme",
+        "Material prüfen.",
+        "Qualität, Rechte und Nutzbarkeit kontrollieren."
+      ]
+    ],
+    "link": "#demo"
+  },
+  {
+    "id": "control",
+    "name": "Unternehmenssteuerung",
+    "tag": "COMMAND",
+    "intro": "Aufträge, Agenten, Freigaben und Ergebnisse in einem Kontrollraum bündeln.",
+    "proof": "Vorhandene Cockpit-Komponenten; öffentliches Beispiel ohne Live-Kundendaten.",
+    "benefit": "Transparenz über Zuständigkeiten und kontrollierte Entscheidungen.",
+    "keywords": [
+      "jarvis",
+      "agent",
+      "cockpit"
+    ],
+    "steps": [
+      [
+        "Auftrag",
+        "Ziel definieren.",
+        "Jarvis erhält eine klar beschriebene Aufgabe."
+      ],
+      [
+        "Koordination",
+        "Arbeitspakete.",
+        "Geeignete Fähigkeiten werden zugeordnet."
+      ],
+      [
+        "Freigabe",
+        "Mensch entscheidet.",
+        "Aktionen mit Außenwirkung werden kontrolliert."
+      ],
+      [
+        "Übersicht",
+        "Ergebnis sichtbar.",
+        "Status, Ergebnisse und offene Schritte nachvollziehen."
+      ]
+    ],
+    "link": "#mos-lab"
+  }
+]
