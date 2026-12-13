@@ -83,3 +83,6 @@ node --check public/cinematic-assets/upstream/lusion-scroll-shaders.mjs
 cp cinematic/v29-physics.mjs cinematic/v29-scenes.mjs cinematic/v29-motion.mjs public/cinematic-assets/
 for f in public/cinematic-assets/v29-*.mjs; do node --check "$f"; done
 node cinematic/v29-physics.test.mjs
+
+cp cinematic/v30-screenpaint.mjs public/cinematic-assets/
+node --check public/cinematic-assets/v30-screenpaint.mjs
