@@ -139,3 +139,6 @@ bash cinematic/restart/build-henry.sh
 
 # V40 original MIT Codrops GridZoom layout and zoom runtime; own portfolio images.
 python3 cinematic/restart/build-gridzoom.py
+
+# V41: full licensed TSROW frontend as the new root, retain all existing experiences.
+bash cinematic/restart/build-tsrow.sh
