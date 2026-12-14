@@ -1,0 +1,17 @@
+/* V73.3: accessible CSS 3D desk; real customer apps remain in the authenticated page. */
+main.customer-active{grid-template-columns:1fr;align-items:start;max-width:1380px}
+main.customer-active>.customer-intro{display:none}
+.office-scene{position:relative;min-height:290px;padding:24px 12px 32px;overflow:hidden;border:1px solid #41627a;border-radius:20px;isolation:isolate;background:radial-gradient(ellipse at 50% 20%,#284b64,#101d30 48%,#070c15 85%);perspective:850px}
+.office-scene:before{content:"";position:absolute;inset:50% -50% -80%;background:repeating-linear-gradient(90deg,transparent 0 59px,#537c9933 60px),repeating-linear-gradient(0deg,transparent 0 59px,#537c9933 60px);transform:rotateX(58deg);transform-origin:center top;z-index:-1}
+.office-monitor{position:relative;width:min(470px,94%);margin:0 auto;border:7px solid #31495e;border-bottom-width:14px;border-radius:16px;background:linear-gradient(145deg,#102638,#091322);box-shadow:0 12px 35px #0009,inset 0 0 35px #3ca7ca18;transform:rotateX(4deg);padding:16px;min-height:142px;display:grid;align-content:center;text-align:center}
+.office-monitor:after{content:"";position:absolute;top:100%;left:44%;width:12%;height:28px;background:#48677d;z-index:-1}
+#office-screen{font-size:clamp(1.05rem,3vw,1.5rem);color:#e7f2ff;overflow-wrap:anywhere}
+.office-table{position:relative;width:min(620px,96%);height:34px;margin:27px auto 0;background:linear-gradient(110deg,#5b7586,#2a4155);transform:rotateX(36deg);border-bottom:7px solid #1f3447;border-radius:8px;box-shadow:0 24px 35px #0009}
+.office-dock{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:16px 0}
+.office-dock button{margin:0;padding:14px 8px;min-height:64px;color:#d9ecf7;background:#132638;border-color:#41627a;overflow-wrap:anywhere}
+.office-dock button[aria-pressed=true]{color:#07131c;background:#9de8ff;border-color:#9de8ff}
+.office-dock button:disabled{opacity:.42}
+.office-pane{margin-top:20px;border-top:1px solid #324a60;padding-top:12px}
+.office-pane h2:focus{outline:none}
+@media(max-width:500px){.office-scene{min-height:240px;padding:20px 6px}.office-dock{grid-template-columns:1fr}.office-dock button{min-height:48px}}
+@media(prefers-reduced-motion:reduce){.office-monitor,.office-table,.office-scene:before{transform:none}}
