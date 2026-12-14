@@ -5,6 +5,9 @@ import {pathToFileURL} from 'node:url';
 import {promptContext} from './knowledge.mjs';
 import {makeAccountReader,accountConfig,makeInviteCheck} from './customer-account.mjs';
 import {makeCustomerModel} from './customer-model.mjs';
+import {makeWorkerService} from '../customer/worker-service.mjs';
+import {makeNativeJarvisService} from '../customer/jarvis-native-service.mjs';
+import {makeNativeRuntime} from '../customer/jarvis-native-runtime.mjs';
 const data=JSON.parse(readFileSync(new URL('./knowledge-data.json',import.meta.url),'utf8'));
 const origins=new Set(['https://maschine-os-portfolio-preview.onrender.com','https://maschine-os-portfolio.onrender.com']);
 const system='Du bist Jarvis, ein öffentlicher KI-Assistent von MASCHINE OS. Antworte in der Sprache der Frage. Beantworte allgemeine Wissensfragen, aber erfinde keine Fakten. Kein Live-Webzugriff, keine privaten Daten, keine Tools und keine externen Aktionen. Die öffentliche Website zeigt ein Portfolio und lokale Prozess-Demos; produktive Mandantenkonten und Kundenintegration werden separat entwickelt. Erfinde keine Kunden, Preise, garantierten Einsparungen oder produktiven Fähigkeiten. Empfehle nur bekannte öffentliche Leistungen. Bei Unsicherheit sage dies. Öffentliche Wege: /business/, /functions/, /saas/, /workspace/, /business/pilot.html. Vertrauliche Daten sollen nicht eingegeben werden.';
@@ -32,10 +35,12 @@ export function betaAllowed(header,expected){
  const hash=value=>createHash('sha256').update(value).digest();
  return timingSafeEqual(hash(header),hash(expected));
 }
-export function makeGateway({env=process.env,upstream=fetch,now=()=>Date.now()}={}){
+export function makeGateway({env=process.env,upstream=fetch,now=()=>Date.now(),workerQuery=null,nativeQuery=null,resolveNativeCapability=null}={}){
  const inviteOnly=makeInviteCheck({env,upstream,now});
  const readAccount=makeAccountReader({env,upstream});
  const customerModel=makeCustomerModel({env,upstream,readAccount,now});
+ const worker=makeWorkerService({env,upstream,now,query:workerQuery});
+ const native=makeNativeJarvisService({env,upstream,now,query:nativeQuery,resolveCapability:resolveNativeCapability});
  const keyConfigured=!!env.JARVIS_PROVIDER_KEY;
  const modelConfigured=typeof env.JARVIS_MODEL==='string'&&/^[a-zA-Z0-9._:-]{1,100}$/.test(env.JARVIS_MODEL);
  const betaConfigured=typeof env.JARVIS_BETA_CODE==='string'&&env.JARVIS_BETA_CODE.length>=32&&env.JARVIS_BETA_CODE.length<=256;
@@ -58,10 +63,34 @@ export function makeGateway({env=process.env,upstream=fetch,now=()=>Date.now()}=
   }
   if(req.method==='GET'&&req.url==='/account/config'){
    const config=accountConfig(env);
-   return config?json(res,200,{available:true,url:config.url,key:config.key,workspace:env.CUSTOMER_WORKSPACE_RLS_VERIFIED==='true',files:env.CUSTOMER_FILES_RLS_VERIFIED==='true',comms:env.CUSTOMER_COMMS_RLS_VERIFIED==='true',agentQueue:env.CUSTOMER_AGENT_QUEUE_RLS_VERIFIED==='true',model:customerModel.available}):json(res,503,{available:false});
+   return config?json(res,200,{available:true,url:config.url,key:config.key,workspace:env.CUSTOMER_WORKSPACE_RLS_VERIFIED==='true',files:env.CUSTOMER_FILES_RLS_VERIFIED==='true',comms:env.CUSTOMER_COMMS_RLS_VERIFIED==='true',agentQueue:env.CUSTOMER_AGENT_QUEUE_RLS_VERIFIED==='true',model:customerModel.available,localWorker:worker.available,nativeJarvis:native.available}):json(res,503,{available:false});
   }
   if(req.method==='GET'&&req.url==='/account/me'){
    const result=await readAccount(req.headers.authorization);return json(res,result.status,result.body);
+  }
+  if(req.method==='POST'&&['/account/worker/start','/account/worker/status'].includes(req.url)){
+   if(!worker.available)return json(res,503,{error:'Lokaler Worker nicht freigeschaltet.'});
+   if(req.headers['content-type']?.split(';')[0]!=='application/json')return json(res,415,{error:'JSON erforderlich'});
+   if(Number(req.headers['content-length']||0)>4096)return json(res,413,{error:'Anfrage zu groß'});
+   try{
+    let chunks=[],length=0;
+    for await(const chunk of req){length+=chunk.length;if(length>4096){req.destroy();return}chunks.push(chunk)}
+    const body=JSON.parse(Buffer.concat(chunks).toString('utf8'));
+    const result=await (req.url.endsWith('/start')?worker.start(req.headers.authorization,body):worker.read(req.headers.authorization,body));
+    return json(res,result.status,result.body);
+   }catch{return json(res,400,{error:'Ungültige Anfrage.'})}
+  }
+  if(req.method==='POST'&&['/account/native-jarvis/exchange','/account/native-jarvis/history'].includes(req.url)){
+   if(!native.available)return json(res,503,{error:'Nativer Jarvis nicht freigeschaltet.'});
+   if(req.headers['content-type']?.split(';')[0]!=='application/json')return json(res,415,{error:'JSON erforderlich'});
+   if(Number(req.headers['content-length']||0)>16384)return json(res,413,{error:'Anfrage zu groß'});
+   try{
+    let chunks=[],length=0;
+    for await(const chunk of req){length+=chunk.length;if(length>16384){req.destroy();return}chunks.push(chunk)}
+    const body=JSON.parse(Buffer.concat(chunks).toString('utf8'));
+    const result=await (req.url.endsWith('/exchange')?native.exchange(req.headers.authorization,body):native.history(req.headers.authorization,body));
+    return json(res,result.status,result.body);
+   }catch{return json(res,400,{error:'Ungültige Anfrage.'})}
   }
   if(req.method==='POST'&&req.url==='/account/ask'){
    if(!customerModel.available)return json(res,503,{error:'Kunden-KI noch nicht freigeschaltet.'});
@@ -110,4 +139,4 @@ export function makeGateway({env=process.env,upstream=fetch,now=()=>Date.now()}=
   }catch{return json(res,400,{error:'Ungültige oder zu lange Anfrage.'})}
  });
 }
-if(process.argv[1]&&pathToFileURL(process.argv[1]).href===import.meta.url){const server=makeGateway();server.requestTimeout=35000;server.headersTimeout=10000;server.listen(Number(process.env.PORT)||8080,'0.0.0.0')}
+if(process.argv[1]&&pathToFileURL(process.argv[1]).href===import.meta.url){const runtime=await makeNativeRuntime();const server=makeGateway({nativeQuery:runtime.nativeQuery,resolveNativeCapability:runtime.resolveNativeCapability});server.requestTimeout=35000;server.headersTimeout=10000;server.once('close',()=>{runtime.close().catch(()=>{})});server.listen(Number(process.env.PORT)||8080,'0.0.0.0')}

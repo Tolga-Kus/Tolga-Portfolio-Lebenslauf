@@ -1,3 +1,4 @@
+import {mountNativeOrder} from './native-jarvis-ui.mjs';
 // V85: feature-gated, tenant-scoped persistent advisory drafts, not an execution queue.
 const project='https://nflwfylmyhyxsdozkkwy.supabase.co';
 const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -32,7 +33,22 @@ export function makeAgentQueueClient(config,transport=fetch){
   remove:(token,tenant,id)=>request(token,tenant,'DELETE',null,id,'cancelled')
  };
 }
-export function attachAgentQueue({getSession,getTenant,getClient,isModelEnabled,lock}){
+// V90: only the customer gateway is allowed to start or read a local worker.
+export function makeWorkerClient(config,transport=fetch){
+ if(config?.localWorker!==true||config?.agentQueue!==true)throw Error('Lokaler Worker nicht freigeschaltet.');
+ const base='https://maschine-os-jarvis-api.onrender.com/account/worker/';
+ async function call(token,tenant,order,action){
+  if(typeof token!=='string'||!token||!uuid.test(tenant||'')||!uuid.test(order||''))throw Error('Ungültiger Auftrag.');
+  const payload={tenantId:tenant,orderId:order,...(action==='start'?{approved:true,mode:'local_plan'}:{})};
+  const r=await transport(base+action,{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify(payload),cache:'no-store',credentials:'omit',redirect:'error',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(30000)});
+  if(!r.ok)throw Error('Worker-Antwort nicht bestätigt. Status abrufen; nicht erneut starten.');
+  const v=await r.json(),e=v?.execution;
+  if(v?.tenantId!==tenant||v?.orderId!==order||e!==null&&(!e||!uuid.test(e.id||'')||!['queued','claimed','running','review_pending','failed','cancelled','uncertain'].includes(e.status)||e.result!==null&&(e.status!=='review_pending'||typeof e.result!=='string'||e.result.length>8000)))throw Error('Worker-Antwort nicht bestätigt.');
+  return e;
+ }
+ return {status:(t,n,i)=>call(t,n,i,'status'),start:(t,n,i)=>call(t,n,i,'start')};
+}
+export function attachAgentQueue({getSession,getTenant,getClient,getWorkerClient=()=>null,getNativeClient=()=>null,isModelEnabled,lock}){
  const $=id=>document.getElementById(id),mk=(tag,text='')=>{const el=document.createElement(tag);el.textContent=text;return el};
  const panel=mk('section');panel.id='aq-panel';panel.hidden=true;
  const form=mk('form'),label=mk('label','Fachbereich'),domain=mk('select'),goalLabel=mk('label','Auftragsziel (nur Testdaten)'),goal=mk('textarea'),status=mk('p'),list=mk('ul'),refresh=mk('button','Gespeicherte Aufträge aktualisieren');
@@ -64,6 +80,30 @@ export function attachAgentQueue({getSession,getTenant,getClient,isModelEnabled,
      resume.disabled=!isModelEnabled();
      button('Entwurf abbrechen',()=>{if(current()&&window.confirm('Diesen gespeicherten Entwurf abbrechen?'))lock(()=>run((c,t,n)=>c.cancel(t,n,item.id)))});
     }else button('Abgebrochenen Entwurf entfernen',()=>{if(current()&&window.confirm('Diesen abgebrochenen Entwurf dauerhaft löschen?'))lock(()=>run((c,t,n)=>c.remove(t,n,item.id)))});
+    const worker=getWorkerClient();
+    if(worker&&item.status==='draft'){
+     const info=mk('p','Worker-Status noch nicht abgefragt. Keine externe Aktion.'),output=mk('pre');output.style.whiteSpace='pre-wrap';output.style.overflowWrap='anywhere';
+     let busy=false,checked=false,execution=null,attempted=false;
+     const labels={queued:'Wartet',claimed:'Zugewiesen',running:'In Bearbeitung',review_pending:'Entwurf zur fachlichen Prüfung',failed:'Fehlgeschlagen',cancelled:'Abgebrochen',uncertain:'Ergebnis unklar'};
+     const sync=()=>{checkButton.disabled=busy;startButton.disabled=busy||!checked||execution!==null||attempted};
+     const action=async(kind)=>{
+      if(!current()||busy||kind==='start'&&(!checked||execution!==null||attempted))return;
+      if(kind==='start'&&!window.confirm('Diesen gespeicherten Testauftrag einmalig für regelbasierte lokale Planung freigeben? Kein KI-Modell und keine externe Aktion.'))return;
+      if(kind==='start')attempted=true;
+      busy=true;sync();info.textContent='Worker-Status wird geprüft …';output.textContent='';
+      try{
+       const value=await worker[kind](session.token,tenant,item.id);
+       if(!current())return;checked=true;execution=value;
+       info.textContent=value?labels[value.status]:'Keine Ausführung vorhanden.';
+       output.textContent=value?.result||'';
+      }catch(e){if(current()){checked=false;info.textContent=e.message}}
+      finally{if(current()){busy=false;sync()}}
+     };
+     const checkButton=button('Worker-Status abrufen',()=>lock(()=>action('status')));
+     const startButton=button('Lokalen Worker freigeben',()=>lock(()=>action('start')));
+     row.append(info,output);sync();
+    }
+    const native=getNativeClient();if(native)mountNativeOrder({row,client:native,session,tenant,item,current,lock});
     list.append(row);
    }
    status.textContent=rows.length+' / 100 gespeicherte Aufträge. Änderungen nur nach bestätigter Datenbankantwort.';
