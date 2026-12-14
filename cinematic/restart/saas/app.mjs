@@ -45,7 +45,9 @@ export function validateBoardItem(v){
  if(!v||typeof v!=='object'||!cut(v.id,100)||!cut(v.title,160)||!cat.some(m=>m.id===v.module)||!states.includes(v.state)||!priorities.includes(v.priority))throw Error('Ungültiger Auftrag.');
  const evidence=cut(v.evidence,20000),acceptance=cut(v.acceptance,500);
  if(!acceptance||(['review','done'].includes(v.state)&&!evidence))throw Error('Abnahmekriterium und gegebenenfalls Ergebnis erforderlich.');
- return {id:cut(v.id,100),title:cut(v.title,160),module:v.module,state:v.state,priority:v.priority,acceptance,evidence,note:cut(v.note,4000),updated:cut(v.updated,40)};
+ const project=cut(v.project,100)||'Allgemein';
+ const history=Array.isArray(v.history)?v.history.slice(-40).filter(x=>x&&cut(x.at,40)&&cut(x.action,180)).map(x=>({at:cut(x.at,40),action:cut(x.action,180)})):[];
+ return {id:cut(v.id,100),title:cut(v.title,160),module:v.module,state:v.state,priority:v.priority,acceptance,evidence,note:cut(v.note,4000),updated:cut(v.updated,40),project,history};
 }
 export function moveBoardItem(item,target){
  const v=validateBoardItem(item),allowed={open:['running'],running:['open','review'],review:['running','done'],done:['review']};
@@ -60,37 +62,72 @@ const boardStatus=mk('p',boardWarning);boardStatus.id='board-status';boardStatus
 const boardSummary=mk('div');boardSummary.className='summary';const boardGrid=mk('div');boardGrid.id='board-columns';boardGrid.className='journey-cards';
 const boardForm=mk('form');boardForm.id='board-form';
 function field(name,title,type='input',options=[]){const l=mk('label',title),i=mk(type);i.name=name;i.required=true;if(type==='select'){for(const [v,t] of options){const o=mk('option',t);o.value=v;i.append(o)}}else{i.maxLength=name==='title'?160:500;i.placeholder=name==='title'?'z. B. Lieferabweichungen prüfen':'z. B. Abweichung und Folgeschritt dokumentiert'}l.append(i);return l}
-boardForm.append(field('title','Auftrag'),field('module','Abteilung','select',cat.map(m=>[m.id,m.area])),field('priority','Priorität','select',priorities.map(p=>[p,priorityLabels[p]])),field('acceptance','Abnahmekriterium'));
+boardForm.append(field('title','Auftrag'),field('module','Abteilung','select',cat.map(m=>[m.id,m.area])),field('priority','Priorität','select',priorities.map(p=>[p,priorityLabels[p]])),field('acceptance','Abnahmekriterium'),field('project','Projektordner (z. B. Pilot Logistik)'));boardForm.elements.namedItem('project').required=false;boardForm.elements.namedItem('project').maxLength=100;boardForm.elements.namedItem('project').placeholder='Allgemein';
 const create=mk('button','Auftrag anlegen');create.type='submit';boardForm.append(create);
-function boardCommit(next,message){try{localStorage.setItem(boardKey,JSON.stringify(next));boardRows=next;boardStatus.textContent=message;drawBoard();return true}catch{boardStatus.textContent='Speicherung fehlgeschlagen. Keine Änderung übernommen.';return false}}
-function updateBoard(id,patch,message){try{const previous=boardRows.find(x=>x.id===id);if(!previous)throw Error('Auftrag nicht gefunden.');const next=validateBoardItem({...previous,...patch,updated:new Date().toISOString()});return boardCommit(boardRows.map(x=>x.id===id?next:x),message)}catch(e){boardStatus.textContent=e.message;return false}}
+function boardCommit(next,message){try{localStorage.setItem(boardKey,JSON.stringify(next));boardRows=next;boardStatus.textContent=message;drawBoard();document.dispatchEvent(new Event('mos-board-changed'));return true}catch{boardStatus.textContent='Speicherung fehlgeschlagen. Keine Änderung übernommen.';return false}}
+function updateBoard(id,patch,message){try{const previous=boardRows.find(x=>x.id===id);if(!previous)throw Error('Auftrag nicht gefunden.');const now=new Date().toISOString(),entry=patch.state?'Status: '+labels[previous.state]+' → '+labels[patch.state]:message;const next=validateBoardItem({...previous,...patch,updated:now,history:[...previous.history,{at:now,action:entry}]});return boardCommit(boardRows.map(x=>x.id===id?next:x),message)}catch(e){boardStatus.textContent=e.message;return false}}
 function action(label,fn){const b=mk('button',label);b.type='button';b.className='secondary';b.onclick=fn;return b}
 function drawBoard(){
  boardSummary.replaceChildren();for(const state of states){const b=mk('div');b.append(mk('strong',String(boardRows.filter(x=>x.state===state).length)),mk('span',labels[state]));boardSummary.append(b)}
  boardGrid.replaceChildren();
  for(const state of states){const col=mk('section');col.className='handoff';col.dataset.boardState=state;col.append(mk('h3',labels[state]));const list=boardRows.filter(x=>x.state===state).sort((a,b)=>priorities.indexOf(b.priority)-priorities.indexOf(a.priority));
  if(!list.length)col.append(mk('p','Keine Aufträge.'));
- for(const item of list){const card=mk('article');card.className='journey-card';card.dataset.orderId=item.id;card.append(mk('b',item.title),mk('span',cat.find(m=>m.id===item.module).area+' · '+priorityLabels[item.priority]),mk('span','Abnahme: '+item.acceptance));
+ for(const item of list){const card=mk('article');card.className='journey-card';card.dataset.orderId=item.id;card.append(mk('b',item.title),mk('span',cat.find(m=>m.id===item.module).area+' · '+priorityLabels[item.priority]),mk('span','Abnahme: '+item.acceptance),mk('span','Projekt: '+item.project));
  const details=mk('details');details.append(mk('summary','Ergebnis und Notizen'));
  const note=mk('textarea');note.value=item.note;note.maxLength=4000;note.placeholder='Lokale Notiz – nur Beispieldaten';note.setAttribute('aria-label','Auftragsnotiz');
  const evidence=mk('textarea');evidence.value=item.evidence;evidence.maxLength=20000;evidence.placeholder='Prüfergebnis oder Entwurf als Text';evidence.setAttribute('aria-label','Ergebnisdokument');
  for(const el of [note,evidence]){el.style.cssText='display:block;width:100%;min-height:90px;background:#080d15;color:inherit;border:1px solid #627084;border-radius:6px;margin:8px 0;padding:8px;font:inherit';el.disabled=item.state==='done'}
- details.append(note,evidence);
+ details.append(note,evidence);const projectInput=mk('input');projectInput.value=item.project;projectInput.maxLength=100;projectInput.setAttribute('aria-label','Projektordner bearbeiten');projectInput.disabled=item.state==='done';details.append(projectInput);
  if(item.state!=='done'){
  const pick=mk('select');pick.setAttribute('aria-label','Gespeicherten Entwurf auswählen');pick.style.cssText='max-width:100%;background:#101823;color:inherit;padding:8px';const empty=mk('option','Gespeicherten Entwurf auswählen');empty.value='';pick.append(empty);
  for(const row of rows){const o=mk('option',row.title+' · '+(row.date||''));o.value=row.id;pick.append(o)}
- details.append(pick,action('Entwurf übernehmen',()=>{const row=rows.find(x=>x.id===pick.value);if(!row){boardStatus.textContent='Bitte einen Entwurf auswählen.';return}evidence.value=row.text.slice(0,20000);boardStatus.textContent='Entwurf eingefügt. Bitte Ergebnis speichern.'}),action('Notiz und Ergebnis speichern',()=>updateBoard(item.id,{note:note.value,evidence:evidence.value},'Auftragsunterlagen gespeichert.')));
+ details.append(pick,action('Entwurf übernehmen',()=>{const row=rows.find(x=>x.id===pick.value);if(!row){boardStatus.textContent='Bitte einen Entwurf auswählen.';return}evidence.value=row.text.slice(0,20000);boardStatus.textContent='Entwurf eingefügt. Bitte Ergebnis speichern.'}),action('Notiz und Ergebnis speichern',()=>updateBoard(item.id,{note:note.value,evidence:evidence.value,project:projectInput.value},'Auftragsunterlagen gespeichert.')));
  }
  card.append(details);
  const buttons=mk('div');buttons.className='actions';
  const transitions={open:[['running','Bearbeitung starten']],running:[['open','Zurückstellen'],['review','Zur Prüfung vorlegen']],review:[['running','Nacharbeiten'],['done','Lokal abnehmen']],done:[['review','Erneut prüfen']]};
  for(const [target,label] of transitions[state])buttons.append(action(label,()=>{try{if(target==='done'&&!window.confirm('Ergebnis anhand des Abnahmekriteriums lokal bestätigen? Keine externe Freigabe.'))return;const moved=moveBoardItem(item,target);updateBoard(item.id,{state:moved.state},'Status aktualisiert.')}catch(e){boardStatus.textContent=e.message}}));
- buttons.append(action('Werkzeug öffnen',()=>{const m=cat.find(x=>x.id===item.module);select(m);$('#work').scrollIntoView({block:'start'})}),action('Exportieren',()=>dl('maschine-auftrag.txt',[item.title,labels[item.state],priorityLabels[item.priority],item.acceptance,item.note,item.evidence,'Lokaler Demoauftrag – keine externe Ausführung.'].join('\n\n'),'text/plain;charset=utf-8')),action('Entfernen',()=>{if(window.confirm('Diesen lokalen Auftrag löschen?'))boardCommit(boardRows.filter(x=>x.id!==item.id),'Auftrag entfernt.')}));
+ buttons.append(action('Werkzeug öffnen',()=>{const m=cat.find(x=>x.id===item.module);select(m);$('#work').scrollIntoView({block:'start'})}),action('Exportieren',()=>dl('maschine-auftrag.txt',[item.title,labels[item.state],priorityLabels[item.priority],item.acceptance,'Projekt: '+item.project,item.note,item.evidence,'Verlauf: '+item.history.map(e=>e.at+' '+e.action).join('\n'),'Lokaler Demoauftrag – keine externe Ausführung.'].join('\n\n'),'text/plain;charset=utf-8')),action('Entfernen',()=>{if(window.confirm('Diesen lokalen Auftrag löschen?'))boardCommit(boardRows.filter(x=>x.id!==item.id),'Auftrag entfernt.')}));
  card.append(buttons);col.append(card)}
  boardGrid.append(col)}
 }
-boardForm.onsubmit=e=>{e.preventDefault();if(boardRows.length>=50){boardStatus.textContent='Maximal 50 Aufträge. Bitte exportieren und alte entfernen.';return}try{const v=Object.fromEntries(new FormData(boardForm)),item=validateBoardItem({...v,id:crypto.randomUUID?.()||String(Date.now()),state:'open',evidence:'',note:'',updated:new Date().toISOString()});if(boardCommit([...boardRows,item],'Auftrag angelegt.'))boardForm.reset()}catch(e){boardStatus.textContent=e.message}};
+boardForm.onsubmit=e=>{e.preventDefault();if(boardRows.length>=50){boardStatus.textContent='Maximal 50 Aufträge. Bitte exportieren und alte entfernen.';return}try{const v=Object.fromEntries(new FormData(boardForm)),item=validateBoardItem({...v,id:crypto.randomUUID?.()||String(Date.now()),state:'open',evidence:'',note:'',updated:new Date().toISOString(),history:[{at:new Date().toISOString(),action:'Auftrag angelegt'}]});if(boardCommit([...boardRows,item],'Auftrag angelegt.'))boardForm.reset()}catch(e){boardStatus.textContent=e.message}};
 const boardActions=mk('div');boardActions.className='actions';boardActions.append(action('Alle Aufträge exportieren',()=>dl('maschine-auftragsboard.json',JSON.stringify(boardRows,null,2),'application/json')),action('Auftragsboard löschen',()=>{if(window.confirm('Alle lokalen Aufträge und Notizen im Auftragsboard löschen?'))boardCommit([],'Auftragsboard geleert.')}));
 boardPanel.append(mk('h2','Unternehmenscockpit · Auftragsmanagement'),boardIntro,boardForm,boardStatus,boardSummary,boardGrid,boardActions);
 const boardLink=mk('a','Auftragsmanagement ↓');boardLink.href='#company-board';boardLink.className='button secondary';document.querySelector('.hero .actions').append(boardLink);
 document.addEventListener('mos-demo-rows-changed',drawBoard);drawBoard();document.documentElement.dataset.boardReady='true';
+
+
+// V82: project folders and document index are views of the existing order store, not a second database.
+export function projectOverview(items){
+ const groups=new Map();
+ for(const raw of items){const item=validateBoardItem(raw);if(!groups.has(item.project))groups.set(item.project,[]);groups.get(item.project).push(item)}
+ return [...groups].map(([name,orders])=>({name,orders,done:orders.filter(x=>x.state==='done').length,documents:orders.filter(x=>x.evidence).length})).sort((a,b)=>a.name.localeCompare(b.name,'de'));
+}
+const officePanel=mk('section');officePanel.id='company-office';officePanel.className='panel history';$('#history').before(officePanel);
+const officeBody=mk('div'),officeSearch=mk('input');officeSearch.type='search';officeSearch.placeholder='Projekt, Auftrag oder Dokument suchen';officeSearch.setAttribute('aria-label','Projektablage durchsuchen');officeSearch.maxLength=120;
+const officeLabel=mk('label','Projektablage durchsuchen');officeLabel.append(officeSearch);
+const officeStatus=mk('p');officeStatus.setAttribute('role','status');
+const officeActions=mk('div');officeActions.className='actions';
+function openOrder(id){const card=[...boardGrid.querySelectorAll('[data-order-id]')].find(x=>x.dataset.orderId===id);if(!card){officeStatus.textContent='Auftrag nicht mehr verfügbar.';return}const d=card.querySelector('details');if(d)d.open=true;card.scrollIntoView({block:'center'});d?.querySelector('summary')?.focus({preventScroll:true})}
+function drawOffice(){
+ const q=officeSearch.value.trim().toLocaleLowerCase('de-DE'),groups=projectOverview(boardRows);
+ const filtered=groups.map(g=>({...g,orders:g.orders.filter(x=>[g.name,x.title,x.note,x.evidence].some(t=>t.toLocaleLowerCase('de-DE').includes(q)))})).filter(g=>g.orders.length);
+ officeBody.replaceChildren();officeStatus.textContent=groups.length+' Projektordner · '+boardRows.length+' Aufträge · '+boardRows.filter(x=>x.evidence).length+' Ergebnisdokumente';
+ const metrics=mk('section');metrics.className='handoff';metrics.append(mk('h3','Abteilungskennzahlen'));
+ const grid=mk('div');grid.className='journey-cards';
+ for(const m of cat){const subset=boardRows.filter(x=>x.module===m.id),done=subset.filter(x=>x.state==='done').length,card=mk('div');card.className='journey-card';card.append(mk('b',m.area),mk('span',subset.length+' Aufträge · '+done+' abgeschlossen'),mk('span',subset.filter(x=>x.priority==='urgent'&&x.state!=='done').length+' dringende offene Aufträge'));grid.append(card)}metrics.append(grid);officeBody.append(metrics);
+ const folders=mk('section');folders.className='handoff';folders.id='office-folders';folders.append(mk('h3','Projektordner und Ergebnisdokumente'));
+ for(const g of filtered){const folder=mk('details');folder.open=true;folder.append(mk('summary',g.name+' · '+g.orders.length+' sichtbare Aufträge'));
+ for(const item of g.orders){const card=mk('div');card.className='job';const text=mk('div');text.append(mk('strong',item.title),mk('br'),mk('span',labels[item.state]+' · '+cat.find(m=>m.id===item.module).area+' · '+(item.evidence?'Ergebnisdokument vorhanden':'Noch kein Ergebnisdokument')));const buttons=mk('div');buttons.className='actions';buttons.append(action('Auftrag öffnen',()=>openOrder(item.id)));if(item.evidence)buttons.append(action('Dokument herunterladen',()=>dl('maschine-ergebnis.txt',item.evidence,'text/plain;charset=utf-8')));card.append(text,buttons);folder.append(card)}
+ folders.append(folder)}if(!filtered.length)folders.append(mk('p','Keine passenden Aufträge. Legen Sie einen Auftrag mit Projektordner an.'));officeBody.append(folders);
+ const journal=mk('section');journal.id='office-journal';journal.className='handoff';journal.append(mk('h3','Aktivitätschronik der vorhandenen Aufträge'));
+ const events=boardRows.flatMap(x=>x.history.map(e=>({...e,title:x.title,project:x.project}))).sort((a,b)=>b.at.localeCompare(a.at)).slice(0,100);
+ for(const e of events)journal.append(mk('p',e.at+' · '+e.project+' / '+e.title+' · '+e.action));if(!events.length)journal.append(mk('p','Noch keine protokollierten Aktivitäten.'));journal.append(mk('p','Lokales, änderbares Demo-Protokoll; gelöschte Aufträge werden nicht historisiert. Kein revisionssicheres Audit-Log.'));officeBody.append(journal);
+}
+officeSearch.addEventListener('input',drawOffice);document.addEventListener('mos-board-changed',drawOffice);
+officeActions.append(action('Projektübersicht exportieren',()=>dl('maschine-projektuebersicht.json',JSON.stringify(projectOverview(boardRows),null,2),'application/json')));
+const jarvisLink=mk('a','JARVIS-Auftragsplanung öffnen ↗');jarvisLink.href='../jarvis/?mode=agents';jarvisLink.className='button secondary';officeActions.append(jarvisLink);
+officePanel.append(mk('h2','Digitales Unternehmensbüro'),mk('p','Projektordner, Ergebnisdokumente und Abteilungskennzahlen aus Ihren lokalen Beispielaufträgen. Keine vertraulichen Unternehmensdaten eingeben. Die JARVIS-Verknüpfung öffnet die Auftragsplanung; Daten werden nicht automatisch übertragen.'),officeLabel,officeStatus,officeActions,officeBody);
+const officeLink=mk('a','Projektbüro ↓');officeLink.href='#company-office';officeLink.className='button secondary';document.querySelector('.hero .actions').append(officeLink);
+drawOffice();document.documentElement.dataset.officeReady='true';
