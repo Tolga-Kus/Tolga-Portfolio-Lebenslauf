@@ -34,3 +34,23 @@ test('provider errors are not exposed and failed requests consume the pilot quot
  const m=makeCustomerModel({env:{...env,CUSTOMER_MODEL_REQUEST_CAP:'1'},readAccount:identity,upstream:async()=>new Response('private error',{status:500})});
  const r=await m.ask('Bearer test',request);assert.equal(r.status,502);assert.ok(!JSON.stringify(r).includes('private error'));assert.equal((await m.ask('Bearer test',request)).status,429);
 });
+
+import {PROFILES,agentProfile} from './customer-agents.mjs';
+test('all eight specialist profiles have fixed server instructions and no extra privileges',async()=>{
+ assert.equal(Object.keys(PROFILES).length,9);
+ for(const agent of Object.keys(PROFILES)){
+  const m=makeCustomerModel({env,readAccount:identity,upstream:async(url,o)=>{
+   const body=JSON.parse(o.body);assert.ok(body.instructions.endsWith(agentProfile(agent)));assert.equal(body.input,request.question);assert.equal(body.tools,undefined);assert.equal(body.store,false);
+   return new Response(JSON.stringify({output:[{type:'message',content:[{type:'output_text',text:'Fachentwurf'}]}]}));
+  }});
+  assert.equal((await m.ask('Bearer test',{...request,agent})).status,200);
+ }
+ for(const agent of ['__proto__','constructor','owner','execute',null,{}]){
+  const m=makeCustomerModel({env,readAccount:identity,upstream:()=>assert.fail('provider called')});
+  assert.equal((await m.ask('Bearer test',{...request,agent})).status,400);
+ }
+});
+test('specialist request does not bypass tenant authorization',async()=>{
+ const m=makeCustomerModel({env,readAccount:async()=>({status:200,body:{memberships:[{tenantId:b}]}}),upstream:()=>assert.fail('provider called')});
+ assert.equal((await m.ask('Bearer test',{...request,agent:'coding'})).status,403);
+});
