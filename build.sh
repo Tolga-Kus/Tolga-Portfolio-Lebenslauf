@@ -194,3 +194,16 @@ node --check public/functions/catalog.mjs
 python3 cinematic/restart/home/build.py
 node --check public/home-assets/sidebar.mjs
 node --check public/home-assets/home.mjs
+
+# V53: pinned Lumen complete source, local dependencies, no CDN dependency.
+mkdir -p public/lumen-assets/three
+npm pack three@0.170.0 --pack-destination "$tmp" --silent
+mkdir -p "$tmp/lumen-three"
+tar -xzf "$tmp/three-0.170.0.tgz" -C "$tmp/lumen-three"
+cp -R "$tmp/lumen-three/package/build" "$tmp/lumen-three/package/examples" public/lumen-assets/three/
+cp "$tmp/lumen-three/package/LICENSE" public/lumen-assets/three/LICENSE.txt
+tar -xzf "$tmp/gsap-3.13.0.tgz" -C "$tmp" package/dist/SplitText.min.js package/dist/gsap.min.js package/dist/ScrollTrigger.min.js
+cp "$tmp/package/dist/"{SplitText,gsap,ScrollTrigger}.min.js public/lumen-assets/
+python3 cinematic/restart/lumen/build.py
+node --check public/lumen-assets/main.js
+node --check public/lumen-assets/load-scene.mjs

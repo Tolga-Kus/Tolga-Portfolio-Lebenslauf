@@ -13,7 +13,7 @@ for(const [name,type,viewport] of [['desktop',chromium,{width:1440,height:900}],
   page.on('response',r=>{if(r.status()>=400&&r.url().startsWith(base))row.errors.push('HTTP '+r.status()+' '+r.url())});
   page.on('console',m=>{if(m.type()==='error'&&/shader|WebGL|GL_INVALID|ReferenceError/.test(m.text()))row.errors.push(m.text())});
   await page.goto(base,{waitUntil:'domcontentloaded'});
-  await page.waitForFunction(()=>document.documentElement.dataset.funnelReady==='true');
+  await page.waitForFunction(()=>document.documentElement.dataset.funnelReady==='true');await page.waitForFunction(()=>document.documentElement.dataset.sidebarReady==='true');await page.waitForFunction(()=>document.documentElement.dataset.lumenMotion==='ready'||document.documentElement.dataset.lumenMotion==='fallback');row.checks.lumenMotion=await page.evaluate(()=>document.documentElement.dataset.lumenMotion);if(name==='desktop'){await page.waitForFunction(()=>document.documentElement.dataset.lumenScene==='ready'||document.documentElement.dataset.lumenScene==='fallback');row.checks.lumenScene=await page.evaluate(()=>document.documentElement.dataset.lumenScene);}
   if(await page.locator('.home-card').count()!==10)throw Error('Missing services');
   if(await page.locator('#mos-sidebar a').count()<55)throw Error('Missing sidebar destinations');
   if(await page.locator('a[href*="beatbox"]').count())throw Error('Beatbox leaked into funnel');
