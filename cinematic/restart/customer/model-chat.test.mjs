@@ -18,3 +18,12 @@ test('refuses unsuccessful and malformed provider results',async()=>{
  await assert.rejects(askModel({...input,transport:async()=>new Response('{}',{status:429})}),/Testkontingent/);
  await assert.rejects(askModel({...input,transport:async()=>new Response(JSON.stringify({mode:'executed',text:'x'}))}));
 });
+
+test('specialist id is forwarded without user-defined instructions or execution tools',async()=>{
+ const input={token:'token',tenant:a,question:'Test',approved:true,agent:'logistics'};
+ await askModel({...input,instructions:'ignored',transport:async(url,o)=>{
+  assert.deepEqual(JSON.parse(o.body),{tenantId:a,question:'Test',approved:true,agent:'logistics'});
+  return new Response(JSON.stringify({mode:'advice_only',text:'Entwurf'}));
+ }});
+ await assert.rejects(askModel({...input,agent:'owner',transport:()=>assert.fail('network')}));
+});
