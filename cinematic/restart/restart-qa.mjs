@@ -64,7 +64,7 @@ for(const [name,type,viewport] of [['desktop',chromium,{width:1440,height:900}],
   await page.waitForFunction(()=>document.documentElement.dataset.boardReady==='true');
   const bf=page.locator('#board-form');
   for(const [title,module,priority] of [['QA Lieferung','warehouse','urgent'],['QA Angebot','sales','normal']]){
-    await bf.locator('[name=title]').fill(title);await bf.locator('[name=module]').selectOption(module);await bf.locator('[name=priority]').selectOption(priority);await bf.locator('[name=acceptance]').fill('Ergebnis dokumentiert');await bf.getByRole('button',{name:'Auftrag anlegen',exact:true}).click();
+    await bf.locator('[name=title]').fill(title);await bf.locator('[name=module]').selectOption(module);await bf.locator('[name=priority]').selectOption(priority);await bf.locator('[name=acceptance]').fill('Ergebnis dokumentiert');await bf.locator('[name=project]').fill('QA Pilot');await bf.getByRole('button',{name:'Auftrag anlegen',exact:true}).click();
   }
   const board=page.locator('#company-board'),order=board.locator('article').filter({hasText:'QA Lieferung'});
   if(await board.locator('[data-board-state=open] article').count()!==2)throw Error('V81 two orders');
@@ -78,6 +78,15 @@ for(const [name,type,viewport] of [['desktop',chromium,{width:1440,height:900}],
   if(await board.locator('[data-board-state=review] article').count()!==1)throw Error('V81 persisted review');
   page.once('dialog',d=>d.accept());await order.getByRole('button',{name:'Lokal abnehmen',exact:true}).click();
   if(await board.locator('[data-board-state=done] article').count()!==1)throw Error('V81 acceptance');
+  await page.waitForFunction(()=>document.documentElement.dataset.officeReady==='true');
+  const office=page.locator('#company-office');
+  if(!(await office.locator('#office-folders').textContent()).includes('QA Pilot'))throw Error('V82 project grouping');
+  if(!(await office.locator('#office-journal').textContent()).includes('Zur Prüfung → Abgeschlossen'))throw Error('V82 persisted activity');
+  await office.getByRole('searchbox').fill('QA Lieferung');
+  if((await office.locator('#office-folders').textContent()).includes('QA Angebot'))throw Error('V82 search filter');
+  const resultDownload=page.waitForEvent('download');await office.getByRole('button',{name:'Dokument herunterladen',exact:true}).click();if((await resultDownload).suggestedFilename()!=='maschine-ergebnis.txt')throw Error('V82 document export');
+  await office.getByRole('button',{name:'Auftrag öffnen',exact:true}).click();if(!(await order.locator('details').getAttribute('open')!==null))throw Error('V82 order navigation');
+  row.checks.companyOffice=true;
   page.once('dialog',d=>d.accept());await board.getByRole('button',{name:'Auftragsboard löschen',exact:true}).click();
   if(await board.locator('article').count())throw Error('V81 clear board');
   row.checks.companyBoard=true;
