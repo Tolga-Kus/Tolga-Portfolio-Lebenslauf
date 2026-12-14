@@ -16,8 +16,8 @@ export function mountCloud(root,base){
  if(!res.ok||typeof v.text!=='string'){if(res.status===429||res.status===503)available=false;throw Error(typeof v.error==='string'?v.error:'Keine Antwort erhalten.')}
  body.textContent=v.text;history=[...messages,{role:'assistant',content:v.text.slice(0,1000)}].slice(-4);
  for(const source of Array.isArray(v.sources)?v.sources:[]){if(typeof source.title!=='string'||!safePath(source.path))continue;const a=document.createElement('a');a.textContent=source.title+' ↗';a.href=new URL(source.path.slice(1),base).href;const p=document.createElement('p');p.append(a);result.append(p)}
- status.textContent='Online-Antwort erhalten.';
+ root.dispatchEvent(new CustomEvent('mos-answer',{detail:{mode:'cloud',text:v.text}}));status.textContent='Online-Antwort erhalten.';
  }catch(err){if(id===revision){body.textContent='Keine KI-Antwort.';status.textContent=err.name==='AbortError'?'Anfrage abgebrochen.':String(err.message).slice(0,160)}}finally{clearTimeout(timeout);if(id===revision){controller=null;busy=false;controls()}}};
- $('#cloud-reset').onclick=()=>{revision++;controller?.abort();controller=null;busy=false;history=[];log.replaceChildren();question.value='';status.textContent=available?'Neuer Chat.':'Verfügbarkeit prüfen.';controls()};
+ $('#cloud-reset').onclick=()=>{root.dispatchEvent(new CustomEvent('mos-chat-reset',{detail:{mode:'cloud'}}));revision++;controller?.abort();controller=null;busy=false;history=[];log.replaceChildren();question.value='';status.textContent=available?'Neuer Chat.':'Verfügbarkeit prüfen.';controls()};
  controls();box.dataset.ready='true';
 }

@@ -233,3 +233,6 @@ node --test cinematic/restart/visitor-ai/gateway.test.mjs
 
 node --check public/visitor-ai/knowledge.mjs
 node --test cinematic/restart/visitor-ai/knowledge.test.mjs
+
+node --check public/visitor-ai/voice.mjs
+node --test cinematic/restart/visitor-ai/voice.test.mjs

@@ -6,3 +6,6 @@ Separate Node HTTP server, start with node cinematic/restart/visitor-ai/gateway.
 
 ## V64 curated public knowledge
 52 records generated from public service, sector, case and chain descriptions plus six navigation/FAQ records. Historical evidence and limits are preserved. Browser and gateway share deterministic lexical retrieval, not live web crawling or vector embeddings. No private data. Refresh corpus when source catalog changes.
+
+## V65 browser voice
+Web Speech API (SpeechRecognition/webkitSpeechRecognition and speechSynthesis). Feature detection, explicit microphone consent, manual send after transcription, three selected locales, 30-second recognition limit, read completed answers on demand, stop and reset, stop on mode change/close/pagehide. Speech recognition and system voices can use vendor services; no guarantee of local processing, support or voice quality. No custom voice cloning, no continuous duplex voice, no model audio sent by this gateway. Automated checks cover UI consent and pure text handling; real microphone, permission and audio output tests are required on supported devices.
