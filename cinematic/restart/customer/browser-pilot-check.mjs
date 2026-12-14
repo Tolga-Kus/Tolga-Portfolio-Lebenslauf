@@ -7,6 +7,7 @@ const origin='https://maschine-os-portfolio-preview.onrender.com',gateway='https
 const a='11111111-1111-4111-8111-111111111111',b='22222222-2222-4222-8222-222222222222',id='33333333-3333-4333-8333-333333333333';
 const qaA='55555555-5555-4555-8555-555555555555',qaB='66666666-6666-4666-8666-666666666666',qaNew='77777777-7777-4777-8777-777777777777';
 let durable=[{id:qaA,tenant_id:a,slot:1,created_by:id,domain:'logistics',goal:'Auftrag A',status:'draft',created_at:'2026-01-01T00:00:00Z'},{id:qaB,tenant_id:b,slot:1,created_by:id,domain:'office',goal:'Auftrag B',status:'draft',created_at:'2026-01-01T00:00:00Z'}];
+let workerStarts=0,workerResult=null;
 const browser=await chromium.launch({headless:true});
 const context=await browser.newContext({viewport:{width:390,height:844},serviceWorkers:'block'});
 const page=await context.newPage();page.setDefaultTimeout(10000);
@@ -22,7 +23,13 @@ await context.route('**/*',async route=>{
   return route.fulfill({contentType:name.endsWith('.html')?'text/html':name.endsWith('.css')?'text/css':'text/javascript',body:await readFile(new URL('./'+name,import.meta.url))});
  }
  if(u.origin===gateway){
-  if(p==='/account/config')return enabled?json({available:true,url:provider,key:'sb_publishable_fake_browser_fixture',workspace:true,files:true,comms:true,agentQueue:true,model:false}):json({available:false},503);
+  if(p==='/account/config')return enabled?json({available:true,url:provider,key:'sb_publishable_fake_browser_fixture',workspace:true,files:true,comms:true,agentQueue:true,localWorker:true,model:false}):json({available:false},503);
+  if(p==='/account/worker/status'||p==='/account/worker/start'){
+   const v=req.postDataJSON();assert.equal(req.headers().authorization,'Bearer synthetic-browser-only-token');
+   assert.equal(v.tenantId,a);assert.equal(v.orderId,qaA);
+   if(p.endsWith('/start')){assert.deepEqual(v,{tenantId:a,orderId:qaA,approved:true,mode:'local_plan'});workerStarts++;assert.equal(workerStarts,1);workerResult={id:qaA,status:'review_pending',result:'QA Worker Ergebnis A'};}
+   return json({tenantId:a,orderId:qaA,execution:workerResult});
+  }
   if(p==='/account/me'){
    if(holdMe){meSeen();await new Promise(r=>{releaseMe=r})}
    return revoked?json({error:'revoked'},403):json({userId:id,memberships:[{tenantId:a,role:'owner'},{tenantId:b,role:'member'}]});
@@ -78,6 +85,14 @@ try{
  assert.equal(await page.locator('#ai-panel').isVisible(),false);assert.equal(await page.locator('#co-panel').isVisible(),false);
  await text('#aq-list','Auftrag A');assert.ok(!(await page.locator('#aq-list').textContent()).includes('Auftrag B'));
  assert.equal(await page.locator('#aq-list').getByRole('button',{name:'In Beratungsplanung öffnen'}).isDisabled(),true);
+ const workerRow=page.locator('[data-queue-order="'+qaA+'"]');
+ const release=workerRow.getByRole('button',{name:'Lokalen Worker freigeben'});
+ assert.equal(await release.isDisabled(),true);
+ await workerRow.getByRole('button',{name:'Worker-Status abrufen'}).click();
+ await workerRow.getByText('Keine Ausführung vorhanden.',{exact:true}).waitFor();
+ page.once('dialog',d=>d.accept());await release.click();
+ await workerRow.getByText('QA Worker Ergebnis A',{exact:true}).waitFor();
+ assert.equal(await release.isDisabled(),true);assert.equal(workerStarts,1);
  await page.locator('#aq-goal').fill('Neuer QA-Entwurf');await page.locator('#aq-panel').getByRole('button',{name:'Beratungsauftrag dauerhaft speichern'}).click();await text('#aq-list','Neuer QA-Entwurf');
  const newOrder=page.locator('[data-queue-order="'+qaNew+'"]');
  page.once('dialog',d=>d.accept());await newOrder.getByRole('button',{name:'Entwurf abbrechen',exact:true}).click();
@@ -85,7 +100,7 @@ try{
  page.once('dialog',d=>d.accept());await newOrder.getByRole('button',{name:'Abgebrochenen Entwurf entfernen',exact:true}).click();await newOrder.waitFor({state:'detached'});
 
  await page.locator('#tenant').selectOption(b);await go('projects');await text('#ws-list','Aufgabe B');assert.ok(!(await page.locator('#ws-list').textContent()).includes('Aufgabe A'));
- await go('files');await text('#fm-list','Datei-B.txt');await go('comms');await text('#cm-list','Anfrage B');await go('jarvis');await text('#aq-list','Auftrag B');assert.ok(!(await page.locator('#aq-list').textContent()).includes('Auftrag A'));
+ await go('files');await text('#fm-list','Datei-B.txt');await go('comms');await text('#cm-list','Anfrage B');await go('jarvis');await text('#aq-list','Auftrag B');assert.ok(!(await page.locator('#aq-list').textContent()).includes('Auftrag A'));assert.ok(!(await page.locator('#aq-list').textContent()).includes('QA Worker Ergebnis A'));
  await page.locator('#logout').click();await page.locator('#dashboard').waitFor({state:'hidden'});assert.equal(await page.locator('#ws-list').textContent(),'');assert.equal(await page.locator('#fm-list').textContent(),'');assert.equal(await page.locator('#cm-list').textContent(),'');assert.equal(await page.locator('#jv-output').textContent(),'');assert.equal(await page.locator('#aq-list').textContent(),'');assert.equal(await page.locator('#aq-goal').inputValue(),'');
  await text('#status','Abgemeldet');assert.equal(logout,1);
  await login();await page.locator('#dashboard').waitFor({state:'visible'});
