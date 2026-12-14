@@ -8,6 +8,7 @@ create table auth.sessions(id uuid primary key default gen_random_uuid(),user_id
  created_at timestamptz default now(),not_after timestamptz);
 \ir pilot-session-capacity.sql
 \ir agent-queue-schema-proposal.sql
+\ir model-quota-schema-proposal.sql
 insert into auth.users(id) values ('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'),('bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb');
 insert into auth.sessions(user_id) select id from auth.users;
 insert into public.customer_tenants(id,name) values
@@ -106,9 +107,21 @@ begin
   get diagnostics n=row_count;if n<>1 then raise exception 'cancelled cleanup failed';end if;
   insert into public.customer_agent_orders(tenant_id,slot,domain,goal) values(a.tenant,1,'quality','Reusable slot');
   checks:=checks+6;
+  -- V86: daily budget slots, immutable reservations and per-tenant isolation.
+  insert into public.customer_model_quota(tenant_id,slot) select a.tenant,i from generate_series(1,12)i;
+  if (select count(slot) from public.customer_model_quota where tenant_id=a.tenant)<>12 then raise exception 'quota capacity';end if;
+  if exists(select slot from public.customer_model_quota where tenant_id<>a.tenant) then raise exception 'foreign quota visible';end if;
+  begin insert into public.customer_model_quota(tenant_id,slot) values(b.tenant,1);raise exception 'foreign reserve';exception when insufficient_privilege then checks:=checks+1;end;
+  begin insert into public.customer_model_quota(tenant_id,slot) values(a.tenant,13);raise exception 'quota cap bypass';exception when check_violation then checks:=checks+1;end;
+  begin insert into public.customer_model_quota(tenant_id,slot) values(a.tenant,1);raise exception 'duplicate quota slot';exception when unique_violation then checks:=checks+1;end;
+  begin insert into public.customer_model_quota(tenant_id,slot,quota_day) values(a.tenant,1,current_date+1);raise exception 'quota date spoof';exception when insufficient_privilege then checks:=checks+1;end;
+  begin insert into public.customer_model_quota(tenant_id,slot,reserved_by) values(a.tenant,1,b.usr);raise exception 'quota identity spoof';exception when insufficient_privilege then checks:=checks+1;end;
+  begin delete from public.customer_model_quota where tenant_id=a.tenant;raise exception 'quota reset';exception when insufficient_privilege then checks:=checks+1;end;
+  begin update public.customer_model_quota set slot=2 where tenant_id=a.tenant;raise exception 'quota editable';exception when insufficient_privilege then checks:=checks+1;end;
+  checks:=checks+2;
   for i in 1..5 loop
    perform set_config('request.jwt.claims',(case i when 1 then claim-'session_id' when 2 then claim||jsonb_build_object('session_id',b.sid) when 4 then claim||jsonb_build_object('exp',1) when 3 then claim||'{"is_anonymous":true}' else claim||jsonb_build_object('session_id',gen_random_uuid()) end)::text,true);
-   if exists(select from public.customer_memberships) or exists(select from public.customer_workspace_items) or exists(select from public.customer_file_nodes) or exists(select from public.customer_comms_records) or exists(select from public.customer_agent_orders) then raise exception 'session leaked %',i;end if;
+   if exists(select from public.customer_memberships) or exists(select from public.customer_workspace_items) or exists(select from public.customer_file_nodes) or exists(select from public.customer_comms_records) or exists(select from public.customer_agent_orders) or exists(select slot from public.customer_model_quota) then raise exception 'session leaked %',i;end if;
    checks:=checks+1;
   end loop;
  end loop;
@@ -126,7 +139,7 @@ update public.customer_memberships set active=false where user_id=(select usr fr
 set local role authenticated;
 do $$begin
  perform set_config('request.jwt.claims',(select jsonb_build_object('exp',extract(epoch from now())::bigint + 3600,'sub',usr,'session_id',sid,'is_anonymous',false)::text from pg_temp.qa_meta where slot=1),true);
- if exists(select from public.customer_memberships) or exists(select from public.customer_workspace_items) or exists(select from public.customer_file_nodes) or exists(select from public.customer_comms_records) or exists(select from public.customer_agent_orders) then raise exception 'revocation failure';end if;
+ if exists(select from public.customer_memberships) or exists(select from public.customer_workspace_items) or exists(select from public.customer_file_nodes) or exists(select from public.customer_comms_records) or exists(select from public.customer_agent_orders) or exists(select slot from public.customer_model_quota) then raise exception 'revocation failure';end if;
 end$$;
 reset role;
 select current_setting('customer.checks')::int as checks,true as revocation_ok;
