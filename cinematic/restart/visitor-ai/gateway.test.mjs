@@ -143,3 +143,19 @@ test('invited customer HTTP route checks each identity and its membership indepe
   assert.equal((await query(1)).status,200);
  });
 });
+
+test('native customer exchange and history are disabled without dedicated runtime, even when flags are set',async()=>{
+ const env={...customerEnv,CUSTOMER_JARVIS_NATIVE_ENABLED:'true',CUSTOMER_JARVIS_NATIVE_STORAGE_VERIFIED:'true',CUSTOMER_AGENT_QUEUE_RLS_VERIFIED:'true',CUSTOMER_JARVIS_CORE_DESTINATION_VERIFIED:'true',CUSTOMER_JARVIS_CORE_PROJECT_REF:'abcdefghijklmnopqrst',CUSTOMER_JARVIS_DRAFT_CHANNEL_SECRET:'01'.repeat(32)};
+ await withServer({env,upstream:async url=>{
+  assert.equal(url,customerEnv.CUSTOMER_SUPABASE_URL+'/auth/v1/settings');return Response.json(inviteOnly);
+ }},async base=>{
+  const config=await fetch(base+'/account/config',{headers:{Origin:origin}});
+  assert.equal((await config.json()).nativeJarvis,false);
+  for(const path of ['/account/native-jarvis/exchange','/account/native-jarvis/history']){
+   const response=await fetch(base+path,{method:'POST',headers:{Origin:origin,'Content-Type':'application/json'},body:'{}'});
+   assert.equal(response.status,503);
+   const cross=await fetch(base+path,{method:'POST',headers:{Origin:'https://foreign.invalid','Content-Type':'application/json'},body:'{}'});
+   assert.equal(cross.status,403);
+  }
+ });
+});
