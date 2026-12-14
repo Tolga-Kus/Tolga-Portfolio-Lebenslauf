@@ -19,4 +19,4 @@ jobs:
         with:
           node-version: '22'
       - run: node --check cinematic/restart/customer/account.mjs
-      - run: node --test cinematic/restart/customer/account.test.mjs cinematic/restart/customer/workspace.test.mjs cinematic/restart/visitor-ai/gateway.test.mjs
+      - run: node --test cinematic/restart/customer/account.test.mjs cinematic/restart/customer/workspace.test.mjs cinematic/restart/customer/files.test.mjs cinematic/restart/visitor-ai/gateway.test.mjs
