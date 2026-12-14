@@ -219,3 +219,9 @@ node --check public/workspace/workdesk.mjs
 # V57: customer-facing SaaS demo, no owner gateway exposure.
 python3 cinematic/restart/saas/build.py
 node --check public/saas/app.mjs
+
+# V61: visitor-facing opt-in browser AI, isolated worker and public navigation.
+python3 cinematic/restart/visitor-ai/build.py
+node --check public/visitor-ai/chat.mjs
+node --check public/visitor-ai/worker.mjs
+node --check public/saas/journey.mjs
