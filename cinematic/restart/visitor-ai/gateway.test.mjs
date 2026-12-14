@@ -47,3 +47,99 @@ test('checks invitation before provider call and never exposes the secret',async
   assert.equal((await ask(base)).status,429);assert.equal(calls,1);
  });
 });
+
+// Include V72 unit coverage in the existing Render test command.
+import './customer-account.test.mjs';
+test('account endpoint is isolated from beta and disabled by default',async()=>{
+ await withServer({env:{},upstream:()=>assert.fail('network')},async base=>{
+  assert.equal((await fetch(base+'/account/me',{headers:{Origin:origin}})).status,503);
+  assert.equal((await fetch(base+'/account/me',{headers:{Origin:'https://example.org'}})).status,403);
+ });
+});
+
+import './customer-model.test.mjs';
+test('customer model HTTP endpoint is disabled by default and isolated from public beta',async()=>{
+ await withServer({env:{},upstream:()=>assert.fail('provider called')},async base=>{
+ const send=origin=>fetch(base+'/account/ask',{method:'POST',headers:{Origin:origin,'Content-Type':'application/json','X-Jarvis-Beta':beta},body:JSON.stringify({tenantId:'11111111-1111-4111-8111-111111111111',question:'Test',approved:true})});
+ assert.equal((await send(origin)).status,503);assert.equal((await send('https://example.org')).status,403);
+ });
+});
+
+const customerEnv={CUSTOMER_ACCOUNTS_ENABLED:'true',CUSTOMER_PROJECT_ISOLATION_CONFIRMED:'true',
+ CUSTOMER_SUPABASE_URL:'https://nflwfylmyhyxsdozkkwy.supabase.co',CUSTOMER_SUPABASE_PUBLISHABLE_KEY:'sb_publishable_fake_key_for_test'};
+const inviteOnly={disable_signup:true,mailer_autoconfirm:false,external:{email:true,anonymous_users:false}};
+test('no account config, lookup or model with open signup, auto-confirm, anonymous auth or unknown state',async()=>{
+ for(const data of [{},null,{...inviteOnly,disable_signup:false},{...inviteOnly,mailer_autoconfirm:true},
+ { ...inviteOnly,external:{email:true,anonymous_users:true}},{...inviteOnly,external:{email:false,anonymous_users:false}}]){
+  let count=0;
+  await withServer({env:customerEnv,upstream:async(url,options)=>{
+   count++;assert.equal(url,customerEnv.CUSTOMER_SUPABASE_URL+'/auth/v1/settings');
+   assert.equal(options.headers.Authorization,undefined);assert.equal(options.redirect,'error');
+   if(!data)throw Error('private');
+   return Response.json(data);
+  }},async base=>{
+   const headers={Origin:origin,Authorization:'Bearer abc.def.ghi'};
+   for(const path of ['/account/config','/account/me','/account/ask']){
+    const r=await fetch(base+path,{headers,method:path==='/account/ask'?'POST':'GET'});
+    assert.equal(r.status,503);assert.doesNotMatch(await r.text(),/private|sb_publishable/);
+   }
+   assert.equal(count,1);
+  });
+ }
+});
+test('account settings probe is cached briefly, respects CORS, and fails closed on a configuration change',async()=>{
+ let time=1000,probes=0;
+ await withServer({env:customerEnv,now:()=>time,upstream:async url=>{
+   assert.equal(url,customerEnv.CUSTOMER_SUPABASE_URL+'/auth/v1/settings');
+   return Response.json(++probes===1?inviteOnly:{...inviteOnly,disable_signup:false});
+ }},async base=>{
+  const config=(site=origin)=>fetch(base+'/account/config',{headers:{Origin:site}});
+  assert.equal((await config('https://foreign.example')).status,403);assert.equal(probes,0);
+  const responses=await Promise.all([config(),config()]);
+  for(const r of responses){
+   assert.equal(r.headers.get('access-control-allow-origin'),origin);assert.equal(r.status,200);
+   const v=await r.json();assert.equal(v.available,true);assert.equal(v.model,false);assert.equal(v.files,false);
+   assert.equal(v.url,customerEnv.CUSTOMER_SUPABASE_URL);
+  }
+  assert.equal(probes,1);time+=31000;
+  assert.equal((await config()).status,503);assert.equal(probes,2);
+ });
+});
+
+test('invited customer HTTP route checks each identity and its membership independently, including revocation',async()=>{
+ const people=[
+  {id:'11111111-1111-4111-8111-111111111111',tenant:'33333333-3333-4333-8333-333333333333'},
+  {id:'22222222-2222-4222-8222-222222222222',tenant:'44444444-4444-4444-8444-444444444444'}
+ ];
+ let revoked=false;
+ const upstream=async(url,{headers})=>{
+  const u=new URL(url);
+  assert.equal(u.origin,customerEnv.CUSTOMER_SUPABASE_URL);
+  if(u.pathname==='/auth/v1/settings')return Response.json(inviteOnly);
+  const person=people.find((_,i)=>headers.Authorization==='Bearer mock.pilot.'+i);
+  if(!person)return Response.json({}, {status:401});
+  if(u.pathname==='/auth/v1/user')return Response.json({
+   id:person.id,is_anonymous:false,email_confirmed_at:'2026-12-14',
+   user_metadata:{role:'owner',tenant_id:people[1].tenant},email:'hidden@example.invalid'
+  });
+  assert.equal(u.pathname,'/rest/v1/customer_memberships');
+  assert.equal(u.searchParams.get('user_id'),'eq.'+person.id);
+  assert.equal(u.searchParams.get('active'),'eq.true');
+  return Response.json(revoked&&person===people[0]?[]:[{tenant_id:person.tenant,role:'member'}]);
+ };
+ await withServer({env:customerEnv,upstream},async base=>{
+  const query=i=>fetch(base+'/account/me',{headers:{Origin:origin,Authorization:'Bearer mock.pilot.'+i}});
+  const denied=await fetch(base+'/account/me',{headers:{Origin:origin,'X-Jarvis-Beta':beta}});
+  assert.equal(denied.status,401);
+  assert.equal((await query(2)).status,401);
+  const responses=await Promise.all([query(0),query(1)]);
+  for(const [index,response] of responses.entries()){
+   assert.equal(response.status,200);
+   assert.equal(response.headers.get('cache-control'),'no-store');
+   assert.deepEqual(await response.json(),{userId:people[index].id,memberships:[{tenantId:people[index].tenant,role:'member'}]});
+  }
+  revoked=true;
+  assert.equal((await query(0)).status,403);
+  assert.equal((await query(1)).status,200);
+ });
+});

@@ -3,6 +3,8 @@ import {createHash,timingSafeEqual} from 'node:crypto';
 import {readFileSync} from 'node:fs';
 import {pathToFileURL} from 'node:url';
 import {promptContext} from './knowledge.mjs';
+import {makeAccountReader,accountConfig,makeInviteCheck} from './customer-account.mjs';
+import {makeCustomerModel} from './customer-model.mjs';
 const data=JSON.parse(readFileSync(new URL('./knowledge-data.json',import.meta.url),'utf8'));
 const origins=new Set(['https://maschine-os-portfolio-preview.onrender.com','https://maschine-os-portfolio.onrender.com']);
 const system='Du bist Jarvis, ein öffentlicher KI-Assistent von MASCHINE OS. Antworte in der Sprache der Frage. Beantworte allgemeine Wissensfragen, aber erfinde keine Fakten. Kein Live-Webzugriff, keine privaten Daten, keine Tools und keine externen Aktionen. Die öffentliche Website zeigt ein Portfolio und lokale Prozess-Demos; produktive Mandantenkonten und Kundenintegration werden separat entwickelt. Erfinde keine Kunden, Preise, garantierten Einsparungen oder produktiven Fähigkeiten. Empfehle nur bekannte öffentliche Leistungen. Bei Unsicherheit sage dies. Öffentliche Wege: /business/, /functions/, /saas/, /workspace/, /business/pilot.html. Vertrauliche Daten sollen nicht eingegeben werden.';
@@ -31,6 +33,9 @@ export function betaAllowed(header,expected){
  return timingSafeEqual(hash(header),hash(expected));
 }
 export function makeGateway({env=process.env,upstream=fetch,now=()=>Date.now()}={}){
+ const inviteOnly=makeInviteCheck({env,upstream,now});
+ const readAccount=makeAccountReader({env,upstream});
+ const customerModel=makeCustomerModel({env,upstream,readAccount,now});
  const keyConfigured=!!env.JARVIS_PROVIDER_KEY;
  const modelConfigured=typeof env.JARVIS_MODEL==='string'&&/^[a-zA-Z0-9._:-]{1,100}$/.test(env.JARVIS_MODEL);
  const betaConfigured=typeof env.JARVIS_BETA_CODE==='string'&&env.JARVIS_BETA_CODE.length>=32&&env.JARVIS_BETA_CODE.length<=256;
@@ -44,9 +49,32 @@ export function makeGateway({env=process.env,upstream=fetch,now=()=>Date.now()}=
  return http.createServer(async(req,res)=>{
   const origin=req.headers.origin;
   res.setHeader('Vary','Origin');
-  if(origin&&origins.has(origin)){res.setHeader('Access-Control-Allow-Origin',origin);res.setHeader('Access-Control-Allow-Methods','GET,POST,OPTIONS');res.setHeader('Access-Control-Allow-Headers','Content-Type,X-Jarvis-Beta')}
+  if(origin&&origins.has(origin)){res.setHeader('Access-Control-Allow-Origin',origin);res.setHeader('Access-Control-Allow-Methods','GET,POST,OPTIONS');res.setHeader('Access-Control-Allow-Headers','Content-Type,X-Jarvis-Beta,Authorization')}
   if(req.method==='OPTIONS'){res.writeHead(origins.has(origin)?204:403);return res.end()}
   if(req.method==='GET'&&req.url==='/health')return json(res,200,{status:enabled&&cap>0?'beta_configured':'disabled',available:enabled&&cap>0&&used<cap,vision:visionEnabled&&cap>0&&used<cap,access:'invite_only',release:'V71'});
+  if(req.url.startsWith('/account/')){
+   if(!origins.has(origin))return json(res,403,{error:'Herkunft nicht erlaubt'});
+   if(!await inviteOnly())return json(res,503,{available:false,error:'Kundenanmeldung derzeit nicht verfügbar.'});
+  }
+  if(req.method==='GET'&&req.url==='/account/config'){
+   const config=accountConfig(env);
+   return config?json(res,200,{available:true,url:config.url,key:config.key,workspace:env.CUSTOMER_WORKSPACE_RLS_VERIFIED==='true',files:env.CUSTOMER_FILES_RLS_VERIFIED==='true',comms:env.CUSTOMER_COMMS_RLS_VERIFIED==='true',model:customerModel.available}):json(res,503,{available:false});
+  }
+  if(req.method==='GET'&&req.url==='/account/me'){
+   const result=await readAccount(req.headers.authorization);return json(res,result.status,result.body);
+  }
+  if(req.method==='POST'&&req.url==='/account/ask'){
+   if(!customerModel.available)return json(res,503,{error:'Kunden-KI noch nicht freigeschaltet.'});
+   if(req.headers['content-type']?.split(';')[0]!=='application/json')return json(res,415,{error:'JSON erforderlich'});
+   if(Number(req.headers['content-length']||0)>12000)return json(res,413,{error:'Anfrage zu groß'});
+   try{
+    let chunks=[],length=0;
+    for await(const chunk of req){length+=chunk.length;if(length>12000){req.destroy();return}chunks.push(chunk)}
+    const body=JSON.parse(Buffer.concat(chunks).toString('utf8'));
+    const result=await customerModel.ask(req.headers.authorization,body);
+    return json(res,result.status,result.body);
+   }catch{return json(res,400,{error:'Ungültige Anfrage.'})}
+  }
   if(req.method==='POST'&&req.url==='/beta-check'){
    if(!origins.has(origin))return json(res,403,{error:'Herkunft nicht erlaubt'});
    if(!enabled||cap===0||used>=cap)return json(res,503,{error:'Online-Beta noch nicht verfügbar.'});
