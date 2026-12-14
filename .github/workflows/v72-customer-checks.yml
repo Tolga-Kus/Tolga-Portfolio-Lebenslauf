@@ -20,7 +20,7 @@ jobs:
           node-version: '22'
       - run: node --check cinematic/restart/customer/account.mjs
       - run: node --check cinematic/restart/customer/hosted-pilot-check.mjs
-      - run: node --test cinematic/restart/customer/account.test.mjs cinematic/restart/customer/workspace.test.mjs cinematic/restart/customer/files.test.mjs cinematic/restart/customer/office.test.mjs cinematic/restart/customer/comms.test.mjs cinematic/restart/customer/jarvis.test.mjs cinematic/restart/customer/knowledge.test.mjs cinematic/restart/customer/model-chat.test.mjs cinematic/restart/customer/coordinator.test.mjs cinematic/restart/customer/agent-queue.test.mjs cinematic/restart/customer/worker-control.test.mjs cinematic/restart/customer/worker-storage.test.mjs cinematic/restart/visitor-ai/gateway.test.mjs cinematic/restart/visitor-ai/customer-model.test.mjs
+      - run: node --test cinematic/restart/customer/account.test.mjs cinematic/restart/customer/workspace.test.mjs cinematic/restart/customer/files.test.mjs cinematic/restart/customer/office.test.mjs cinematic/restart/customer/comms.test.mjs cinematic/restart/customer/jarvis.test.mjs cinematic/restart/customer/knowledge.test.mjs cinematic/restart/customer/model-chat.test.mjs cinematic/restart/customer/coordinator.test.mjs cinematic/restart/customer/agent-queue.test.mjs cinematic/restart/customer/worker-control.test.mjs cinematic/restart/customer/worker-storage.test.mjs cinematic/restart/customer/worker-auth.test.mjs cinematic/restart/visitor-ai/gateway.test.mjs cinematic/restart/visitor-ai/customer-model.test.mjs
 
   database-rls:
     runs-on: ubuntu-latest
@@ -50,6 +50,13 @@ jobs:
       - run: psql -X -v ON_ERROR_STOP=1 -f cinematic/restart/customer/ci-db-bootstrap.sql
       - run: psql -X -v ON_ERROR_STOP=1 -f cinematic/restart/customer/ci-db-rls.test.sql
       - run: psql -X -v ON_ERROR_STOP=1 -f cinematic/restart/customer/ci-pilot-session.test.sql
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --prefix "$RUNNER_TEMP/worker-pg" --no-save --ignore-scripts --no-audit --no-fund pg@8.16.3
+      - run: |
+          export PG_TEST_MODULE="$RUNNER_TEMP/worker-pg/node_modules/pg/lib/index.js"
+          node cinematic/restart/customer/worker-postgres-ci.mjs
   full-site-build:
     runs-on: ubuntu-latest
     timeout-minutes: 15
