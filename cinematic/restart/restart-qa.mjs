@@ -60,6 +60,28 @@ for(const [name,type,viewport] of [['desktop',chromium,{width:1440,height:900}],
   for(let i=0;i<2;i++){await page.locator('#journey-form button[type="submit"]').click();await page.locator('#journey-next').click()}
   if(!(await page.locator('#journey-pilot').textContent()).includes('Wareneingangsleitung'))throw Error('V80 responsibility report');
   await page.locator('#journey-reset').click();row.checks.companyWorld=true;
+  // V81: multi-order board, local persistence, evidence gate and explicit acceptance.
+  await page.waitForFunction(()=>document.documentElement.dataset.boardReady==='true');
+  const bf=page.locator('#board-form');
+  for(const [title,module,priority] of [['QA Lieferung','warehouse','urgent'],['QA Angebot','sales','normal']]){
+    await bf.locator('[name=title]').fill(title);await bf.locator('[name=module]').selectOption(module);await bf.locator('[name=priority]').selectOption(priority);await bf.locator('[name=acceptance]').fill('Ergebnis dokumentiert');await bf.getByRole('button',{name:'Auftrag anlegen',exact:true}).click();
+  }
+  const board=page.locator('#company-board'),order=board.locator('article').filter({hasText:'QA Lieferung'});
+  if(await board.locator('[data-board-state=open] article').count()!==2)throw Error('V81 two orders');
+  await order.getByRole('button',{name:'Bearbeitung starten',exact:true}).click();
+  await order.getByRole('button',{name:'Zur Prüfung vorlegen',exact:true}).click();
+  if(!(await page.locator('#board-status').textContent()).includes('Ergebnis erforderlich'))throw Error('V81 evidence gate');
+  await order.locator('summary').click();await order.getByLabel('Auftragsnotiz',{exact:true}).fill('QA Notiz');await order.getByLabel('Ergebnisdokument',{exact:true}).fill('4 Stück fehlen; Beleg geprüft.');
+  await order.getByRole('button',{name:'Notiz und Ergebnis speichern',exact:true}).click();
+  await order.getByRole('button',{name:'Zur Prüfung vorlegen',exact:true}).click();
+  await page.reload();await page.waitForFunction(()=>document.documentElement.dataset.boardReady==='true');
+  if(await board.locator('[data-board-state=review] article').count()!==1)throw Error('V81 persisted review');
+  page.once('dialog',d=>d.accept());await order.getByRole('button',{name:'Lokal abnehmen',exact:true}).click();
+  if(await board.locator('[data-board-state=done] article').count()!==1)throw Error('V81 acceptance');
+  page.once('dialog',d=>d.accept());await board.getByRole('button',{name:'Auftragsboard löschen',exact:true}).click();
+  if(await board.locator('article').count())throw Error('V81 clear board');
+  row.checks.companyBoard=true;
+
   await page.goto(base+'/jarvis/',{waitUntil:'domcontentloaded'});await page.waitForFunction(()=>document.querySelector('#mos-visitor-ai')?.dataset.ready==='true');const full=page.locator('#mos-visitor-ai');if(!(await full.locator('#workspace-overview').isVisible())||await full.locator('#workspace-tools button').count()!==8)throw Error('V70 unified workspace');await full.locator('[data-tool=knowledge]').click();await page.waitForFunction(()=>document.querySelector('#mos-visitor-ai').shadowRoot.querySelector('#knowledge-search').dataset.ready==='true');await full.locator('#knowledge-search input').fill('Logistik');await full.locator('#knowledge-search button').click();if(!(await full.locator('#knowledge-results article').count()))throw Error('V70 knowledge workflow');await full.locator('#mode-overview').click();await full.locator('[data-tool=chat]').click();if(!(await full.locator('#chat-form').isVisible())||!(await full.locator('#send').isDisabled()))throw Error('V70 local chat opt-in');await page.goto(base+'/jarvis/?mode=documents');await page.waitForFunction(()=>document.querySelector('#mos-visitor-ai')?.dataset.ready==='true');if(!(await full.locator('#documents').isVisible()))throw Error('V70 direct mode link');row.checks.unifiedJarvis=8;
   await page.goto(base+'/overview.html',{waitUntil:'domcontentloaded'});
   await page.waitForFunction(()=>document.documentElement.dataset.hubReady==='true');
