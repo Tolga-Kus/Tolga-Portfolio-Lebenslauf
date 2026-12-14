@@ -19,7 +19,7 @@ for page in targets:
     page.write_text(s.replace('</body>',f'<script type="module" data-mos-visitor-ai src="{url}"></script></body>',1))
     count+=1
 assert count>=2, 'Missing visitor assistant entry points'
-print(f'V70: public visitor AI on {count} pages')
+print(f'V71: public visitor AI on {count} pages')
 
 # Central workspace reuses the same assistant, not a second implementation.
 jarvis=root/'jarvis'
