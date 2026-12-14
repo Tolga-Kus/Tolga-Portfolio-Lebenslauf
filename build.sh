@@ -215,3 +215,7 @@ node --check public/lumen-assets/refine.mjs
 # V55: functional personal computer applications inside the original 3D workspace.
 python3 cinematic/restart/workdesk/build.py
 node --check public/workspace/workdesk.mjs
+
+# V57: customer-facing SaaS demo, no owner gateway exposure.
+python3 cinematic/restart/saas/build.py
+node --check public/saas/app.mjs
