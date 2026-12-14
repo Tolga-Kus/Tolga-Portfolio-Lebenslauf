@@ -274,9 +274,9 @@ node --test cinematic/restart/visitor-ai/workspace.test.mjs
 
 # V72 customer pilot: separate static portal; identity service stays disabled by default.
 mkdir -p public/customer
-cp cinematic/restart/customer/index.html cinematic/restart/customer/account.mjs cinematic/restart/customer/workspace.mjs cinematic/restart/customer/files.mjs cinematic/restart/customer/office.mjs cinematic/restart/customer/office.css cinematic/restart/customer/comms.mjs cinematic/restart/customer/jarvis.mjs cinematic/restart/customer/knowledge.mjs public/customer/
+cp cinematic/restart/customer/index.html cinematic/restart/customer/account.mjs cinematic/restart/customer/workspace.mjs cinematic/restart/customer/files.mjs cinematic/restart/customer/office.mjs cinematic/restart/customer/office.css cinematic/restart/customer/comms.mjs cinematic/restart/customer/jarvis.mjs cinematic/restart/customer/knowledge.mjs cinematic/restart/customer/model-chat.mjs public/customer/
 node --check public/customer/account.mjs
-node --test cinematic/restart/customer/account.test.mjs cinematic/restart/customer/workspace.test.mjs cinematic/restart/customer/files.test.mjs cinematic/restart/customer/office.test.mjs cinematic/restart/customer/comms.test.mjs cinematic/restart/customer/jarvis.test.mjs cinematic/restart/customer/knowledge.test.mjs
+node --test cinematic/restart/customer/account.test.mjs cinematic/restart/customer/workspace.test.mjs cinematic/restart/customer/files.test.mjs cinematic/restart/customer/office.test.mjs cinematic/restart/customer/comms.test.mjs cinematic/restart/customer/jarvis.test.mjs cinematic/restart/customer/knowledge.test.mjs cinematic/restart/customer/model-chat.test.mjs
 python3 - <<'PY72'
 from pathlib import Path
 p=Path('public/index.html'); s=p.read_text(); a='<a class="side-contact"'; assert a in s
