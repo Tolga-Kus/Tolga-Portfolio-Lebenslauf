@@ -123,7 +123,7 @@ for(const [name,type,viewport] of [['desktop',chromium,{width:1440,height:900}],
   await page.waitForFunction(()=>document.documentElement.dataset.businessReady==='true');
   row.checks.businessGraphics=await page.locator('.gallery__item img').count();if(row.checks.businessGraphics!==10)throw Error('Missing ten graphics');
   await page.locator('#reveal').scrollIntoViewIfNeeded();await page.locator('#reveal').click();if(await page.locator('.reveal-grid .card').count()!==10)throw Error('Missing project pages');
-  await page.locator('[name=volume]').fill('600');await page.waitForFunction(()=>document.querySelector('#hours').textContent.includes('50'));
+  await page.locator('#roi [name=volume]').fill('600');await page.waitForFunction(()=>document.querySelector('#hours').textContent.includes('50'));
   row.checks.sectors=await page.locator('.sector-card').count();if(row.checks.sectors!==6)throw Error('Missing sectors');
   await page.goto(base+'/business/pilot.html?branche=industrie&projekt=logistik',{waitUntil:'domcontentloaded'});
   await page.locator('[name=problem]').fill('Test: manuelle Bestandsprüfung');await page.locator('#pilot-form button').click();await page.waitForFunction(()=>document.querySelector('#brief').value.includes('Industrie & Logistik')&&document.querySelector('#brief').value.includes('Bestandsprüfung'));row.checks.pilot=true;
