@@ -10,9 +10,12 @@ import {mountAgents} from './agents.mjs';
 import {mountWorkspace,initialMode} from './workspace.mjs';
 const base=new URL('../',import.meta.url);
 const fullWorkspace=document.documentElement.dataset.jarvisWorkspace==='true';const host=document.createElement('div');host.id='mos-visitor-ai';if(fullWorkspace){host.dataset.workspace='true';document.querySelector('#workspace-main').append(host)}else document.body.append(host);
+// Reserve space for the fixed portfolio navigation on pages that have it.
+if(!fullWorkspace&&window.top===window.self&&document.getElementById('mos-global-nav'))host.dataset.dock='true';
 const root=host.attachShadow({mode:'open'});
 root.innerHTML=`<style>
 :host{all:initial;position:fixed;right:max(16px,env(safe-area-inset-right));bottom:max(18px,env(safe-area-inset-bottom));z-index:2147482000;font:14px/1.5 system-ui,sans-serif;color:#edf6ff;color-scheme:dark}
+:host([data-dock=true]){bottom:calc(80px + env(safe-area-inset-bottom,0px))}:host([data-dock=true]) #panel{height:min(710px,max(180px,calc(100dvh - 166px)))}
 *{box-sizing:border-box}button,textarea,select{font:inherit}button,a,select{touch-action:manipulation}button{cursor:pointer;border:1px solid #3b526c;background:#14253b;color:#edf6ff;border-radius:12px;padding:9px 12px}button:hover{border-color:#69d9ff}button:disabled{opacity:.5;cursor:not-allowed}button:focus-visible,a:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid #70ddff;outline-offset:3px}
 #launch{margin-left:auto;display:flex;align-items:center;gap:10px;border-radius:999px;background:#0b172a;border:1px solid #65d8ff;box-shadow:0 6px 32px #0007;padding:12px 18px;font-weight:700}
 .orb{display:inline-block;width:12px;height:12px;border-radius:50%;background:#7de6ff;box-shadow:0 0 15px #7de6ff}
