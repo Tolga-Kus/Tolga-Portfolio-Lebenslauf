@@ -88,7 +88,7 @@ function drawBoard(){
  const transitions={open:[['running','Bearbeitung starten']],running:[['open','Zurückstellen'],['review','Zur Prüfung vorlegen']],review:[['running','Nacharbeiten'],['done','Lokal abnehmen']],done:[['review','Erneut prüfen']]};
  for(const [target,label] of transitions[state])buttons.append(action(label,()=>{try{if(target==='done'&&!window.confirm('Ergebnis anhand des Abnahmekriteriums lokal bestätigen? Keine externe Freigabe.'))return;const moved=moveBoardItem(item,target);updateBoard(item.id,{state:moved.state},'Status aktualisiert.')}catch(e){boardStatus.textContent=e.message}}));
  buttons.append(action('Werkzeug öffnen',()=>{const m=cat.find(x=>x.id===item.module);select(m);$('#work').scrollIntoView({block:'start'})}),action('Exportieren',()=>dl('maschine-auftrag.txt',[item.title,labels[item.state],priorityLabels[item.priority],item.acceptance,'Projekt: '+item.project,item.note,item.evidence,'Verlauf: '+item.history.map(e=>e.at+' '+e.action).join('\n'),'Lokaler Demoauftrag – keine externe Ausführung.'].join('\n\n'),'text/plain;charset=utf-8')),action('Entfernen',()=>{if(window.confirm('Diesen lokalen Auftrag löschen?'))boardCommit(boardRows.filter(x=>x.id!==item.id),'Auftrag entfernt.')}));
- card.append(buttons);col.append(card)}
+ if(item.state==='running')buttons.append(action('An JARVIS übergeben',()=>handoffToJarvis(item)));card.append(buttons);col.append(card)}
  boardGrid.append(col)}
 }
 boardForm.onsubmit=e=>{e.preventDefault();if(boardRows.length>=50){boardStatus.textContent='Maximal 50 Aufträge. Bitte exportieren und alte entfernen.';return}try{const v=Object.fromEntries(new FormData(boardForm)),item=validateBoardItem({...v,id:crypto.randomUUID?.()||String(Date.now()),state:'open',evidence:'',note:'',updated:new Date().toISOString(),history:[{at:new Date().toISOString(),action:'Auftrag angelegt'}]});if(boardCommit([...boardRows,item],'Auftrag angelegt.'))boardForm.reset()}catch(e){boardStatus.textContent=e.message}};
@@ -131,3 +131,43 @@ const jarvisLink=mk('a','JARVIS-Auftragsplanung öffnen ↗');jarvisLink.href='.
 officePanel.append(mk('h2','Digitales Unternehmensbüro'),mk('p','Projektordner, Ergebnisdokumente und Abteilungskennzahlen aus Ihren lokalen Beispielaufträgen. Keine vertraulichen Unternehmensdaten eingeben. Die JARVIS-Verknüpfung öffnet die Auftragsplanung; Daten werden nicht automatisch übertragen.'),officeLabel,officeStatus,officeActions,officeBody);
 const officeLink=mk('a','Projektbüro ↓');officeLink.href='#company-office';officeLink.className='button secondary';document.querySelector('.hero .actions').append(officeLink);
 drawOffice();document.documentElement.dataset.officeReady='true';
+
+
+// V83: explicitly authorized, same-tab handoff to the public local Jarvis planner.
+const handoffKey='mos.saas.jarvis.handoff.v1',returnKey='mos.saas.jarvis.return.v1';
+export function makeHandoff(item,token,now=Date.now()){
+ const v=validateBoardItem(item);if(v.state!=='running'||typeof token!=='string'||!token||!Number.isFinite(now))throw Error('Auftrag muss in Bearbeitung sein.');
+ const module=cat.find(m=>m.id===v.module);
+ return {version:1,token,orderId:v.id,area:module.project,goal:('Projekt '+v.project+': '+v.title).slice(0,800),scope:'Ausschließlich synthetische Beispieldaten, lokale Planung.',acceptance:v.acceptance,created:now};
+}
+function handoffToJarvis(item){
+ try{
+  if(!window.confirm('Diesen Beispielauftrag an die lokale JARVIS-Auftragsplanung übergeben? Es werden keine externen Aktionen oder privaten Agenten gestartet.'))return;
+  if((sessionStorage.getItem(handoffKey)||sessionStorage.getItem(returnKey))&&!window.confirm('Eine frühere lokale Übergabe oder Rückgabe ersetzen?'))return;
+  const h=makeHandoff(item,crypto.randomUUID?.()||String(Date.now()));sessionStorage.setItem(handoffKey,JSON.stringify(h));sessionStorage.removeItem(returnKey);
+  location.assign('../jarvis/?mode=agents');
+ }catch(e){boardStatus.textContent='Übergabe nicht möglich: '+String(e.message).slice(0,180)}
+}
+function readReturn(){
+ try{
+  const h=JSON.parse(sessionStorage.getItem(handoffKey)||'null'),v=JSON.parse(sessionStorage.getItem(returnKey)||'null');
+  if(!v)return null;
+  if(!h||h.version!==1||v.version!==1||v.token!==h.token||v.orderId!==h.orderId||typeof v.report!=='string'||!v.report.trim()||v.report.length>20000||!Number.isFinite(h.created)||Date.now()-h.created>86400000||h.created>Date.now()+60000)return null;
+  return v;
+ }catch{return null}
+}
+const returnPanel=mk('section');returnPanel.className='handoff';returnPanel.id='board-jarvis-return';boardStatus.after(returnPanel);
+function drawReturn(){
+ returnPanel.replaceChildren();const v=readReturn();returnPanel.hidden=!v;if(!v)return;
+ const item=boardRows.find(x=>x.id===v.orderId);
+ returnPanel.append(mk('h3','JARVIS-Ergebnis zur Übernahme'),mk('p',item?'Auftrag: '+item.title:'Ursprünglicher Auftrag nicht mehr vorhanden.'));
+ const preview=mk('pre',v.report);preview.style.cssText='white-space:pre-wrap;overflow-wrap:anywhere;max-height:300px;overflow:auto';returnPanel.append(preview);
+ const save=action('JARVIS-Ergebnis übernehmen',()=>{
+  const latest=readReturn(),target=boardRows.find(x=>x.id===latest?.orderId);
+  if(!latest||!target||target.state!=='running'){boardStatus.textContent='Auftrag muss für die Rückgabe in Bearbeitung sein.';return}
+  if(target.evidence&&!window.confirm('Vorhandenes Ergebnisdokument durch den JARVIS-Bericht ersetzen?'))return;
+  if(!window.confirm('Lokalen JARVIS-Bericht als Ergebnisdokument übernehmen? Die fachliche Abnahme bleibt offen.'))return;
+  if(updateBoard(target.id,{evidence:latest.report},'Lokaler JARVIS-Bericht übernommen. Fachliche Prüfung offen.')){sessionStorage.removeItem(returnKey);sessionStorage.removeItem(handoffKey);drawReturn()}
+ });save.disabled=!item||item.state!=='running';returnPanel.append(save,action('Rückgabe verwerfen',()=>{if(window.confirm('Lokale JARVIS-Rückgabe verwerfen?')){sessionStorage.removeItem(returnKey);sessionStorage.removeItem(handoffKey);drawReturn()}}));
+}
+document.addEventListener('mos-board-changed',drawReturn);drawReturn();document.documentElement.dataset.jarvisHandoffReady='true';
