@@ -17,7 +17,7 @@ for(const [name,type,viewport] of [['desktop',chromium,{width:1440,height:900}],
   if(await page.locator('.home-card').count()!==10)throw Error('Missing services');
   if(await page.locator('#mos-sidebar a').count()<55)throw Error('Missing sidebar destinations');
   if(await page.locator('a[href*="beatbox"]').count())throw Error('Beatbox leaked into funnel');
-  await page.waitForFunction(()=>document.documentElement.dataset.refineReady==='true');
+  await page.waitForFunction(()=>document.documentElement.dataset.refineReady==='true');if(await page.locator('.mos-entry-card').count()!==3)throw Error('Missing visible workspace entry cards');if(!await page.locator('.mos-hero-projects a[href="./lab/studium.html"]').isVisible())throw Error('Study entry not visible');if(!await page.locator('.mos-hero-projects a[href="#arbeitswelt"]').isVisible())throw Error('Workspace entry not visible');row.checks.workspaceEntries=3;
   if(await page.locator('.mos-service-art img').evaluateAll(imgs=>new Set(imgs.map(i=>i.getAttribute('src'))).size)!==10)throw Error('Repeated service visuals');
   await page.locator('#mos-demo-run').click();await page.waitForFunction(()=>document.documentElement.dataset.demoResult==='lager');if(!(await page.locator('#mos-demo-result').textContent()).includes('4 Stück fehlen'))throw Error('Incorrect example result');
   await page.locator('[data-demo="1"]').click();await page.locator('#mos-demo-run').click();await page.waitForFunction(()=>document.documentElement.dataset.demoResult==='mail');
