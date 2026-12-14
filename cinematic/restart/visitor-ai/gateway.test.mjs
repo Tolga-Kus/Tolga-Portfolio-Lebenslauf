@@ -187,3 +187,5 @@ test('V91 HTTP routes require invitation, trusted origin and current membership'
 });
 
 import './customer-shopify-read.test.mjs';
+
+import '../customer/v93-agent-receipts.test.mjs';
