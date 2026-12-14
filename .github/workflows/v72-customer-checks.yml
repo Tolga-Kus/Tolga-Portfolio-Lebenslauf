@@ -5,6 +5,8 @@ on:
       - 'cinematic/restart/customer/**'
       - 'cinematic/restart/visitor-ai/**'
       - 'build.sh'
+      - 'package.json'
+      - 'package-lock.json'
       - '.github/workflows/v72-customer-checks.yml'
   workflow_dispatch:
 permissions:
@@ -87,3 +89,20 @@ jobs:
       - run: |
           export PLAYWRIGHT_MODULE="$RUNNER_TEMP/customer-browser/node_modules/playwright/index.mjs"
           node cinematic/restart/customer/browser-pilot-check.mjs
+
+  gateway-lockfile:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+          echo 'MOS_LOCKFILE_BEGIN'
+          cat package-lock.json
+          echo 'MOS_LOCKFILE_END'
+          npm ci --ignore-scripts --no-audit --no-fund
+          node -e "import('pg').then(m=>{if(typeof m.default.Pool!=='function')process.exit(1)})"
+          npm test
