@@ -19,6 +19,7 @@ jobs:
         with:
           node-version: '22'
       - run: node --check cinematic/restart/customer/account.mjs
+      - run: node --check cinematic/restart/customer/hosted-pilot-check.mjs
       - run: node --test cinematic/restart/customer/account.test.mjs cinematic/restart/customer/workspace.test.mjs cinematic/restart/customer/files.test.mjs cinematic/restart/customer/office.test.mjs cinematic/restart/customer/comms.test.mjs cinematic/restart/customer/jarvis.test.mjs cinematic/restart/customer/knowledge.test.mjs cinematic/restart/customer/model-chat.test.mjs cinematic/restart/customer/coordinator.test.mjs cinematic/restart/visitor-ai/gateway.test.mjs
 
   database-rls:
