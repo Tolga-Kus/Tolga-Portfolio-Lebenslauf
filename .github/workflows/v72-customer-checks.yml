@@ -22,6 +22,7 @@ jobs:
           node-version: '22'
       - run: node --check cinematic/restart/customer/account.mjs
       - run: node --check cinematic/restart/customer/hosted-pilot-check.mjs
+      - run: node --check cinematic/restart/customer/native-hosted-acceptance.mjs
       - run: node --test cinematic/restart/customer/account.test.mjs cinematic/restart/customer/workspace.test.mjs cinematic/restart/customer/files.test.mjs cinematic/restart/customer/office.test.mjs cinematic/restart/customer/comms.test.mjs cinematic/restart/customer/jarvis.test.mjs cinematic/restart/customer/knowledge.test.mjs cinematic/restart/customer/model-chat.test.mjs cinematic/restart/customer/coordinator.test.mjs cinematic/restart/customer/agent-queue.test.mjs cinematic/restart/customer/worker-control.test.mjs cinematic/restart/customer/worker-storage.test.mjs cinematic/restart/customer/worker-auth.test.mjs cinematic/restart/customer/jarvis-bridge-contract.test.mjs cinematic/restart/customer/jarvis-native-client.test.mjs cinematic/restart/customer/native-jarvis-ui.test.mjs cinematic/restart/customer/jarvis-native-runtime.test.mjs cinematic/restart/visitor-ai/site-command.test.mjs cinematic/restart/visitor-ai/gateway.test.mjs cinematic/restart/visitor-ai/customer-model.test.mjs
 
   database-rls:
