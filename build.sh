@@ -211,3 +211,7 @@ node --check public/lumen-assets/load-scene.mjs
 # V54: original Lumen refinement, purposeful project visuals and functional local examples.
 python3 cinematic/restart/refine/build.py
 node --check public/lumen-assets/refine.mjs
+
+# V55: functional personal computer applications inside the original 3D workspace.
+python3 cinematic/restart/workdesk/build.py
+node --check public/workspace/workdesk.mjs
