@@ -27,7 +27,7 @@ try{
  assert.equal(db.name,'customer_ci');
  assert.equal((await query("select to_regclass('customer_private.agent_executions') as t")).rows[0].t,null);
  await query("alter table auth.users add column email_confirmed_at timestamptz default now(), add column is_anonymous boolean default false, add column deleted_at timestamptz, add column banned_until timestamptz; create table auth.sessions(id uuid primary key default gen_random_uuid(),user_id uuid references auth.users,created_at timestamptz default now(),not_after timestamptz)");
- for(const file of ['pilot-session-capacity.sql','agent-queue-schema-proposal.sql','worker-storage-schema-proposal.sql','worker-role-schema-proposal.sql'])await query(await readFile(new URL('./'+file,import.meta.url),'utf8'));
+ for(const file of ['pilot-session-capacity.sql','agent-queue-schema-proposal.sql','worker-storage-schema-proposal.sql','worker-role-schema-proposal.sql','jarvis-native-receipts-schema-proposal.sql'])await query(await readFile(new URL('./'+file,import.meta.url),'utf8'));
  const {rows:[role]}=await workerQuery("select current_user as name,rolsuper,rolbypassrls,rolcanlogin,rolcreaterole,rolcreatedb from pg_roles where rolname=current_user");
  assert.deepEqual(role,{name:'customer_worker_runtime',rolsuper:false,rolbypassrls:false,rolcanlogin:false,rolcreaterole:false,rolcreatedb:false});
  await assert.rejects(workerQuery('select * from public.customer_workspace_items'),e=>e.code==='42501');
@@ -90,6 +90,16 @@ try{
  assert.equal((await foreignService.start('fixture',request(tenantB,orderService))).status,409);
  await query('delete from auth.sessions where id=$1',[sidB]);
  assert.equal((await service.read('fixture',target)).body.execution,null);
+ const nativeApproval=randomUUID(),nativeRequest=randomUUID();
+ const nativeOutcome={requestId:nativeRequest,approvalId:nativeApproval,tenantId:tenantB,orderId:orderService,status:'needs_input',questions:[{field:'topic',text:'Welche Leistung?'}]};
+ await query("insert into customer_private.jarvis_native_approvals(approval_id,tenant_id,order_id,requester,session_id,capability_id,goal,expires_at) values($1,$2,$3,$4,$5,'landing_page.draft.generate','QA Landingpage',statement_timestamp()+interval '5 minutes')",[nativeApproval,tenantB,orderService,userB,sidB]);
+ await query("insert into customer_private.jarvis_native_receipts(request_id,approval_id,tenant_id,order_id,status,outcome) values($1,$2,$3,$4,'needs_input',$5::jsonb)",[nativeRequest,nativeApproval,tenantB,orderService,JSON.stringify(nativeOutcome)]);
+ assert.deepEqual((await query('select outcome from customer_private.jarvis_native_receipts where request_id=$1',[nativeRequest])).rows[0].outcome,nativeOutcome);
+ await assert.rejects(query("insert into customer_private.jarvis_native_receipts(request_id,approval_id,tenant_id,order_id,status,outcome) values($1,$2,$3,$4,'needs_input',$5::jsonb)",[nativeRequest,nativeApproval,tenantB,orderService,JSON.stringify(nativeOutcome)]),e=>e.code==='23505');
+ const foreignRequest=randomUUID();
+ await assert.rejects(query("insert into customer_private.jarvis_native_receipts(request_id,approval_id,tenant_id,order_id,status,outcome) values($1,$2,$3,$4,'needs_input',$5::jsonb)",[foreignRequest,nativeApproval,tenantA,orderA,JSON.stringify({...nativeOutcome,requestId:foreignRequest,tenantId:tenantA,orderId:orderA})]),e=>e.code==='23503');
+ await assert.rejects(workerQuery('select * from customer_private.jarvis_native_receipts'),e=>e.code==='42501');
+ console.log('V94 private receipt schema PASS: durable round trip, duplicate denial, foreign approval denial and no existing worker access.');
  console.log('V91 restricted worker role PASS: no admin, no BYPASSRLS, no login, no unrelated workspace reads, no session or membership mutation, no execution deletion. All worker flows used restricted role.');
  console.log('V90 service integration PASS: explicit local start, sanitized results, duplicate denial, foreign and revoked session denial.');
  console.log('V89 PostgreSQL end-to-end PASS: parameterized queries, cross-tenant denial, replay denial, concurrent claim, stale CAS, persisted report, revocation.');
