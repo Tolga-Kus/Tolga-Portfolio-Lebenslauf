@@ -5,12 +5,14 @@ import {pathToFileURL} from 'node:url';
 const {chromium}=await import(pathToFileURL(process.env.PLAYWRIGHT_MODULE).href);
 const origin='https://maschine-os-portfolio-preview.onrender.com',gateway='https://maschine-os-jarvis-api.onrender.com',provider='https://nflwfylmyhyxsdozkkwy.supabase.co';
 const a='11111111-1111-4111-8111-111111111111',b='22222222-2222-4222-8222-222222222222',id='33333333-3333-4333-8333-333333333333';
+const qaA='55555555-5555-4555-8555-555555555555',qaB='66666666-6666-4666-8666-666666666666',qaNew='77777777-7777-4777-8777-777777777777';
+let durable=[{id:qaA,tenant_id:a,slot:1,created_by:id,domain:'logistics',goal:'Auftrag A',status:'draft',created_at:'2026-01-01T00:00:00Z'},{id:qaB,tenant_id:b,slot:1,created_by:id,domain:'office',goal:'Auftrag B',status:'draft',created_at:'2026-01-01T00:00:00Z'}];
 const browser=await chromium.launch({headless:true});
 const context=await browser.newContext({viewport:{width:390,height:844},serviceWorkers:'block'});
 const page=await context.newPage();page.setDefaultTimeout(10000);
 const errors=[],unexpected=[];let limited=false, sent=0, enabled=false,revoked=false,logout=0,holdMe=false,releaseMe,meSeen;
 page.on('pageerror',e=>errors.push(e.message));
-const headers={'access-control-allow-origin':origin,'access-control-allow-methods':'GET,POST,PATCH,OPTIONS','access-control-allow-headers':'authorization,apikey,content-type,prefer'};
+const headers={'access-control-allow-origin':origin,'access-control-allow-methods':'GET,POST,PATCH,DELETE,OPTIONS','access-control-allow-headers':'authorization,apikey,content-type,prefer'};
 await context.route('**/*',async route=>{
  const req=route.request(),u=new URL(req.url()),p=u.pathname,m=req.method();
  const json=(data,status=200)=>route.fulfill({status,headers,contentType:'application/json',body:JSON.stringify(data)});
@@ -20,7 +22,7 @@ await context.route('**/*',async route=>{
   return route.fulfill({contentType:name.endsWith('.html')?'text/html':name.endsWith('.css')?'text/css':'text/javascript',body:await readFile(new URL('./'+name,import.meta.url))});
  }
  if(u.origin===gateway){
-  if(p==='/account/config')return enabled?json({available:true,url:provider,key:'sb_publishable_fake_browser_fixture',workspace:true,files:true,comms:true,model:false}):json({available:false},503);
+  if(p==='/account/config')return enabled?json({available:true,url:provider,key:'sb_publishable_fake_browser_fixture',workspace:true,files:true,comms:true,agentQueue:true,model:false}):json({available:false},503);
   if(p==='/account/me'){
    if(holdMe){meSeen();await new Promise(r=>{releaseMe=r})}
    return revoked?json({error:'revoked'},403):json({userId:id,memberships:[{tenantId:a,role:'owner'},{tenantId:b,role:'member'}]});
@@ -36,6 +38,14 @@ await context.route('**/*',async route=>{
   if(p==='/auth/v1/logout'){logout++;return json({})}
   const tenant=u.searchParams.get('tenant_id')?.slice(3);
   assert.ok([a,b].includes(tenant));assert.equal(req.headers().authorization,'Bearer synthetic-browser-only-token');
+  if(p==='/rest/v1/customer_agent_orders'){
+   if(m==='GET')return json(durable.filter(x=>x.tenant_id===tenant));
+   if(m==='POST'){const v=req.postDataJSON();assert.deepEqual(Object.keys(v).sort(),['domain','goal','slot','tenant_id']);assert.equal(v.tenant_id,tenant);assert.equal(v.slot,2);const row={id:qaNew,created_by:id,created_at:'2026-01-02T00:00:00Z',status:'draft',...v};durable.push(row);return json([row])}
+   const target=durable.find(x=>x.tenant_id===tenant&&u.searchParams.get('id')==='eq.'+x.id);
+   assert.ok(target);
+   if(m==='PATCH'){assert.equal(u.searchParams.get('status'),'eq.draft');assert.deepEqual(req.postDataJSON(),{status:'cancelled'});target.status='cancelled';return json([target])}
+   if(m==='DELETE'){assert.equal(u.searchParams.get('status'),'eq.cancelled');assert.equal(target.status,'cancelled');durable=durable.filter(x=>x.id!==target.id);return json([target])}
+  }
   const label=tenant===a?'A':'B';
   if(p==='/rest/v1/customer_workspace_items'&&m==='GET')return json([{id,tenant_id:tenant,kind:'task',title:'Aufgabe '+label,status:'open'}]);
   if(p==='/rest/v1/customer_file_nodes'&&m==='GET')return json([{id,tenant_id:tenant,parent_id:null,kind:'document',name:'Datei-'+label+'.txt',body:'Testtext '+label}]);
@@ -66,9 +76,17 @@ try{
  await go('comms');await text('#cm-list','Anfrage A');
  await go('jarvis');await page.locator('#jv-run').click();await text('#jv-output','Aufgabe A');
  assert.equal(await page.locator('#ai-panel').isVisible(),false);assert.equal(await page.locator('#co-panel').isVisible(),false);
+ await text('#aq-list','Auftrag A');assert.ok(!(await page.locator('#aq-list').textContent()).includes('Auftrag B'));
+ assert.equal(await page.locator('#aq-list').getByRole('button',{name:'In Beratungsplanung öffnen'}).isDisabled(),true);
+ await page.locator('#aq-goal').fill('Neuer QA-Entwurf');await page.locator('#aq-panel').getByRole('button',{name:'Beratungsauftrag dauerhaft speichern'}).click();await text('#aq-list','Neuer QA-Entwurf');
+ const newOrder=page.locator('[data-queue-order="'+qaNew+'"]');
+ page.once('dialog',d=>d.accept());await newOrder.getByRole('button',{name:'Entwurf abbrechen',exact:true}).click();
+ await newOrder.getByText('Abgebrochen',{exact:false}).first().waitFor({state:'visible'});
+ page.once('dialog',d=>d.accept());await newOrder.getByRole('button',{name:'Abgebrochenen Entwurf entfernen',exact:true}).click();await newOrder.waitFor({state:'detached'});
+
  await page.locator('#tenant').selectOption(b);await go('projects');await text('#ws-list','Aufgabe B');assert.ok(!(await page.locator('#ws-list').textContent()).includes('Aufgabe A'));
- await go('files');await text('#fm-list','Datei-B.txt');await go('comms');await text('#cm-list','Anfrage B');
- await page.locator('#logout').click();await page.locator('#dashboard').waitFor({state:'hidden'});assert.equal(await page.locator('#ws-list').textContent(),'');assert.equal(await page.locator('#fm-list').textContent(),'');assert.equal(await page.locator('#cm-list').textContent(),'');assert.equal(await page.locator('#jv-output').textContent(),'');
+ await go('files');await text('#fm-list','Datei-B.txt');await go('comms');await text('#cm-list','Anfrage B');await go('jarvis');await text('#aq-list','Auftrag B');assert.ok(!(await page.locator('#aq-list').textContent()).includes('Auftrag A'));
+ await page.locator('#logout').click();await page.locator('#dashboard').waitFor({state:'hidden'});assert.equal(await page.locator('#ws-list').textContent(),'');assert.equal(await page.locator('#fm-list').textContent(),'');assert.equal(await page.locator('#cm-list').textContent(),'');assert.equal(await page.locator('#jv-output').textContent(),'');assert.equal(await page.locator('#aq-list').textContent(),'');assert.equal(await page.locator('#aq-goal').inputValue(),'');
  await text('#status','Abgemeldet');assert.equal(logout,1);
  await login();await page.locator('#dashboard').waitFor({state:'visible'});
  revoked=true;await page.locator('#check').click();await page.locator('#dashboard').waitFor({state:'hidden'});await text('#status','Unternehmenszugang nicht mehr bestätigt');
@@ -88,5 +106,5 @@ try{
  assert.equal(await page.locator('#tenant').textContent(),'');
  assert.equal(logout,4);
  assert.deepEqual(errors,[]);assert.deepEqual(unexpected,[]);
- console.log('BROWSER PILOT PASS: disabled portal, login, three modules, local Jarvis, tenant switch, logout, revoked membership, stale login, no persisted tokens; mock network only.');
+ console.log('BROWSER PILOT PASS: invite-only login, modules, local Jarvis, durable draft creation/cancellation/removal, tenant switch, logout, revocation, stale login, no persisted tokens; mock network only.');
 }finally{await browser.close()}

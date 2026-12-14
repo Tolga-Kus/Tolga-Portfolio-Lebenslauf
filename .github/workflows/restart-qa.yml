@@ -1,7 +1,7 @@
 name: Source-first portfolio browser QA
 on:
   push:
-    branches: [portfolio-v21-explorable-universe]
+    branches: [portfolio-v21-explorable-universe, portfolio-v80-company-world]
     paths:
       - 'cinematic/restart/**'
       - '.github/workflows/restart-qa.yml'

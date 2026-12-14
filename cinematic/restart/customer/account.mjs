@@ -5,6 +5,7 @@ import {makeCommsClient,attachComms} from './comms.mjs';
 import {attachJarvis} from './jarvis.mjs';
 import {attachModelChat} from './model-chat.mjs';
 import {attachCoordinator} from './coordinator.mjs';
+import {makeAgentQueueClient,attachAgentQueue} from './agent-queue.mjs';
 const GATEWAY='https://maschine-os-jarvis-api.onrender.com';
 const customerProject='https://nflwfylmyhyxsdozkkwy.supabase.co';
 const uuid=/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i;
@@ -66,25 +67,26 @@ export function makeClient(config,transport=fetch){
 }
 if(typeof document!=='undefined'){
  const $=id=>document.getElementById(id);
- let modelEnabled=false,commsClient=null,filesClient=null,workspaceClient=null,client=null,session=null,email='',timer=null,busy=false,generation=0;
+ let modelEnabled=false,agentQueueClient=null,commsClient=null,filesClient=null,workspaceClient=null,client=null,session=null,email='',timer=null,busy=false,generation=0;
  const status=message=>{$('status').textContent=message};
  const update=()=>{for(const id of ['send','confirm','reset','check','existing'])$(id).disabled=busy||!client;$('logout').disabled=!client||!session;$('tenant').disabled=busy;};
- const clear=()=>{generation++;coordinator.clear();modelChat.clear();jarvis.clear();comms.clear();files.clear();workspace.clear();session=null;office.clear();document.querySelector('main').classList.remove('customer-active');email='';clearTimeout(timer);$('email').value='';$('code').value='';$('tenant').replaceChildren();$('login').hidden=false;$('dashboard').hidden=true;$('verify').hidden=true;$('request').hidden=false;update()};
+ const clear=()=>{generation++;agentQueue.clear();coordinator.clear();modelChat.clear();jarvis.clear();comms.clear();files.clear();workspace.clear();session=null;office.clear();document.querySelector('main').classList.remove('customer-active');email='';clearTimeout(timer);$('email').value='';$('code').value='';$('tenant').replaceChildren();$('login').hidden=false;$('dashboard').hidden=true;$('verify').hidden=true;$('request').hidden=false;update()};
  const lock=async(fn)=>{if(busy||!client)return;busy=true;update();try{await fn()}catch(e){status(e.message||'Anmeldung derzeit nicht möglich.')}finally{busy=false;update()}};
- const load=async()=>{$('retry').hidden=true;status('Verfügbarkeit wird geprüft …');try{const r=await fetch(GATEWAY+'/account/config',{cache:'no-store',credentials:'omit',redirect:'error',signal:AbortSignal.timeout(55000)});if(!r.ok)throw Error();const config=await r.json();client=makeClient(config);modelEnabled=config.model===true;if(config.workspace===true)workspaceClient=makeWorkspaceClient(config);if(config.files===true)filesClient=makeFilesClient(config);if(config.comms===true)commsClient=makeCommsClient(config);status('Bereit für bereits eingeladene Unternehmen.')}catch{$('retry').hidden=false;status('Kundenanmeldung noch nicht freigeschaltet. Die öffentliche Demo bleibt verfügbar.')}update()};
+ const load=async()=>{agentQueueClient=null;$('retry').hidden=true;status('Verfügbarkeit wird geprüft …');try{const r=await fetch(GATEWAY+'/account/config',{cache:'no-store',credentials:'omit',redirect:'error',signal:AbortSignal.timeout(55000)});if(!r.ok)throw Error();const config=await r.json();client=makeClient(config);modelEnabled=config.model===true;if(config.workspace===true)workspaceClient=makeWorkspaceClient(config);if(config.files===true)filesClient=makeFilesClient(config);if(config.comms===true)commsClient=makeCommsClient(config);if(config.agentQueue===true)agentQueueClient=makeAgentQueueClient(config);status('Bereit für bereits eingeladene Unternehmen.')}catch{$('retry').hidden=false;status('Kundenanmeldung noch nicht freigeschaltet. Die öffentliche Demo bleibt verfügbar.')}update()};
  const workspace=attachWorkspace({getSession:()=>session,getTenant:()=>$('tenant').value,getClient:()=>workspaceClient,lock});
  const files=attachFiles({getSession:()=>session,getTenant:()=>$('tenant').value,getClient:()=>filesClient,lock});
  const comms=attachComms({getSession:()=>session,getTenant:()=>$('tenant').value,getClient:()=>commsClient,lock});
  const jarvis=attachJarvis({getSession:()=>session,getTenant:()=>$('tenant').value,getClients:()=>({workspace:workspaceClient,files:filesClient,comms:commsClient}),lock});
  const modelChat=attachModelChat({getSession:()=>session,getTenant:()=>$('tenant').value,isEnabled:()=>modelEnabled,lock});
- const coordinator=attachCoordinator({getSession:()=>session,getTenant:()=>$('tenant').value,isEnabled:()=>modelEnabled,lock});
+ const coordinator=attachCoordinator({getSession:()=>session,getTenant:()=>$('tenant').value,isEnabled:()=>modelEnabled,getFilesClient:()=>filesClient,lock});
+ const agentQueue=attachAgentQueue({getSession:()=>session,getTenant:()=>$('tenant').value,getClient:()=>agentQueueClient,isModelEnabled:()=>modelEnabled,lock});
  const office=attachOffice({getSession:()=>session,getCapabilities:()=>({workspace:!!workspaceClient,files:!!filesClient,comms:!!commsClient,jarvis:true})});
- $('tenant').addEventListener('change',()=>{coordinator.show();modelChat.show();jarvis.clear();workspace.show();files.show();comms.show()});
+ $('tenant').addEventListener('change',()=>{agentQueue.show();coordinator.show();modelChat.show();jarvis.clear();workspace.show();files.show();comms.show()});
  const show=memberships=>{
   jarvis.clear();
   $('tenant').replaceChildren();
   for(const [index,m] of memberships.entries()){const o=document.createElement('option');o.value=m.tenantId;o.textContent='Unternehmenszugang '+(index+1)+' · '+(m.role==='owner'?'Inhaber':'Mitglied');$('tenant').append(o)}
-  $('login').hidden=true;$('dashboard').hidden=false;status('Unternehmensmitgliedschaft erfolgreich geprüft.');workspace.show();files.show();comms.show();document.querySelector('main').classList.add('customer-active');office.show();modelChat.show();coordinator.show();
+  $('login').hidden=true;$('dashboard').hidden=false;status('Unternehmensmitgliedschaft erfolgreich geprüft.');workspace.show();files.show();comms.show();document.querySelector('main').classList.add('customer-active');office.show();modelChat.show();coordinator.show();agentQueue.show();
  };
  const openVerification=()=>{
   $('request').hidden=true;$('verify').hidden=false;$('code').value='';$('code').focus();

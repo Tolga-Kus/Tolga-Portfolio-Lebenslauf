@@ -18,7 +18,7 @@ function formValues(){return Object.fromEntries(new FormData(form))}
 function persist(){
  try{
   if(!active){localStorage.removeItem(checkpointKey);checkpointStatus.textContent='Kein laufender Prozess gespeichert.';return}
-  localStorage.setItem(checkpointKey,JSON.stringify({version:1,chain:active.id,parts:parts.map(p=>({values:p.values})),draft:complete?null:formValues(),saved:complete&&saved}));
+  localStorage.setItem(checkpointKey,JSON.stringify({version:1,chain:active.id,parts:parts.map(p=>({values:p.values})),draft:complete?null:formValues(),saved:complete&&saved,assignments}));
   checkpointStatus.textContent='Arbeitsstand in diesem Browser gespeichert · nur Beispieldaten.';
  }catch{checkpointStatus.textContent='Arbeitsstand konnte nicht gespeichert werden. Browser nicht schließen oder Ergebnis exportieren.'}
 }
@@ -40,7 +40,7 @@ function restore(){
   const rebuilt=c.parts.map((p,i)=>{const m=cat.find(x=>x.id===chain.modules[i]),values=validValues(m,p.values,true);return {title:m.title,values,text:calculate(m.id,values)}});
   const done=rebuilt.length===chain.modules.length;
   const draft=done?null:validValues(cat.find(x=>x.id===chain.modules[rebuilt.length]),c.draft,false);
-  begin(chain);parts=rebuilt;step=parts.length;saved=done&&c.saved===true;
+  begin(chain);assignments=validateAssignments(chain,c.assignments);parts=rebuilt;step=parts.length;saved=done&&c.saved===true;
   if(done){finish();$('#journey-save').disabled=saved}else{drawStep(draft);stat.textContent='Arbeitsstand wiederhergestellt. Bitte Eingaben prüfen und erneut auswerten.';persist()}
  }catch{try{localStorage.removeItem(checkpointKey)}catch{}checkpointStatus.textContent='Der vorherige Arbeitsstand war nicht verfügbar oder ungültig.'}
 }
@@ -97,6 +97,62 @@ const fmt=n=>n.toLocaleString('de-DE',{maximumFractionDigits:2}),money=n=>n.toLo
 let impact=null,impactInput=null;
 function detail(label,value){const p=mk('p');p.append(mk('strong',label+': '),document.createTextNode(value));return p}
 function navLink(label,href){const a=mk('a',label);a.href=href;a.className='button secondary';return a}
+
+// V80: department floor and role assignment reuse the existing deterministic process engine.
+const departments={
+ warehouse:{room:'Lager & Logistik',roles:['Lagerassistenz','Wareneingangsleitung'],output:'Mengenvergleich und Klärhinweis'},
+ office:{room:'Servicebüro',roles:['Serviceassistenz','Serviceleitung'],output:'Antwortentwurf'},
+ sales:{room:'Vertriebsbüro',roles:['Vertriebsassistenz','Vertriebsleitung'],output:'Nettokalkulation und Prüfpunkte'},
+ shop:{room:'E-Commerce',roles:['Sortimentsassistenz','Shop-Management'],output:'Deckungsbeitrag'},
+ workflow:{room:'Automatisierungszentrale',roles:['Workflow-Planung','Prozessverantwortung'],output:'Ablauf- und Fehlerfallplan'},
+ marketing:{room:'Marketingstudio',roles:['Kampagnenassistenz','Marketingleitung'],output:'Kampagnenbriefing'},
+ web:{room:'Webstudio',roles:['Webkonzeption','UX-Verantwortung'],output:'Landingpage-Struktur'},
+ dev:{room:'Entwicklungslabor',roles:['Entwicklungsplanung','Technische Prüfung'],output:'Review- und Testauftrag'},
+ media:{room:'Medienstudio',roles:['Storyboard-Assistenz','Produktionsleitung'],output:'Storyboard'},
+ control:{room:'Leitstand',roles:['Qualitätsassistenz','Fachliche Freigabe'],output:'Prüf- und Freigabeentwurf'}
+};
+let assignments={};
+function validateAssignments(chain,raw){
+ const out={};
+ for(const id of chain.modules){const options=departments[id].roles;out[id]=options.includes(raw?.[id])?raw[id]:options[0]}
+ return out;
+}
+function roleFor(id){return assignments[id]||departments[id].roles[0]}
+const floor=mk('section');floor.id='company-floor';floor.className='handoff';cards.before(floor);
+const team=mk('section');team.id='company-team';team.className='handoff';flowPanel.after(team);
+function renderFloor(){
+ floor.replaceChildren(mk('h3','Unternehmenswelt · zehn Abteilungen'),mk('p','Wählen Sie einen Arbeitsplatz oder starten Sie einen abteilungsübergreifenden Auftrag. Rollen sind simulierte Zuständigkeiten; die Werkzeuge arbeiten lokal und regelbasiert.'));
+ const map=mk('div');map.className='journey-cards';
+ for(const m of cat){
+  const d=departments[m.id],room=mk('article');room.className='journey-card';
+  room.append(mk('b',d.room),mk('span',d.roles[0]+' · '+d.output));
+  const open=mk('button','Werkzeug öffnen');open.type='button';open.className='secondary';open.onclick=()=>{const btn=[...document.querySelectorAll('#module-nav button')].find(x=>x.dataset.module===m.id);if(btn){btn.click();$('#work').scrollIntoView({block:'start'});$('#module-form input')?.focus({preventScroll:true})}};
+  const linked=chains.find(c=>c.modules[0]===m.id)||chains.find(c=>c.modules.includes(m.id));
+  const run=mk('button','Beispielprozess öffnen');run.type='button';run.className='secondary';run.onclick=()=>{begin(linked);if(active?.id===linked.id)$('#journey-run').scrollIntoView({block:'start'})};
+  room.append(open,run,mk('span',linked.name));map.append(room);
+ }
+ floor.append(map);
+ const links=mk('div');links.className='actions';links.append(navLink('JARVIS KI öffnen','../jarvis/'),navLink('3D-Arbeitsplatz öffnen','../workspace/'),navLink('Kundenzugang','../customer/'));floor.append(links);
+}
+function renderTeam(){
+ if(!active)return;
+ team.replaceChildren(mk('h3','Auftragsverteilung und Verantwortung'),mk('p','JARVIS-Demo koordiniert die Reihenfolge. Sie wählen simulierte Zuständigkeiten und übernehmen die Ergebnisse selbst. Keine echten Mitarbeiter oder autonomen KI-Agenten werden beauftragt.'));
+ const summary=mk('div');summary.className='summary';
+ for(const [label,value] of [['Teilaufträge',active.modules.length],['Übernommen',parts.length],['Offen',active.modules.length-parts.length]]){const el=mk('div');el.append(mk('strong',String(value)),mk('span',label));summary.append(el)}team.append(summary);
+ const board=mk('div');board.className='journey-cards';
+ for(const [i,id] of active.modules.entries()){
+  const d=departments[id],m=cat.find(x=>x.id===id),card=mk('article');card.className='journey-card';
+  const state=parts[i]?'Ergebnis übernommen':i===step&&!complete?(pending?'Ausgewertet · Übernahme offen':'In Bearbeitung'):'Wartet auf vorherigen Schritt';
+  card.append(mk('b',d.room),mk('span',m.title),mk('em',state));
+  const label=mk('label','Simulierte Zuständigkeit'),select=mk('select');select.name='role-'+id;select.style.cssText='max-width:100%;font:inherit;background:#101823;color:inherit;padding:8px;border:1px solid #627084;border-radius:6px';
+  for(const name of d.roles){const opt=mk('option',name);opt.value=name;select.append(opt)}select.value=roleFor(id);select.disabled=Boolean(parts[i])||complete;
+  select.onchange=()=>{assignments[id]=select.value;persist()};
+  label.append(select);card.append(label,mk('span','Ergebnis: '+d.output));board.append(card);
+ }
+ team.append(board);
+}
+function responsibilityReport(){return active.modules.map((id,i)=>(i+1)+'. '+departments[id].room+' / '+roleFor(id)+' / '+(parts[i]?'übernommen':'offen')).join('\n')}
+
 function showFlow(){
  if(!active)return;
  flowPanel.replaceChildren(mk('h3','So fließen Ihre Daten'));
@@ -110,7 +166,7 @@ function showFlow(){
   else if(i===step&&!complete){const t=handoff(id);const keys=Object.keys(t.fields);if(keys.length)item.append(mk('br'),mk('span',keys.length+' vorgeschlagene Übergabefelder'))}
   list.append(item);
  });
- flowPanel.append(list,mk('p',parts.length+' von '+active.modules.length+' Schritten übernommen. Die Verbindung ist eine lokale Demonstration; keine Daten werden an externe Systeme übermittelt.'));
+ flowPanel.append(list,mk('p',parts.length+' von '+active.modules.length+' Schritten übernommen. Die Verbindung ist eine lokale Demonstration; keine Daten werden an externe Systeme übermittelt.'));renderTeam();
 }
 function showImpact(){
  impact=null;impactInput=null;
@@ -138,7 +194,7 @@ function showImpact(){
 function pilotText(){
  const c=scenarios[active.id],o=outcomes[active.id];
  const economics=impact&&impactInput?['ANNAHMEN (hypothetisch): '+impactInput.count+' Vorgänge/Monat; '+impactInput.before+' → '+impactInput.after+' Minuten; '+impactInput.rate+' EUR/h; '+impactInput.monthlyCost+' EUR/Monat zusätzliche Kosten.','Kapazitätsänderung: '+fmt(impact.hours)+' h/Monat; rechnerischer Wert nach laufenden Zusatzkosten: '+money(impact.net)+'/Monat. Keine garantierte Einsparung.']:['Wirtschaftlichkeitsannahmen fehlen oder sind ungültig.'];
- return ['PILOTBRIEF / ENTWURF – KEIN BEAUFTRAGTES PROJEKT',active.name,'Ziel: '+o.benefit,'Problem: '+o.problem,'Pilotumfang: '+c.next,'Messgröße: '+o.measure,...economics,'Abnahme: Ausgangswerte, Datenrechte, Integrationen, Fehlerfälle und fachliche Freigabe vor Produktivbetrieb vereinbaren.','Nächster Schritt: Entwurf im Erstgespräch prüfen; keine automatische Übermittlung.','',businessSummary()].join('\n');
+ return ['PILOTBRIEF / ENTWURF – KEIN BEAUFTRAGTES PROJEKT',active.name,'Ziel: '+o.benefit,'Problem: '+o.problem,'Pilotumfang: '+c.next,'Messgröße: '+o.measure,...economics,'SIMULIERTE ZUSTÄNDIGKEITEN:',responsibilityReport(),'Abnahme: Ausgangswerte, Datenrechte, Integrationen, Fehlerfälle und fachliche Freigabe vor Produktivbetrieb vereinbaren.','Nächster Schritt: Entwurf im Erstgespräch prüfen; keine automatische Übermittlung.','',businessSummary()].join('\n');
 }
 function showPilot(){
  if(!complete||!active)return;
@@ -151,7 +207,7 @@ function showPilot(){
 
 function renderCards(list){cards.replaceChildren();for(const chain of list){const b=mk('button');b.type='button';b.className='journey-card';b.dataset.chain=chain.id;b.setAttribute('aria-pressed',String(active?.id===chain.id));b.append(mk('b',chain.name),mk('span',chain.description),mk('span','Nutzen: '+outcomes[chain.id].benefit),mk('em',chain.modules.length+' Schritte · Ablauf öffnen ↗'));b.onclick=()=>begin(chain);cards.append(b)}}
 $('#goal-form').onsubmit=e=>{e.preventDefault();const q=$('#goal').value.toLocaleLowerCase('de-DE').trim();const ranked=chains.map(c=>({c,score:c.keywords.filter(k=>q.includes(k)).length})).filter(x=>x.score).sort((a,b)=>b.score-a.score);renderCards(ranked.length?ranked.map(x=>x.c):chains);$('#goal-status').textContent=ranked.length?ranked.length+' passende Beispielprozesse anhand Ihrer Stichwörter. Wählen Sie einen Ablauf.':'Keine eindeutige Stichwortzuordnung. Wählen Sie einen der fünf Beispielprozesse.'};
-function begin(c){if(active&&!complete&&parts.length&&!window.confirm('Bisherige nicht gespeicherte Teilergebnisse verwerfen?'))return;active=c;step=0;parts=[];pending=null;complete=false;saved=false;delete document.documentElement.dataset.journeyComplete;$('#journey-run').hidden=false;$('#journey-complete').hidden=true;$('.journey-work').hidden=false;$('#journey-name').textContent=c.name;$('#journey-save').disabled=false;renderCards(chains);drawStep();showImpact();persist()}
+function begin(c){if(active&&!complete&&parts.length&&!window.confirm('Bisherige nicht gespeicherte Teilergebnisse verwerfen?'))return;active=c;assignments=validateAssignments(c,null);step=0;parts=[];pending=null;complete=false;saved=false;delete document.documentElement.dataset.journeyComplete;$('#journey-run').hidden=false;$('#journey-complete').hidden=true;$('.journey-work').hidden=false;$('#journey-name').textContent=c.name;$('#journey-save').disabled=false;renderCards(chains);drawStep();showImpact();persist()}
 function handoff(module){
  const prior=parts.at(-1),first=parts[0],fields={};if(!prior)return {fields,note:''};
  const v=prior.values||{},a=first.values||{};
@@ -169,10 +225,10 @@ function handoff(module){
 }
 function drawStep(draft=null){back.hidden=step===0;const m=cat.find(x=>x.id===active.modules[step]);$('#journey-steps').replaceChildren(...active.modules.map((id,i)=>{const li=mk('li',(i<step?'✓ ':String(i+1).padStart(2,'0')+' · ')+cat.find(x=>x.id===id).title);if(i<step)li.className='done';if(i===step)li.setAttribute('aria-current','step');return li}));const transfer=handoff(m.id);$('#handoff').hidden=!transfer.note;$('#handoff-text').textContent=transfer.note;form.replaceChildren(mk('h3',m.title),renderStepGuide(m,transfer));for(const [id,label,type,def] of m.fields){const l=mk('label',label),i=mk('input');i.name=id;i.type=type;i.value=def;i.required=true;if(type==='number'){i.min='0';i.max='1000000000';i.step='any'}else i.maxLength=180;
 if(m.id==='control'&&id==='task')i.value=active.name+' – Ergebnis prüfen';if(Object.hasOwn(transfer.fields,id)){i.value=transfer.fields[id];l.append(mk('span','Aus vorherigem Schritt übernommen – bitte prüfen'))}if(draft&&Object.hasOwn(draft,id))i.value=draft[id];l.append(i);form.append(l)}const b=mk('button','Schritt auswerten');b.type='submit';form.append(b);pending=null;next.disabled=true;result.textContent='Eingaben prüfen und auswerten.';stat.textContent='Schritt '+(step+1)+' von '+active.modules.length+'. Übernommene Daten und zusätzliche Beispielwerte vor Freigabe prüfen.';document.documentElement.dataset.journeyStep=String(step+1);showFlow()}
-form.onsubmit=e=>{e.preventDefault();const m=cat.find(x=>x.id===active.modules[step]);try{const values=Object.fromEntries(new FormData(form));pending={title:m.title,values,text:calculate(m.id,values)};result.textContent=pending.text;next.disabled=false;stat.textContent='Auswertung bereit. Prüfen und als Entwurf übernehmen.'}catch(e){pending=null;next.disabled=true;result.textContent='Keine gültige Auswertung. Eingaben korrigieren.';stat.textContent=e.message}};
-form.addEventListener('input',()=>{pending=null;next.disabled=true;result.textContent='Eingaben geändert. Bitte erneut auswerten.';persist()});
+form.onsubmit=e=>{e.preventDefault();const m=cat.find(x=>x.id===active.modules[step]);try{const values=Object.fromEntries(new FormData(form));pending={title:m.title,values,text:calculate(m.id,values)};result.textContent=pending.text;next.disabled=false;stat.textContent='Auswertung bereit. Prüfen und als Entwurf übernehmen.';renderTeam()}catch(e){pending=null;next.disabled=true;result.textContent='Keine gültige Auswertung. Eingaben korrigieren.';stat.textContent=e.message;renderTeam()}};
+form.addEventListener('input',()=>{pending=null;next.disabled=true;result.textContent='Eingaben geändert. Bitte erneut auswerten.';renderTeam();persist()});
 next.onclick=()=>{if(!pending||complete)return;parts.push(pending);step++;if(step<active.modules.length){drawStep();persist();return}finish()};
 function finish(){complete=true;back.hidden=true;$('.journey-work').hidden=true;$('#handoff').hidden=true;$('#journey-steps').querySelectorAll('li').forEach(li=>{li.className='done';li.removeAttribute('aria-current')});$('#journey-report').textContent=active.name+'\nLOKALER PROZESSENTWURF / BEISPIELDATEN\n\n'+businessSummary()+'\n\n'+parts.map((p,i)=>(i+1)+'. '+p.title+'\n'+p.text).join('\n\n')+'\n\nAbnahme: Eingaben, Übergaben, Berechtigungen und tatsächliche Zielsysteme vor Umsetzung prüfen.';$('#journey-complete').hidden=false;stat.textContent='Alle Schritte übernommen. Keine externe Ausführung.';document.documentElement.dataset.journeyComplete=active.id;$('#journey-save').disabled=saved;showFlow();showPilot();persist()}
-$('#journey-reset').onclick=()=>{if(parts.length&&!complete&&!window.confirm('Nicht gespeicherte Teilergebnisse verwerfen?'))return;active=null;parts=[];pending=null;step=0;complete=false;saved=false;$('#journey-run').hidden=true;delete document.documentElement.dataset.journeyComplete;renderCards(chains);persist()};
+$('#journey-reset').onclick=()=>{if(parts.length&&!complete&&!window.confirm('Nicht gespeicherte Teilergebnisse verwerfen?'))return;active=null;assignments={};parts=[];pending=null;step=0;complete=false;saved=false;$('#journey-run').hidden=true;delete document.documentElement.dataset.journeyComplete;renderCards(chains);persist()};
 $('#journey-save').onclick=()=>{if(!complete||saved)return;if(saveJourney(active.name,$('#journey-report').textContent)){saved=true;$('#journey-save').disabled=true;stat.textContent='Arbeitsmappe lokal gespeichert.';persist()}else stat.textContent='Speicherung fehlgeschlagen oder Auftragslimit erreicht. Bitte herunterladen.'};
-$('#journey-export').onclick=()=>{if(complete)dl('maschine-prozessentwurf.txt',$('#journey-report').textContent,'text/plain;charset=utf-8')};renderCards(chains);restore();document.documentElement.dataset.journeyReady='true';
+$('#journey-export').onclick=()=>{if(complete)dl('maschine-prozessentwurf.txt',$('#journey-report').textContent,'text/plain;charset=utf-8')};renderFloor();renderCards(chains);restore();document.documentElement.dataset.journeyReady='true';

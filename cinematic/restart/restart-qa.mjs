@@ -44,6 +44,78 @@ for(const [name,type,viewport] of [['desktop',chromium,{width:1440,height:900}],
   const pilot=page.locator('#journey-pilot');for(const href of ['../jarvis/','../workspace/','../customer/','../#kontakt'])if(await pilot.locator('a[href="'+href+'"]').count()!==1)throw Error('V78 pilot navigation '+href);
   const download=page.waitForEvent('download');await pilot.getByRole('button',{name:'Pilotbrief herunterladen'}).click();const file=await download;if(file.suggestedFilename()!=='maschine-pilotbrief.txt')throw Error('V78 pilot download');
   await page.locator('#journey-reset').click();row.checks.saasBusinessExperience=true;
+  // V80: all departments, tool navigation, editable responsibilities and reload-safe assignment.
+  const floor=page.locator('#company-floor');
+  if(await floor.locator('article').count()!==10)throw Error('V80 department coverage');
+  await floor.locator('article').filter({hasText:'Lager & Logistik'}).getByRole('button',{name:'Werkzeug öffnen',exact:true}).click();
+  if((await page.locator('#module-title').textContent())!=='Wareneingang prüfen')throw Error('V80 workplace navigation');
+  await floor.locator('article').filter({hasText:'Lager & Logistik'}).getByRole('button',{name:'Beispielprozess öffnen',exact:true}).click();
+  await page.locator('#company-team [name=role-warehouse]').selectOption('Wareneingangsleitung');
+  await page.reload();await page.waitForFunction(()=>document.documentElement.dataset.journeyReady==='true');
+  if(await page.locator('#company-team [name=role-warehouse]').inputValue()!=='Wareneingangsleitung')throw Error('V80 assignment restore');
+  await page.locator('#journey-form button[type="submit"]').click();
+  if(!(await page.locator('#company-team').textContent()).includes('Ausgewertet · Übernahme offen'))throw Error('V80 pending status');
+  await page.locator('#journey-next').click();
+  if(!(await page.locator('#company-team [name=role-warehouse]').isDisabled()))throw Error('V80 accepted role lock');
+  for(let i=0;i<2;i++){await page.locator('#journey-form button[type="submit"]').click();await page.locator('#journey-next').click()}
+  if(!(await page.locator('#journey-pilot').textContent()).includes('Wareneingangsleitung'))throw Error('V80 responsibility report');
+  await page.locator('#journey-reset').click();row.checks.companyWorld=true;
+  // V81: multi-order board, local persistence, evidence gate and explicit acceptance.
+  await page.waitForFunction(()=>document.documentElement.dataset.boardReady==='true');
+  const bf=page.locator('#board-form');
+  for(const [title,module,priority] of [['QA Lieferung','warehouse','urgent'],['QA Angebot','sales','normal']]){
+    await bf.locator('[name=title]').fill(title);await bf.locator('[name=module]').selectOption(module);await bf.locator('[name=priority]').selectOption(priority);await bf.locator('[name=acceptance]').fill('Ergebnis dokumentiert');await bf.locator('[name=project]').fill('QA Pilot');await bf.getByRole('button',{name:'Auftrag anlegen',exact:true}).click();
+  }
+  const board=page.locator('#company-board'),order=board.locator('article').filter({hasText:'QA Lieferung'});
+  if(await board.locator('[data-board-state=open] article').count()!==2)throw Error('V81 two orders');
+  await order.getByRole('button',{name:'Bearbeitung starten',exact:true}).click();
+  await order.getByRole('button',{name:'Zur Prüfung vorlegen',exact:true}).click();
+  if(!(await page.locator('#board-status').textContent()).includes('Ergebnis erforderlich'))throw Error('V81 evidence gate');
+  await order.locator('summary').click();await order.getByLabel('Auftragsnotiz',{exact:true}).fill('QA Notiz');await order.getByLabel('Ergebnisdokument',{exact:true}).fill('4 Stück fehlen; Beleg geprüft.');
+  await order.getByRole('button',{name:'Notiz und Ergebnis speichern',exact:true}).click();
+  await order.getByRole('button',{name:'Zur Prüfung vorlegen',exact:true}).click();
+  await page.reload();await page.waitForFunction(()=>document.documentElement.dataset.boardReady==='true');
+  if(await board.locator('[data-board-state=review] article').count()!==1)throw Error('V81 persisted review');
+  page.once('dialog',d=>d.accept());await order.getByRole('button',{name:'Lokal abnehmen',exact:true}).click();
+  if(await board.locator('[data-board-state=done] article').count()!==1)throw Error('V81 acceptance');
+  await page.waitForFunction(()=>document.documentElement.dataset.officeReady==='true');
+  const office=page.locator('#company-office');
+  if(!(await office.locator('#office-folders').textContent()).includes('QA Pilot'))throw Error('V82 project grouping');
+  if(!(await office.locator('#office-journal').textContent()).includes('Zur Prüfung → Abgeschlossen'))throw Error('V82 persisted activity');
+  await office.getByRole('searchbox').fill('QA Lieferung');
+  if((await office.locator('#office-folders').textContent()).includes('QA Angebot'))throw Error('V82 search filter');
+  const resultDownload=page.waitForEvent('download');await office.getByRole('button',{name:'Dokument herunterladen',exact:true}).click();if((await resultDownload).suggestedFilename()!=='maschine-ergebnis.txt')throw Error('V82 document export');
+  await office.getByRole('button',{name:'Auftrag öffnen',exact:true}).click();if(!(await order.locator('details').getAttribute('open')!==null))throw Error('V82 order navigation');
+  row.checks.companyOffice=true;
+  // V83: actual same-tab demo handoff, separate consent, formal result return, no automatic completion.
+  const offer=board.locator('article').filter({hasText:'QA Angebot'});
+  await offer.getByRole('button',{name:'Bearbeitung starten',exact:true}).click();
+  page.once('dialog',d=>d.accept());await offer.getByRole('button',{name:'An JARVIS übergeben',exact:true}).click();
+  await page.waitForURL('**/jarvis/?mode=agents');
+  const planner=page.locator('#mos-visitor-ai');
+  await page.waitForFunction(()=>document.querySelector('#mos-visitor-ai')?.shadowRoot?.querySelector('#agents')?.dataset.ready==='true');
+  if(!(await planner.locator('#agent-return-order').isDisabled()))throw Error('V83 premature return');
+  page.once('dialog',d=>d.accept());await planner.locator('#agent-import-order').click();
+  if(!(await planner.locator('#agent-form [name=goal]').inputValue()).includes('QA Angebot'))throw Error('V83 goal handoff');
+  if(await planner.locator('#agent-form [name=area]').inputValue()!=='sales')throw Error('V83 area handoff');
+  await planner.locator('#agent-plan').click();if(!(await planner.locator('#agent-next').isDisabled()))throw Error('V83 explicit approval');
+  page.once('dialog',d=>d.accept());await planner.locator('#agent-approve').click();
+  for(let i=0;i<3;i++)await planner.locator('#agent-next').click();
+  await planner.locator('#agent-accept').click();
+  page.once('dialog',d=>d.accept());await planner.locator('#agent-return-order').click();
+  await page.waitForURL('**/saas/#company-board');
+  await page.waitForFunction(()=>document.documentElement.dataset.jarvisHandoffReady==='true');
+  const returned=page.locator('#board-jarvis-return');if(!(await returned.textContent()).includes('QA Angebot'))throw Error('V83 original order');
+  page.once('dialog',d=>d.accept());await returned.getByRole('button',{name:'JARVIS-Ergebnis übernehmen',exact:true}).click();
+  if(await returned.isVisible())throw Error('V83 consumed return');
+  if(await board.locator('[data-board-state=running] article').count()!==1)throw Error('V83 no automatic acceptance');
+  await offer.locator('summary').click();if(!(await offer.getByLabel('Ergebnisdokument',{exact:true}).inputValue()).includes('Lokales Auftragsprotokoll'))throw Error('V83 result stored');
+  row.checks.jarvisHandoff=true;
+
+  page.once('dialog',d=>d.accept());await board.getByRole('button',{name:'Auftragsboard löschen',exact:true}).click();
+  if(await board.locator('article').count())throw Error('V81 clear board');
+  row.checks.companyBoard=true;
+
   await page.goto(base+'/jarvis/',{waitUntil:'domcontentloaded'});await page.waitForFunction(()=>document.querySelector('#mos-visitor-ai')?.dataset.ready==='true');const full=page.locator('#mos-visitor-ai');if(!(await full.locator('#workspace-overview').isVisible())||await full.locator('#workspace-tools button').count()!==8)throw Error('V70 unified workspace');await full.locator('[data-tool=knowledge]').click();await page.waitForFunction(()=>document.querySelector('#mos-visitor-ai').shadowRoot.querySelector('#knowledge-search').dataset.ready==='true');await full.locator('#knowledge-search input').fill('Logistik');await full.locator('#knowledge-search button').click();if(!(await full.locator('#knowledge-results article').count()))throw Error('V70 knowledge workflow');await full.locator('#mode-overview').click();await full.locator('[data-tool=chat]').click();if(!(await full.locator('#chat-form').isVisible())||!(await full.locator('#send').isDisabled()))throw Error('V70 local chat opt-in');await page.goto(base+'/jarvis/?mode=documents');await page.waitForFunction(()=>document.querySelector('#mos-visitor-ai')?.dataset.ready==='true');if(!(await full.locator('#documents').isVisible()))throw Error('V70 direct mode link');row.checks.unifiedJarvis=8;
   await page.goto(base+'/overview.html',{waitUntil:'domcontentloaded'});
   await page.waitForFunction(()=>document.documentElement.dataset.hubReady==='true');

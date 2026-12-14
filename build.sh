@@ -229,7 +229,7 @@ node --check public/saas/journey.mjs
 node --check public/visitor-ai/advisor.mjs
 
 node --check public/visitor-ai/cloud.mjs
-node --test cinematic/restart/visitor-ai/gateway.test.mjs
+node --test cinematic/restart/visitor-ai/gateway.test.mjs cinematic/restart/visitor-ai/customer-model.test.mjs
 
 node --check public/visitor-ai/knowledge.mjs
 node --test cinematic/restart/visitor-ai/knowledge.test.mjs
@@ -274,9 +274,10 @@ node --test cinematic/restart/visitor-ai/workspace.test.mjs
 
 # V72 customer pilot: separate static portal; identity service stays disabled by default.
 mkdir -p public/customer
-cp cinematic/restart/customer/index.html cinematic/restart/customer/account.mjs cinematic/restart/customer/workspace.mjs cinematic/restart/customer/files.mjs cinematic/restart/customer/office.mjs cinematic/restart/customer/office.css cinematic/restart/customer/comms.mjs cinematic/restart/customer/jarvis.mjs cinematic/restart/customer/knowledge.mjs cinematic/restart/customer/model-chat.mjs cinematic/restart/customer/coordinator.mjs public/customer/
+cp cinematic/restart/customer/index.html cinematic/restart/customer/account.mjs cinematic/restart/customer/workspace.mjs cinematic/restart/customer/files.mjs cinematic/restart/customer/office.mjs cinematic/restart/customer/office.css cinematic/restart/customer/comms.mjs cinematic/restart/customer/jarvis.mjs cinematic/restart/customer/knowledge.mjs cinematic/restart/customer/model-chat.mjs cinematic/restart/customer/coordinator.mjs cinematic/restart/customer/agent-queue.mjs public/customer/
 node --check public/customer/account.mjs
-node --test cinematic/restart/customer/account.test.mjs cinematic/restart/customer/workspace.test.mjs cinematic/restart/customer/files.test.mjs cinematic/restart/customer/office.test.mjs cinematic/restart/customer/comms.test.mjs cinematic/restart/customer/jarvis.test.mjs cinematic/restart/customer/knowledge.test.mjs cinematic/restart/customer/model-chat.test.mjs cinematic/restart/customer/coordinator.test.mjs
+node --check public/customer/agent-queue.mjs
+node --test cinematic/restart/customer/account.test.mjs cinematic/restart/customer/workspace.test.mjs cinematic/restart/customer/files.test.mjs cinematic/restart/customer/office.test.mjs cinematic/restart/customer/comms.test.mjs cinematic/restart/customer/jarvis.test.mjs cinematic/restart/customer/knowledge.test.mjs cinematic/restart/customer/model-chat.test.mjs cinematic/restart/customer/coordinator.test.mjs cinematic/restart/customer/agent-queue.test.mjs
 python3 - <<'PY72'
 from pathlib import Path
 p=Path('public/index.html'); s=p.read_text(); a='<a class="side-contact"'; assert a in s
