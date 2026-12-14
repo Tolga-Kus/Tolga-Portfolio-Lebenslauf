@@ -225,3 +225,5 @@ python3 cinematic/restart/visitor-ai/build.py
 node --check public/visitor-ai/chat.mjs
 node --check public/visitor-ai/worker.mjs
 node --check public/saas/journey.mjs
+
+node --check public/visitor-ai/advisor.mjs
