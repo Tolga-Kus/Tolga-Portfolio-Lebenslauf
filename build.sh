@@ -229,7 +229,7 @@ node --check public/saas/journey.mjs
 node --check public/visitor-ai/advisor.mjs
 
 node --check public/visitor-ai/cloud.mjs
-node --test cinematic/restart/visitor-ai/gateway.test.mjs
+node --test cinematic/restart/visitor-ai/gateway.test.mjs cinematic/restart/visitor-ai/customer-model.test.mjs
 
 node --check public/visitor-ai/knowledge.mjs
 node --test cinematic/restart/visitor-ai/knowledge.test.mjs
