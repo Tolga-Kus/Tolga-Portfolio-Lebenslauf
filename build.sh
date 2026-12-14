@@ -236,3 +236,13 @@ node --test cinematic/restart/visitor-ai/knowledge.test.mjs
 
 node --check public/visitor-ai/voice.mjs
 node --test cinematic/restart/visitor-ai/voice.test.mjs
+
+# V66: self-hosted PDF text parser, no runtime CDN for document extraction.
+mkdir -p "$tmp/pdfjs" public/visitor-ai/pdfjs
+npm pack pdfjs-dist@4.10.38 --ignore-scripts --silent --pack-destination "$tmp"
+tar -xzf "$tmp/pdfjs-dist-4.10.38.tgz" -C "$tmp/pdfjs" package/legacy/build/pdf.mjs package/legacy/build/pdf.worker.mjs package/cmaps package/standard_fonts package/LICENSE
+cp "$tmp/pdfjs/package/legacy/build/pdf.mjs" "$tmp/pdfjs/package/legacy/build/pdf.worker.mjs" public/visitor-ai/pdfjs/
+cp -R "$tmp/pdfjs/package/cmaps" "$tmp/pdfjs/package/standard_fonts" public/visitor-ai/pdfjs/
+cp "$tmp/pdfjs/package/LICENSE" public/visitor-ai/pdfjs/LICENSE
+node --check public/visitor-ai/documents.mjs
+node --test cinematic/restart/visitor-ai/documents.test.mjs
