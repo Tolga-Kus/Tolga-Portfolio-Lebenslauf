@@ -13,6 +13,7 @@ test('only enabled customer applications are accessible',()=>{
  assert.deepEqual(availableApps({workspace:true,files:true,comms:true}),['home','projects','files','comms']);
  assert.equal(selectApp('comms',{comms:true}),'comms');
  assert.equal(selectApp('comms',{comms:false}),'home');
+ assert.equal(selectApp('jarvis',{jarvis:true}),'jarvis');
 });
 test('nonboolean configuration does not enable applications',()=>{
  assert.deepEqual(availableApps({workspace:'true',files:1}),['home']);
@@ -21,7 +22,7 @@ test('nonboolean configuration does not enable applications',()=>{
 test('office switches actual panes, disables unavailable apps and hides on logout',()=>{
  const nodes=new Map();
  function node(id){if(!nodes.has(id))nodes.set(id,{hidden:false,disabled:false,attrs:{},events:{},setAttribute(k,v){this.attrs[k]=v},addEventListener(k,v){this.events[k]=v},focus(){this.focused=true}});return nodes.get(id)}
- const buttons=['home','projects','files','comms'].map(app=>Object.assign(node('button-'+app),{dataset:{officeApp:app}}));
+ const buttons=['home','projects','files','comms','jarvis'].map(app=>Object.assign(node('button-'+app),{dataset:{officeApp:app}}));
  node('office').querySelectorAll=()=>buttons;
  let session={},caps={workspace:true,files:false};
  globalThis.document={getElementById:node};
@@ -32,6 +33,7 @@ test('office switches actual panes, disables unavailable apps and hides on logou
   buttons[2].events.click();assert.equal(node('office-files').hidden,true);assert.equal(node('office-home').hidden,false);
   caps.files=true;office.refresh();buttons[2].events.click();assert.equal(node('office-files').hidden,false);
   caps.comms=true;office.refresh();buttons[3].events.click();assert.equal(node('office-comms').hidden,false);assert.equal(node('office-files').hidden,true);
-  session=null;office.clear();assert.equal(node('office').hidden,true);assert.equal(node('office-files').hidden,true);assert.equal(node('office-comms').hidden,true);assert.ok(buttons.every(x=>x.disabled));
+  caps.jarvis=true;office.refresh();buttons[4].events.click();assert.equal(node('office-jarvis').hidden,false);assert.equal(node('office-comms').hidden,true);
+  session=null;office.clear();assert.equal(node('office').hidden,true);assert.equal(node('office-files').hidden,true);assert.equal(node('office-comms').hidden,true);assert.equal(node('office-jarvis').hidden,true);assert.ok(buttons.every(x=>x.disabled));
  }finally{delete globalThis.document}
 });
