@@ -16,7 +16,8 @@ def fetch_photo(entry):
     original='https://upload.wikimedia.org/wikipedia/commons/'+h[0]+'/'+h[:2]+'/'+q
     thumb='https://upload.wikimedia.org/wikipedia/commons/thumb/'+h[0]+'/'+h[:2]+'/'+q+'/1280px-'+q
     record={'project':key,'file':name,'author':author,'license':license,'alt':alt,'source':'https://commons.wikimedia.org/wiki/File:'+q,'licenseUrl':'https://creativecommons.org/licenses/by/2.0/' if license.startswith('CC BY') else 'https://creativecommons.org/publicdomain/zero/1.0/','available':False}
-    for url in (thumb,original):
+    if key not in ('logistik','social','web'):return record
+    for url in ('https://maschine-os-portfolio-preview.onrender.com/cinematic-assets/business/photos/'+key+'.jpg',):
         try:
             req=Request(url,headers={'User-Agent':'MASCHINE-OS-Portfolio/1.0 (public illustrative media; source attribution)'})
             with urlopen(req,timeout=12) as res:

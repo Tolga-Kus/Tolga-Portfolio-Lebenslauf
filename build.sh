@@ -170,3 +170,7 @@ python3 -m pip install --quiet --disable-pip-version-check Pillow==11.3.0 || tru
 python3 cinematic/restart/business/expand.py
 node --check public/business/enterprise.mjs
 node --check public/business/expand.mjs
+
+# V47: business chains and evidence-based service packages.
+python3 cinematic/restart/business/chains.py
+node --check public/business/chains.mjs
