@@ -1,9 +1,9 @@
 // V72: read-only customer identity and membership discovery. No owner tools or provider access.
 const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-const projectUrl=/^https:\/\/[a-z0-9]{20}\.supabase\.co$/;
+const customerProject='https://nflwfylmyhyxsdozkkwy.supabase.co';
 export function accountConfig(env){
  const url=env.CUSTOMER_SUPABASE_URL,key=env.CUSTOMER_SUPABASE_PUBLISHABLE_KEY;
- if(env.CUSTOMER_ACCOUNTS_ENABLED!=='true'||env.CUSTOMER_PROJECT_ISOLATION_CONFIRMED!=='true'||url==='https://auhccyenplvtcxxjicjg.supabase.co'||!projectUrl.test(url||'')||typeof key!=='string'||!/^sb_publishable_[A-Za-z0-9_-]{10,200}$/.test(key))return null;
+ if(env.CUSTOMER_ACCOUNTS_ENABLED!=='true'||env.CUSTOMER_PROJECT_ISOLATION_CONFIRMED!=='true'||url!==customerProject||typeof key!=='string'||!/^sb_publishable_[A-Za-z0-9_-]{10,200}$/.test(key))return null;
  return {url,key};
 }
 export function makeAccountReader({env=process.env,upstream=fetch}={}){
@@ -17,7 +17,7 @@ export function makeAccountReader({env=process.env,upstream=fetch}={}){
    if(identity.status===401||identity.status===403)return {status:401,body:{error:'Sitzung ungültig.'}};
    if(!identity.ok)return {status:503,body:{error:'Anmeldung derzeit nicht verfügbar.'}};
    const user=await identity.json();
-   if(!uuid.test(user.id||'')||!user.email_confirmed_at||user.is_anonymous===true)return {status:403,body:{error:'Bestätigtes Kundenkonto erforderlich.'}};
+   if(!uuid.test(user.id||'')||!user.email_confirmed_at||user.is_anonymous!==false)return {status:403,body:{error:'Bestätigtes Kundenkonto erforderlich.'}};
    const query=new URLSearchParams({select:'tenant_id,role',user_id:'eq.'+user.id,active:'eq.true',limit:'101'});
    const membership=await upstream(config.url+'/rest/v1/customer_memberships?'+query,options());
    if(!membership.ok)return {status:503,body:{error:'Unternehmenszugang derzeit nicht verfügbar.'}};
@@ -26,5 +26,35 @@ export function makeAccountReader({env=process.env,upstream=fetch}={}){
    if(!rows.length)return {status:403,body:{error:'Kein aktiver Unternehmenszugang.'}};
    return {status:200,body:{userId:user.id,memberships:rows.map(({tenant_id,role})=>({tenantId:tenant_id,role}))}};
   }catch{return {status:503,body:{error:'Kundenkonto derzeit nicht verfügbar.'}}}
+ };
+}
+
+/** Return no customer config if the provider stops enforcing invite-only access. */
+export function makeInviteCheck({env,upstream=fetch,now=Date.now}){
+ const config=accountConfig(env);
+ let validUntil=0, allowed=false, pending=null;
+ async function check(){
+  try{
+   const response=await upstream(config.url+'/auth/v1/settings',{
+    headers:{apikey:config.key,Accept:'application/json'},cache:'no-store',
+    signal:AbortSignal.timeout(6000),redirect:'error'
+   });
+   if(!response.ok)return false;
+   const settings=await response.json();
+   return settings?.disable_signup===true && settings.mailer_autoconfirm===false &&
+    settings.external?.email===true && settings.external?.anonymous_users===false;
+  }catch{return false}
+ }
+ return async function inviteOnly(){
+  if(!config)return false;
+  if(now()<validUntil)return allowed;
+  if(!pending){
+   pending=check().then(ok=>{
+    allowed=ok;
+    validUntil=now()+(ok?30000:5000);
+    return ok;
+   }).finally(()=>{pending=null});
+  }
+  return pending;
  };
 }

@@ -49,6 +49,7 @@ jobs:
       - run: psql --version
       - run: psql -X -v ON_ERROR_STOP=1 -f cinematic/restart/customer/ci-db-bootstrap.sql
       - run: psql -X -v ON_ERROR_STOP=1 -f cinematic/restart/customer/ci-db-rls.test.sql
+      - run: psql -X -v ON_ERROR_STOP=1 -f cinematic/restart/customer/ci-pilot-session.test.sql
   full-site-build:
     runs-on: ubuntu-latest
     timeout-minutes: 15

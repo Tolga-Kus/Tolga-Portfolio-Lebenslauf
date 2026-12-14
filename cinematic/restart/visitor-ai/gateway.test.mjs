@@ -64,3 +64,44 @@ test('customer model HTTP endpoint is disabled by default and isolated from publ
  assert.equal((await send(origin)).status,503);assert.equal((await send('https://example.org')).status,403);
  });
 });
+
+const customerEnv={CUSTOMER_ACCOUNTS_ENABLED:'true',CUSTOMER_PROJECT_ISOLATION_CONFIRMED:'true',
+ CUSTOMER_SUPABASE_URL:'https://nflwfylmyhyxsdozkkwy.supabase.co',CUSTOMER_SUPABASE_PUBLISHABLE_KEY:'sb_publishable_fake_key_for_test'};
+const inviteOnly={disable_signup:true,mailer_autoconfirm:false,external:{email:true,anonymous_users:false}};
+test('no account config, lookup or model with open signup, auto-confirm, anonymous auth or unknown state',async()=>{
+ for(const data of [{},null,{...inviteOnly,disable_signup:false},{...inviteOnly,mailer_autoconfirm:true},
+ { ...inviteOnly,external:{email:true,anonymous_users:true}},{...inviteOnly,external:{email:false,anonymous_users:false}}]){
+  let count=0;
+  await withServer({env:customerEnv,upstream:async(url,options)=>{
+   count++;assert.equal(url,customerEnv.CUSTOMER_SUPABASE_URL+'/auth/v1/settings');
+   assert.equal(options.headers.Authorization,undefined);assert.equal(options.redirect,'error');
+   if(!data)throw Error('private');
+   return Response.json(data);
+  }},async base=>{
+   const headers={Origin:origin,Authorization:'Bearer abc.def.ghi'};
+   for(const path of ['/account/config','/account/me','/account/ask']){
+    const r=await fetch(base+path,{headers,method:path==='/account/ask'?'POST':'GET'});
+    assert.equal(r.status,503);assert.doesNotMatch(await r.text(),/private|sb_publishable/);
+   }
+   assert.equal(count,1);
+  });
+ }
+});
+test('account settings probe is cached briefly, respects CORS, and fails closed on a configuration change',async()=>{
+ let time=1000,probes=0;
+ await withServer({env:customerEnv,now:()=>time,upstream:async url=>{
+   assert.equal(url,customerEnv.CUSTOMER_SUPABASE_URL+'/auth/v1/settings');
+   return Response.json(++probes===1?inviteOnly:{...inviteOnly,disable_signup:false});
+ }},async base=>{
+  const config=(site=origin)=>fetch(base+'/account/config',{headers:{Origin:site}});
+  assert.equal((await config('https://foreign.example')).status,403);assert.equal(probes,0);
+  const responses=await Promise.all([config(),config()]);
+  for(const r of responses){
+   assert.equal(r.headers.get('access-control-allow-origin'),origin);assert.equal(r.status,200);
+   const v=await r.json();assert.equal(v.available,true);assert.equal(v.model,false);assert.equal(v.files,false);
+   assert.equal(v.url,customerEnv.CUSTOMER_SUPABASE_URL);
+  }
+  assert.equal(probes,1);time+=31000;
+  assert.equal((await config()).status,503);assert.equal(probes,2);
+ });
+});

@@ -1,4 +1,25 @@
-# V72 customer account foundation (review only)
+# MASCHINE OS Customer Cloud
+
+## Current pilot status · 14 December 2026
+
+Only the isolated Frankfurt customer project is in scope. This branch is still a draft. The sections below “Historical implementation notes” describe earlier milestones, not the current release decision.
+
+- Two email confirmations and authenticated user lookups succeeded on the real Auth service. Both users saw no rows before being assigned. Each now has exactly one active member role in a different synthetic pilot company. Keep email addresses and session credentials out of Git.
+- All five tables denied anonymous REST reads. Migration 20261214120345 adds a restrictive live-session check on memberships, indexes, title limits and separate 100-row limits for tasks/projects, file nodes and communication records per company. All three applications consult the membership policy. No data is pruned automatically. Only synthetic pilot data is permitted pending retention and deletion decisions.
+- The hosted database passed 54 checks with simulated claims derived from the two pilot identities and a separate membership revocation check, all rolled back. This is separate from signed REST access after assignment. The new CI fixture runs only on a disposable database.
+- The client accepts numeric codes or the full original Supabase sign-in link on explicit submission. It sends only the proof to the pinned Auth endpoint, ignores redirects, checks the email and binds the returned user ID to the gateway response. Recovery links are excluded. The preferred template is a numeric email code. Account creation is disabled in this client.
+- The gateway will deny customer routes if the provider allows public signup, anonymous sign-in, email auto-confirmation or cannot be verified. Valid settings are cached for at most 30 seconds. This application check cannot change the project's Auth settings or protect direct REST access. RLS is mandatory.
+
+## Release checklist
+
+1. Disable new signups and anonymous sign-ins. Keep email confirmation required. Check the email template, redirect destinations, rate limits and delivery. Keep production customers out of the built-in test mail service.
+2. Run the interactive hosted check against both invited test users. Keep the two email addresses and the publishable key outside Git. Verify cross-tenant restrictions on real REST reads and writes, logout and denied access after logout. Check the security advisor and avoid password login for this pilot.
+3. Before any release, confirm the build and browser checks, validate the hosted gateway and test the actual login from the customer page. Retain the disabled flags until the applicable checks pass. Never pass a secret key to the gateway or static site.
+4. Keep model access off. No billing, sending, booking, owner actions or data from the private MASCHINE OS project are part of this test.
+
+## Historical implementation notes
+
+### V72 customer account foundation (review only)
 
 This is not a live customer portal. Existing public chat and shared beta access are unchanged. The new GET /account/me endpoint is disabled unless CUSTOMER_ACCOUNTS_ENABLED=true, CUSTOMER_SUPABASE_URL and CUSTOMER_SUPABASE_PUBLISHABLE_KEY are configured. Use a dedicated customer-only Supabase project, never the owner's MASCHINE OS project. Do not configure any service-role key. Keep public registration off during initial invite-only testing.
 
