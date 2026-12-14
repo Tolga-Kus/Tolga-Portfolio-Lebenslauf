@@ -1,0 +1,40 @@
+const GATEWAY='https://maschine-os-jarvis-api.onrender.com';
+export function validateConfig(c){
+ return c?.available===true&&typeof c.url==='string'&&/^https:\/\/[a-z0-9]{20}\.supabase\.co$/.test(c.url)&&c.url!=='https://auhccyenplvtcxxjicjg.supabase.co'&&typeof c.key==='string'&&/^sb_publishable_[A-Za-z0-9_-]{10,200}$/.test(c.key);
+}
+export function makeClient(config,transport=fetch){
+ if(!validateConfig(config))throw Error('Kundenanmeldung noch nicht verfügbar.');
+ const request=async(url,options={})=>{
+  const r=await transport(url,{...options,cache:'no-store',credentials:'omit',redirect:'error',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(15000)});
+  if(!r.ok)throw Error('Anfrage fehlgeschlagen. Bitte prüfen Sie Ihre Angaben und versuchen Sie es später erneut.');
+  return r;
+ };
+ const provider=(path,data,token)=>request(config.url+'/auth/v1/'+path,{method:'POST',headers:{apikey:config.key,'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{})},...(data?{body:JSON.stringify(data)}:{})});
+ return {
+  send:email=>provider('otp',{email,create_user:false}),
+  async verify(email,token){const result=await (await provider('verify',{email,token,type:'email'})).json();if(typeof result.access_token!=='string'||!Number.isFinite(result.expires_in)||result.expires_in<=0)throw Error('Ungültige Sitzung.');return {token:result.access_token,expires:Math.min(result.expires_in,3600)}},
+  async me(token){const result=await(await request(GATEWAY+'/account/me',{headers:{Authorization:'Bearer '+token}})).json();if(!Array.isArray(result.memberships)||!result.memberships.length)throw Error('Kein Unternehmenszugang.');return result.memberships},
+  logout:token=>provider('logout?scope=local',null,token)
+ };
+}
+if(typeof document!=='undefined'){
+ const $=id=>document.getElementById(id);
+ let client=null,session=null,email='',timer=null,busy=false;
+ const status=message=>{$('status').textContent=message};
+ const update=()=>{for(const id of ['send','confirm','reset','check','logout'])$(id).disabled=busy||!client;};
+ const clear=()=>{session=null;email='';clearTimeout(timer);$('email').value='';$('code').value='';$('tenant').replaceChildren();$('login').hidden=false;$('dashboard').hidden=true;$('verify').hidden=true;$('request').hidden=false};
+ const lock=async(fn)=>{if(busy||!client)return;busy=true;update();try{await fn()}catch(e){status(e.message||'Anmeldung derzeit nicht möglich.')}finally{busy=false;update()}};
+ const load=async()=>{try{const r=await fetch(GATEWAY+'/account/config',{cache:'no-store',credentials:'omit',redirect:'error',signal:AbortSignal.timeout(15000)});if(!r.ok)throw Error();client=makeClient(await r.json());status('Bereit für bereits eingeladene Unternehmen.')}catch{status('Kundenanmeldung noch nicht freigeschaltet. Die öffentliche Demo bleibt verfügbar.')}update()};
+ const show=memberships=>{
+  $('tenant').replaceChildren();
+  for(const [index,m] of memberships.entries()){const o=document.createElement('option');o.value=m.tenantId;o.textContent='Unternehmenszugang '+(index+1)+' · '+(m.role==='owner'?'Inhaber':'Mitglied');$('tenant').append(o)}
+  $('login').hidden=true;$('dashboard').hidden=false;status('Unternehmensmitgliedschaft erfolgreich geprüft.');
+ };
+ $('request').addEventListener('submit',e=>{e.preventDefault();lock(async()=>{email=$('email').value.trim();await client.send(email);$('request').hidden=true;$('verify').hidden=false;$('code').focus();status('Falls Ihre E-Mail freigeschaltet ist, erhalten Sie einen Anmeldecode.')})});
+ $('verify').addEventListener('submit',e=>{e.preventDefault();lock(async()=>{let candidate=null;try{candidate=await client.verify(email,$('code').value.trim());$('code').value='';const rows=await client.me(candidate.token);session=candidate;timer=setTimeout(()=>{clear();status('Sitzung abgelaufen. Bitte erneut anmelden.')},candidate.expires*1000);show(rows)}catch{if(candidate)try{await client.logout(candidate.token)}catch{}clear();status('Anmeldung nicht möglich. Bitte erneut versuchen oder Zugang anfragen.')}})});
+ $('reset').addEventListener('click',()=>{clear();status('Geben Sie Ihre freigeschaltete E-Mail ein.')});
+ $('check').addEventListener('click',()=>lock(async()=>{try{if(!session)throw Error();const token=session.token;const rows=await client.me(token);if(session?.token!==token)return;show(rows)}catch{clear();status('Unternehmenszugang nicht mehr bestätigt. Bitte erneut anmelden.')}}));
+ $('logout').addEventListener('click',()=>lock(async()=>{const token=session?.token;clear();try{if(token)await client.logout(token);status('Abgemeldet.')}catch{status('Lokale Sitzung beendet. Serverabmeldung nicht bestätigt.')}}));
+ window.addEventListener('pagehide',clear);
+ load();
+}
