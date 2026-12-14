@@ -33,6 +33,14 @@ export function makeAgentQueueClient(config,transport=fetch){
  };
 }
 // V90: only the customer gateway is allowed to start or read a local worker.
+export function validWorkerReceipt(e){
+ const r=e?.receipt;
+ if(!r||!Number.isInteger(r.version)||r.version<0||r.version>3||r.mode!=='local_plan'||r.externalExecution!==false||r.modelInvocation!==false||typeof r.recoveryRequired!=='boolean'||!Array.isArray(r.events)||r.events.length!==r.version+1)return false;
+ const patterns={queued:['queued'],claimed:['queued|claimed'],running:['queued|claimed|started'],review_pending:['queued|claimed|started|result_ready'],failed:['queued|claimed|failed:authorization_revoked','queued|claimed|failed:local_error','queued|claimed|started|failed:authorization_revoked','queued|claimed|started|failed:local_error'],cancelled:['queued|approval_expired','queued|cancelled','queued|claimed|cancelled','queued|claimed|lease_expired'],uncertain:['queued|claimed|started|lease_expired']};
+ if(!Object.hasOwn(patterns,e.status)||!r.events.every((x,i)=>x&&typeof x.event==='string'&&Number.isSafeInteger(x.at)&&x.at>=0&&(!i||x.at>=r.events[i-1].at))||!patterns[e.status].includes(r.events.map(x=>x.event).join('|'))||r.createdAt!==r.events[0].at||r.updatedAt!==r.events.at(-1).at)return false;
+ if(r.recoveryRequired&&!['queued','claimed','running'].includes(e.status))return false;
+ return e.status==='review_pending'?typeof e.result==='string'&&/^[a-f0-9]{64}$/.test(r.resultSha256||''):e.result===null&&r.resultSha256===null;
+}
 export function makeWorkerClient(config,transport=fetch){
  if(config?.localWorker!==true||config?.agentQueue!==true)throw Error('Lokaler Worker nicht freigeschaltet.');
  const base='https://maschine-os-jarvis-api.onrender.com/account/worker/';
@@ -43,6 +51,7 @@ export function makeWorkerClient(config,transport=fetch){
   if(!r.ok)throw Error('Worker-Antwort nicht bestätigt. Status abrufen; nicht erneut starten.');
   const v=await r.json(),e=v?.execution;
   if(v?.tenantId!==tenant||v?.orderId!==order||e!==null&&(!e||!uuid.test(e.id||'')||!['queued','claimed','running','review_pending','failed','cancelled','uncertain'].includes(e.status)||e.result!==null&&(e.status!=='review_pending'||typeof e.result!=='string'||e.result.length>8000)))throw Error('Worker-Antwort nicht bestätigt.');
+  if(e&&e.receipt!==undefined&&!validWorkerReceipt(e))throw Error('Ausführungsnachweis nicht bestätigt.');
   return e;
  }
  return {status:(t,n,i)=>call(t,n,i,'status'),start:(t,n,i)=>call(t,n,i,'start')};
@@ -94,7 +103,9 @@ export function attachAgentQueue({getSession,getTenant,getClient,getWorkerClient
        const value=await worker[kind](session.token,tenant,item.id);
        if(!current())return;checked=true;execution=value;
        info.textContent=value?labels[value.status]:'Keine Ausführung vorhanden.';
-       output.textContent=value?.result||'';
+       const proof=value?.receipt;
+       info.textContent+=value?(proof?' · Version '+proof.version+(proof.recoveryRequired?' · Frist abgelaufen; Betreiberprüfung erforderlich. Nicht erneut starten.':''):' · Ältere Antwort ohne Ausführungsnachweis.') : '';
+       output.textContent=value?[value.result||'',...(proof?['Ausführungsnachweis (lokale Planung; keine externe Ausführung):',...proof.events.map(e=>new Date(e.at).toISOString()+' · '+e.event),...(proof.resultSha256?['SHA-256: '+proof.resultSha256]:[])]:[])].filter(Boolean).join('\n'):'';
       }catch(e){if(current()){checked=false;info.textContent=e.message}}
       finally{if(current()){busy=false;sync()}}
      };
