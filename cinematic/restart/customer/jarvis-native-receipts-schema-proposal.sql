@@ -10,15 +10,18 @@ create table customer_private.jarvis_native_approvals (
  session_id uuid not null,
  capability_id text not null check(capability_id='landing_page.draft.generate'),
  goal text not null check(char_length(goal) between 1 and 1500),
+ slot smallint not null default 1 check(slot between 1 and 12),
+ input jsonb not null default '{}'::jsonb check(jsonb_typeof(input)='object' and octet_length(input::text)<=16384),
  approved_at timestamptz not null default statement_timestamp(),
  expires_at timestamptz not null,
  check(expires_at>approved_at and expires_at<=approved_at+interval '10 minutes'),
  unique(approval_id,tenant_id,order_id),
+ unique(tenant_id,order_id,slot),
  foreign key(tenant_id,order_id) references public.customer_agent_orders(tenant_id,id) on delete restrict
 );
 create table customer_private.jarvis_native_receipts (
  request_id uuid primary key,
- approval_id uuid not null,
+ approval_id uuid not null unique,
  tenant_id uuid not null,
  order_id uuid not null,
  status text not null check(status in ('needs_input','draft_ready')),
@@ -37,5 +40,4 @@ create index jarvis_native_receipts_order on customer_private.jarvis_native_rece
 alter table customer_private.jarvis_native_approvals enable row level security;
 alter table customer_private.jarvis_native_receipts enable row level security;
 revoke all on customer_private.jarvis_native_approvals,customer_private.jarvis_native_receipts from public,anon,authenticated,customer_worker_runtime;
--- Intentionally no policies or backend grants yet: dedicated runtime adapter and
--- server-minted approval retrieval must be reviewed before provisioning access.
+-- Dedicated runtime privileges are a separate V95 proposal. No browser grants.
