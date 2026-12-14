@@ -70,9 +70,88 @@ function renderStepGuide(m,transfer){
  if(active.id==='commerce'&&step>0&&parts[0]){const v=parts[0].values,m=Number(v.price)-Number(v.cost)-Number(v.fees);if(m<=0){const warning=mk('p','Wirtschaftlichkeitswarnung: Deckungsbeitrag ist nicht positiv. Keine reale Kampagne freigeben. Sie können den Lernprozess fortsetzen oder die Kalkulation korrigieren.');warning.setAttribute('role','status');panel.append(warning)}}
  return panel;
 }
+
+// V78: show actual workflow progress and transparent, hypothetical business impact.
+const scenarios={
+ logistics:{before:'Bestellung und Lieferbeleg manuell vergleichen, Rückfragen schreiben und Klärfälle nachhalten.',after:'Mengen einmal erfassen, Abweichung berechnen und den Klärentwurf weitergeben.',unit:'Wareneingänge',next:'Pilot mit synthetischen Lieferbelegen; Differenzberechnung, Ausnahmefall und Freigabe prüfen.'},
+ customer:{before:'Nachrichten lesen, Rückfragen formulieren, Aufwand separat kalkulieren und Angebot prüfen.',after:'Antwortentwurf, Kalkulation und Freigabevorbereitung in einer Arbeitskette verbinden.',unit:'Kundenanfragen',next:'Pilot mit anonymisierten Anfragetypen; Antwortqualität, Preisberechnung und Freigabe messen.'},
+ commerce:{before:'Produktkosten, Kampagnen und Webseiten unabhängig voneinander vorbereiten.',after:'Deckungsbeitrag vor dem Marketingbriefing auswerten und das Angebot weitergeben.',unit:'Produktprüfungen',next:'Pilot mit Testprodukten; positive und negative Deckungsbeiträge sowie Freigabewarnung prüfen.'},
+ engineering:{before:'Fehlerbeschreibung, Entwicklerauftrag und Abnahmekriterien getrennt erfassen.',after:'Änderungsumfang, Risiko und Testkriterien als nachvollziehbaren Auftrag vorbereiten.',unit:'Entwicklungsaufträge',next:'Pilot mit isolierten Testaufgaben; Review, Testnachweis und Berechtigung vor Merge prüfen.'},
+ creative:{before:'Marketingbriefing, Videoaufbau und Webseiteninhalte mehrfach abstimmen.',after:'Angebot und Zielgruppe zwischen Briefing, Storyboard und Webseitenentwurf übertragen.',unit:'Medienaufträge',next:'Pilot mit Beispielbriefing; Konsistenz, Medienrechte und Abnahme der Entwürfe prüfen.'}
+};
+export function estimateImpact({count,before,after,rate,monthlyCost}){
+ const limits={count:100000,before:1440,after:1440,rate:1000,monthlyCost:1000000};
+ for(const [k,max] of Object.entries(limits)){
+  const raw={count,before,after,rate,monthlyCost}[k];
+  if((typeof raw!=='string'&&typeof raw!=='number')||String(raw).trim()===''||!Number.isFinite(Number(raw))||Number(raw)<0||Number(raw)>max)throw Error('Bitte gültige Werte innerhalb der Feldgrenzen eingeben.');
+ }
+ const n=Number(count);if(!Number.isInteger(n))throw Error('Vorgänge müssen eine ganze Zahl sein.');
+ const hoursBefore=n*Number(before)/60,hoursAfter=n*Number(after)/60,hours=hoursBefore-hoursAfter;
+ const capacity=hours*Number(rate),net=capacity-Number(monthlyCost);
+ return {hoursBefore,hoursAfter,hours,capacity,net,percent:hoursBefore>0?hours/hoursBefore*100:null};
+}
+const impactPanel=mk('section');impactPanel.className='handoff';impactPanel.id='journey-impact';$('#journey-steps').after(impactPanel);
+const flowPanel=mk('section');flowPanel.className='handoff';flowPanel.id='journey-dataflow';$('#journey-steps').after(flowPanel);
+const pilotPanel=mk('section');pilotPanel.className='handoff';pilotPanel.id='journey-pilot';$('#journey-complete').append(pilotPanel);
+const fmt=n=>n.toLocaleString('de-DE',{maximumFractionDigits:2}),money=n=>n.toLocaleString('de-DE',{style:'currency',currency:'EUR'});
+let impact=null,impactInput=null;
+function detail(label,value){const p=mk('p');p.append(mk('strong',label+': '),document.createTextNode(value));return p}
+function navLink(label,href){const a=mk('a',label);a.href=href;a.className='button secondary';return a}
+function showFlow(){
+ if(!active)return;
+ flowPanel.replaceChildren(mk('h3','So fließen Ihre Daten'));
+ const list=mk('ol');list.className='journey-steps';
+ active.modules.forEach((id,i)=>{
+  const m=cat.find(x=>x.id===id),item=mk('li'),part=parts[i];
+  if(part)item.className='done';else if(i===step&&!complete)item.setAttribute('aria-current','step');
+  const label=part?'Übernommen':i===step&&!complete?'Aktiv':'Ausstehend';
+  item.append(mk('strong',(i+1)+'. '+m.title),mk('br'),mk('span',label));
+  if(part){const d=mk('details');const sum=mk('summary','Eingaben und Ergebnis');const pre=mk('pre',Object.entries(part.values).map(([k,v])=>k+': '+v).join('\n')+'\n\n'+part.text);d.append(sum,pre);item.append(d)}
+  else if(i===step&&!complete){const t=handoff(id);const keys=Object.keys(t.fields);if(keys.length)item.append(mk('br'),mk('span',keys.length+' vorgeschlagene Übergabefelder'))}
+  list.append(item);
+ });
+ flowPanel.append(list,mk('p',parts.length+' von '+active.modules.length+' Schritten übernommen. Die Verbindung ist eine lokale Demonstration; keine Daten werden an externe Systeme übermittelt.'));
+}
+function showImpact(){
+ impact=null;impactInput=null;
+ const c=scenarios[active.id];
+ impactPanel.replaceChildren(mk('h3','Vorher und nachher – was könnte sich ändern?'),detail('Heute',c.before),detail('Mit dem geplanten Ablauf',c.after));
+ const f=mk('form');f.id='journey-impact-form';
+ const fields=[['count',c.unit+' pro Monat',200,100000,1],['before','Minuten pro Vorgang heute',12,1440,0.1],['after','Minuten pro Vorgang im Zielszenario',5,1440,0.1],['rate','Personalkosten pro Stunde in EUR',30,1000,0.01],['monthlyCost','Zusätzliche monatliche Kosten in EUR',150,1000000,0.01]];
+ for(const [k,label,value,max,inc] of fields){const l=mk('label',label),i=mk('input');i.type='number';i.name=k;i.min='0';i.max=String(max);i.step=String(inc);i.required=true;i.value=String(value);l.append(i);f.append(l)}
+ const b=mk('button','Potenzial berechnen');b.type='submit';f.append(b);
+ const status=mk('div');status.setAttribute('role','status');status.className='handoff';
+ function refresh(){
+  try{
+   if(!f.checkValidity())throw Error('Bitte alle Werte innerhalb der Feldgrenzen angeben.');
+   impactInput=Object.fromEntries(new FormData(f));impact=estimateImpact(impactInput);
+   const metrics=mk('div');metrics.className='summary';
+   for(const [label,value] of [['Stunden heute / Monat',fmt(impact.hoursBefore)],['Stunden im Zielszenario',fmt(impact.hoursAfter)],['Zeitdifferenz / Monat',fmt(impact.hours)+' h']]){const card=mk('div');card.append(mk('strong',value),mk('span',label));metrics.append(card)}
+   status.replaceChildren(metrics,detail('Rechnerischer Kapazitätswert',money(impact.capacity)+' / Monat'),detail('Nach zusätzlichen laufenden Kosten',money(impact.net)+' / Monat'),detail('Zeitänderung',impact.percent===null?'Keine Prozentangabe bei Ausgangswert null':fmt(impact.percent)+' % Zeitersparnis (negativ = Mehraufwand)'));
+  }catch(e){impact=null;impactInput=null;status.textContent=e.message}
+  if(complete)showPilot();
+ }
+ f.onsubmit=e=>{e.preventDefault();refresh()};f.addEventListener('input',refresh);
+ impactPanel.append(f,status,mk('p','Frei änderbare Beispielannahmen, keine gemessenen Kundenergebnisse. Kapazitätswert ist keine garantierte Auszahlung oder Umsatzsteigerung. Einmalige Einführungskosten, Steuern, Auslastung und tatsächliche Realisierbarkeit sind separat zu prüfen.'));
+ refresh();
+}
+function pilotText(){
+ const c=scenarios[active.id],o=outcomes[active.id];
+ const economics=impact&&impactInput?['ANNAHMEN (hypothetisch): '+impactInput.count+' Vorgänge/Monat; '+impactInput.before+' → '+impactInput.after+' Minuten; '+impactInput.rate+' EUR/h; '+impactInput.monthlyCost+' EUR/Monat zusätzliche Kosten.','Kapazitätsänderung: '+fmt(impact.hours)+' h/Monat; rechnerischer Wert nach laufenden Zusatzkosten: '+money(impact.net)+'/Monat. Keine garantierte Einsparung.']:['Wirtschaftlichkeitsannahmen fehlen oder sind ungültig.'];
+ return ['PILOTBRIEF / ENTWURF – KEIN BEAUFTRAGTES PROJEKT',active.name,'Ziel: '+o.benefit,'Problem: '+o.problem,'Pilotumfang: '+c.next,'Messgröße: '+o.measure,...economics,'Abnahme: Ausgangswerte, Datenrechte, Integrationen, Fehlerfälle und fachliche Freigabe vor Produktivbetrieb vereinbaren.','Nächster Schritt: Entwurf im Erstgespräch prüfen; keine automatische Übermittlung.','',businessSummary()].join('\n');
+}
+function showPilot(){
+ if(!complete||!active)return;
+ pilotPanel.replaceChildren(mk('h3','Aus der Demo ein Pilotprojekt machen'),mk('p','Erstellen Sie einen unverbindlichen Projektbrief auf Basis des abgeschlossenen Beispielprozesses und Ihrer Rechnerannahmen.'));
+ const pre=mk('pre',pilotText()),buttons=mk('div');buttons.className='actions';
+ const download=mk('button','Pilotbrief herunterladen');download.type='button';download.onclick=()=>dl('maschine-pilotbrief.txt',pilotText(),'text/plain;charset=utf-8');
+ buttons.append(download,navLink('Projekt besprechen ↗','../#kontakt'),navLink('JARVIS öffnen ↗','../jarvis/'),navLink('3D-Arbeitsplatz ↗','../workspace/'),navLink('Customer Cloud ↗','../customer/'));
+ pilotPanel.append(pre,buttons,mk('p','Die Links öffnen die jeweiligen Bereiche; der Brief wird nicht automatisch übertragen. Bitte nur Beispieldaten verwenden.'));
+}
+
 function renderCards(list){cards.replaceChildren();for(const chain of list){const b=mk('button');b.type='button';b.className='journey-card';b.dataset.chain=chain.id;b.setAttribute('aria-pressed',String(active?.id===chain.id));b.append(mk('b',chain.name),mk('span',chain.description),mk('span','Nutzen: '+outcomes[chain.id].benefit),mk('em',chain.modules.length+' Schritte · Ablauf öffnen ↗'));b.onclick=()=>begin(chain);cards.append(b)}}
 $('#goal-form').onsubmit=e=>{e.preventDefault();const q=$('#goal').value.toLocaleLowerCase('de-DE').trim();const ranked=chains.map(c=>({c,score:c.keywords.filter(k=>q.includes(k)).length})).filter(x=>x.score).sort((a,b)=>b.score-a.score);renderCards(ranked.length?ranked.map(x=>x.c):chains);$('#goal-status').textContent=ranked.length?ranked.length+' passende Beispielprozesse anhand Ihrer Stichwörter. Wählen Sie einen Ablauf.':'Keine eindeutige Stichwortzuordnung. Wählen Sie einen der fünf Beispielprozesse.'};
-function begin(c){if(active&&!complete&&parts.length&&!window.confirm('Bisherige nicht gespeicherte Teilergebnisse verwerfen?'))return;active=c;step=0;parts=[];pending=null;complete=false;saved=false;delete document.documentElement.dataset.journeyComplete;$('#journey-run').hidden=false;$('#journey-complete').hidden=true;$('.journey-work').hidden=false;$('#journey-name').textContent=c.name;$('#journey-save').disabled=false;renderCards(chains);drawStep();persist()}
+function begin(c){if(active&&!complete&&parts.length&&!window.confirm('Bisherige nicht gespeicherte Teilergebnisse verwerfen?'))return;active=c;step=0;parts=[];pending=null;complete=false;saved=false;delete document.documentElement.dataset.journeyComplete;$('#journey-run').hidden=false;$('#journey-complete').hidden=true;$('.journey-work').hidden=false;$('#journey-name').textContent=c.name;$('#journey-save').disabled=false;renderCards(chains);drawStep();showImpact();persist()}
 function handoff(module){
  const prior=parts.at(-1),first=parts[0],fields={};if(!prior)return {fields,note:''};
  const v=prior.values||{},a=first.values||{};
@@ -89,11 +168,11 @@ function handoff(module){
  return {fields,note:prior.title+'\n'+prior.text};
 }
 function drawStep(draft=null){back.hidden=step===0;const m=cat.find(x=>x.id===active.modules[step]);$('#journey-steps').replaceChildren(...active.modules.map((id,i)=>{const li=mk('li',(i<step?'✓ ':String(i+1).padStart(2,'0')+' · ')+cat.find(x=>x.id===id).title);if(i<step)li.className='done';if(i===step)li.setAttribute('aria-current','step');return li}));const transfer=handoff(m.id);$('#handoff').hidden=!transfer.note;$('#handoff-text').textContent=transfer.note;form.replaceChildren(mk('h3',m.title),renderStepGuide(m,transfer));for(const [id,label,type,def] of m.fields){const l=mk('label',label),i=mk('input');i.name=id;i.type=type;i.value=def;i.required=true;if(type==='number'){i.min='0';i.max='1000000000';i.step='any'}else i.maxLength=180;
-if(m.id==='control'&&id==='task')i.value=active.name+' – Ergebnis prüfen';if(Object.hasOwn(transfer.fields,id)){i.value=transfer.fields[id];l.append(mk('span','Aus vorherigem Schritt übernommen – bitte prüfen'))}if(draft&&Object.hasOwn(draft,id))i.value=draft[id];l.append(i);form.append(l)}const b=mk('button','Schritt auswerten');b.type='submit';form.append(b);pending=null;next.disabled=true;result.textContent='Eingaben prüfen und auswerten.';stat.textContent='Schritt '+(step+1)+' von '+active.modules.length+'. Übernommene Daten und zusätzliche Beispielwerte vor Freigabe prüfen.';document.documentElement.dataset.journeyStep=String(step+1)}
+if(m.id==='control'&&id==='task')i.value=active.name+' – Ergebnis prüfen';if(Object.hasOwn(transfer.fields,id)){i.value=transfer.fields[id];l.append(mk('span','Aus vorherigem Schritt übernommen – bitte prüfen'))}if(draft&&Object.hasOwn(draft,id))i.value=draft[id];l.append(i);form.append(l)}const b=mk('button','Schritt auswerten');b.type='submit';form.append(b);pending=null;next.disabled=true;result.textContent='Eingaben prüfen und auswerten.';stat.textContent='Schritt '+(step+1)+' von '+active.modules.length+'. Übernommene Daten und zusätzliche Beispielwerte vor Freigabe prüfen.';document.documentElement.dataset.journeyStep=String(step+1);showFlow()}
 form.onsubmit=e=>{e.preventDefault();const m=cat.find(x=>x.id===active.modules[step]);try{const values=Object.fromEntries(new FormData(form));pending={title:m.title,values,text:calculate(m.id,values)};result.textContent=pending.text;next.disabled=false;stat.textContent='Auswertung bereit. Prüfen und als Entwurf übernehmen.'}catch(e){pending=null;next.disabled=true;result.textContent='Keine gültige Auswertung. Eingaben korrigieren.';stat.textContent=e.message}};
 form.addEventListener('input',()=>{pending=null;next.disabled=true;result.textContent='Eingaben geändert. Bitte erneut auswerten.';persist()});
 next.onclick=()=>{if(!pending||complete)return;parts.push(pending);step++;if(step<active.modules.length){drawStep();persist();return}finish()};
-function finish(){complete=true;back.hidden=true;$('.journey-work').hidden=true;$('#handoff').hidden=true;$('#journey-steps').querySelectorAll('li').forEach(li=>{li.className='done';li.removeAttribute('aria-current')});$('#journey-report').textContent=active.name+'\nLOKALER PROZESSENTWURF / BEISPIELDATEN\n\n'+businessSummary()+'\n\n'+parts.map((p,i)=>(i+1)+'. '+p.title+'\n'+p.text).join('\n\n')+'\n\nAbnahme: Eingaben, Übergaben, Berechtigungen und tatsächliche Zielsysteme vor Umsetzung prüfen.';$('#journey-complete').hidden=false;stat.textContent='Alle Schritte übernommen. Keine externe Ausführung.';document.documentElement.dataset.journeyComplete=active.id;$('#journey-save').disabled=saved;persist()}
+function finish(){complete=true;back.hidden=true;$('.journey-work').hidden=true;$('#handoff').hidden=true;$('#journey-steps').querySelectorAll('li').forEach(li=>{li.className='done';li.removeAttribute('aria-current')});$('#journey-report').textContent=active.name+'\nLOKALER PROZESSENTWURF / BEISPIELDATEN\n\n'+businessSummary()+'\n\n'+parts.map((p,i)=>(i+1)+'. '+p.title+'\n'+p.text).join('\n\n')+'\n\nAbnahme: Eingaben, Übergaben, Berechtigungen und tatsächliche Zielsysteme vor Umsetzung prüfen.';$('#journey-complete').hidden=false;stat.textContent='Alle Schritte übernommen. Keine externe Ausführung.';document.documentElement.dataset.journeyComplete=active.id;$('#journey-save').disabled=saved;showFlow();showPilot();persist()}
 $('#journey-reset').onclick=()=>{if(parts.length&&!complete&&!window.confirm('Nicht gespeicherte Teilergebnisse verwerfen?'))return;active=null;parts=[];pending=null;step=0;complete=false;saved=false;$('#journey-run').hidden=true;delete document.documentElement.dataset.journeyComplete;renderCards(chains);persist()};
 $('#journey-save').onclick=()=>{if(!complete||saved)return;if(saveJourney(active.name,$('#journey-report').textContent)){saved=true;$('#journey-save').disabled=true;stat.textContent='Arbeitsmappe lokal gespeichert.';persist()}else stat.textContent='Speicherung fehlgeschlagen oder Auftragslimit erreicht. Bitte herunterladen.'};
 $('#journey-export').onclick=()=>{if(complete)dl('maschine-prozessentwurf.txt',$('#journey-report').textContent,'text/plain;charset=utf-8')};renderCards(chains);restore();document.documentElement.dataset.journeyReady='true';
