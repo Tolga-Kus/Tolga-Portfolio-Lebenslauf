@@ -40,7 +40,7 @@ if(typeof document!=='undefined'){
   jarvis.clear();
   $('tenant').replaceChildren();
   for(const [index,m] of memberships.entries()){const o=document.createElement('option');o.value=m.tenantId;o.textContent='Unternehmenszugang '+(index+1)+' · '+(m.role==='owner'?'Inhaber':'Mitglied');$('tenant').append(o)}
-  $('login').hidden=true;$('dashboard').hidden=false;status('Unternehmensmitgliedschaft erfolgreich geprüft.');workspace.show();files.show();document.querySelector('main').classList.add('customer-active');office.show();
+  $('login').hidden=true;$('dashboard').hidden=false;status('Unternehmensmitgliedschaft erfolgreich geprüft.');workspace.show();files.show();comms.show();document.querySelector('main').classList.add('customer-active');office.show();
  };
  $('request').addEventListener('submit',e=>{e.preventDefault();lock(async()=>{email=$('email').value.trim();await client.send(email);$('request').hidden=true;$('verify').hidden=false;$('code').focus();status('Falls Ihre E-Mail freigeschaltet ist, erhalten Sie einen Anmeldecode.')})});
  $('verify').addEventListener('submit',e=>{e.preventDefault();lock(async()=>{let candidate=null;try{candidate=await client.verify(email,$('code').value.trim());$('code').value='';const rows=await client.me(candidate.token);session=candidate;timer=setTimeout(()=>{clear();status('Sitzung abgelaufen. Bitte erneut anmelden.')},candidate.expires*1000);show(rows)}catch{if(candidate)try{await client.logout(candidate.token)}catch{}clear();status('Anmeldung nicht möglich. Bitte erneut versuchen oder Zugang anfragen.')}})});
