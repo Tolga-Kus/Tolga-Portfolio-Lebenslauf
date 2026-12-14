@@ -13,6 +13,14 @@ for(const [name,type,viewport] of [['desktop',chromium,{width:1440,height:900}],
   page.on('response',r=>{if(r.status()>=400&&r.url().startsWith(base))row.errors.push('HTTP '+r.status()+' '+r.url())});
   page.on('console',m=>{if(m.type()==='error'&&/shader|WebGL|GL_INVALID|ReferenceError/.test(m.text()))row.errors.push(m.text())});
   await page.goto(base,{waitUntil:'domcontentloaded'});
+  await page.waitForFunction(()=>document.documentElement.dataset.funnelReady==='true');
+  if(await page.locator('.home-card').count()!==10)throw Error('Missing services');
+  if(await page.locator('#mos-sidebar a').count()<55)throw Error('Missing sidebar destinations');
+  if(await page.locator('a[href*="beatbox"]').count())throw Error('Beatbox leaked into funnel');
+  if(name==='mobile'){await page.locator('#mos-menu-toggle').click();if(await page.locator('#mos-sidebar').getAttribute('inert')!==null)throw Error('Sidebar did not open');await page.locator('.side-close').click();}
+  await page.locator('#home-contact-form [name=email]').fill('qa@example.invalid');await page.locator('#home-contact-form [name=service]').selectOption({label:'Logistik & Warenfluss'});await page.locator('#home-contact-form button[type=submit]').click();await page.waitForFunction(()=>!document.querySelector('#home-mail-draft').hidden);if(!(await page.locator('#home-mail-draft').getAttribute('href')).includes('qa%40example.invalid'))throw Error('Email draft missing');row.checks.contactDraft=true;
+  await page.goto(base,{waitUntil:'domcontentloaded'});await page.screenshot({path:out+'/'+name+'-funnel.png',timeout:60000});
+  await page.goto(base+'/overview.html',{waitUntil:'domcontentloaded'});
   await page.waitForFunction(()=>document.documentElement.dataset.hubReady==='true');
   row.checks.hubLinks=await page.locator('.mos-group .card').count();if(row.checks.hubLinks<30)throw Error('Missing home links');
   await page.locator('.mos-tabs [data-category=lab]').click();if(await page.locator('.mos-group:not([hidden]) .card:not([hidden])').count()!==1)throw Error('Study category filter');

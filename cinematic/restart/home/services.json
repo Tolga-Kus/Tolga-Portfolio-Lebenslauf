@@ -1,0 +1,82 @@
+[
+  [
+    "logistik",
+    "Logistik & Warenfluss",
+    "Abweichungen erkennen, bevor sie Nacharbeit verursachen.",
+    "Avis, Lieferschein und Bestand vergleichen; Klärfälle und Übergaben strukturieren.",
+    "wareneingang",
+    "Pilot"
+  ],
+  [
+    "office",
+    "Büro & Kommunikation",
+    "Weniger Zeit im Postfach und bei Terminübertragungen.",
+    "Anfragen strukturieren, Antwortentwürfe vorbereiten und Termine kontrolliert erfassen.",
+    "mail",
+    "Einzelnachweis"
+  ],
+  [
+    "sales",
+    "Vertrieb & Akquise",
+    "Vom Kundenbedarf zum nachvollziehbaren Angebot.",
+    "Unternehmen recherchieren, Bedarf erfassen, Angebotsentwurf und Kundenportal verbinden.",
+    "dachkraft",
+    "Lokal getestet"
+  ],
+  [
+    "shop",
+    "E-Commerce",
+    "Produkte und Preise kontrollierter verwalten.",
+    "Artikelpflege, Preisprüfung, Zahlungslink und digitale Auslieferung vorbereiten.",
+    "shopify",
+    "Development-Shop"
+  ],
+  [
+    "social",
+    "Social Media",
+    "Inhalte vorbereiten statt dieselben Aufgaben wiederholen.",
+    "Kampagnenbriefings, Content-Entwürfe und kontrollierte Medienübergaben.",
+    "tiktok",
+    "Einzelnachweis"
+  ],
+  [
+    "web",
+    "Webseiten & Funnel",
+    "Aus einem Angebot einen klaren Kundenweg entwickeln.",
+    "Interaktive Landingpages, Angebotsversionen und erreichbare Kontaktwege gestalten.",
+    "landing",
+    "Einzelnachweis"
+  ],
+  [
+    "dev",
+    "KI-Coding",
+    "Softwareänderungen nachvollziehbar entwickeln.",
+    "Code analysieren, Änderungen prüfen und Ergebnisse mit Versionsbezug dokumentieren.",
+    "patch",
+    "Dokumentierter Test"
+  ],
+  [
+    "automation",
+    "Workflow-Automatisierung",
+    "Manuelle Übergaben reduzieren und Fehler sichtbar machen.",
+    "Datenflüsse, Trigger, Freigaben und definierte Schnittstellen verbinden.",
+    "make",
+    "Einzelnachweis"
+  ],
+  [
+    "production",
+    "Medienproduktion",
+    "Aus einem Briefing mehrere verwertbare Medien entwickeln.",
+    "Dokumente, Storyboards, Videos, Mockups und Karussells strukturiert vorbereiten.",
+    "media",
+    "Lokal getestet"
+  ],
+  [
+    "control",
+    "Unternehmenssteuerung",
+    "Aufgaben, Freigaben und Ergebnisse an einem Ort nachvollziehen.",
+    "Jarvis, Auftragsstruktur, Prüfprozesse und Ergebnisprotokolle verbinden.",
+    "review",
+    "Dokumentierter Test"
+  ]
+]

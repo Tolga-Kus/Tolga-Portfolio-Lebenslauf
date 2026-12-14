@@ -189,3 +189,8 @@ python3 cinematic/restart/functions/build.py
 node --check public/functions/main.js
 node --check public/functions/control/main.js
 node --check public/functions/catalog.mjs
+
+# V52: canonical service funnel homepage and unified sidebar.
+python3 cinematic/restart/home/build.py
+node --check public/home-assets/sidebar.mjs
+node --check public/home-assets/home.mjs
