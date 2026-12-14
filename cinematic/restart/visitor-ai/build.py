@@ -4,7 +4,7 @@ root=Path('public')
 src=Path('cinematic/restart/visitor-ai')
 out=root/'visitor-ai'
 out.mkdir(exist_ok=True)
-for name in ['chat.mjs','worker.mjs','advisor.mjs','advisor-data.json','README.md']:
+for name in ['chat.mjs','worker.mjs','advisor.mjs','advisor-data.json','cloud.mjs','README.md']:
     shutil.copyfile(src/name,out/name)
 targets=[root/'index.html']
 for folder in ['saas','business','functions','lab','showcase']:
@@ -19,4 +19,4 @@ for page in targets:
     page.write_text(s.replace('</body>',f'<script type="module" data-mos-visitor-ai src="{url}"></script></body>',1))
     count+=1
 assert count>=2, 'Missing visitor assistant entry points'
-print(f'V62: public visitor AI on {count} pages')
+print(f'V63: public visitor AI on {count} pages')

@@ -227,3 +227,6 @@ node --check public/visitor-ai/worker.mjs
 node --check public/saas/journey.mjs
 
 node --check public/visitor-ai/advisor.mjs
+
+node --check public/visitor-ai/cloud.mjs
+node --test cinematic/restart/visitor-ai/gateway.test.mjs

@@ -1,0 +1,22 @@
+// Explicit consent and bounded ephemeral history. No API credentials in browser.
+const endpoint='https://maschine-os-jarvis-api.onrender.com';
+export function mountCloud(root,base){
+ const $=s=>root.querySelector(s),box=$('#cloud'),log=$('#cloud-log'),status=$('#cloud-status'),send=$('#cloud-send'),question=$('#cloud-question'),consent=$('#cloud-consent'),check=$('#cloud-check');
+ let available=false,busy=false,history=[],controller=null,revision=0;
+ const controls=()=>{send.disabled=!available||!consent.checked||busy;check.disabled=busy};
+ function msg(role,text){const d=document.createElement('div');d.className='bubble '+role;const b=document.createElement('b');b.textContent=role==='user'?'SIE':'JARVIS · ONLINE';const p=document.createElement('div');p.textContent=text;d.append(b,p);log.append(d);d.scrollIntoView({block:'nearest'});return d}
+ check.onclick=async()=>{if(busy)return;busy=true;available=false;controls();const id=++revision;status.textContent='Verfügbarkeit wird geprüft …';
+ try{const res=await fetch(endpoint+'/health',{signal:AbortSignal.timeout(12000),cache:'no-store'});if(!res.ok)throw Error();const v=await res.json();if(id!==revision)return;available=v.available===true;status.textContent=available?'Online-KI verfügbar. Bitte Datenübermittlung bestätigen.':'Online-KI noch nicht aktiviert oder Kontingent erschöpft. Lokale KI und Beratung bleiben verfügbar.'}catch{if(id===revision)status.textContent='Online-Dienst derzeit nicht erreichbar. Nutzen Sie die lokale KI.'}finally{if(id===revision){busy=false;controls()}}};
+ consent.onchange=controls;
+ $('#cloud-form').onsubmit=async e=>{e.preventDefault();const text=question.value.trim();if(!text||!available||!consent.checked||busy)return;
+ question.value='';msg('user',text);const result=msg('assistant','Antwort wird erstellt …');const body=result.lastChild;busy=true;controls();controller=new AbortController();const timeout=setTimeout(()=>controller?.abort(),30000),id=++revision;
+ const messages=[...history,{role:'user',content:text}].slice(-5);
+ try{const res=await fetch(endpoint+'/chat',{method:'POST',headers:{'Content-Type':'application/json'},signal:controller.signal,body:JSON.stringify({messages})});const v=await res.json();if(id!==revision)return;
+ if(!res.ok||typeof v.text!=='string'){if(res.status===429||res.status===503)available=false;throw Error(typeof v.error==='string'?v.error:'Keine Antwort erhalten.')}
+ body.textContent=v.text;history=[...messages,{role:'assistant',content:v.text.slice(0,1000)}].slice(-4);
+ for(const source of Array.isArray(v.sources)?v.sources:[]){if(typeof source.title!=='string'||!/^\/business\/[a-z]+\.html$/.test(source.path))continue;const a=document.createElement('a');a.textContent=source.title+' ↗';a.href=new URL(source.path.slice(1),base).href;const p=document.createElement('p');p.append(a);result.append(p)}
+ status.textContent='Online-Antwort erhalten.';
+ }catch(err){if(id===revision){body.textContent='Keine KI-Antwort.';status.textContent=err.name==='AbortError'?'Anfrage abgebrochen.':String(err.message).slice(0,160)}}finally{clearTimeout(timeout);if(id===revision){controller=null;busy=false;controls()}}};
+ $('#cloud-reset').onclick=()=>{revision++;controller?.abort();controller=null;busy=false;history=[];log.replaceChildren();question.value='';status.textContent=available?'Neuer Chat.':'Verfügbarkeit prüfen.';controls()};
+ controls();box.dataset.ready='true';
+}
