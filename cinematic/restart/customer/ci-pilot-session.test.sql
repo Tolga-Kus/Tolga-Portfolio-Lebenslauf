@@ -9,6 +9,7 @@ create table auth.sessions(id uuid primary key default gen_random_uuid(),user_id
 \ir pilot-session-capacity.sql
 \ir agent-queue-schema-proposal.sql
 \ir model-quota-schema-proposal.sql
+\ir worker-storage-schema-proposal.sql
 insert into auth.users(id) values ('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'),('bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb');
 insert into auth.sessions(user_id) select id from auth.users;
 insert into public.customer_tenants(id,name) values
@@ -143,6 +144,45 @@ do $$begin
 end$$;
 reset role;
 select current_setting('customer.checks')::int as checks,true as revocation_ok;
+
+-- V88: private storage schema, tenant/order FK, replay and journal constraints.
+do $$
+declare o record; sid uuid; eid uuid:=gen_random_uuid(); snap jsonb; n int;
+begin
+ select * into o from public.customer_agent_orders where tenant_id='71000000-0000-4000-8000-000000000002' and slot=1;
+ select id into sid from auth.sessions where user_id=o.created_by limit 1;
+ snap:=jsonb_build_object('id',eid,'tenantId',o.tenant_id,'orderId',o.id,'requester',o.created_by,'sessionId',sid,'domain',o.domain,'goal',o.goal,'mode','local_plan','approvalExpires',floor(extract(epoch from statement_timestamp())*1000)::bigint+600000,'status','queued','version',0,'lease',null,'result',null,'events',jsonb_build_array(jsonb_build_object('event','queued','at',1)));
+ insert into customer_private.agent_executions(id,tenant_id,order_id,version,status,snapshot) values(eid,o.tenant_id,o.id,0,'queued',snap);
+ begin
+  insert into customer_private.agent_executions(id,tenant_id,order_id,version,status,snapshot)
+  values(gen_random_uuid(),o.tenant_id,o.id,0,'queued',snap||jsonb_build_object('id',gen_random_uuid()));
+  raise exception 'duplicate execution accepted';
+ exception when unique_violation or check_violation then null;end;
+ begin
+  insert into customer_private.agent_executions(id,tenant_id,order_id,version,status,snapshot)
+  values(eid,'71000000-0000-4000-8000-000000000001',o.id,0,'queued',snap||jsonb_build_object('tenantId','71000000-0000-4000-8000-000000000001'));
+  raise exception 'foreign order accepted';
+ exception when foreign_key_violation or unique_violation then null;end;
+ begin
+  update customer_private.agent_executions set version=1 where id=eid;
+  raise exception 'version mismatch accepted';
+ exception when check_violation then null;end;
+ begin
+  update customer_private.agent_executions set snapshot=snapshot||'{"events":[]}'::jsonb where id=eid;
+  raise exception 'journal mismatch accepted';
+ exception when check_violation then null;end;
+ update customer_private.agent_executions set version=1,status='claimed',snapshot=snap||jsonb_build_object('version',1,'status','claimed','events',(snap->'events')||jsonb_build_array(jsonb_build_object('event','claimed','at',2))) where id=eid and version=0;
+ get diagnostics n=row_count;if n<>1 then raise exception 'CAS did not persist';end if;
+ update customer_private.agent_executions set updated_at=now() where id=eid and version=0;
+ get diagnostics n=row_count;if n<>0 then raise exception 'stale CAS succeeded';end if;
+end$$;
+set local role authenticated;
+do $$begin
+ begin perform 1 from customer_private.agent_executions;raise exception 'client reads private execution';exception when insufficient_privilege then null;end;
+ begin update customer_private.agent_executions set status='queued';raise exception 'client mutates private execution';exception when insufficient_privilege then null;end;
+end$$;
+reset role;
+\echo 'V88 private execution schema checks passed'
 
 rollback;
 \echo 'Session and capacity checks passed'
