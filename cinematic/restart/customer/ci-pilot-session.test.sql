@@ -7,6 +7,7 @@ alter table auth.users add column email_confirmed_at timestamptz default now(),
 create table auth.sessions(id uuid primary key default gen_random_uuid(),user_id uuid references auth.users,
  created_at timestamptz default now(),not_after timestamptz);
 \ir pilot-session-capacity.sql
+\ir agent-queue-schema-proposal.sql
 insert into auth.users(id) values ('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'),('bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb');
 insert into auth.sessions(user_id) select id from auth.users;
 insert into public.customer_tenants(id,name) values
@@ -25,9 +26,20 @@ select row_number() over(order by m.tenant_id), m.tenant_id,m.user_id,
  (select s.id from auth.sessions s where s.user_id=m.user_id order by s.created_at desc limit 1)
  from public.customer_memberships m where m.tenant_id in ('71000000-0000-4000-8000-000000000001','71000000-0000-4000-8000-000000000002') and active;
 grant select on qa_meta to authenticated;
+-- Separate owner fixture in tenant A; original two membership/session fixtures are unchanged.
+insert into auth.users(id) values ('cccccccc-cccc-4ccc-8ccc-cccccccccccc');
+insert into auth.sessions(user_id) values ('cccccccc-cccc-4ccc-8ccc-cccccccccccc');
+insert into public.customer_memberships(user_id,tenant_id,role)
+values ('cccccccc-cccc-4ccc-8ccc-cccccccccccc','71000000-0000-4000-8000-000000000001','owner');
+create temporary table qa_owner on commit drop as
+select m.user_id as usr,m.tenant_id as tenant,s.id as sid from public.customer_memberships m
+join auth.sessions s on s.user_id=m.user_id where m.user_id='cccccccc-cccc-4ccc-8ccc-cccccccccccc';
+grant select on qa_owner to authenticated;
+insert into public.customer_agent_orders(tenant_id,slot,created_by,domain,goal)
+select tenant,100,usr,'quality','Owner fixture' from qa_owner;
 set local role authenticated;
 do $$
-declare a record; b record; t text; n int; checks int:=0; claim jsonb;
+declare a record; b record; t text; n int; checks int:=0; claim jsonb; qid uuid;
 begin
  if (select count(*) from pg_temp.qa_meta)<>2 then raise exception 'expected just two pilots'; end if;
  for a in select * from pg_temp.qa_meta loop
@@ -64,12 +76,49 @@ begin
   begin insert into public.customer_workspace_items(tenant_id,kind,title) values(a.tenant,'task','too many');raise exception 'too many workspace';exception when check_violation then checks:=checks+1;end;
   begin insert into public.customer_file_nodes(tenant_id,kind,name) values(a.tenant,'folder','too many');raise exception 'too many files';exception when check_violation then checks:=checks+1;end;
   begin insert into public.customer_comms_records(tenant_id,kind,title) values(a.tenant,'request','too many');raise exception 'too many comms';exception when check_violation then checks:=checks+1;end;
+  -- V85: durable draft, cross-tenant read/write, immutable fields, bounded slot, cancellation.
+  insert into public.customer_agent_orders(tenant_id,slot,domain,goal) values(a.tenant,1,'logistics','QA draft') returning id into qid;
+  if not exists(select from public.customer_agent_orders where id=qid and created_by=a.usr and status='draft') then raise exception 'draft not persisted';end if;
+  if exists(select from public.customer_agent_orders where tenant_id<>a.tenant) then raise exception 'foreign queue';end if;
+  checks:=checks+2;
+  begin insert into public.customer_agent_orders(tenant_id,slot,domain,goal) values(b.tenant,2,'quality','foreign draft');raise exception 'foreign create';exception when insufficient_privilege then checks:=checks+1;end;
+  begin insert into public.customer_agent_orders(tenant_id,slot,domain,goal,created_by) values(a.tenant,2,'quality','spoof',b.usr);raise exception 'creator spoof';exception when insufficient_privilege then checks:=checks+1;end;
+  begin insert into public.customer_agent_orders(tenant_id,slot,domain,goal,status) values(a.tenant,2,'quality','spoof','cancelled');raise exception 'status spoof';exception when insufficient_privilege then checks:=checks+1;end;
+  begin insert into public.customer_agent_orders(tenant_id,slot,domain,goal) values(a.tenant,101,'quality','overflow');raise exception 'capacity bypass';exception when check_violation then checks:=checks+1;end;
+  begin insert into public.customer_agent_orders(tenant_id,slot,domain,goal) values(a.tenant,1,'quality','duplicate');raise exception 'slot reused';exception when unique_violation then checks:=checks+1;end;
+  begin insert into public.customer_agent_orders(tenant_id,slot,domain,goal) values(a.tenant,2,'execute','bad domain');raise exception 'domain bypass';exception when check_violation then checks:=checks+1;end;
+  begin update public.customer_agent_orders set goal='mutated' where id=qid;raise exception 'mutable goal';exception when insufficient_privilege then checks:=checks+1;end;
+  begin update public.customer_agent_orders set status='running' where id=qid;raise exception 'dispatch bypass';exception when insufficient_privilege or check_violation then checks:=checks+1;end;
+  update public.customer_agent_orders set status='cancelled' where tenant_id=b.tenant;
+  get diagnostics n=row_count;if n<>0 then raise exception 'foreign cancel';end if;
+  delete from public.customer_agent_orders where id=qid;
+  get diagnostics n=row_count;if n<>0 then raise exception 'delete live draft';end if;
+  if a.slot=1 then
+   update public.customer_agent_orders set status='cancelled' where slot=100;
+   get diagnostics n=row_count;if n<>0 then raise exception 'member cancelled owner draft';end if;
+   checks:=checks+1;
+  end if;
+  update public.customer_agent_orders set status='cancelled' where id=qid;
+  get diagnostics n=row_count;if n<>1 then raise exception 'cancel failed';end if;
+  update public.customer_agent_orders set status='draft' where id=qid;
+  get diagnostics n=row_count;if n<>0 then raise exception 'cancelled reopened';end if;
+  delete from public.customer_agent_orders where id=qid;
+  get diagnostics n=row_count;if n<>1 then raise exception 'cancelled cleanup failed';end if;
+  insert into public.customer_agent_orders(tenant_id,slot,domain,goal) values(a.tenant,1,'quality','Reusable slot');
+  checks:=checks+6;
   for i in 1..5 loop
    perform set_config('request.jwt.claims',(case i when 1 then claim-'session_id' when 2 then claim||jsonb_build_object('session_id',b.sid) when 4 then claim||jsonb_build_object('exp',1) when 3 then claim||'{"is_anonymous":true}' else claim||jsonb_build_object('session_id',gen_random_uuid()) end)::text,true);
-   if exists(select from public.customer_memberships) or exists(select from public.customer_workspace_items) or exists(select from public.customer_file_nodes) or exists(select from public.customer_comms_records) then raise exception 'session leaked %',i;end if;
+   if exists(select from public.customer_memberships) or exists(select from public.customer_workspace_items) or exists(select from public.customer_file_nodes) or exists(select from public.customer_comms_records) or exists(select from public.customer_agent_orders) then raise exception 'session leaked %',i;end if;
    checks:=checks+1;
   end loop;
  end loop;
+ -- Owner of tenant A can cancel another member's saved draft, not a foreign tenant.
+ select * into a from pg_temp.qa_owner;
+ perform set_config('request.jwt.claims',jsonb_build_object('exp',extract(epoch from now())::bigint+3600,'sub',a.usr,'is_anonymous',false,'session_id',a.sid)::text,true);
+ update public.customer_agent_orders set status='cancelled' where tenant_id=a.tenant and slot=1;
+ get diagnostics n=row_count;if n<>1 then raise exception 'owner cancel denied';end if;
+ if exists(select from public.customer_agent_orders where tenant_id<>a.tenant) then raise exception 'owner foreign read';end if;
+ checks:=checks+2;
  perform set_config('customer.checks',checks::text,true);
 end$$;
 reset role;
@@ -77,7 +126,7 @@ update public.customer_memberships set active=false where user_id=(select usr fr
 set local role authenticated;
 do $$begin
  perform set_config('request.jwt.claims',(select jsonb_build_object('exp',extract(epoch from now())::bigint + 3600,'sub',usr,'session_id',sid,'is_anonymous',false)::text from pg_temp.qa_meta where slot=1),true);
- if exists(select from public.customer_memberships) or exists(select from public.customer_workspace_items) or exists(select from public.customer_file_nodes) or exists(select from public.customer_comms_records) then raise exception 'revocation failure';end if;
+ if exists(select from public.customer_memberships) or exists(select from public.customer_workspace_items) or exists(select from public.customer_file_nodes) or exists(select from public.customer_comms_records) or exists(select from public.customer_agent_orders) then raise exception 'revocation failure';end if;
 end$$;
 reset role;
 select current_setting('customer.checks')::int as checks,true as revocation_ok;
