@@ -174,3 +174,7 @@ node --check public/business/expand.mjs
 # V47: business chains and evidence-based service packages.
 python3 cinematic/restart/business/chains.py
 node --check public/business/chains.mjs
+
+# V48: personal creative and learning projects in the existing original workspace.
+python3 cinematic/restart/labs/build.py
+node --check public/lab/beatbox.mjs

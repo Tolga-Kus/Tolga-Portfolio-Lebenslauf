@@ -21,7 +21,7 @@ def html(s):
   <meta name="referrer" content="no-referrer">
   <link rel="icon" href="../static/maschine.svg" type="image/svg+xml">
   <style>
-  #mos-nav{position:fixed;z-index:10000;right:14px;top:14px;display:flex;gap:8px;align-items:center;font:12px monospace}
+  #mos-nav{position:fixed;z-index:10000;right:14px;top:14px;left:14px;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;align-items:center;font:12px monospace}
   #mos-nav a{color:#d7e9ef;background:#10181ce8;padding:8px 11px;text-decoration:none;border:1px solid #607c85}
   #mos-credit{position:fixed;z-index:10000;left:14px;bottom:12px;font:10px monospace;color:#c5d5dc;background:#10181cde;padding:5px 8px}
   #mos-credit a{color:inherit}
@@ -29,7 +29,7 @@ def html(s):
   </style>
 '''+s[stop:]
     return replace(s,'<body>','''<body>
-  <nav id="mos-nav" aria-label="Portfolio-Navigation"><a href="desktop.html">PROJEKTE</a><a href="../gallery/">GALERIE</a><a href="../portfolio.html">PORTFOLIO</a><a href="../frozen.html">3D-WELT</a></nav>
+  <nav id="mos-nav" aria-label="Portfolio-Navigation"><a href="desktop.html">PROJEKTE</a><a href="../lab/beatbox.html">BEATBOX LAB</a><a href="../lab/studium.html">STUDIUM</a><a href="../gallery/">GALERIE</a><a href="../portfolio.html">PORTFOLIO</a><a href="../frozen.html">3D-WELT</a></nav>
   <div id="mos-credit">3D-Engine: <a href="https://github.com/henryjeff/portfolio-website" target="_blank" rel="noopener noreferrer">Henry Heffernan</a> · <a href="LICENSE.txt">MIT</a> · MASCHINE OS Adaption</div>
   ''')
 edit("src/index.html",html)
@@ -81,3 +81,10 @@ pkg=src/'package.json';p=json.loads(pkg.read_text());p['dependencies']['three']=
 # Build-only TypeScript checking is separate from the actual original rendering logic.
 edit("bundler/webpack.common.js",lambda s:replace(s,"use: 'ts-loader',","use: { loader: 'ts-loader', options: { transpileOnly: true } },"))
 print("Original Henry engine adapted; camera, baked models, renderer, shaders and textures retained")
+
+# V48: integrate two real spatial project portals in the original workspace.
+shutil.copyfile(project/'cinematic/restart/labs/PortfolioLabs.ts',src/'src/Application/World/PortfolioLabs.ts')
+def add_labs(s):
+    s=replace(s,"import Hitboxes from './Hitboxes';","import Hitboxes from './Hitboxes';\nimport PortfolioLabs from './PortfolioLabs';")
+    return replace(s,'            this.monitorScreen = new MonitorScreen();','            this.monitorScreen = new MonitorScreen();\n            new PortfolioLabs();')
+edit('src/Application/World/World.ts',add_labs)

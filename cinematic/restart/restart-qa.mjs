@@ -50,13 +50,17 @@ for(const [name,type,viewport] of [['desktop',chromium,{width:1440,height:900}],
   await page.waitForFunction(()=>document.documentElement.dataset.showcaseProject==='5');
   await page.screenshot({path:out+'/'+name+'-showcase.png',timeout:60000});
   await page.goto(base+'/workspace/desktop.html',{waitUntil:'domcontentloaded'});
-  row.checks.desktopIcons=await page.locator('#icons button').count();
+  row.checks.desktopIcons=await page.locator('#icons button[data-project]').count();
   if(row.checks.desktopIcons!==10)throw Error('Missing local projects');
   await page.locator('#icons button').nth(1).click();
   await page.locator('.tabs button').nth(3).click();
   row.checks.desktopStep=await page.locator('.tabs button[aria-pressed=true]').textContent();
   if(!row.checks.desktopStep.startsWith('04'))throw Error('Simulation did not change');
   await page.screenshot({path:out+'/'+name+'-desktop.png',timeout:60000});
+  if(await page.locator('#icons button[data-lab]').count()!==2)throw Error('Missing personal desktop apps');
+  await page.locator('[data-lab=beatbox]').click();if(!await page.locator('#content').getByRole('link',{name:'Originalplattform',exact:false}).count())throw Error('Missing original Beatbox link');
+  await page.goto(base+'/lab/beatbox.html');if(await page.locator('#beat-grid button').count()!==24)throw Error('Rhythm grid incomplete');await page.locator('#beat-grid button').first().click();if(await page.locator('#beat-grid button').first().getAttribute('aria-pressed')!=='false')throw Error('Rhythm toggle failed');
+  await page.goto(base+'/lab/studium.html');if(await page.locator('.card a').count()!==4)throw Error('Missing learning websites');row.checks.personalLabs=2;
   await page.goto(base+'/gallery/',{waitUntil:'domcontentloaded'});
   await page.waitForFunction(()=>!document.body.classList.contains('loading'),{},{timeout:45000});
   row.checks.gallery=await page.locator('.grid--large .grid__cell-img').count();
@@ -69,6 +73,7 @@ for(const [name,type,viewport] of [['desktop',chromium,{width:1440,height:900}],
    await page.goto(base+'/workspace/',{waitUntil:'domcontentloaded'});
    await page.waitForFunction(()=>document.querySelector('#webgl canvas')&&document.querySelector('#css'),{},{timeout:45000});
    row.checks.workspaceCanvas=true;
+   await page.waitForFunction(()=>document.documentElement.dataset.portfolioLabs==='2',{},{timeout:90000});row.checks.spatialLabs=2;
    // The original boot flow requires a user gesture and all source assets.
    await page.waitForTimeout(8000);
    await page.screenshot({path:out+'/workspace-boot.png',timeout:60000});
