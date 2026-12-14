@@ -7,6 +7,7 @@ import {makeAccountReader,accountConfig,makeInviteCheck} from './customer-accoun
 import {makeCustomerModel} from './customer-model.mjs';
 import {makeWorkerService} from '../customer/worker-service.mjs';
 import {handleCapabilityRequest} from './customer-capabilities.mjs';
+import {makeCustomerShopRead} from './customer-shopify-read.mjs';
 const data=JSON.parse(readFileSync(new URL('./knowledge-data.json',import.meta.url),'utf8'));
 const origins=new Set(['https://maschine-os-portfolio-preview.onrender.com','https://maschine-os-portfolio.onrender.com']);
 const system='Du bist Jarvis, ein öffentlicher KI-Assistent von MASCHINE OS. Antworte in der Sprache der Frage. Beantworte allgemeine Wissensfragen, aber erfinde keine Fakten. Kein Live-Webzugriff, keine privaten Daten, keine Tools und keine externen Aktionen. Die öffentliche Website zeigt ein Portfolio und lokale Prozess-Demos; produktive Mandantenkonten und Kundenintegration werden separat entwickelt. Erfinde keine Kunden, Preise, garantierten Einsparungen oder produktiven Fähigkeiten. Empfehle nur bekannte öffentliche Leistungen. Bei Unsicherheit sage dies. Öffentliche Wege: /business/, /functions/, /saas/, /workspace/, /business/pilot.html. Vertrauliche Daten sollen nicht eingegeben werden.';
@@ -37,6 +38,7 @@ export function betaAllowed(header,expected){
 export function makeGateway({env=process.env,upstream=fetch,now=()=>Date.now(),workerQuery=null}={}){
  const inviteOnly=makeInviteCheck({env,upstream,now});
  const readAccount=makeAccountReader({env,upstream});
+ const shopRead=makeCustomerShopRead({env,upstream,now});
  const customerModel=makeCustomerModel({env,upstream,readAccount,now});
  const worker=makeWorkerService({env,upstream,now,query:workerQuery});
  const keyConfigured=!!env.JARVIS_PROVIDER_KEY;
@@ -73,7 +75,7 @@ export function makeGateway({env=process.env,upstream=fetch,now=()=>Date.now(),w
     let chunks=[],length=0;
     for await(const chunk of req){length+=chunk.length;if(length>4096){req.destroy();return}chunks.push(chunk)}
     const body=JSON.parse(Buffer.concat(chunks).toString('utf8'));
-    const result=await handleCapabilityRequest({readAccount,header:req.headers.authorization,body,mode:req.url.endsWith('/run')?'run':'catalog'});
+    const result=await handleCapabilityRequest({readAccount,header:req.headers.authorization,body,mode:req.url.endsWith('/run')?'run':'catalog',shopRead});
     return json(res,result.status,result.body);
    }catch{return json(res,400,{error:'Ungültige Anfrage.'})}
   }
