@@ -3,7 +3,7 @@ import shutil,json
 root=Path('public');src=Path('cinematic/restart/saas');out=root/'saas';out.mkdir(exist_ok=True)
 s=(src/'index.html').read_text().replace('__CATALOG__',json.dumps(json.loads((src/'catalog.json').read_text()),ensure_ascii=False).replace('<','\\u003c'))
 (out/'index.html').write_text(s)
-for n in ['app.css','app.mjs']:shutil.copyfile(src/n,out/n)
+for n in ['app.css','app.mjs','journey.mjs']:shutil.copyfile(src/n,out/n)
 p=root/'index.html';s=p.read_text()
 a='<div class="mos-hero-projects">';assert a in s
 s=s.replace(a,a+'<a href="./saas/">Jarvis &amp; Unternehmensarbeitsplatz <span>↗</span></a>',1)
