@@ -183,3 +183,9 @@ node --check public/lab/beatbox.mjs
 python3 cinematic/restart/hub/build.py
 node --check public/hub-assets/hub.js
 node --check public/hub-assets/nav.mjs
+
+# V51: proof-first function catalogue and original Aether/Halo frontends.
+python3 cinematic/restart/functions/build.py
+node --check public/functions/main.js
+node --check public/functions/control/main.js
+node --check public/functions/catalog.mjs
