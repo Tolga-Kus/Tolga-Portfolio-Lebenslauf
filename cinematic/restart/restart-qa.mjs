@@ -28,6 +28,12 @@ for(const [name,type,viewport] of [['desktop',chromium,{width:1440,height:900}],
   if(!row.checks.case.includes('Logistik'))throw Error('Wrong case');
   await page.screenshot({path:out+'/'+name+'-case.png',timeout:60000});
   await page.keyboard.press('Escape');
+  await page.goto(base+'/showcase/',{waitUntil:'domcontentloaded'});
+  await page.waitForFunction(()=>document.documentElement.dataset.showcaseReady==='true');
+  row.checks.showcaseChapters=await page.locator('.feature-copy article').count();if(row.checks.showcaseChapters!==10)throw Error('Missing showcase chapters');
+  await page.locator('.feature-copy article').nth(4).scrollIntoViewIfNeeded();
+  await page.waitForFunction(()=>document.documentElement.dataset.showcaseProject==='5');
+  await page.screenshot({path:out+'/'+name+'-showcase.png',timeout:60000});
   await page.goto(base+'/workspace/desktop.html',{waitUntil:'domcontentloaded'});
   row.checks.desktopIcons=await page.locator('#icons button').count();
   if(row.checks.desktopIcons!==10)throw Error('Missing local projects');

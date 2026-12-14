@@ -150,3 +150,7 @@ node --check public/cinematic-assets/tsrow/app.js
 
 # V43: complete licensed original driving engine, linked to the accepted studio.
 bash cinematic/restart/drive/build.sh
+
+# V44: cinematic product tour using owned portfolio media and adapted MIT scroll timeline.
+python3 cinematic/restart/showcase/build.py
+node --check public/showcase/showcase.mjs
