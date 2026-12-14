@@ -28,6 +28,15 @@ for(const [name,type,viewport] of [['desktop',chromium,{width:1440,height:900}],
   if(!row.checks.case.includes('Logistik'))throw Error('Wrong case');
   await page.screenshot({path:out+'/'+name+'-case.png',timeout:60000});
   await page.keyboard.press('Escape');
+  await page.goto(base+'/business/',{waitUntil:'domcontentloaded'});
+  await page.waitForFunction(()=>document.documentElement.dataset.businessReady==='true');
+  row.checks.businessGraphics=await page.locator('.gallery__item img').count();if(row.checks.businessGraphics!==10)throw Error('Missing ten graphics');
+  await page.locator('#reveal').click();if(await page.locator('.reveal-grid .card').count()!==10)throw Error('Missing project pages');
+  await page.locator('[name=volume]').fill('600');await page.waitForFunction(()=>document.querySelector('#hours').textContent.includes('50'));
+  await page.goto(base+'/business/phasen.html',{waitUntil:'domcontentloaded'});if(await page.locator('.phase').count()!==192)throw Error('Missing phase catalogue');
+  await page.locator('#phase-chapter').selectOption('1');await page.waitForFunction(()=>document.querySelector('#phase-count').textContent==='12 / 192 Phasen');
+  await page.goto(base+'/business/logistik.html',{waitUntil:'domcontentloaded'});if(await page.locator('.step').count()!==4)throw Error('Missing detail process');
+  await page.screenshot({path:out+'/'+name+'-enterprise.png',timeout:60000});
   await page.goto(base+'/showcase/',{waitUntil:'domcontentloaded'});
   await page.waitForFunction(()=>document.documentElement.dataset.showcaseReady==='true');
   row.checks.showcaseChapters=await page.locator('.feature-copy article').count();if(row.checks.showcaseChapters!==10)throw Error('Missing showcase chapters');

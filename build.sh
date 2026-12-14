@@ -134,6 +134,8 @@ cp cinematic/v38-projects.mjs cinematic/v38-project-ui.mjs public/cinematic-asse
 node --check public/cinematic-assets/v38-projects.mjs
 node --check public/cinematic-assets/v38-project-ui.mjs
 
+python3 cinematic/restart/business/media.py
+
 # V39 source-first restart: build the real original licensed workspace.
 bash cinematic/restart/build-henry.sh
 
@@ -154,3 +156,11 @@ bash cinematic/restart/drive/build.sh
 # V44: cinematic product tour using owned portfolio media and adapted MIT scroll timeline.
 python3 cinematic/restart/showcase/build.py
 node --check public/showcase/showcase.mjs
+
+# V45: business portfolio, project graphics, 192-phase catalogue and licensed animation modules.
+tar -xzf "$tmp/gsap-3.13.0.tgz" -C "$tmp" package/dist/Flip.min.js
+cp "$tmp/package/dist/Flip.min.js" public/cinematic-assets/vendor/
+python3 cinematic/restart/business/build.py
+node --check public/business/business.mjs
+node --check public/business/flip.mjs
+node --check public/business/grid-motion.mjs
