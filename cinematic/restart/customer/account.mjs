@@ -65,14 +65,48 @@ export function makeClient(config,transport=fetch){
   logout
  };
 }
+
+function attachCapabilityCenter({getSession,getTenant,isEnabled,lock}){
+ const section=document.createElement('section');section.hidden=true;section.setAttribute('aria-label','MASCHINE OS Funktionszentrale');
+ const add=(tag,text,parent=section)=>{const e=document.createElement(tag);e.textContent=text;parent.append(e);return e};
+ add('h3','MASCHINE OS – Funktionszentrale');
+ add('p','Registrierte Betreiberfähigkeiten werden als historischer Katalog gezeigt. Die drei Pilotwerkzeuge rechnen mit Ihren Eingaben, ohne Anbieteraktionen oder Speicherung. Keine vertraulichen Daten eingeben.');
+ const catalog=add('button','Fähigkeiten abrufen');catalog.type='button';
+ const list=add('ul','');const form=add('form','');const select=add('select','',form);select.setAttribute('aria-label','Unternehmenswerkzeug');
+ const tools={
+  'logistics.ramp.analysis':{name:'Wareneingang: Wartezeit und Abfertigung',fields:{planned:['Geplanter Termin (Minuten seit Wochenbeginn)',480],arrival:['Ankunft (Minuten seit Wochenbeginn)',500],start:['Entladebeginn (Minuten seit Wochenbeginn)',520],end:['Entladeende (Minuten seit Wochenbeginn)',555]}},
+  'commerce.margin.analysis':{name:'E-Commerce: Deckungsbeitrag',fields:{netRevenueCents:['Nettoerlös je Stück (Cent)',5900],variableCostCents:['Variable Kosten je Stück (Cent)',1600],fixedCostCents:['Fixkosten des Zeitraums (Cent)',80000],units:['Stückzahl',20]}},
+  'automation.roi.analysis':{name:'Automatisierung: Wirtschaftlichkeit (Szenario)',fields:{minutesSaved:['Angenommene Minutenersparnis je Vorgang',5],runsPerMonth:['Vorgänge im Monat',300],hourlyCents:['Kalkulatorischer Stundenwert (Cent)',4000],monthlyCostCents:['Monatskosten (Cent)',0],setupCents:['Einrichtungskosten (Cent)',79000]}}
+ };
+ for(const [id,t] of Object.entries(tools)){const o=add('option',t.name,select);o.value=id}
+ const fields=add('div','',form),run=add('button','Berechnen',form);run.type='submit';
+ const output=add('pre','');output.setAttribute('role','status');output.style.whiteSpace='pre-wrap';output.style.overflowWrap='anywhere';
+ let generation=0;
+ function render(){fields.replaceChildren();for(const [key,[name,value]] of Object.entries(tools[select.value].fields)){const label=add('label',name,fields),input=add('input','',label);input.type='number';input.name=key;input.required=true;input.min='0';input.max='1000000000';input.step='1';input.value=String(value)}}
+ render();select.addEventListener('change',()=>{generation++;output.textContent='';render()});
+ async function request(path,data,ticket){
+  const session=getSession(),tenantId=getTenant();if(!session||!isEnabled())return null;
+  const r=await fetch(GATEWAY+path,{method:'POST',headers:{Authorization:'Bearer '+session.token,'Content-Type':'application/json'},body:JSON.stringify({tenantId,...data}),cache:'no-store',credentials:'omit',redirect:'error',signal:AbortSignal.timeout(15000)});
+  if(ticket!==generation||session!==getSession()||tenantId!==getTenant())return null;
+  if(!r.ok)throw Error('Anfrage nicht bestätigt.');
+  const result=await r.json();if(ticket!==generation||session!==getSession()||tenantId!==getTenant()||result.tenantId!==tenantId)return null;
+  return result;
+ }
+ catalog.addEventListener('click',()=>lock(async()=>{const ticket=++generation;list.replaceChildren();try{const result=await request('/account/capabilities',{},ticket);if(!result)return;add('li','Registerstand: '+result.checkedOn+' · keine native Kundenausführung freigeschaltet',list);for(const item of result.nativeCapabilities)add('li',item.id+' · '+(item.risk==='draft_only'?'Entwurf':'Lesefunktion')+' · nicht verbunden',list)}catch{if(ticket===generation)output.textContent='Katalog derzeit nicht bestätigt.'}}));
+ form.addEventListener('submit',e=>{e.preventDefault();lock(async()=>{const ticket=++generation;output.textContent='Berechnung läuft …';const id=select.value,input={};for(const el of fields.querySelectorAll('input'))input[el.name]=el.valueAsNumber;try{const result=await request('/account/tools/run',{id,input},ticket);if(result)output.textContent=Object.entries(result.output).map(([k,v])=>k+': '+(v===null?'nicht berechenbar':k.endsWith('Cents')?(v/100).toLocaleString('de-DE',{style:'currency',currency:'EUR'}):String(v))).join('\n')+'\nLokale Berechnung, keine externe Aktion.'}catch{if(ticket===generation)output.textContent='Bitte Eingaben prüfen; Berechnung nicht bestätigt.'}})});
+ document.getElementById('office-jarvis').append(section);
+ const clear=()=>{generation++;list.replaceChildren();output.textContent='';select.selectedIndex=0;render();section.hidden=true};
+ return {clear,show(){clear();section.hidden=!getSession()||!isEnabled()}};
+}
+
 if(typeof document!=='undefined'){
  const $=id=>document.getElementById(id);
- let modelEnabled=false,workerClient=null,agentQueueClient=null,commsClient=null,filesClient=null,workspaceClient=null,client=null,session=null,email='',timer=null,busy=false,generation=0;
+ let capabilityCenterEnabled=false,modelEnabled=false,workerClient=null,agentQueueClient=null,commsClient=null,filesClient=null,workspaceClient=null,client=null,session=null,email='',timer=null,busy=false,generation=0;
  const status=message=>{$('status').textContent=message};
  const update=()=>{for(const id of ['send','confirm','reset','check','existing'])$(id).disabled=busy||!client;$('logout').disabled=!client||!session;$('tenant').disabled=busy;};
- const clear=()=>{generation++;agentQueue.clear();coordinator.clear();modelChat.clear();jarvis.clear();comms.clear();files.clear();workspace.clear();session=null;office.clear();document.querySelector('main').classList.remove('customer-active');email='';clearTimeout(timer);$('email').value='';$('code').value='';$('tenant').replaceChildren();$('login').hidden=false;$('dashboard').hidden=true;$('verify').hidden=true;$('request').hidden=false;update()};
+ const clear=()=>{generation++;capabilityCenter.clear();agentQueue.clear();coordinator.clear();modelChat.clear();jarvis.clear();comms.clear();files.clear();workspace.clear();session=null;office.clear();document.querySelector('main').classList.remove('customer-active');email='';clearTimeout(timer);$('email').value='';$('code').value='';$('tenant').replaceChildren();$('login').hidden=false;$('dashboard').hidden=true;$('verify').hidden=true;$('request').hidden=false;update()};
  const lock=async(fn)=>{if(busy||!client)return;busy=true;update();try{await fn()}catch(e){status(e.message||'Anmeldung derzeit nicht möglich.')}finally{busy=false;update()}};
- const load=async()=>{workerClient=null;agentQueueClient=null;$('retry').hidden=true;status('Verfügbarkeit wird geprüft …');try{const r=await fetch(GATEWAY+'/account/config',{cache:'no-store',credentials:'omit',redirect:'error',signal:AbortSignal.timeout(55000)});if(!r.ok)throw Error();const config=await r.json();client=makeClient(config);modelEnabled=config.model===true;if(config.workspace===true)workspaceClient=makeWorkspaceClient(config);if(config.files===true)filesClient=makeFilesClient(config);if(config.comms===true)commsClient=makeCommsClient(config);if(config.agentQueue===true)agentQueueClient=makeAgentQueueClient(config);if(config.agentQueue===true&&config.localWorker===true)workerClient=makeWorkerClient(config);status('Bereit für bereits eingeladene Unternehmen.')}catch{$('retry').hidden=false;status('Kundenanmeldung noch nicht freigeschaltet. Die öffentliche Demo bleibt verfügbar.')}update()};
+ const load=async()=>{capabilityCenterEnabled=false;workerClient=null;agentQueueClient=null;$('retry').hidden=true;status('Verfügbarkeit wird geprüft …');try{const r=await fetch(GATEWAY+'/account/config',{cache:'no-store',credentials:'omit',redirect:'error',signal:AbortSignal.timeout(55000)});if(!r.ok)throw Error();const config=await r.json();client=makeClient(config);modelEnabled=config.model===true;capabilityCenterEnabled=config.capabilityCenter===true;if(config.workspace===true)workspaceClient=makeWorkspaceClient(config);if(config.files===true)filesClient=makeFilesClient(config);if(config.comms===true)commsClient=makeCommsClient(config);if(config.agentQueue===true)agentQueueClient=makeAgentQueueClient(config);if(config.agentQueue===true&&config.localWorker===true)workerClient=makeWorkerClient(config);status('Bereit für bereits eingeladene Unternehmen.')}catch{$('retry').hidden=false;status('Kundenanmeldung noch nicht freigeschaltet. Die öffentliche Demo bleibt verfügbar.')}update()};
  const workspace=attachWorkspace({getSession:()=>session,getTenant:()=>$('tenant').value,getClient:()=>workspaceClient,lock});
  const files=attachFiles({getSession:()=>session,getTenant:()=>$('tenant').value,getClient:()=>filesClient,lock});
  const comms=attachComms({getSession:()=>session,getTenant:()=>$('tenant').value,getClient:()=>commsClient,lock});
@@ -80,13 +114,14 @@ if(typeof document!=='undefined'){
  const modelChat=attachModelChat({getSession:()=>session,getTenant:()=>$('tenant').value,isEnabled:()=>modelEnabled,lock});
  const coordinator=attachCoordinator({getSession:()=>session,getTenant:()=>$('tenant').value,isEnabled:()=>modelEnabled,getFilesClient:()=>filesClient,lock});
  const agentQueue=attachAgentQueue({getSession:()=>session,getTenant:()=>$('tenant').value,getClient:()=>agentQueueClient,getWorkerClient:()=>workerClient,isModelEnabled:()=>modelEnabled,lock});
+ const capabilityCenter=attachCapabilityCenter({getSession:()=>session,getTenant:()=>$('tenant').value,isEnabled:()=>capabilityCenterEnabled,lock});
  const office=attachOffice({getSession:()=>session,getCapabilities:()=>({workspace:!!workspaceClient,files:!!filesClient,comms:!!commsClient,jarvis:true})});
- $('tenant').addEventListener('change',()=>{agentQueue.show();coordinator.show();modelChat.show();jarvis.clear();workspace.show();files.show();comms.show()});
+ $('tenant').addEventListener('change',()=>{capabilityCenter.show();agentQueue.show();coordinator.show();modelChat.show();jarvis.clear();workspace.show();files.show();comms.show()});
  const show=memberships=>{
   jarvis.clear();
   $('tenant').replaceChildren();
   for(const [index,m] of memberships.entries()){const o=document.createElement('option');o.value=m.tenantId;o.textContent='Unternehmenszugang '+(index+1)+' · '+(m.role==='owner'?'Inhaber':'Mitglied');$('tenant').append(o)}
-  $('login').hidden=true;$('dashboard').hidden=false;status('Unternehmensmitgliedschaft erfolgreich geprüft.');workspace.show();files.show();comms.show();document.querySelector('main').classList.add('customer-active');office.show();modelChat.show();coordinator.show();agentQueue.show();
+  $('login').hidden=true;$('dashboard').hidden=false;status('Unternehmensmitgliedschaft erfolgreich geprüft.');workspace.show();files.show();comms.show();document.querySelector('main').classList.add('customer-active');office.show();modelChat.show();coordinator.show();agentQueue.show();capabilityCenter.show();
  };
  const openVerification=()=>{
   $('request').hidden=true;$('verify').hidden=false;$('code').value='';$('code').focus();
