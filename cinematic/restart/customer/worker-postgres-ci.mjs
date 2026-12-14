@@ -2,7 +2,8 @@
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {pathToFileURL} from 'node:url';
-import {randomUUID} from 'node:crypto';
+import {randomUUID,createHmac} from 'node:crypto';
+import {makeNativeJarvisService} from './jarvis-native-service.mjs';
 import {registerLocalExecution,makeWorkerRepository} from './worker-storage.mjs';
 import {runLocalExecution,transition} from './worker-control.mjs';
 import {makeWorkerService} from './worker-service.mjs';
@@ -12,12 +13,13 @@ const pool=new pg.default.Pool({host:'localhost',port:5432,database:'customer_ci
 const query=(sql,params=[])=>pool.query(sql,params);
 // Every repository/service statement runs with the proposed restricted role,
 // not the administrative fixture role. Separate transactions retain actual CAS races.
-const workerQuery=async(sql,params=[])=>{
+const roleQuery=role=>async(sql,params=[])=>{
  const client=await pool.connect();
- try{await client.query('begin');await client.query('set local role customer_worker_runtime');const r=await client.query(sql,params);await client.query('commit');return r}
+ try{await client.query('begin');await client.query('set local role '+role);const r=await client.query(sql,params);await client.query('commit');return r}
  catch(e){await client.query('rollback');throw e}
  finally{client.release()}
 };
+const workerQuery=roleQuery('customer_worker_runtime'),nativeQuery=roleQuery('customer_jarvis_runtime');
 const tenantA=randomUUID(),tenantB=randomUUID(),userA=randomUUID(),userB=randomUUID(),sidA=randomUUID(),sidB=randomUUID(),orderA=randomUUID(),orderB=randomUUID(),orderRevoked=randomUUID();
 const fixtureAuth=user=>async()=>({userId:user,sessionId:user===userA?sidA:sidB,expiresAt:Date.now()+600000});
 const request=(tenantId,orderId)=>({tenantId,orderId,approved:true,mode:'local_plan'});
@@ -27,7 +29,7 @@ try{
  assert.equal(db.name,'customer_ci');
  assert.equal((await query("select to_regclass('customer_private.agent_executions') as t")).rows[0].t,null);
  await query("alter table auth.users add column email_confirmed_at timestamptz default now(), add column is_anonymous boolean default false, add column deleted_at timestamptz, add column banned_until timestamptz; create table auth.sessions(id uuid primary key default gen_random_uuid(),user_id uuid references auth.users,created_at timestamptz default now(),not_after timestamptz)");
- for(const file of ['pilot-session-capacity.sql','agent-queue-schema-proposal.sql','worker-storage-schema-proposal.sql','worker-role-schema-proposal.sql','jarvis-native-receipts-schema-proposal.sql'])await query(await readFile(new URL('./'+file,import.meta.url),'utf8'));
+ for(const file of ['pilot-session-capacity.sql','agent-queue-schema-proposal.sql','worker-storage-schema-proposal.sql','worker-role-schema-proposal.sql','jarvis-native-receipts-schema-proposal.sql','jarvis-native-role-schema-proposal.sql'])await query(await readFile(new URL('./'+file,import.meta.url),'utf8'));
  const {rows:[role]}=await workerQuery("select current_user as name,rolsuper,rolbypassrls,rolcanlogin,rolcreaterole,rolcreatedb from pg_roles where rolname=current_user");
  assert.deepEqual(role,{name:'customer_worker_runtime',rolsuper:false,rolbypassrls:false,rolcanlogin:false,rolcreaterole:false,rolcreatedb:false});
  await assert.rejects(workerQuery('select * from public.customer_workspace_items'),e=>e.code==='42501');
@@ -99,6 +101,46 @@ try{
  const foreignRequest=randomUUID();
  await assert.rejects(query("insert into customer_private.jarvis_native_receipts(request_id,approval_id,tenant_id,order_id,status,outcome) values($1,$2,$3,$4,'needs_input',$5::jsonb)",[foreignRequest,nativeApproval,tenantA,orderA,JSON.stringify({...nativeOutcome,requestId:foreignRequest,tenantId:tenantA,orderId:orderA})]),e=>e.code==='23503');
  await assert.rejects(workerQuery('select * from customer_private.jarvis_native_receipts'),e=>e.code==='42501');
+ // V95: actual restricted PostgreSQL storage + synthetic signed Core transport.
+ await query('insert into auth.sessions(id,user_id) values($1,$2)',[sidB,userB]);
+ const nativeOrder=randomUUID();
+ await query("insert into public.customer_agent_orders(id,tenant_id,created_by,slot,domain,goal) values($1,$2,$3,3,'office','QA native Landingpage')",[nativeOrder,tenantB,userB]);
+ const nativeEnv={CUSTOMER_JARVIS_NATIVE_ENABLED:'true',CUSTOMER_JARVIS_NATIVE_STORAGE_VERIFIED:'true',CUSTOMER_AGENT_QUEUE_RLS_VERIFIED:'true',CUSTOMER_JARVIS_CORE_DESTINATION_VERIFIED:'true',CUSTOMER_JARVIS_CORE_PROJECT_REF:'abcdefghijklmnopqrst',CUSTOMER_JARVIS_DRAFT_CHANNEL_SECRET:'01'.repeat(32)};
+ const sign=(d,raw)=>createHmac('sha256',Buffer.from(nativeEnv.CUSTOMER_JARVIS_DRAFT_CHANNEL_SECRET,'hex')).update('mos-customer-draft-v1:'+d+'\n'+raw).digest('hex');
+ let nativeCalls=0;
+ const nativeUpstream=async(url,o)=>{
+  assert.equal(o.headers['x-mos-customer-signature'],sign('request',o.body));
+  assert.equal(o.headers.Authorization,undefined);nativeCalls++;
+  const v=JSON.parse(o.body),a=v.authority;
+  assert.equal(a.tenantId,tenantB);assert.equal(a.orderId,nativeOrder);
+  const correlation={tenantId:a.tenantId,orderId:a.orderId,approvalId:a.approvalId};
+  const outcome=v.input.audience?{...correlation,status:'draft_ready',reviewRequired:true,productionReady:false,payload:{payload_type:'landing_page_draft_v1',draft_status:'DRAFT_ONLY',offer_ref:null,claims_verified:false,legal:{order_on_page:false,imprint_url:null,privacy_url:null,withdrawal_url:null}}}:{...correlation,status:'needs_input',questions:[{field:'audience',text:'Wer ist die Zielgruppe?'}]};
+  const raw=JSON.stringify({version:1,requestId:v.requestId,issuedAt:v.issuedAt,outcome});
+  return new Response(raw,{headers:{'Content-Type':'application/json','x-mos-customer-signature':sign('response',raw)}});
+ };
+ const resolveCapability=async(t,c)=>({tenantId:t,capabilityId:c,tenantScoped:true,evidenceFresh:true,availability:'verfügbar',riskClass:'draft_only'});
+ const makeNative=(user=userB)=>makeNativeJarvisService({env:nativeEnv,query:nativeQuery,authenticate:fixtureAuth(user),resolveCapability,upstream:nativeUpstream});
+ const targetNative={tenantId:tenantB,orderId:nativeOrder};
+ const initial={...targetNative,approved:true,input:{topic:'Wareneingang'}};
+ const svc=makeNative();
+ assert.equal((await makeNative(userA).exchange('fixture',initial)).status,403);
+ assert.equal((await svc.exchange('fixture',{...initial,approved:false})).status,400);
+ assert.equal(nativeCalls,0);
+ const first=await svc.exchange('fixture',initial);
+ assert.equal(first.status,200);assert.equal(first.body.outcome.status,'needs_input');
+ const history=await makeNative().history('fixture',targetNative);
+ assert.equal(history.status,200);assert.equal(history.body.exchanges[0].status,'needs_input');
+ assert.deepEqual(history.body.exchanges[0].input,initial.input);
+ const answer=await makeNative().exchange('fixture',{...initial,input:{...initial.input,audience:'Lagerleiter'}});
+ assert.equal(answer.status,200);assert.equal(answer.body.outcome.status,'draft_ready');
+ assert.equal((await makeNative().history('fixture',targetNative)).body.exchanges.length,2);
+ assert.equal((await svc.exchange('fixture',initial)).status,409);assert.equal(nativeCalls,2);
+ assert.equal((await makeNative(userA).history('fixture',targetNative)).status,403);
+ await assert.rejects(nativeQuery('delete from customer_private.jarvis_native_receipts'),e=>e.code==='42501');
+ await assert.rejects(nativeQuery('select * from customer_private.agent_executions'),e=>e.code==='42501');
+ await query('delete from auth.sessions where id=$1',[sidB]);
+ assert.equal((await svc.history('fixture',targetNative)).status,403);
+ console.log('V95 native service PASS: restricted PostgreSQL, signed fixture transport, durable question and answer, restart, duplicate and foreign denial.');
  console.log('V94 private receipt schema PASS: durable round trip, duplicate denial, foreign approval denial and no existing worker access.');
  console.log('V91 restricted worker role PASS: no admin, no BYPASSRLS, no login, no unrelated workspace reads, no session or membership mutation, no execution deletion. All worker flows used restricted role.');
  console.log('V90 service integration PASS: explicit local start, sanitized results, duplicate denial, foreign and revoked session denial.');
