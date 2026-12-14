@@ -3,7 +3,7 @@ const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const projectUrl=/^https:\/\/[a-z0-9]{20}\.supabase\.co$/;
 export function accountConfig(env){
  const url=env.CUSTOMER_SUPABASE_URL,key=env.CUSTOMER_SUPABASE_PUBLISHABLE_KEY;
- if(env.CUSTOMER_ACCOUNTS_ENABLED!=='true'||!projectUrl.test(url||'')||typeof key!=='string'||!/^sb_publishable_[A-Za-z0-9_-]{10,200}$/.test(key))return null;
+ if(env.CUSTOMER_ACCOUNTS_ENABLED!=='true'||env.CUSTOMER_PROJECT_ISOLATION_CONFIRMED!=='true'||url==='https://auhccyenplvtcxxjicjg.supabase.co'||!projectUrl.test(url||'')||typeof key!=='string'||!/^sb_publishable_[A-Za-z0-9_-]{10,200}$/.test(key))return null;
  return {url,key};
 }
 export function makeAccountReader({env=process.env,upstream=fetch}={}){
