@@ -1,0 +1,172 @@
+[
+  {
+    "id": "logistik",
+    "title": "Wareneingang ohne doppelte Prüfung",
+    "problem": "Lieferschein und Bestellung werden manuell verglichen. Fehlmengen werden oft erst bei der Buchung erkannt.",
+    "solution": "MASCHINE OS bereitet den Soll-Ist-Abgleich vor, markiert Differenzen und erstellt einen Klärfall für die zuständige Person.",
+    "benefit": "Weniger Übertragungsarbeit und schnellere Klärung von Abweichungen.",
+    "kpi": "Prüfzeit je Lieferung · offene Differenzen",
+    "caseId": "wareneingang",
+    "proof": "Pilotvorschlag",
+    "color": "#81d6e5",
+    "rows": [
+      "Bestellt: 120 Stück",
+      "Geliefert: 116 Stück",
+      "4 Stück klären"
+    ],
+    "visual": "warehouse"
+  },
+  {
+    "id": "office",
+    "title": "Ein Postfach, klare nächste Schritte",
+    "problem": "E-Mails, Fristen und Rückfragen verteilen sich über Postfach und Kalender.",
+    "solution": "Anfrage lesen, Informationen strukturieren, Antwortentwurf erstellen und einen Termin nach Freigabe eintragen.",
+    "benefit": "Weniger Schreibarbeit und klarere Zuständigkeiten.",
+    "kpi": "Zeit je Anfrage · offene Rückfragen",
+    "caseId": "mail",
+    "proof": "Dokumentierter Einzelversand",
+    "color": "#a9b7ff",
+    "rows": [
+      "Anfrage: Liefertermin",
+      "Entwurf: Rückfrage",
+      "Freigabe erforderlich"
+    ],
+    "visual": "mail"
+  },
+  {
+    "id": "sales",
+    "title": "Aus einer Anfrage wird ein Angebot",
+    "problem": "Kundenanfragen kommen unvollständig an; Informationen werden wiederholt abgefragt.",
+    "solution": "Anfrage strukturiert erfassen, Unterlagen zuordnen und ein versioniertes Angebot zur Prüfung vorbereiten.",
+    "benefit": "Kürzere Wege bis zum Angebot und nachvollziehbare Kundenkommunikation.",
+    "kpi": "Zeit bis zum Angebot · fehlende Angaben",
+    "caseId": "dachkraft",
+    "proof": "Lokal getestetes Portal",
+    "color": "#f6ba7e",
+    "rows": [
+      "Anfrage eingegangen",
+      "Leistungsumfang geprüft",
+      "Angebot v01"
+    ],
+    "visual": "pipeline"
+  },
+  {
+    "id": "shop",
+    "title": "Produktpflege ohne Preischaos",
+    "problem": "Produktdaten und Preise müssen wiederholt in Shops übertragen werden.",
+    "solution": "Artikel und Zielshop prüfen, Änderung vorbereiten, freigeben und die Rückmeldung dokumentieren.",
+    "benefit": "Weniger manuelle Katalogarbeit und nachvollziehbare Preisänderungen.",
+    "kpi": "Zeit je Artikel · Preisabweichungen",
+    "caseId": "shopify",
+    "proof": "Development-Shop-Test",
+    "color": "#b5de91",
+    "rows": [
+      "Artikel MOS-01",
+      "Preis: 29 → 35 €",
+      "Änderung zur Prüfung"
+    ],
+    "visual": "shop"
+  },
+  {
+    "id": "social",
+    "title": "Aus einer Idee wird ein Content-Plan",
+    "problem": "Jeder Kanal braucht eigene Texte und Formate; Freigaben sind verstreut.",
+    "solution": "Ein Briefing in kanalbezogene Entwürfe und einen Veröffentlichungsplan übersetzen.",
+    "benefit": "Wiederverwendbare Inhalte und weniger Abstimmungsarbeit.",
+    "kpi": "Zeit je Entwurf · Freigabequote",
+    "caseId": "tiktok",
+    "proof": "Historischer Upload-Nachweis",
+    "color": "#edadd5",
+    "rows": [
+      "Briefing: Produktstart",
+      "Kurzvideo · Post · Caption",
+      "Rechte & Freigabe"
+    ],
+    "visual": "social"
+  },
+  {
+    "id": "web",
+    "title": "Eine Website, die zum nächsten Schritt führt",
+    "problem": "Interessenten verstehen ein Angebot nicht oder finden keinen klaren Kontaktweg.",
+    "solution": "Landingpage mit Problem, Lösung, Nachweisen, Fallbeispiel und Anfrageweg entwickeln.",
+    "benefit": "Klarere Kommunikation und messbare Kundenwege.",
+    "kpi": "Anfragen · Ladezeit · Kontaktabschluss",
+    "caseId": "landing",
+    "proof": "Dokumentierte Veröffentlichung",
+    "color": "#9fa8ff",
+    "rows": [
+      "Nutzenversprechen",
+      "Konkretes Beispiel",
+      "Projektanfrage"
+    ],
+    "visual": "web"
+  },
+  {
+    "id": "dev",
+    "title": "Codeänderungen, die prüfbar bleiben",
+    "problem": "KI-generierte Änderungen sind ohne Versionsbezug und Tests schwer zu bewerten.",
+    "solution": "Repository untersuchen, Diff vorbereiten, validieren und mit eindeutiger Version zur Prüfung speichern.",
+    "benefit": "Nachvollziehbare Änderungen und weniger unkontrollierte Eingriffe.",
+    "kpi": "Review-Zeit · Regressionen",
+    "caseId": "patch",
+    "proof": "Dokumentierter Repository-/Diff-Test",
+    "color": "#9ac8fc",
+    "rows": [
+      "Commit festgelegt",
+      "Diff validiert",
+      "Review ausstehend"
+    ],
+    "visual": "code"
+  },
+  {
+    "id": "automation",
+    "title": "Systeme verbinden statt Daten kopieren",
+    "problem": "Wiederkehrende Datenübergaben kosten Zeit und Fehler bleiben unbemerkt.",
+    "solution": "Trigger, Eingabedaten, Regeln und Zielsystem festlegen; Freigabe und Ergebnisprüfung integrieren.",
+    "benefit": "Weniger Medienbrüche und klarere Fehlerbehandlung.",
+    "kpi": "Übergabezeit · bestätigte Trigger",
+    "caseId": "make",
+    "proof": "Bestätigte Webhook-Einzelaktionen",
+    "color": "#80ddc1",
+    "rows": [
+      "Ereignis empfangen",
+      "Regel geprüft",
+      "Zielrückmeldung"
+    ],
+    "visual": "network"
+  },
+  {
+    "id": "production",
+    "title": "Ein Briefing, mehrere Medienformate",
+    "problem": "Video, Bilder und Präsentationen werden separat geplant und bearbeitet.",
+    "solution": "Aus einem freigegebenen Briefing Storyboard, Medienvarianten und überprüfbare Ausgabedateien entwickeln.",
+    "benefit": "Wiederverwendung und konsistentere Vertriebsunterlagen.",
+    "kpi": "Zeit je Variante · Medienfehler",
+    "caseId": "media",
+    "proof": "Lokal getestete Medienkette",
+    "color": "#f2aa80",
+    "rows": [
+      "Storyboard / 5 Szenen",
+      "Video / Karussell",
+      "Qualitätsprüfung"
+    ],
+    "visual": "media"
+  },
+  {
+    "id": "control",
+    "title": "Jede Entscheidung bleibt nachvollziehbar",
+    "problem": "Aufträge, Entwürfe und Entscheidungen sind nicht zentral verbunden.",
+    "solution": "Aufgabe mit Ziel und Verantwortlichkeit erfassen, Entwurf prüfen, Freigabe dokumentieren und Ergebnis zuordnen.",
+    "benefit": "Mehr Überblick für Mitarbeitende und Verantwortliche.",
+    "kpi": "Offene Freigaben · Zeit bis Entscheidung",
+    "caseId": "review",
+    "proof": "Dokumentierte Entwurfs-Workflows",
+    "color": "#c6e69b",
+    "rows": [
+      "Auftrag #104",
+      "Entwurf bereit",
+      "Entscheidung offen"
+    ],
+    "visual": "control"
+  }
+]

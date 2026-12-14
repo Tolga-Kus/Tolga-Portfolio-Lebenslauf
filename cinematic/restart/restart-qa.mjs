@@ -17,7 +17,12 @@ for(const [name,type,viewport] of [['desktop',chromium,{width:1440,height:900}],
   if(await page.locator('.home-card').count()!==10)throw Error('Missing services');
   if(await page.locator('#mos-sidebar a').count()<55)throw Error('Missing sidebar destinations');
   if(await page.locator('a[href*="beatbox"]').count())throw Error('Beatbox leaked into funnel');
-  if(name==='mobile'){await page.locator('#mos-menu-toggle').click();if(await page.locator('#mos-sidebar').getAttribute('inert')!==null)throw Error('Sidebar did not open');await page.locator('.side-close').click();}
+  await page.waitForFunction(()=>document.documentElement.dataset.refineReady==='true');
+  if(await page.locator('.mos-service-art img').evaluateAll(imgs=>new Set(imgs.map(i=>i.getAttribute('src'))).size)!==10)throw Error('Repeated service visuals');
+  await page.locator('#mos-demo-run').click();await page.waitForFunction(()=>document.documentElement.dataset.demoResult==='lager');if(!(await page.locator('#mos-demo-result').textContent()).includes('4 Stück fehlen'))throw Error('Incorrect example result');
+  await page.locator('[data-demo="1"]').click();await page.locator('#mos-demo-run').click();await page.waitForFunction(()=>document.documentElement.dataset.demoResult==='mail');
+  await page.locator('.mos-more-services summary').click();if(await page.locator('.mos-more-services').getAttribute('open')===null)throw Error('Service expansion failed');row.checks.refinedExamples=true;
+  {await page.locator('#mos-menu-toggle').click();if(await page.locator('#mos-sidebar').getAttribute('inert')!==null)throw Error('Sidebar did not open');await page.locator('.side-close').click();}
   await page.locator('#home-contact-form [name=email]').fill('qa@example.invalid');await page.locator('#home-contact-form [name=service]').selectOption({label:'Logistik & Warenfluss'});await page.locator('#home-contact-form button[type=submit]').click();await page.waitForFunction(()=>!document.querySelector('#home-mail-draft').hidden);if(!(await page.locator('#home-mail-draft').getAttribute('href')).includes('qa%40example.invalid'))throw Error('Email draft missing');row.checks.contactDraft=true;
   await page.goto(base,{waitUntil:'domcontentloaded'});await page.screenshot({path:out+'/'+name+'-funnel.png',timeout:60000});
   await page.goto(base+'/overview.html',{waitUntil:'domcontentloaded'});

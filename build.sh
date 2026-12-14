@@ -207,3 +207,7 @@ cp "$tmp/package/dist/"{SplitText,gsap,ScrollTrigger}.min.js public/lumen-assets
 python3 cinematic/restart/lumen/build.py
 node --check public/lumen-assets/main.js
 node --check public/lumen-assets/load-scene.mjs
+
+# V54: original Lumen refinement, purposeful project visuals and functional local examples.
+python3 cinematic/restart/refine/build.py
+node --check public/lumen-assets/refine.mjs
