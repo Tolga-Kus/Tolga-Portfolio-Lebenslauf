@@ -98,8 +98,8 @@ try{
  await query("insert into customer_private.jarvis_native_receipts(request_id,approval_id,tenant_id,order_id,status,outcome) values($1,$2,$3,$4,'needs_input',$5::jsonb)",[nativeRequest,nativeApproval,tenantB,orderService,JSON.stringify(nativeOutcome)]);
  assert.deepEqual((await query('select outcome from customer_private.jarvis_native_receipts where request_id=$1',[nativeRequest])).rows[0].outcome,nativeOutcome);
  await assert.rejects(query("insert into customer_private.jarvis_native_receipts(request_id,approval_id,tenant_id,order_id,status,outcome) values($1,$2,$3,$4,'needs_input',$5::jsonb)",[nativeRequest,nativeApproval,tenantB,orderService,JSON.stringify(nativeOutcome)]),e=>e.code==='23505');
- const foreignRequest=randomUUID();
- await assert.rejects(query("insert into customer_private.jarvis_native_receipts(request_id,approval_id,tenant_id,order_id,status,outcome) values($1,$2,$3,$4,'needs_input',$5::jsonb)",[foreignRequest,nativeApproval,tenantA,orderA,JSON.stringify({...nativeOutcome,requestId:foreignRequest,tenantId:tenantA,orderId:orderA})]),e=>e.code==='23503');
+ const foreignRequest=randomUUID(),foreignApproval=randomUUID();
+ await assert.rejects(query("insert into customer_private.jarvis_native_receipts(request_id,approval_id,tenant_id,order_id,status,outcome) values($1,$2,$3,$4,'needs_input',$5::jsonb)",[foreignRequest,foreignApproval,tenantA,orderA,JSON.stringify({...nativeOutcome,requestId:foreignRequest,approvalId:foreignApproval,tenantId:tenantA,orderId:orderA})]),e=>e.code==='23503');
  await assert.rejects(workerQuery('select * from customer_private.jarvis_native_receipts'),e=>e.code==='42501');
  // V95: actual restricted PostgreSQL storage + synthetic signed Core transport.
  await query('insert into auth.sessions(id,user_id) values($1,$2)',[sidB,userB]);
