@@ -13,6 +13,15 @@ for(const [name,type,viewport] of [['desktop',chromium,{width:1440,height:900}],
   page.on('response',r=>{if(r.status()>=400&&r.url().startsWith(base))row.errors.push('HTTP '+r.status()+' '+r.url())});
   page.on('console',m=>{if(m.type()==='error'&&/shader|WebGL|GL_INVALID|ReferenceError/.test(m.text()))row.errors.push(m.text())});
   await page.goto(base,{waitUntil:'domcontentloaded'});
+  await page.waitForFunction(()=>document.documentElement.dataset.hubReady==='true');
+  row.checks.hubLinks=await page.locator('.mos-group .card').count();if(row.checks.hubLinks<40)throw Error('Missing home links');
+  await page.locator('.mos-tabs [data-category=lab]').click();if(await page.locator('.mos-group:not([hidden]) .card:not([hidden])').count()!==2)throw Error('Lab category filter');
+  await page.locator('#mos-clear').click();await page.locator('#mos-search').fill('Logistik');if(await page.locator('.mos-group:not([hidden]) .card:not([hidden])').count()<1)throw Error('Search failed');await page.locator('#mos-clear').click();
+  await page.screenshot({path:out+'/'+name+'-hub.png',timeout:60000});
+  await page.goto(base+'/business/logistik.html');await page.waitForFunction(()=>document.documentElement.dataset.mosNavigation==='ready');await page.locator('#mos-global-nav [data-mos-home]').click();await page.waitForURL(base+'/');
+  await page.goto(base+'/spatial/');if(await page.locator('.grid__item').count()!==16)throw Error('Atlas missing items');
+  if(name==='mobile'){if(!await page.locator('.atlas-mobile a').first().isVisible())throw Error('Atlas mobile fallback');}else{await page.waitForFunction(()=>!document.body.classList.contains('loading'));await page.locator('.grid__item').nth(4).click({force:true});await page.waitForFunction(()=>document.querySelector('#preview-5').classList.contains('preview__item--open'));await page.locator('#preview-5 .preview__item-button').waitFor({state:'visible'});row.checks.spatialAtlas=16;}
+  await page.goto(base+'/experience.html',{waitUntil:'domcontentloaded'});
   await page.waitForFunction(()=>document.body.classList.contains('loaded'),{},{timeout:45000});
   row.checks.home=await page.evaluate(()=>({title:document.title,cards:document.querySelectorAll('.work-card').length,webgl:!!window.BG_ENGINE,forms:document.querySelectorAll('form').length,workspace:!!document.querySelector('a[href="./workspace/"]'),gallery:!!document.querySelector('a[href="./gallery/"]')}));
   await page.waitForFunction(()=>document.documentElement.dataset.pixelTransition==='ready');

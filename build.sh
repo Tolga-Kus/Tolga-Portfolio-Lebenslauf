@@ -178,3 +178,8 @@ node --check public/business/chains.mjs
 # V48: personal creative and learning projects in the existing original workspace.
 python3 cinematic/restart/labs/build.py
 node --check public/lab/beatbox.mjs
+
+# V49: complete Aurora hub design, original Codrops Spatial Atlas, unified native navigation.
+python3 cinematic/restart/hub/build.py
+node --check public/hub-assets/hub.js
+node --check public/hub-assets/nav.mjs
