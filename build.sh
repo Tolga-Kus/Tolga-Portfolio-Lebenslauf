@@ -268,3 +268,6 @@ node --test cinematic/restart/visitor-ai/memory.test.mjs
 
 node --check public/visitor-ai/agents.mjs
 node --test cinematic/restart/visitor-ai/agents.test.mjs
+
+node --check public/visitor-ai/workspace.mjs
+node --test cinematic/restart/visitor-ai/workspace.test.mjs
