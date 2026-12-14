@@ -47,3 +47,12 @@ test('checks invitation before provider call and never exposes the secret',async
   assert.equal((await ask(base)).status,429);assert.equal(calls,1);
  });
 });
+
+// Include V72 unit coverage in the existing Render test command.
+import './customer-account.test.mjs';
+test('account endpoint is isolated from beta and disabled by default',async()=>{
+ await withServer({env:{},upstream:()=>assert.fail('network')},async base=>{
+  assert.equal((await fetch(base+'/account/me',{headers:{Origin:origin}})).status,503);
+  assert.equal((await fetch(base+'/account/me',{headers:{Origin:'https://example.org'}})).status,403);
+ });
+});
