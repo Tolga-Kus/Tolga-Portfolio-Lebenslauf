@@ -87,6 +87,31 @@ for(const [name,type,viewport] of [['desktop',chromium,{width:1440,height:900}],
   const resultDownload=page.waitForEvent('download');await office.getByRole('button',{name:'Dokument herunterladen',exact:true}).click();if((await resultDownload).suggestedFilename()!=='maschine-ergebnis.txt')throw Error('V82 document export');
   await office.getByRole('button',{name:'Auftrag öffnen',exact:true}).click();if(!(await order.locator('details').getAttribute('open')!==null))throw Error('V82 order navigation');
   row.checks.companyOffice=true;
+  // V83: actual same-tab demo handoff, separate consent, formal result return, no automatic completion.
+  const offer=board.locator('article').filter({hasText:'QA Angebot'});
+  await offer.getByRole('button',{name:'Bearbeitung starten',exact:true}).click();
+  page.once('dialog',d=>d.accept());await offer.getByRole('button',{name:'An JARVIS übergeben',exact:true}).click();
+  await page.waitForURL('**/jarvis/?mode=agents');
+  const planner=page.locator('#mos-visitor-ai');
+  await page.waitForFunction(()=>document.querySelector('#mos-visitor-ai')?.shadowRoot?.querySelector('#agents')?.dataset.ready==='true');
+  if(!(await planner.locator('#agent-return-order').isDisabled()))throw Error('V83 premature return');
+  page.once('dialog',d=>d.accept());await planner.locator('#agent-import-order').click();
+  if(!(await planner.locator('#agent-form [name=goal]').inputValue()).includes('QA Angebot'))throw Error('V83 goal handoff');
+  if(await planner.locator('#agent-form [name=area]').inputValue()!=='sales')throw Error('V83 area handoff');
+  await planner.locator('#agent-plan').click();if(!(await planner.locator('#agent-next').isDisabled()))throw Error('V83 explicit approval');
+  page.once('dialog',d=>d.accept());await planner.locator('#agent-approve').click();
+  for(let i=0;i<3;i++)await planner.locator('#agent-next').click();
+  await planner.locator('#agent-accept').click();
+  page.once('dialog',d=>d.accept());await planner.locator('#agent-return-order').click();
+  await page.waitForURL('**/saas/#company-board');
+  await page.waitForFunction(()=>document.documentElement.dataset.jarvisHandoffReady==='true');
+  const returned=page.locator('#board-jarvis-return');if(!(await returned.textContent()).includes('QA Angebot'))throw Error('V83 original order');
+  page.once('dialog',d=>d.accept());await returned.getByRole('button',{name:'JARVIS-Ergebnis übernehmen',exact:true}).click();
+  if(await returned.isVisible())throw Error('V83 consumed return');
+  if(await board.locator('[data-board-state=running] article').count()!==1)throw Error('V83 no automatic acceptance');
+  await offer.locator('summary').click();if(!(await offer.getByLabel('Ergebnisdokument',{exact:true}).inputValue()).includes('Lokales Auftragsprotokoll'))throw Error('V83 result stored');
+  row.checks.jarvisHandoff=true;
+
   page.once('dialog',d=>d.accept());await board.getByRole('button',{name:'Auftragsboard löschen',exact:true}).click();
   if(await board.locator('article').count())throw Error('V81 clear board');
   row.checks.companyBoard=true;
