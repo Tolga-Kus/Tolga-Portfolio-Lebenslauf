@@ -50,11 +50,54 @@ export function acceptJob(job,now=new Date().toISOString()){
 export function report(job){
  return ['MASCHINE OS – Lokales Auftragsprotokoll','ID: '+job.id,'Status: '+job.status,'Ziel: '+job.goal,'Umfang: '+job.scope,'Abnahmekriterium: '+job.acceptance,...job.results.map(r=>r.title+'\n'+r.text+'\n'+r.sources.map(s=>s.title+' '+s.path).join('\n')),'Protokoll:\n'+job.events.map(e=>e.at+' '+e.action).join('\n'),'Nur lokale Erstellung und formale Prüfung. Keine externe Aktion, keine autonome KI-Agentenausführung.'].join('\n\n');
 }
+
+// V83: public local planner accepts only an explicit, same-tab demo handoff.
+const handoffKey='mos.saas.jarvis.handoff.v1',returnKey='mos.saas.jarvis.return.v1';
+export function validateHandoff(v,now=Date.now()){
+ if(!v||v.version!==1||typeof v.token!=='string'||!v.token||v.token.length>100||typeof v.orderId!=='string'||!v.orderId||v.orderId.length>100||!Number.isFinite(v.created)||v.created>now+60000||now-v.created>86400000)throw Error('Übergabe fehlt oder ist abgelaufen.');
+ if(!Object.hasOwn(paths,v.area)||typeof v.goal!=='string'||v.goal.trim().length<10||v.goal.length>800||typeof v.acceptance!=='string'||!v.acceptance.trim()||v.acceptance.length>500||v.scope!=='Ausschließlich synthetische Beispieldaten, lokale Planung.')throw Error('Übergabedaten ungültig.');
+ return {version:1,token:v.token,orderId:v.orderId,area:v.area,goal:v.goal,scope:v.scope,acceptance:v.acceptance,created:v.created};
+}
+export function makeLocalReturn(h,job,now=Date.now()){
+ const source=validateHandoff(h,now);
+ if(!job||job.status!=='accepted'||job.next!==roles.length||job.results?.length!==roles.length||!job.results.at(-1)?.checks?.length||!job.results.at(-1).checks.every(x=>x.pass===true))throw Error('Nur lokal angenommene und formal geprüfte Aufträge zurückgeben.');
+ const text=report(job);if(!text||text.length>20000)throw Error('Bericht zu lang.');
+ return {version:1,token:source.token,orderId:source.orderId,report:text};
+}
+
 export function mountAgents(root,base){
  const $=s=>root.querySelector(s),box=$('#agents'),form=$('#agent-form'),status=$('#agent-status'),out=$('#agent-results'),timeline=$('#agent-timeline'),approveBtn=$('#agent-approve'),nextBtn=$('#agent-next'),acceptBtn=$('#agent-accept'),cancelBtn=$('#agent-cancel'),download=$('#agent-download'),ask=$('#agent-ask'),reset=$('#agent-reset');
  const labels={draft:'Entwurf – Freigabe erforderlich',approved:'Freigegeben für lokale Bearbeitung',running:'Lokale Bearbeitung',review_pending:'Ergebnisse prüfen',accepted:'Lokal angenommen',cancelled:'Abgebrochen'};
  const mk=(tag,text='')=>{const el=document.createElement(tag);el.textContent=text;return el};
- let job=null,records=[],ready=false;
+ let job=null,records=[],ready=false,source=null;
+
+ const full=root.host?.dataset.workspace==='true';
+ const handoffBox=mk('section');handoffBox.className='knowledge-card';handoffBox.id='agent-handoff';handoffBox.hidden=true;
+ const handoffText=mk('p'),importBtn=mk('button','Unternehmensauftrag übernehmen'),returnBtn=mk('button','Ergebnis an Unternehmensbüro zurückgeben');
+ importBtn.type=returnBtn.type='button';importBtn.id='agent-import-order';returnBtn.id='agent-return-order';handoffBox.append(mk('h3','Lokale Übergabe aus dem Unternehmenscockpit'),handoffText,importBtn,returnBtn);form.before(handoffBox);
+ function currentHandoff(){try{return validateHandoff(JSON.parse(sessionStorage.getItem(handoffKey)||'null'))}catch{return null}}
+ function renderHandoff(){
+  const h=full?currentHandoff():null;handoffBox.hidden=!h&&!source;
+  if(!h&&!source)return;
+  handoffText.textContent=source?'Zugeordnet: '+source.goal+' · ausdrückliche lokale Freigabe und Abnahme erforderlich.':h?'Bereit zur Übernahme: '+h.goal+' · keine externen Aktionen.':'Keine gültige Übergabe.';
+  importBtn.disabled=!h||!ready||!!job;
+  returnBtn.disabled=!source||!h||h.token!==source.token||h.orderId!==source.orderId||job?.status!=='accepted';
+ }
+ importBtn.onclick=()=>{
+  const h=currentHandoff();if(!full||!ready||job||!h)return;
+  if(!window.confirm('Beispielauftrag als lokalen Entwurf übernehmen? Die Bearbeitung benötigt anschließend eine separate Freigabe.'))return;
+  for(const k of ['area','goal','scope','acceptance'])form.elements.namedItem(k).value=h[k];
+  source=h;renderHandoff();status.textContent='Auftrag übernommen. Eingaben prüfen und Plan erstellen.';
+ };
+ returnBtn.onclick=()=>{
+  try{
+   const h=currentHandoff();if(!full||!source||!h||h.token!==source.token||h.orderId!==source.orderId)throw Error('Übergabe ist nicht mehr gültig.');
+   const v=makeLocalReturn(source,job);
+   if(!window.confirm('Lokal angenommenen Bericht an den ursprünglichen Beispielauftrag zurückgeben? Keine fachliche oder externe Freigabe.'))return;
+   sessionStorage.setItem(returnKey,JSON.stringify(v));location.assign(new URL('saas/#company-board',base).href);
+  }catch(e){status.textContent=e.message}
+ };
+
  function render(){
   const state=job?.status;
   $('#agent-progress').textContent=job?job.next+' / '+roles.length+' Schritte · '+labels[state]:'Kein Auftrag erstellt.';
@@ -63,7 +106,7 @@ export function mountAgents(root,base){
   timeline.replaceChildren();out.replaceChildren();
   for(let i=0;i<roles.length;i++){const r=roles[i],item=mk('p',(job&&job.next>i?'✓ ':job&&job.next===i?'→ ':'○ ')+r.name+' · '+r.description);timeline.append(item)}
   for(const result of job?.results||[]){const card=mk('article');card.className='knowledge-card';const text=mk('p',result.text);text.style.whiteSpace='pre-wrap';card.append(mk('h3',result.title),text);for(const source of result.sources){if(!safePath(source.path))continue;const a=mk('a',source.title+' ↗');a.href=new URL(source.path.slice(1),base).href;const p=mk('p');p.append(a);card.append(p)}out.append(card)}
-  $('#agent-journal').textContent=(job?.events||[]).map(e=>e.at+' · '+e.action).join('\n');
+  $('#agent-journal').textContent=(job?.events||[]).map(e=>e.at+' · '+e.action).join('\n');renderHandoff();
  }
  function transition(fn,message){try{job=fn(job);render();status.textContent=message}catch(e){status.textContent=e.message}}
  form.onsubmit=e=>{e.preventDefault();if(!ready||job)return;transition(()=>createJob(Object.fromEntries(new FormData(form))),'Plan erstellt. Bitte Umfang prüfen und ausdrücklich freigeben.')};
@@ -71,7 +114,7 @@ export function mountAgents(root,base){
  nextBtn.onclick=()=>transition(j=>stepJob(j,records),'Lokaler Arbeitsschritt abgeschlossen. Ergebnis prüfen.');
  acceptBtn.onclick=()=>transition(acceptJob,'Lokales Ergebnis angenommen. Keine externe Freigabe erteilt.');
  cancelBtn.onclick=()=>transition(cancelJob,'Auftrag abgebrochen. Bisherige lokale Ergebnisse bleiben sichtbar.');
- reset.onclick=()=>{if(job&&!window.confirm('Aktuellen lokalen Auftrag und Ergebnisse verwerfen?'))return;job=null;form.reset();render();status.textContent='Neuer Auftrag.'};
+ reset.onclick=()=>{if(job&&!window.confirm('Aktuellen lokalen Auftrag und Ergebnisse verwerfen?'))return;job=null;source=null;form.reset();render();status.textContent='Neuer Auftrag.'};
  download.onclick=()=>{if(!job)return;const url=URL.createObjectURL(new Blob([report(job)],{type:'text/plain;charset=utf-8'}));const a=mk('a');a.href=url;a.download='maschine-os-auftragsprotokoll.txt';box.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000)};
  ask.onclick=()=>{if(!job?.results.length)return;root.dispatchEvent(new CustomEvent('mos-agent-ask',{detail:{question:'Prüfe diesen Projektauftrag und schlage sinnvolle nächste Schritte vor.',context:report(job).slice(0,2100)}}))};
  render();
