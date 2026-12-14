@@ -56,3 +56,11 @@ test('account endpoint is isolated from beta and disabled by default',async()=>{
   assert.equal((await fetch(base+'/account/me',{headers:{Origin:'https://example.org'}})).status,403);
  });
 });
+
+import './customer-model.test.mjs';
+test('customer model HTTP endpoint is disabled by default and isolated from public beta',async()=>{
+ await withServer({env:{},upstream:()=>assert.fail('provider called')},async base=>{
+ const send=origin=>fetch(base+'/account/ask',{method:'POST',headers:{Origin:origin,'Content-Type':'application/json','X-Jarvis-Beta':beta},body:JSON.stringify({tenantId:'11111111-1111-4111-8111-111111111111',question:'Test',approved:true})});
+ assert.equal((await send(origin)).status,503);assert.equal((await send('https://example.org')).status,403);
+ });
+});
