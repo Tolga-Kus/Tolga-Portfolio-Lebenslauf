@@ -1,10 +1,11 @@
 // V74.1: deterministic, read-only tenant assistant. No model or external actions.
-const modes=['overview','tasks','files','comms','search'];
+import {searchKnowledge,knowledgeReport} from './knowledge.mjs';
+const modes=['overview','tasks','files','comms','search','knowledge'];
 const labels={project:'Projekt',task:'Aufgabe',folder:'Ordner',document:'Datei',draft:'E-Mail-Entwurf (nicht versendet)',contact:'Kontakt',appointment:'Interner Termin',request:'Interne Anfrage'};
 const statusLabels={open:'Offen',doing:'In Arbeit',done:'Erledigt'};
 const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 export function validateQuery(mode,query=''){
- if(!modes.includes(mode)||typeof query!=='string'||query.length>150||query.includes('\x00')||mode==='search'&&!query.trim())throw Error('Bitte eine gültige Suche wählen.');
+ if(!modes.includes(mode)||typeof query!=='string'||query.length>150||query.includes('\x00')||['search','knowledge'].includes(mode)&&!query.trim())throw Error('Bitte eine gültige Suche wählen.');
  return query.trim();
 }
 export async function collectContext({clients,token,tenant,mode,query=''}){
@@ -64,16 +65,19 @@ export function attachJarvis({getSession,getTenant,getClients,lock}){
  const $=id=>document.getElementById(id);
  let epoch=0;
  const clear=()=>{epoch++;$('jv-form').reset();$('jv-query').value='';$('jv-output').textContent='';$('jv-status').textContent='';$('jv-query-wrap').hidden=true;$('jv-query').required=false};
- $('jv-mode').addEventListener('change',()=>{const search=$('jv-mode').value==='search';$('jv-query-wrap').hidden=!search;$('jv-query').required=search;if(!search)$('jv-query').value=''});
+ $('jv-mode').addEventListener('change',()=>{const search=['search','knowledge'].includes($('jv-mode').value);$('jv-query-wrap').hidden=!search;$('jv-query').required=search;if(!search)$('jv-query').value=''});
  $('jv-form').addEventListener('submit',e=>{e.preventDefault();const mode=$('jv-mode').value,query=$('jv-query').value;lock(async()=>{
   const session=getSession(),tenant=getTenant(),ticket=++epoch;
   if(!session||!tenant)return clear();
   const current=()=>epoch===ticket&&getSession()===session&&getTenant()===tenant;
   $('jv-output').textContent='';$('jv-status').textContent='Unternehmensdaten werden gelesen …';$('jv-run').disabled=true;
   try{
-   const context=await collectContext({clients:getClients(),token:session.token,tenant,mode,query});
+   const clients=getClients();
+   let output;
+   if(mode==='knowledge')output=knowledgeReport(await searchKnowledge({client:clients.files,token:session.token,tenant,query,isCurrent:current}));
+   else output=report(mode,query,await collectContext({clients,token:session.token,tenant,mode,query}));
    if(!current())return;
-   $('jv-output').textContent=report(mode,query,context);$('jv-status').textContent='Auswertung abgeschlossen.';
+   $('jv-output').textContent=output;$('jv-status').textContent='Auswertung abgeschlossen.';
   }catch{if(current())$('jv-status').textContent='Auswertung nicht möglich. Bitte Eingaben und Zugriff prüfen.'}
   finally{$('jv-run').disabled=false}
  })});
