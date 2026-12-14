@@ -246,3 +246,19 @@ cp -R "$tmp/pdfjs/package/cmaps" "$tmp/pdfjs/package/standard_fonts" public/visi
 cp "$tmp/pdfjs/package/LICENSE" public/visitor-ai/pdfjs/LICENSE
 node --check public/visitor-ai/documents.mjs
 node --test cinematic/restart/visitor-ai/documents.test.mjs
+
+# V67: pinned self-hosted browser OCR assets, loaded only when requested.
+mkdir -p "$tmp/ocr-js" "$tmp/ocr-core" "$tmp/ocr-eng" "$tmp/ocr-deu" public/visitor-ai/ocr/core public/visitor-ai/ocr/lang
+npm pack tesseract.js@6.0.1 tesseract.js-core@6.0.0 @tesseract.js-data/eng@1.0.0 @tesseract.js-data/deu@1.0.0 --ignore-scripts --silent --pack-destination "$tmp"
+tar -xzf "$tmp/tesseract.js-6.0.1.tgz" -C "$tmp/ocr-js"
+tar -xzf "$tmp/tesseract.js-core-6.0.0.tgz" -C "$tmp/ocr-core"
+tar -xzf "$tmp/tesseract.js-data-eng-1.0.0.tgz" -C "$tmp/ocr-eng"
+tar -xzf "$tmp/tesseract.js-data-deu-1.0.0.tgz" -C "$tmp/ocr-deu"
+cp "$tmp/ocr-js/package/dist/"{tesseract.min.js,worker.min.js} public/visitor-ai/ocr/
+cp "$tmp/ocr-core/package/"*.wasm* public/visitor-ai/ocr/core/
+cp "$tmp/ocr-eng/package/4.0.0_best_int/eng.traineddata.gz" "$tmp/ocr-deu/package/4.0.0_best_int/deu.traineddata.gz" public/visitor-ai/ocr/lang/
+for d in ocr-js ocr-core ocr-eng ocr-deu; do
+  find "$tmp/$d/package" -maxdepth 1 -iname 'license*' -type f -exec cp {} "public/visitor-ai/ocr/$d-LICENSE.txt" \;
+done
+node --check public/visitor-ai/vision.mjs
+node --test cinematic/restart/visitor-ai/vision.test.mjs
