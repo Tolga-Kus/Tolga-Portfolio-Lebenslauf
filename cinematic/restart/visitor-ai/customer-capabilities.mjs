@@ -155,7 +155,7 @@ export function calculate(id,input){
  }
  bad();
 }
-export async function handleCapabilityRequest({readAccount,header,body,mode}){
+export async function handleCapabilityRequest({readAccount,header,body,mode,shopRead=null}){
  const result=(status,body)=>({status,body});
  const uuid=/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i;
  if(!body||typeof body!=="object"||Array.isArray(body)||!uuid.test(body.tenantId||""))return result(400,{error:"Ungültige Anfrage"});
@@ -164,6 +164,13 @@ export async function handleCapabilityRequest({readAccount,header,body,mode}){
  let account;try{account=await readAccount(header)}catch{return result(503,{error:"Identität nicht bestätigt"})}
  if(account?.status!==200)return result(account?.status===401?401:403,{error:"Identität nicht bestätigt"});
  if(!Array.isArray(account.body?.memberships)||!account.body.memberships.some(m=>m.tenantId===body.tenantId&&["owner","member"].includes(m.role)))return result(403,{error:"Unternehmenszugang nicht bestätigt"});
- if(mode==="catalog")return result(200,{tenantId:body.tenantId,source:"operator_registry_snapshot",checkedOn:"2026-12-14",nativeCapabilities:NATIVE,localTools:["logistics.ramp.analysis","commerce.margin.analysis","automation.roi.analysis"],externalExecution:false});
+ const roles=account.body.memberships.filter(m=>m.tenantId===body.tenantId&&["owner","member"].includes(m.role));
+ const role=roles.length===1?roles[0].role:null;
+ const shopStatus=shopRead?.status(body.tenantId,role)||"not_connected";
+ if(mode==="catalog")return result(200,{tenantId:body.tenantId,source:"operator_registry_snapshot",checkedOn:"2026-12-14",nativeCapabilities:NATIVE.map(c=>c.id==="shop.counts.read"?{...c,customerExecution:shopStatus}:c),localTools:["logistics.ramp.analysis","commerce.margin.analysis","automation.roi.analysis"],customerShopRead:shopStatus,externalExecution:false});
+ if(body.id==="shop.counts.read"){
+  if(shopStatus!=="configured_unverified")return result(403,{error:"Shop-Lesezugriff nicht freigeschaltet."});
+  return shopRead.run({tenantId:body.tenantId,role,input:body.input});
+ }
  try{return result(200,{tenantId:body.tenantId,id:body.id,mode:"deterministic_local",externalExecution:false,output:calculate(body.id,body.input)})}catch{return result(400,{error:"Unbekanntes Werkzeug oder ungültige Eingaben"})}
 }

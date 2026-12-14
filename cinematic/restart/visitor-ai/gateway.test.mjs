@@ -185,3 +185,5 @@ test('V91 HTTP routes require invitation, trusted origin and current membership'
   revoked=true;assert.equal((await post('/account/capabilities',{tenantId})).status,403);
  });
 });
+
+import './customer-shopify-read.test.mjs';

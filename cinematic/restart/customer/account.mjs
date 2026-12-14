@@ -70,9 +70,9 @@ function attachCapabilityCenter({getSession,getTenant,isEnabled,lock}){
  const section=document.createElement('section');section.hidden=true;section.setAttribute('aria-label','MASCHINE OS Funktionszentrale');
  const add=(tag,text,parent=section)=>{const e=document.createElement(tag);e.textContent=text;parent.append(e);return e};
  add('h3','MASCHINE OS – Funktionszentrale');
- add('p','Registrierte Betreiberfähigkeiten werden als historischer Katalog gezeigt. Die drei Pilotwerkzeuge rechnen mit Ihren Eingaben, ohne Anbieteraktionen oder Speicherung. Keine vertraulichen Daten eingeben.');
+ add('p','Registrierte Betreiberfähigkeiten werden als historischer Katalog gezeigt. Drei Pilotwerkzeuge rechnen lokal. Ein separat freigegebener Kunden-Shop kann Produktzahlen lesend abrufen; keine Shop-Änderungen. Keine vertraulichen Daten eingeben.');
  const catalog=add('button','Fähigkeiten abrufen');catalog.type='button';
- const list=add('ul','');const form=add('form','');const select=add('select','',form);select.setAttribute('aria-label','Unternehmenswerkzeug');
+ const list=add('ul','');const shop=add('button','Eigene Shopify-Produktzahlen abrufen');shop.type='button';shop.hidden=true;const form=add('form','');const select=add('select','',form);select.setAttribute('aria-label','Unternehmenswerkzeug');
  const tools={
   'logistics.ramp.analysis':{name:'Wareneingang: Wartezeit und Abfertigung',fields:{planned:['Geplanter Termin (Minuten seit Wochenbeginn)',480],arrival:['Ankunft (Minuten seit Wochenbeginn)',500],start:['Entladebeginn (Minuten seit Wochenbeginn)',520],end:['Entladeende (Minuten seit Wochenbeginn)',555]}},
   'commerce.margin.analysis':{name:'E-Commerce: Deckungsbeitrag',fields:{netRevenueCents:['Nettoerlös je Stück (Cent)',5900],variableCostCents:['Variable Kosten je Stück (Cent)',1600],fixedCostCents:['Fixkosten des Zeitraums (Cent)',80000],units:['Stückzahl',20]}},
@@ -92,10 +92,11 @@ function attachCapabilityCenter({getSession,getTenant,isEnabled,lock}){
   const result=await r.json();if(ticket!==generation||session!==getSession()||tenantId!==getTenant()||result.tenantId!==tenantId)return null;
   return result;
  }
- catalog.addEventListener('click',()=>lock(async()=>{const ticket=++generation;list.replaceChildren();try{const result=await request('/account/capabilities',{},ticket);if(!result)return;add('li','Registerstand: '+result.checkedOn+' · keine native Kundenausführung freigeschaltet',list);for(const item of result.nativeCapabilities)add('li',item.id+' · '+(item.risk==='draft_only'?'Entwurf':'Lesefunktion')+' · nicht verbunden',list)}catch{if(ticket===generation)output.textContent='Katalog derzeit nicht bestätigt.'}}));
+ catalog.addEventListener('click',()=>lock(async()=>{const ticket=++generation;list.replaceChildren();shop.hidden=true;try{const result=await request('/account/capabilities',{},ticket);if(!result)return;shop.hidden=result.customerShopRead!=='configured_unverified';add('li','Registerstand: '+result.checkedOn+' · Betreiberzugriffe bleiben getrennt',list);for(const item of result.nativeCapabilities)add('li',item.id+' · '+(item.risk==='draft_only'?'Entwurf':'Lesefunktion')+' · '+(item.customerExecution==='configured_unverified'?'Kunden-Pilot konfiguriert, Live-Nachweis offen':'nicht verbunden'),list)}catch{if(ticket===generation)output.textContent='Katalog derzeit nicht bestätigt.'}}));
+ shop.addEventListener('click',()=>lock(async()=>{const ticket=++generation;output.textContent='Produktzahlen werden gelesen …';try{const result=await request('/account/tools/run',{id:'shop.counts.read',input:{}},ticket);if(!result)return;const d=result.output;const fmt=(n,p)=>(p==='AT_LEAST'?'mindestens ':'')+String(n);output.textContent='Produkte gesamt: '+fmt(d.total,d.totalPrecision)+'\nAktive Produkte: '+fmt(d.active,d.activePrecision)+'\nAbgerufen: '+d.checkedAt+'\n'+d.note}catch{if(ticket===generation)output.textContent='Shop-Zugriff nicht bestätigt. Keine automatische Wiederholung.'}}));
  form.addEventListener('submit',e=>{e.preventDefault();lock(async()=>{const ticket=++generation;output.textContent='Berechnung läuft …';const id=select.value,input={};for(const el of fields.querySelectorAll('input'))input[el.name]=el.valueAsNumber;try{const result=await request('/account/tools/run',{id,input},ticket);if(result)output.textContent=Object.entries(result.output).map(([k,v])=>k+': '+(v===null?'nicht berechenbar':k.endsWith('Cents')?(v/100).toLocaleString('de-DE',{style:'currency',currency:'EUR'}):String(v))).join('\n')+'\nLokale Berechnung, keine externe Aktion.'}catch{if(ticket===generation)output.textContent='Bitte Eingaben prüfen; Berechnung nicht bestätigt.'}})});
  document.getElementById('office-jarvis').append(section);
- const clear=()=>{generation++;list.replaceChildren();output.textContent='';select.selectedIndex=0;render();section.hidden=true};
+ const clear=()=>{generation++;list.replaceChildren();shop.hidden=true;output.textContent='';select.selectedIndex=0;render();section.hidden=true};
  return {clear,show(){clear();section.hidden=!getSession()||!isEnabled()}};
 }
 
