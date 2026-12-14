@@ -52,7 +52,7 @@ export function makeGateway({env=process.env,upstream=fetch,now=()=>Date.now()}=
   if(req.method==='GET'&&req.url==='/account/config'){
    if(!origins.has(origin))return json(res,403,{error:'Herkunft nicht erlaubt'});
    const config=accountConfig(env);
-   return config?json(res,200,{available:true,url:config.url,key:config.key}):json(res,503,{available:false});
+   return config?json(res,200,{available:true,url:config.url,key:config.key,workspace:env.CUSTOMER_WORKSPACE_RLS_VERIFIED==='true'}):json(res,503,{available:false});
   }
   if(req.method==='GET'&&req.url==='/account/me'){
    if(!origins.has(origin))return json(res,403,{error:'Herkunft nicht erlaubt'});
