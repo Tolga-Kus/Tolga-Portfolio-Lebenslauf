@@ -20,3 +20,47 @@ jobs:
           node-version: '22'
       - run: node --check cinematic/restart/customer/account.mjs
       - run: node --test cinematic/restart/customer/account.test.mjs cinematic/restart/customer/workspace.test.mjs cinematic/restart/customer/files.test.mjs cinematic/restart/customer/office.test.mjs cinematic/restart/customer/comms.test.mjs cinematic/restart/customer/jarvis.test.mjs cinematic/restart/customer/knowledge.test.mjs cinematic/restart/customer/model-chat.test.mjs cinematic/restart/customer/coordinator.test.mjs cinematic/restart/visitor-ai/gateway.test.mjs
+
+  database-rls:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    services:
+      postgres:
+        image: postgres:17.6
+        env:
+          POSTGRES_PASSWORD: ci-only-not-a-real-secret
+          POSTGRES_DB: customer_ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d customer_ci"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      PGHOST: localhost
+      PGPORT: 5432
+      PGUSER: postgres
+      PGPASSWORD: ci-only-not-a-real-secret
+      PGDATABASE: customer_ci
+    steps:
+      - uses: actions/checkout@v4
+      - run: psql --version
+      - run: psql -X -v ON_ERROR_STOP=1 -f cinematic/restart/customer/ci-db-bootstrap.sql
+      - run: psql -X -v ON_ERROR_STOP=1 -f cinematic/restart/customer/ci-db-rls.test.sql
+  full-site-build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: bash build.sh
+      - run: |
+          test -s public/customer/index.html
+          test -s public/customer/account.mjs
+          test -s public/customer/coordinator.mjs
+          test -s public/workspace/desktop.html
+          grep -F 'customer-entry.mjs' public/workspace/desktop.html
+          grep -F './customer/' public/index.html
