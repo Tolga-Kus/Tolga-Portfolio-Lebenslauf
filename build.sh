@@ -274,9 +274,9 @@ node --test cinematic/restart/visitor-ai/workspace.test.mjs
 
 # V72 customer pilot: separate static portal; identity service stays disabled by default.
 mkdir -p public/customer
-cp cinematic/restart/customer/index.html cinematic/restart/customer/account.mjs cinematic/restart/customer/workspace.mjs cinematic/restart/customer/files.mjs public/customer/
+cp cinematic/restart/customer/index.html cinematic/restart/customer/account.mjs cinematic/restart/customer/workspace.mjs cinematic/restart/customer/files.mjs cinematic/restart/customer/office.mjs cinematic/restart/customer/office.css public/customer/
 node --check public/customer/account.mjs
-node --test cinematic/restart/customer/account.test.mjs cinematic/restart/customer/workspace.test.mjs cinematic/restart/customer/files.test.mjs
+node --test cinematic/restart/customer/account.test.mjs cinematic/restart/customer/workspace.test.mjs cinematic/restart/customer/files.test.mjs cinematic/restart/customer/office.test.mjs
 python3 - <<'PY72'
 from pathlib import Path
 p=Path('public/index.html'); s=p.read_text(); a='<a class="side-contact"'; assert a in s
@@ -284,3 +284,9 @@ s=s.replace(a,'<a href="./customer/">Unternehmensanmeldung ↗</a>'+a,1);p.write
 p=Path('public/saas/index.html');s=p.read_text();assert '</body>' in s
 s=s.replace('</body>','<p style="padding:1rem;text-align:center"><a href="../customer/">Unternehmenszugang (Einladungs-Pilot)</a></p></body>',1);p.write_text(s)
 PY72
+python3 - <<'PY73'
+from pathlib import Path
+p=Path('public/workspace/desktop.html');s=p.read_text();assert '</body>' in s
+s=s.replace('</body>','<script type="module" src="./customer-entry.mjs"></script></body>',1);p.write_text(s)
+PY73
+cp cinematic/restart/customer/customer-entry.mjs public/workspace/
