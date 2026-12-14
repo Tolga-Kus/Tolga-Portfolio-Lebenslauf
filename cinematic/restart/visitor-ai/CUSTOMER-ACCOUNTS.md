@@ -2,13 +2,26 @@
 
 ## Current pilot status · 14 December 2026
 
-Only the isolated Frankfurt customer project is in scope. This branch is still a draft. The sections below “Historical implementation notes” describe earlier milestones, not the current release decision.
+Only the isolated Frankfurt customer project is in scope. This release is for an invitation-only pilot with synthetic data. The sections below “Historical implementation notes” describe earlier milestones, not the current release decision.
 
 - Two email confirmations and authenticated user lookups succeeded on the real Auth service. Both users saw no rows before being assigned. Each now has exactly one active member role in a different synthetic pilot company. Keep email addresses and session credentials out of Git.
 - All five tables denied anonymous REST reads. Migration 20261214120345 adds a restrictive live-session check on memberships, indexes, title limits and separate 100-row limits for tasks/projects, file nodes and communication records per company. All three applications consult the membership policy. No data is pruned automatically. Only synthetic pilot data is permitted pending retention and deletion decisions.
 - The hosted database passed 54 checks with simulated claims derived from the two pilot identities and a separate membership revocation check, all rolled back. This is separate from signed REST access after assignment. The new CI fixture runs only on a disposable database.
 - The client accepts numeric codes or the full original Supabase sign-in link on explicit submission. It sends only the proof to the pinned Auth endpoint, ignores redirects, checks the email and binds the returned user ID to the gateway response. Recovery links are excluded. The preferred template is a numeric email code. Account creation is disabled in this client.
 - The gateway will deny customer routes if the provider allows public signup, anonymous sign-in, email auto-confirmation or cannot be verified. Valid settings are cached for at most 30 seconds. This application check cannot change the project's Auth settings or protect direct REST access. RLS is mandatory.
+
+## Repeatable checks
+
+The live Auth settings were verified on 14 December with signup disabled, anonymous sign-in disabled, email enabled and auto-confirmation disabled. Keep these settings in place. The deployment checks them again at runtime. A second hosted sign-in is independent of the confirmation step.
+
+For a new test, provide CUSTOMER_PUBLISHABLE_KEY and the selected PILOT_EMAIL_A or PILOT_EMAIL_B through the local environment, without committing any values. The test only requests a login for an existing account. Run each account separately if the provider rate limit prevents consecutive messages.
+
+```sh
+node cinematic/restart/customer/hosted-pilot-check.mjs --pilot=A
+node cinematic/restart/customer/hosted-pilot-check.mjs --pilot=B
+```
+
+Add `--received` to reuse an unconsumed sign-in link without another email and `--gateway` to check the deployed gateway too. Enter the proof only at the hidden terminal prompt. The harness signs out and checks RLS denial after logout. Neither the browser test nor ordinary CI runs this live command. A browser page exit now requests local logout on a best-effort basis. Explicit sign-out is preferred for confirmation.
 
 ## Release checklist
 

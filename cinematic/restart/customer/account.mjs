@@ -35,7 +35,7 @@ export function makeClient(config,transport=fetch){
   return r;
  };
  const provider=(path,data,token)=>request(customerProject+'/auth/v1/'+path,{
-  method:'POST',headers:{apikey:config.key,'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{})},
+  method:'POST',keepalive:path==='logout?scope=local',headers:{apikey:config.key,'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{})},
   body:JSON.stringify(data)
  });
  const logout=token=>provider('logout?scope=local',{},token);
@@ -145,6 +145,13 @@ if(typeof document!=='undefined'){
   }
  }));
  $('logout').addEventListener('click',async()=>{const token=session?.token;if(!token)return;clear();const ticket=generation;try{await client.logout(token);if(ticket===generation)status('Abgemeldet.')}catch{if(ticket===generation)status('Lokale Sitzung beendet. Serverabmeldung nicht bestätigt.')}});
- window.addEventListener('pagehide',clear);
+ window.addEventListener('pagehide',()=>{
+  const token=session?.token;
+  clear();
+  if(token)void client.logout(token).catch(()=>{});
+ });
+ window.addEventListener('pageshow',event=>{
+  if(event.persisted&&!session)status('Bitte melden Sie sich erneut an.');
+ });
  load();
 }

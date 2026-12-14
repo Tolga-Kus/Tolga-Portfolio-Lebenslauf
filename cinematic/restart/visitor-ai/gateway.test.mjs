@@ -105,3 +105,41 @@ test('account settings probe is cached briefly, respects CORS, and fails closed 
   assert.equal((await config()).status,503);assert.equal(probes,2);
  });
 });
+
+test('invited customer HTTP route checks each identity and its membership independently, including revocation',async()=>{
+ const people=[
+  {id:'11111111-1111-4111-8111-111111111111',tenant:'33333333-3333-4333-8333-333333333333'},
+  {id:'22222222-2222-4222-8222-222222222222',tenant:'44444444-4444-4444-8444-444444444444'}
+ ];
+ let revoked=false;
+ const upstream=async(url,{headers})=>{
+  const u=new URL(url);
+  assert.equal(u.origin,customerEnv.CUSTOMER_SUPABASE_URL);
+  if(u.pathname==='/auth/v1/settings')return Response.json(inviteOnly);
+  const person=people.find((_,i)=>headers.Authorization==='Bearer mock.pilot.'+i);
+  if(!person)return Response.json({}, {status:401});
+  if(u.pathname==='/auth/v1/user')return Response.json({
+   id:person.id,is_anonymous:false,email_confirmed_at:'2026-12-14',
+   user_metadata:{role:'owner',tenant_id:people[1].tenant},email:'hidden@example.invalid'
+  });
+  assert.equal(u.pathname,'/rest/v1/customer_memberships');
+  assert.equal(u.searchParams.get('user_id'),'eq.'+person.id);
+  assert.equal(u.searchParams.get('active'),'eq.true');
+  return Response.json(revoked&&person===people[0]?[]:[{tenant_id:person.tenant,role:'member'}]);
+ };
+ await withServer({env:customerEnv,upstream},async base=>{
+  const query=i=>fetch(base+'/account/me',{headers:{Origin:origin,Authorization:'Bearer mock.pilot.'+i}});
+  const denied=await fetch(base+'/account/me',{headers:{Origin:origin,'X-Jarvis-Beta':beta}});
+  assert.equal(denied.status,401);
+  assert.equal((await query(2)).status,401);
+  const responses=await Promise.all([query(0),query(1)]);
+  for(const [index,response] of responses.entries()){
+   assert.equal(response.status,200);
+   assert.equal(response.headers.get('cache-control'),'no-store');
+   assert.deepEqual(await response.json(),{userId:people[index].id,memberships:[{tenantId:people[index].tenant,role:'member'}]});
+  }
+  revoked=true;
+  assert.equal((await query(0)).status,403);
+  assert.equal((await query(1)).status,200);
+ });
+});

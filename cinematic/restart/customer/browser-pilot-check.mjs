@@ -80,6 +80,13 @@ try{
  await page.waitForFunction(()=>!document.getElementById('send').disabled);
  assert.equal(await page.locator('#dashboard').isVisible(),false);
  assert.equal(await page.evaluate(()=>localStorage.length+sessionStorage.length),0);
+ await login();await page.locator('#dashboard').waitFor({state:'visible'});
+ const leaving=page.waitForResponse(r=>r.url()===provider+'/auth/v1/logout?scope=local'&&r.request().method()==='POST');
+ await page.evaluate(()=>window.dispatchEvent(new Event('pagehide')));
+ await leaving;
+ assert.equal(await page.locator('#dashboard').isVisible(),false);
+ assert.equal(await page.locator('#tenant').textContent(),'');
+ assert.equal(logout,4);
  assert.deepEqual(errors,[]);assert.deepEqual(unexpected,[]);
  console.log('BROWSER PILOT PASS: disabled portal, login, three modules, local Jarvis, tenant switch, logout, revoked membership, stale login, no persisted tokens; mock network only.');
 }finally{await browser.close()}
