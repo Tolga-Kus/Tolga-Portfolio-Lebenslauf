@@ -29,7 +29,7 @@ def html(s):
   </style>
 '''+s[stop:]
     return replace(s,'<body>','''<body>
-  <nav id="mos-nav" aria-label="Portfolio-Navigation"><a href="desktop.html">PROJEKTE</a><a href="../lab/beatbox.html">BEATBOX LAB</a><a href="../lab/studium.html">STUDIUM</a><a href="../gallery/">GALERIE</a><a href="../portfolio.html">PORTFOLIO</a><a href="../frozen.html">3D-WELT</a></nav>
+  <nav id="mos-nav" aria-label="Portfolio-Navigation"><a href="desktop.html">PROJEKTE</a><a href="../lab/studium.html">STUDIUM</a><a href="../gallery/">GALERIE</a><a href="../portfolio.html">PORTFOLIO</a><a href="../frozen.html">3D-WELT</a></nav>
   <div id="mos-credit">3D-Engine: <a href="https://github.com/henryjeff/portfolio-website" target="_blank" rel="noopener noreferrer">Henry Heffernan</a> · <a href="LICENSE.txt">MIT</a> · MASCHINE OS Adaption</div>
   ''')
 edit("src/index.html",html)

@@ -25,7 +25,6 @@ export default class PortfolioLabs {
       const frame=new THREE.Mesh(new THREE.BoxGeometry(910,490,28),new THREE.MeshBasicMaterial({color:0x263e48}));frame.position.z=-20;root.add(frame);
       this.group.add(root);
     };
-    make('BEATBOX FUTURE LAB','Workshops / Rhythmus / Kreativität',-1900,'../lab/beatbox.html','#b7f176');
     make('ENGINEERING CAMPUS','Studium / Softwareentwicklung',1900,'../lab/studium.html','#82d7fa');
     const ray=new THREE.Raycaster(),pointer=new THREE.Vector2();
     let downX=0,downY=0;
@@ -45,6 +44,6 @@ export default class PortfolioLabs {
         location.assign(new URL(hits[0].object.userData.href,location.href).href);
       }
     });
-    document.documentElement.dataset.portfolioLabs='2';
+    document.documentElement.dataset.portfolioLabs='1';
   }
 }
