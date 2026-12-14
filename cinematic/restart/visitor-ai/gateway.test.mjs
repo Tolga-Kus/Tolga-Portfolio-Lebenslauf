@@ -98,7 +98,7 @@ test('account settings probe is cached briefly, respects CORS, and fails closed 
   const responses=await Promise.all([config(),config()]);
   for(const r of responses){
    assert.equal(r.headers.get('access-control-allow-origin'),origin);assert.equal(r.status,200);
-   const v=await r.json();assert.equal(v.available,true);assert.equal(v.model,false);assert.equal(v.files,false);
+   const v=await r.json();assert.equal(v.available,true);assert.equal(v.model,false);assert.equal(v.files,false);assert.equal(v.agentQueue,false);
    assert.equal(v.url,customerEnv.CUSTOMER_SUPABASE_URL);
   }
   assert.equal(probes,1);time+=31000;
