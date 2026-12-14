@@ -1,7 +1,7 @@
 // V73.3: customer-only application navigation. No session or data passed to the public 3D engine.
-export const APPS=Object.freeze(['home','projects','files']);
-export function availableApps({workspace=false,files=false}={}){
- return APPS.filter(app=>app==='home'||app==='projects'&&workspace===true||app==='files'&&files===true);
+export const APPS=Object.freeze(['home','projects','files','comms']);
+export function availableApps({workspace=false,files=false,comms=false}={}){
+ return APPS.filter(app=>app==='home'||app==='projects'&&workspace===true||app==='files'&&files===true||app==='comms'&&comms===true);
 }
 export function selectApp(requested,capabilities){
  return availableApps(capabilities).includes(requested)?requested:'home';
@@ -21,11 +21,11 @@ export function attachOffice({getSession,getCapabilities}){
    button.setAttribute('aria-pressed',String(authenticated&&app===current));
   }
   $('office-home').hidden=!authenticated||current!=='home';
-  for(const [id,app] of [['office-projects','projects'],['office-files','files']]){
+  for(const [id,app] of [['office-projects','projects'],['office-files','files'],['office-comms','comms']]){
    $(id).hidden=!authenticated||app!==current;
   }
-  $('office-screen').textContent=authenticated?({home:'Unternehmensübersicht',projects:'Projekte & Aufgaben',files:'Dateimanager'})[current]:'Gesperrt';
-  if(authenticated&&focus)$(({home:'office-home-title',projects:'office-projects-title',files:'office-files-title'})[current]).focus();
+  $('office-screen').textContent=authenticated?({home:'Unternehmensübersicht',projects:'Projekte & Aufgaben',files:'Dateimanager',comms:'Kommunikation'})[current]:'Gesperrt';
+  if(authenticated&&focus)$(({home:'office-home-title',projects:'office-projects-title',files:'office-files-title',comms:'office-comms-title'})[current]).focus();
   return current;
  };
  for(const button of $('office').querySelectorAll('[data-office-app]')){
