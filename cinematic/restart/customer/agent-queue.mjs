@@ -1,3 +1,4 @@
+import {mountNativeOrder} from './native-jarvis-ui.mjs';
 // V85: feature-gated, tenant-scoped persistent advisory drafts, not an execution queue.
 const project='https://nflwfylmyhyxsdozkkwy.supabase.co';
 const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -47,7 +48,7 @@ export function makeWorkerClient(config,transport=fetch){
  }
  return {status:(t,n,i)=>call(t,n,i,'status'),start:(t,n,i)=>call(t,n,i,'start')};
 }
-export function attachAgentQueue({getSession,getTenant,getClient,getWorkerClient=()=>null,isModelEnabled,lock}){
+export function attachAgentQueue({getSession,getTenant,getClient,getWorkerClient=()=>null,getNativeClient=()=>null,isModelEnabled,lock}){
  const $=id=>document.getElementById(id),mk=(tag,text='')=>{const el=document.createElement(tag);el.textContent=text;return el};
  const panel=mk('section');panel.id='aq-panel';panel.hidden=true;
  const form=mk('form'),label=mk('label','Fachbereich'),domain=mk('select'),goalLabel=mk('label','Auftragsziel (nur Testdaten)'),goal=mk('textarea'),status=mk('p'),list=mk('ul'),refresh=mk('button','Gespeicherte Aufträge aktualisieren');
@@ -102,6 +103,7 @@ export function attachAgentQueue({getSession,getTenant,getClient,getWorkerClient
      const startButton=button('Lokalen Worker freigeben',()=>lock(()=>action('start')));
      row.append(info,output);sync();
     }
+    const native=getNativeClient();if(native)mountNativeOrder({row,client:native,session,tenant,item,current,lock});
     list.append(row);
    }
    status.textContent=rows.length+' / 100 gespeicherte Aufträge. Änderungen nur nach bestätigter Datenbankantwort.';
