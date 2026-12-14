@@ -3,3 +3,6 @@ Opt-in, local WebLLM inference with pinned SDK 0.2.89 and Qwen2.5 models. No API
 
 ## V63 online gateway
 Separate Node HTTP server, start with node cinematic/restart/visitor-ai/gateway.mjs. Free hosting does not mean free model calls. Default disabled; only activate with a dedicated provider key, explicitly chosen compatible model, JARVIS_CLOUD_ENABLED=true and a provider-side spending/usage policy. JARVIS_REQUEST_CAP defaults to 20 provider attempts per process (1–100); process restarts reset this count, so it is NOT a durable daily or monetary cap. One concurrent request, 2.5 seconds between starts, bounded messages/output, no tools, no owner credentials, no persistent transcript on gateway; store:false is not a guarantee of zero provider retention. CORS allowlist is not authentication. Public activation requires abuse controls and a persistent quota or appropriate provider-side limits, privacy notice and live model test. No cloud API request made in unit tests. Do not copy any owner Jarvis key.
+
+## V64 curated public knowledge
+52 records generated from public service, sector, case and chain descriptions plus six navigation/FAQ records. Historical evidence and limits are preserved. Browser and gateway share deterministic lexical retrieval, not live web crawling or vector embeddings. No private data. Refresh corpus when source catalog changes.
