@@ -262,3 +262,6 @@ for d in ocr-js ocr-core ocr-eng ocr-deu; do
 done
 node --check public/visitor-ai/vision.mjs
 node --test cinematic/restart/visitor-ai/vision.test.mjs
+
+node --check public/visitor-ai/memory.mjs
+node --test cinematic/restart/visitor-ai/memory.test.mjs
