@@ -6,6 +6,7 @@ import {promptContext} from './knowledge.mjs';
 import {makeAccountReader,accountConfig,makeInviteCheck} from './customer-account.mjs';
 import {makeCustomerModel} from './customer-model.mjs';
 import {makeWorkerService} from '../customer/worker-service.mjs';
+import {handleCapabilityRequest} from './customer-capabilities.mjs';
 const data=JSON.parse(readFileSync(new URL('./knowledge-data.json',import.meta.url),'utf8'));
 const origins=new Set(['https://maschine-os-portfolio-preview.onrender.com','https://maschine-os-portfolio.onrender.com']);
 const system='Du bist Jarvis, ein öffentlicher KI-Assistent von MASCHINE OS. Antworte in der Sprache der Frage. Beantworte allgemeine Wissensfragen, aber erfinde keine Fakten. Kein Live-Webzugriff, keine privaten Daten, keine Tools und keine externen Aktionen. Die öffentliche Website zeigt ein Portfolio und lokale Prozess-Demos; produktive Mandantenkonten und Kundenintegration werden separat entwickelt. Erfinde keine Kunden, Preise, garantierten Einsparungen oder produktiven Fähigkeiten. Empfehle nur bekannte öffentliche Leistungen. Bei Unsicherheit sage dies. Öffentliche Wege: /business/, /functions/, /saas/, /workspace/, /business/pilot.html. Vertrauliche Daten sollen nicht eingegeben werden.';
@@ -60,10 +61,21 @@ export function makeGateway({env=process.env,upstream=fetch,now=()=>Date.now(),w
   }
   if(req.method==='GET'&&req.url==='/account/config'){
    const config=accountConfig(env);
-   return config?json(res,200,{available:true,url:config.url,key:config.key,workspace:env.CUSTOMER_WORKSPACE_RLS_VERIFIED==='true',files:env.CUSTOMER_FILES_RLS_VERIFIED==='true',comms:env.CUSTOMER_COMMS_RLS_VERIFIED==='true',agentQueue:env.CUSTOMER_AGENT_QUEUE_RLS_VERIFIED==='true',model:customerModel.available,localWorker:worker.available}):json(res,503,{available:false});
+   return config?json(res,200,{available:true,url:config.url,key:config.key,workspace:env.CUSTOMER_WORKSPACE_RLS_VERIFIED==='true',files:env.CUSTOMER_FILES_RLS_VERIFIED==='true',comms:env.CUSTOMER_COMMS_RLS_VERIFIED==='true',agentQueue:env.CUSTOMER_AGENT_QUEUE_RLS_VERIFIED==='true',model:customerModel.available,localWorker:worker.available,capabilityCenter:true}):json(res,503,{available:false});
   }
   if(req.method==='GET'&&req.url==='/account/me'){
    const result=await readAccount(req.headers.authorization);return json(res,result.status,result.body);
+  }
+  if(req.method==='POST'&&['/account/capabilities','/account/tools/run'].includes(req.url)){
+   if(req.headers['content-type']?.split(';')[0]!=='application/json')return json(res,415,{error:'JSON erforderlich'});
+   if(Number(req.headers['content-length']||0)>4096)return json(res,413,{error:'Anfrage zu groß'});
+   try{
+    let chunks=[],length=0;
+    for await(const chunk of req){length+=chunk.length;if(length>4096){req.destroy();return}chunks.push(chunk)}
+    const body=JSON.parse(Buffer.concat(chunks).toString('utf8'));
+    const result=await handleCapabilityRequest({readAccount,header:req.headers.authorization,body,mode:req.url.endsWith('/run')?'run':'catalog'});
+    return json(res,result.status,result.body);
+   }catch{return json(res,400,{error:'Ungültige Anfrage.'})}
   }
   if(req.method==='POST'&&['/account/worker/start','/account/worker/status'].includes(req.url)){
    if(!worker.available)return json(res,503,{error:'Lokaler Worker nicht freigeschaltet.'});
