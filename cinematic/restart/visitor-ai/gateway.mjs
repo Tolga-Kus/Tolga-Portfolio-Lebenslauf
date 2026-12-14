@@ -3,7 +3,7 @@ import {createHash,timingSafeEqual} from 'node:crypto';
 import {readFileSync} from 'node:fs';
 import {pathToFileURL} from 'node:url';
 import {promptContext} from './knowledge.mjs';
-import {makeAccountReader} from './customer-account.mjs';
+import {makeAccountReader,accountConfig} from './customer-account.mjs';
 const data=JSON.parse(readFileSync(new URL('./knowledge-data.json',import.meta.url),'utf8'));
 const origins=new Set(['https://maschine-os-portfolio-preview.onrender.com','https://maschine-os-portfolio.onrender.com']);
 const system='Du bist Jarvis, ein öffentlicher KI-Assistent von MASCHINE OS. Antworte in der Sprache der Frage. Beantworte allgemeine Wissensfragen, aber erfinde keine Fakten. Kein Live-Webzugriff, keine privaten Daten, keine Tools und keine externen Aktionen. Die öffentliche Website zeigt ein Portfolio und lokale Prozess-Demos; produktive Mandantenkonten und Kundenintegration werden separat entwickelt. Erfinde keine Kunden, Preise, garantierten Einsparungen oder produktiven Fähigkeiten. Empfehle nur bekannte öffentliche Leistungen. Bei Unsicherheit sage dies. Öffentliche Wege: /business/, /functions/, /saas/, /workspace/, /business/pilot.html. Vertrauliche Daten sollen nicht eingegeben werden.';
@@ -49,6 +49,11 @@ export function makeGateway({env=process.env,upstream=fetch,now=()=>Date.now()}=
   if(origin&&origins.has(origin)){res.setHeader('Access-Control-Allow-Origin',origin);res.setHeader('Access-Control-Allow-Methods','GET,POST,OPTIONS');res.setHeader('Access-Control-Allow-Headers','Content-Type,X-Jarvis-Beta,Authorization')}
   if(req.method==='OPTIONS'){res.writeHead(origins.has(origin)?204:403);return res.end()}
   if(req.method==='GET'&&req.url==='/health')return json(res,200,{status:enabled&&cap>0?'beta_configured':'disabled',available:enabled&&cap>0&&used<cap,vision:visionEnabled&&cap>0&&used<cap,access:'invite_only',release:'V71'});
+  if(req.method==='GET'&&req.url==='/account/config'){
+   if(!origins.has(origin))return json(res,403,{error:'Herkunft nicht erlaubt'});
+   const config=accountConfig(env);
+   return config?json(res,200,{available:true,url:config.url,key:config.key}):json(res,503,{available:false});
+  }
   if(req.method==='GET'&&req.url==='/account/me'){
    if(!origins.has(origin))return json(res,403,{error:'Herkunft nicht erlaubt'});
    const result=await readAccount(req.headers.authorization);return json(res,result.status,result.body);
