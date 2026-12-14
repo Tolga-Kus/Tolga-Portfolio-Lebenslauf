@@ -164,3 +164,9 @@ python3 cinematic/restart/business/build.py
 node --check public/business/business.mjs
 node --check public/business/flip.mjs
 node --check public/business/grid-motion.mjs
+
+# V46: industry entry points, locally sourced photo assets, pilot configurator, WebKit scroll fix.
+python3 -m pip install --quiet --disable-pip-version-check Pillow==11.3.0 || true
+python3 cinematic/restart/business/expand.py
+node --check public/business/enterprise.mjs
+node --check public/business/expand.mjs

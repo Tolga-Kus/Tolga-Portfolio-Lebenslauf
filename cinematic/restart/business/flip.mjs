@@ -49,7 +49,7 @@ export const triggerFlipOnScroll = (galleryEl, options = {}) => {
 			trigger: galleryEl,
 			start: settings.scrollTrigger.start,
 			end: settings.scrollTrigger.end,
-			pin: galleryEl.parentNode,
+			pin: settings.scrollTrigger.pin ?? galleryEl.parentNode,
 			scrub: true,
 		},
 		stagger: settings.stagger
