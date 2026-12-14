@@ -30,7 +30,7 @@ export function attachWorkspace({getSession,getTenant,getClient,lock}){
   $('ws-list').replaceChildren();$('ws-status').textContent='Arbeitsbereich wird geladen …';
   const current=()=>epoch===ticket&&getSession()===session&&getTenant()===tenant;
   try{
-   if(action)await action(client,session.token,tenant);
+   if(action)await action(client,session.token,tenant,current);
    if(!current())return;
    const rows=await client.list(session.token,tenant);
    if(!current())return;
@@ -44,7 +44,7 @@ export function attachWorkspace({getSession,getTenant,getClient,lock}){
    $('ws-status').textContent=rows.length?rows.length+' Einträge (maximal 100 angezeigt).':'Noch keine Einträge.';
   }catch{if(current())$('ws-status').textContent='Arbeitsbereich nicht verfügbar. Änderungen sind nicht bestätigt; bitte neu laden.'}
  };
- $('ws-form').addEventListener('submit',e=>{e.preventDefault();const title=$('ws-title').value,kind=$('ws-kind').value;lock(()=>run(async(c,t,n)=>{await c.create(t,n,kind,title);$('ws-title').value=''}))});
+ $('ws-form').addEventListener('submit',e=>{e.preventDefault();const title=$('ws-title').value,kind=$('ws-kind').value;lock(()=>run(async(c,t,n,current)=>{await c.create(t,n,kind,title);if(current())$('ws-title').value=''}))});
  $('ws-refresh').addEventListener('click',()=>lock(()=>run()));
  return {clear,show(){clear();if(getClient()&&getSession()){$('ws-panel').hidden=false;return run()}}};
 }
