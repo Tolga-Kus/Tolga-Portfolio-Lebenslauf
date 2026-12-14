@@ -265,3 +265,6 @@ node --test cinematic/restart/visitor-ai/vision.test.mjs
 
 node --check public/visitor-ai/memory.mjs
 node --test cinematic/restart/visitor-ai/memory.test.mjs
+
+node --check public/visitor-ai/agents.mjs
+node --test cinematic/restart/visitor-ai/agents.test.mjs
