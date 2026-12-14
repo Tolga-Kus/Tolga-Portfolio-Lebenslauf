@@ -147,7 +147,7 @@ select current_setting('customer.checks')::int as checks,true as revocation_ok;
 
 -- V88: private storage schema, tenant/order FK, replay and journal constraints.
 do $$
-declare o record; sid uuid; eid uuid:=gen_random_uuid(); snap jsonb; n int;
+declare o record; sid uuid; eid uuid:=gen_random_uuid(); duplicate_id uuid:=gen_random_uuid(); foreign_id uuid:=gen_random_uuid(); snap jsonb; n int;
 begin
  select * into o from public.customer_agent_orders where tenant_id='71000000-0000-4000-8000-000000000002' and slot=1;
  select id into sid from auth.sessions where user_id=o.created_by limit 1;
@@ -155,14 +155,14 @@ begin
  insert into customer_private.agent_executions(id,tenant_id,order_id,version,status,snapshot) values(eid,o.tenant_id,o.id,0,'queued',snap);
  begin
   insert into customer_private.agent_executions(id,tenant_id,order_id,version,status,snapshot)
-  values(gen_random_uuid(),o.tenant_id,o.id,0,'queued',snap||jsonb_build_object('id',gen_random_uuid()));
+  values(duplicate_id,o.tenant_id,o.id,0,'queued',snap||jsonb_build_object('id',duplicate_id));
   raise exception 'duplicate execution accepted';
- exception when unique_violation or check_violation then null;end;
+ exception when unique_violation then null;end;
  begin
   insert into customer_private.agent_executions(id,tenant_id,order_id,version,status,snapshot)
-  values(eid,'71000000-0000-4000-8000-000000000001',o.id,0,'queued',snap||jsonb_build_object('tenantId','71000000-0000-4000-8000-000000000001'));
+  values(foreign_id,'71000000-0000-4000-8000-000000000001',o.id,0,'queued',snap||jsonb_build_object('id',foreign_id,'tenantId','71000000-0000-4000-8000-000000000001'));
   raise exception 'foreign order accepted';
- exception when foreign_key_violation or unique_violation then null;end;
+ exception when foreign_key_violation then null;end;
  begin
   update customer_private.agent_executions set version=1 where id=eid;
   raise exception 'version mismatch accepted';
