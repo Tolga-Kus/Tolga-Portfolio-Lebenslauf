@@ -1,3 +1,4 @@
+import {makeWorkspaceClient,attachWorkspace} from './workspace.mjs';
 const GATEWAY='https://maschine-os-jarvis-api.onrender.com';
 export function validateConfig(c){
  return c?.available===true&&typeof c.url==='string'&&/^https:\/\/[a-z0-9]{20}\.supabase\.co$/.test(c.url)&&c.url!=='https://auhccyenplvtcxxjicjg.supabase.co'&&typeof c.key==='string'&&/^sb_publishable_[A-Za-z0-9_-]{10,200}$/.test(c.key);
@@ -19,16 +20,18 @@ export function makeClient(config,transport=fetch){
 }
 if(typeof document!=='undefined'){
  const $=id=>document.getElementById(id);
- let client=null,session=null,email='',timer=null,busy=false;
+ let workspaceClient=null,client=null,session=null,email='',timer=null,busy=false;
  const status=message=>{$('status').textContent=message};
  const update=()=>{for(const id of ['send','confirm','reset','check','logout'])$(id).disabled=busy||!client;};
- const clear=()=>{session=null;email='';clearTimeout(timer);$('email').value='';$('code').value='';$('tenant').replaceChildren();$('login').hidden=false;$('dashboard').hidden=true;$('verify').hidden=true;$('request').hidden=false};
+ const clear=()=>{workspace.clear();session=null;email='';clearTimeout(timer);$('email').value='';$('code').value='';$('tenant').replaceChildren();$('login').hidden=false;$('dashboard').hidden=true;$('verify').hidden=true;$('request').hidden=false};
  const lock=async(fn)=>{if(busy||!client)return;busy=true;update();try{await fn()}catch(e){status(e.message||'Anmeldung derzeit nicht möglich.')}finally{busy=false;update()}};
- const load=async()=>{try{const r=await fetch(GATEWAY+'/account/config',{cache:'no-store',credentials:'omit',redirect:'error',signal:AbortSignal.timeout(15000)});if(!r.ok)throw Error();client=makeClient(await r.json());status('Bereit für bereits eingeladene Unternehmen.')}catch{status('Kundenanmeldung noch nicht freigeschaltet. Die öffentliche Demo bleibt verfügbar.')}update()};
+ const load=async()=>{try{const r=await fetch(GATEWAY+'/account/config',{cache:'no-store',credentials:'omit',redirect:'error',signal:AbortSignal.timeout(15000)});if(!r.ok)throw Error();const config=await r.json();client=makeClient(config);if(config.workspace===true)workspaceClient=makeWorkspaceClient(config);status('Bereit für bereits eingeladene Unternehmen.')}catch{status('Kundenanmeldung noch nicht freigeschaltet. Die öffentliche Demo bleibt verfügbar.')}update()};
+ const workspace=attachWorkspace({getSession:()=>session,getTenant:()=>$('tenant').value,getClient:()=>workspaceClient,lock});
+ $('tenant').addEventListener('change',()=>workspace.show());
  const show=memberships=>{
   $('tenant').replaceChildren();
   for(const [index,m] of memberships.entries()){const o=document.createElement('option');o.value=m.tenantId;o.textContent='Unternehmenszugang '+(index+1)+' · '+(m.role==='owner'?'Inhaber':'Mitglied');$('tenant').append(o)}
-  $('login').hidden=true;$('dashboard').hidden=false;status('Unternehmensmitgliedschaft erfolgreich geprüft.');
+  $('login').hidden=true;$('dashboard').hidden=false;status('Unternehmensmitgliedschaft erfolgreich geprüft.');workspace.show();
  };
  $('request').addEventListener('submit',e=>{e.preventDefault();lock(async()=>{email=$('email').value.trim();await client.send(email);$('request').hidden=true;$('verify').hidden=false;$('code').focus();status('Falls Ihre E-Mail freigeschaltet ist, erhalten Sie einen Anmeldecode.')})});
  $('verify').addEventListener('submit',e=>{e.preventDefault();lock(async()=>{let candidate=null;try{candidate=await client.verify(email,$('code').value.trim());$('code').value='';const rows=await client.me(candidate.token);session=candidate;timer=setTimeout(()=>{clear();status('Sitzung abgelaufen. Bitte erneut anmelden.')},candidate.expires*1000);show(rows)}catch{if(candidate)try{await client.logout(candidate.token)}catch{}clear();status('Anmeldung nicht möglich. Bitte erneut versuchen oder Zugang anfragen.')}})});
