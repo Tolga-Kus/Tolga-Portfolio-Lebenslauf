@@ -271,3 +271,16 @@ node --test cinematic/restart/visitor-ai/agents.test.mjs
 
 node --check public/visitor-ai/workspace.mjs
 node --test cinematic/restart/visitor-ai/workspace.test.mjs
+
+# V72 customer pilot: separate static portal; identity service stays disabled by default.
+mkdir -p public/customer
+cp cinematic/restart/customer/index.html cinematic/restart/customer/account.mjs public/customer/
+node --check public/customer/account.mjs
+node --test cinematic/restart/customer/account.test.mjs
+python3 - <<'PY72'
+from pathlib import Path
+p=Path('public/index.html'); s=p.read_text(); a='<a class="side-contact"'; assert a in s
+s=s.replace(a,'<a href="./customer/">Unternehmensanmeldung ↗</a>'+a,1);p.write_text(s)
+p=Path('public/saas/index.html');s=p.read_text();assert '</body>' in s
+s=s.replace('</body>','<p style="padding:1rem;text-align:center"><a href="../customer/">Unternehmenszugang (Einladungs-Pilot)</a></p></body>',1);p.write_text(s)
+PY72
