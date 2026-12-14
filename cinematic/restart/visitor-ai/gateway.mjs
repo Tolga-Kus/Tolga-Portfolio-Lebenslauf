@@ -58,7 +58,7 @@ export function makeGateway({env=process.env,upstream=fetch,now=()=>Date.now()}=
   }
   if(req.method==='GET'&&req.url==='/account/config'){
    const config=accountConfig(env);
-   return config?json(res,200,{available:true,url:config.url,key:config.key,workspace:env.CUSTOMER_WORKSPACE_RLS_VERIFIED==='true',files:env.CUSTOMER_FILES_RLS_VERIFIED==='true',comms:env.CUSTOMER_COMMS_RLS_VERIFIED==='true',model:customerModel.available}):json(res,503,{available:false});
+   return config?json(res,200,{available:true,url:config.url,key:config.key,workspace:env.CUSTOMER_WORKSPACE_RLS_VERIFIED==='true',files:env.CUSTOMER_FILES_RLS_VERIFIED==='true',comms:env.CUSTOMER_COMMS_RLS_VERIFIED==='true',agentQueue:env.CUSTOMER_AGENT_QUEUE_RLS_VERIFIED==='true',model:customerModel.available}):json(res,503,{available:false});
   }
   if(req.method==='GET'&&req.url==='/account/me'){
    const result=await readAccount(req.headers.authorization);return json(res,result.status,result.body);
