@@ -29,7 +29,7 @@ try{
  assert.equal(db.name,'customer_ci');
  assert.equal((await query("select to_regclass('customer_private.agent_executions') as t")).rows[0].t,null);
  await query("alter table auth.users add column email_confirmed_at timestamptz default now(), add column is_anonymous boolean default false, add column deleted_at timestamptz, add column banned_until timestamptz; create table auth.sessions(id uuid primary key default gen_random_uuid(),user_id uuid references auth.users,created_at timestamptz default now(),not_after timestamptz)");
- for(const file of ['pilot-session-capacity.sql','agent-queue-schema-proposal.sql','worker-storage-schema-proposal.sql','worker-role-schema-proposal.sql','jarvis-native-receipts-schema-proposal.sql','jarvis-native-role-schema-proposal.sql'])await query(await readFile(new URL('./'+file,import.meta.url),'utf8'));
+ for(const file of ['pilot-session-capacity.sql','agent-queue-schema-proposal.sql','worker-storage-schema-proposal.sql','worker-role-schema-proposal.sql','jarvis-native-receipts-schema-proposal.sql','jarvis-native-role-schema-proposal.sql','jarvis-native-runtime-schema-proposal.sql'])await query(await readFile(new URL('./'+file,import.meta.url),'utf8'));
  const {rows:[role]}=await workerQuery("select current_user as name,rolsuper,rolbypassrls,rolcanlogin,rolcreaterole,rolcreatedb from pg_roles where rolname=current_user");
  assert.deepEqual(role,{name:'customer_worker_runtime',rolsuper:false,rolbypassrls:false,rolcanlogin:false,rolcreaterole:false,rolcreatedb:false});
  await assert.rejects(workerQuery('select * from public.customer_workspace_items'),e=>e.code==='42501');
@@ -141,6 +141,19 @@ try{
  await assert.rejects(nativeQuery('select * from customer_private.agent_executions'),e=>e.code==='42501');
  await query('delete from auth.sessions where id=$1',[sidB]);
  assert.equal((await svc.history('fixture',targetNative)).status,403);
+ const {rows:[marker]}=await nativeQuery('select project_ref from customer_private.jarvis_runtime_identity where singleton');
+ assert.equal(marker.project_ref,'nflwfylmyhyxsdozkkwy');
+ assert.equal((await nativeQuery('select * from customer_private.jarvis_native_capability_grants')).rows.length,0);
+ const coreCommit='a'.repeat(40),proof='sha256:'+'1'.repeat(64);
+ await query("insert into customer_private.jarvis_native_capability_grants(tenant_id,capability_id,core_project_ref,core_commit,evidence_hash,checked_at,expires_at,enabled) values($1,'landing_page.draft.generate','auhccyenplvtcxxjicjg',$2,$3,statement_timestamp(),statement_timestamp()+interval '1 hour',true)",[tenantB,coreCommit,proof]);
+ const grants=await nativeQuery("select evidence_hash from customer_private.jarvis_native_capability_grants where tenant_id=$1 and enabled and expires_at>statement_timestamp()",[tenantB]);
+ assert.deepEqual(grants.rows,[{evidence_hash:proof}]);
+ assert.equal((await nativeQuery("select evidence_hash from customer_private.jarvis_native_capability_grants where tenant_id=$1",[tenantA])).rows.length,0);
+ await assert.rejects(nativeQuery('update customer_private.jarvis_native_capability_grants set enabled=true'),e=>e.code==='42501');
+ await assert.rejects(nativeQuery('delete from customer_private.jarvis_native_capability_grants'),e=>e.code==='42501');
+ const {rows:[loginRole]}=await query("select rolcanlogin,rolsuper,rolbypassrls,rolinherit from pg_roles where rolname='customer_jarvis_login'");
+ assert.deepEqual(loginRole,{rolcanlogin:false,rolsuper:false,rolbypassrls:false,rolinherit:false});
+ console.log('V97 capability grant PASS: no default pilot access, explicit current evidence, runtime cannot certify or edit grants, login disabled.');
  console.log('V95 native service PASS: restricted PostgreSQL, signed fixture transport, durable question and answer, restart, duplicate and foreign denial.');
  console.log('V94 private receipt schema PASS: durable round trip, duplicate denial, foreign approval denial and no existing worker access.');
  console.log('V91 restricted worker role PASS: no admin, no BYPASSRLS, no login, no unrelated workspace reads, no session or membership mutation, no execution deletion. All worker flows used restricted role.');
