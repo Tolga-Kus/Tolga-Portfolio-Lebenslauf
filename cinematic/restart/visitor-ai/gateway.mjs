@@ -7,6 +7,7 @@ import {makeAccountReader,accountConfig,makeInviteCheck} from './customer-accoun
 import {makeCustomerModel} from './customer-model.mjs';
 import {makeWorkerService} from '../customer/worker-service.mjs';
 import {makeNativeJarvisService} from '../customer/jarvis-native-service.mjs';
+import {makeNativeRuntime} from '../customer/jarvis-native-runtime.mjs';
 const data=JSON.parse(readFileSync(new URL('./knowledge-data.json',import.meta.url),'utf8'));
 const origins=new Set(['https://maschine-os-portfolio-preview.onrender.com','https://maschine-os-portfolio.onrender.com']);
 const system='Du bist Jarvis, ein öffentlicher KI-Assistent von MASCHINE OS. Antworte in der Sprache der Frage. Beantworte allgemeine Wissensfragen, aber erfinde keine Fakten. Kein Live-Webzugriff, keine privaten Daten, keine Tools und keine externen Aktionen. Die öffentliche Website zeigt ein Portfolio und lokale Prozess-Demos; produktive Mandantenkonten und Kundenintegration werden separat entwickelt. Erfinde keine Kunden, Preise, garantierten Einsparungen oder produktiven Fähigkeiten. Empfehle nur bekannte öffentliche Leistungen. Bei Unsicherheit sage dies. Öffentliche Wege: /business/, /functions/, /saas/, /workspace/, /business/pilot.html. Vertrauliche Daten sollen nicht eingegeben werden.';
@@ -138,4 +139,4 @@ export function makeGateway({env=process.env,upstream=fetch,now=()=>Date.now(),w
   }catch{return json(res,400,{error:'Ungültige oder zu lange Anfrage.'})}
  });
 }
-if(process.argv[1]&&pathToFileURL(process.argv[1]).href===import.meta.url){const server=makeGateway();server.requestTimeout=35000;server.headersTimeout=10000;server.listen(Number(process.env.PORT)||8080,'0.0.0.0')}
+if(process.argv[1]&&pathToFileURL(process.argv[1]).href===import.meta.url){const runtime=await makeNativeRuntime();const server=makeGateway({nativeQuery:runtime.nativeQuery,resolveNativeCapability:runtime.resolveNativeCapability});server.requestTimeout=35000;server.headersTimeout=10000;server.once('close',()=>{runtime.close().catch(()=>{})});server.listen(Number(process.env.PORT)||8080,'0.0.0.0')}
