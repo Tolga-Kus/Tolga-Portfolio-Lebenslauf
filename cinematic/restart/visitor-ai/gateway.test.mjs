@@ -208,3 +208,19 @@ import '../customer/v93-agent-receipts.test.mjs';
 import './customer-product-factory.test.mjs';
 
 import './customer-product-handoff.test.mjs';
+
+// V107: native order exchange and local product tools share a portal, not execution permissions.
+test('V107 native capability catalog honors tenant grant; generic tool run cannot invoke native exchange',async()=>{
+ const tenantId='11111111-1111-4111-8111-111111111111',other='22222222-2222-4222-8222-222222222222';let calls=0;
+ const readAccount=async()=>({status:200,body:{memberships:[{tenantId,role:'owner'}]}});
+ const grant={tenantId,capabilityId:'landing_page.draft.generate',tenantScoped:true,evidenceFresh:true,availability:'verfügbar',riskClass:'draft_only'};
+ const resolveNativeCapability=async(t,id)=>{calls++;assert.equal(t,tenantId);assert.equal(id,grant.capabilityId);return grant};
+ const config={readAccount,nativeDraftAvailable:true,resolveNativeCapability};
+ const catalog=await handleCapabilityRequest({...config,mode:'catalog',body:{tenantId}});
+ assert.equal(catalog.body.nativeDraftChannel.status,'native_order_pilot');assert.equal(catalog.body.nativeCapabilities.find(c=>c.id===grant.capabilityId).customerExecution,'native_order_pilot');
+ assert.equal(catalog.body.externalExecution,false);assert.equal(calls,1);
+ assert.equal((await handleCapabilityRequest({...config,mode:'catalog',body:{tenantId:other}})).status,403);assert.equal(calls,1);
+ assert.equal((await handleCapabilityRequest({...config,mode:'run',body:{tenantId,id:grant.capabilityId,input:{}}})).status,400);assert.equal(calls,1);
+ const stale=await handleCapabilityRequest({...config,resolveNativeCapability:async()=>({...grant,evidenceFresh:false}),mode:'catalog',body:{tenantId}});assert.equal(stale.body.nativeDraftChannel.status,'native_grant_required');
+ const disabled=await handleCapabilityRequest({...config,nativeDraftAvailable:false,mode:'catalog',body:{tenantId}});assert.equal(disabled.body.nativeDraftChannel.status,'not_connected');assert.equal(calls,1);
+});
