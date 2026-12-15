@@ -1,0 +1,12 @@
+// Build only the already implemented pure calculation functions. Never publish server modules or credentials.
+import {mkdir,readFile,writeFile,copyFile} from 'node:fs/promises';
+import {resolve} from 'node:path';
+import {pathToFileURL} from 'node:url';
+import {calculate} from '../visitor-ai/customer-capabilities.mjs';
+import {calculateRamp} from '../visitor-ai/customer-product-factory.mjs';
+export async function buildPrograms(out){
+ await mkdir(out,{recursive:true});
+ for(const name of ['index.html','programs.css','programs.mjs'])await copyFile(new URL('./'+name,import.meta.url),resolve(out,name));
+ await writeFile(resolve(out,'program-logic.mjs'),'export '+calculate.toString()+'\nexport '+calculateRamp.toString()+'\n','utf8');
+}
+if(process.argv[1]&&pathToFileURL(resolve(process.argv[1])).href===import.meta.url)await buildPrograms(resolve(process.argv[2]||'public/programs'));
