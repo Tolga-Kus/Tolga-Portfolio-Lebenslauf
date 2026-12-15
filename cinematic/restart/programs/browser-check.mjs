@@ -120,15 +120,7 @@ try{
   await flowFrame.waitForURL(/#problem$/);
   for(const [from,to] of [['problem','loesung'],['loesung','vorteile'],['vorteile','angebot']]){
    await preview.locator('#'+from).getByRole('link',{name:'Weiter',exact:true}).click();
-   await flowFrame.waitForURL(new RegExp('#'+to+'
-  console.log('V114 website builder browser PASS',viewport.width,'px: editable preview, layout, HTML/project export, escaped text, project import, no external requests.');
-  console.log('V113 workbench browser PASS',viewport.width,'px: shift status, quantities, add/remove, backup, report, no external requests.');
-  console.log('V112 logistics register browser PASS',viewport.width,'px: add/edit/filter, CSV roundtrip, invalid import, delete, no external requests.');
-  await context.close();
-  console.log('V110 public programs browser PASS',viewport.width,'px: real form input, invalid order, negative result, no payback, reload, no external requests.');
- }
-}finally{await browser?.close();await rm(dir,{recursive:true,force:true})}
-));
+   await flowFrame.waitForURL(url=>url.hash==='#'+to);
   }
   await preview.locator('#angebot').getByRole('link',{name:'Zurück',exact:true}).click();
   await flowFrame.waitForURL(/#vorteile$/);
