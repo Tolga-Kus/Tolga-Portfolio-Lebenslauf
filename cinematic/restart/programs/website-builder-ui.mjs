@@ -3,6 +3,28 @@ const $=id=>document.getElementById(id),form=$('page-form');
 let current=null,html='',previewUrl=null;
 const status=t=>{$('builder-status').textContent=t};
 function invalidate(){current=null;html='';$('preview').removeAttribute('src');if(previewUrl){URL.revokeObjectURL(previewUrl);previewUrl=null;}$('download-html').disabled=$('download-project').disabled=true;}
+// Only our escaped, CSP-restricted generated document is rendered. The iframe has
+// allow-same-origin solely so the trusted parent can handle internal anchors;
+// allow-scripts, allow-forms, popups and top navigation remain absent.
+$('preview').addEventListener('load',()=>{
+ const frame=$('preview');
+ if(!current||!previewUrl||frame.src!==previewUrl)return;
+ const doc=frame.contentDocument;
+ if(!doc||doc.URL!==previewUrl)return;
+ const allowed=new Set(['start','problem','loesung','vorteile','angebot']);
+ doc.addEventListener('click',event=>{
+  const link=event.target.closest?.('a[href]');
+  if(!link)return;
+  event.preventDefault();
+  const href=link.getAttribute('href');
+  if(!href?.startsWith('#')||!allowed.has(href.slice(1)))return;
+  const target=doc.getElementById(href.slice(1));
+  if(!target)return;
+  for(const old of doc.querySelectorAll('[data-preview-active]'))old.removeAttribute('data-preview-active');
+  target.setAttribute('data-preview-active','true');
+  target.scrollIntoView({block:'start',behavior:'instant'});
+ });
+});
 function collect(){const data=Object.fromEntries(new FormData(form));data.benefits=data.benefits.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);return validatePage(data);}
 function fill(v){for(const [k,val] of Object.entries(v))form.elements.namedItem(k).value=Array.isArray(val)?val.join('\n'):val;invalidate();}
 function render(){try{const next=collect(),markup=generatePage(next);invalidate();current=next;html=markup;previewUrl=URL.createObjectURL(new Blob([markup],{type:'text/html;charset=utf-8'}));$('preview').src=previewUrl;$('download-html').disabled=$('download-project').disabled=false;status('HTML-Entwurf erstellt. Vorschau und Dateien verfügbar. Nicht veröffentlicht.');}catch{invalidate();status('Eingaben prüfen: Textgrenzen und drei bis fünf Vorteile beachten.');}}
