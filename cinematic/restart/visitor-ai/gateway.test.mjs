@@ -224,3 +224,5 @@ test('V107 native capability catalog honors tenant grant; generic tool run canno
  const stale=await handleCapabilityRequest({...config,resolveNativeCapability:async()=>({...grant,evidenceFresh:false}),mode:'catalog',body:{tenantId}});assert.equal(stale.body.nativeDraftChannel.status,'native_grant_required');
  const disabled=await handleCapabilityRequest({...config,nativeDraftAvailable:false,mode:'catalog',body:{tenantId}});assert.equal(disabled.body.nativeDraftChannel.status,'not_connected');assert.equal(calls,1);
 });
+
+import '../customer/product-registry.test.mjs';
