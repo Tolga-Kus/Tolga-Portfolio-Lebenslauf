@@ -3,6 +3,7 @@ on:
   pull_request:
     paths:
       - 'cinematic/restart/customer/**'
+      - 'cinematic/restart/programs/**'
       - 'cinematic/restart/visitor-ai/**'
       - 'build.sh'
       - 'package.json'
@@ -90,6 +91,7 @@ jobs:
       - run: |
           export PLAYWRIGHT_MODULE="$RUNNER_TEMP/customer-browser/node_modules/playwright/index.mjs"
           node cinematic/restart/customer/browser-pilot-check.mjs
+          node cinematic/restart/programs/browser-check.mjs
 
   gateway-lockfile:
     runs-on: ubuntu-latest
