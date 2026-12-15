@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {pathToFileURL} from 'node:url';
-import {randomUUID,createHmac} from 'node:crypto';
+import {randomUUID,createHmac,createHash} from 'node:crypto';
 import {makeNativeJarvisService} from './jarvis-native-service.mjs';
 import {registerLocalExecution,makeWorkerRepository} from './worker-storage.mjs';
 import {runLocalExecution,transition} from './worker-control.mjs';
@@ -85,8 +85,18 @@ try{
  const started=await service.start('fixture',request(tenantB,orderService));
  assert.equal(started.status,200);assert.equal(started.body.execution.status,'review_pending');
  assert.match(started.body.execution.result,/QA Service/);
- assert.deepEqual(Object.keys(started.body.execution).sort(),['id','result','status']);
- assert.equal((await service.start('fixture',request(tenantB,orderService))).status,409);
+ assert.deepEqual(Object.keys(started.body.execution).sort(),['id','receipt','result','status']);
+ const proof=started.body.execution.receipt;
+ assert.equal(proof.version,3);assert.equal(proof.mode,'local_plan');assert.equal(proof.externalExecution,false);assert.equal(proof.modelInvocation,false);assert.equal(proof.recoveryRequired,false);
+ assert.deepEqual(proof.events.map(e=>e.event),['queued','claimed','started','result_ready']);
+ assert.equal(proof.resultSha256,createHash('sha256').update(started.body.execution.result,'utf8').digest('hex'));
+ assert.deepEqual(Object.keys(proof).sort(),['createdAt','events','externalExecution','mode','modelInvocation','recoveryRequired','resultSha256','updatedAt','version']);
+ for(const e of proof.events)assert.deepEqual(Object.keys(e).sort(),['at','event']);
+ for(const secret of [userA,userB,sidA,sidB])assert.ok(!JSON.stringify(started.body.execution).includes(secret));
+ const repeated=await service.start('fixture',request(tenantB,orderService));
+ assert.equal(repeated.status,200);assert.deepEqual(repeated.body.execution,started.body.execution);
+ const persisted=await workerQuery('select id,version,snapshot from customer_private.agent_executions where tenant_id=$1 and order_id=$2',[tenantB,orderService]);
+ assert.equal(persisted.rows.length,1);assert.equal(persisted.rows[0].version,3);assert.equal(persisted.rows[0].snapshot.events.filter(e=>e.event==='started').length,1);
  const foreignService=makeWorkerService({env,query:workerQuery,authenticate:fixtureAuth(userA)});
  assert.equal((await foreignService.read('fixture',target)).body.execution,null);
  assert.equal((await foreignService.start('fixture',request(tenantB,orderService))).status,409);
@@ -157,6 +167,6 @@ try{
  console.log('V95 native service PASS: restricted PostgreSQL, signed fixture transport, durable question and answer, restart, duplicate and foreign denial.');
  console.log('V94 private receipt schema PASS: durable round trip, duplicate denial, foreign approval denial and no existing worker access.');
  console.log('V91 restricted worker role PASS: no admin, no BYPASSRLS, no login, no unrelated workspace reads, no session or membership mutation, no execution deletion. All worker flows used restricted role.');
- console.log('V90 service integration PASS: explicit local start, sanitized results, duplicate denial, foreign and revoked session denial.');
+ console.log('V90 service integration PASS: explicit local start, sanitized result/receipt, idempotent readback, foreign and revoked session denial.');
  console.log('V89 PostgreSQL end-to-end PASS: parameterized queries, cross-tenant denial, replay denial, concurrent claim, stale CAS, persisted report, revocation.');
 }finally{await pool.end()}
