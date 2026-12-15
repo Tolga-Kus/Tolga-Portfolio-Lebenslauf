@@ -162,7 +162,8 @@ try{
   await result('flow-status',/Workflow importiert/);
   await page.locator('#flow-type').selectOption('margin');await page.locator('#flow-add').click();await result('flow-status',/Schritt hinzugefügt/);
   await page.getByRole('heading',{name:/Deckungsbeitrag · margin-1/}).waitFor();
-  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+  const overflow=await page.evaluate(()=>({width:innerWidth,scrollWidth:document.documentElement.scrollWidth,offenders:[...document.querySelectorAll('body *')].filter(e=>e.getBoundingClientRect().right>innerWidth+1).slice(0,12).map(e=>({tag:e.tagName,id:e.id,className:e.className,width:Math.round(e.getBoundingClientRect().width)}))}));
+  assert.ok(overflow.scrollWidth<=overflow.width,JSON.stringify(overflow));
   assert.deepEqual(errors,[]);assert.deepEqual(unexpected,[]);
   console.log('V118 automation studio browser PASS',viewport.width,'px: execute, approval, condition stop, report export, workflow import, add step, no external traffic.');
   console.log('V115 funnel browser PASS',viewport.width,'px: all stages, backward navigation, HTML export.');
