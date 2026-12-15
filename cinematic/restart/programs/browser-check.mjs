@@ -17,7 +17,7 @@ try{
   const errors=[],unexpected=[];
   page.on('pageerror',e=>errors.push(e.message));
   const origin='https://program-fixture.invalid';
-  const assets={'/programs/':'index.html','/programs/programs.css':'programs.css','/programs/programs.mjs':'programs.mjs','/programs/program-logic.mjs':'program-logic.mjs','/programs/ramp-register.html':'ramp-register.html','/programs/ramp-register.mjs':'ramp-register.mjs','/programs/ramp-register-ui.mjs':'ramp-register-ui.mjs','/programs/logistics-workbench.html':'logistics-workbench.html','/programs/logistics-workbench.mjs':'logistics-workbench.mjs','/programs/logistics-workbench-ui.mjs':'logistics-workbench-ui.mjs','/programs/website-builder.html':'website-builder.html','/programs/website-builder.mjs':'website-builder.mjs','/programs/website-builder-ui.mjs':'website-builder-ui.mjs'};
+  const assets={'/programs/':'index.html','/programs/programs.css':'programs.css','/programs/programs.mjs':'programs.mjs','/programs/program-logic.mjs':'program-logic.mjs','/programs/ramp-register.html':'ramp-register.html','/programs/ramp-register.mjs':'ramp-register.mjs','/programs/ramp-register-ui.mjs':'ramp-register-ui.mjs','/programs/logistics-workbench.html':'logistics-workbench.html','/programs/logistics-workbench.mjs':'logistics-workbench.mjs','/programs/logistics-workbench-ui.mjs':'logistics-workbench-ui.mjs','/programs/website-builder.html':'website-builder.html','/programs/website-builder.mjs':'website-builder.mjs','/programs/website-builder-ui.mjs':'website-builder-ui.mjs','/programs/automation-studio.html':'automation-studio.html','/programs/automation-studio.mjs':'automation-studio.mjs','/programs/automation-studio-ui.mjs':'automation-studio-ui.mjs'};
   await context.route('**/*',async route=>{
    const r=route.request(),u=new URL(r.url()),file=assets[u.pathname];
    if(u.origin!==origin||r.method()!=='GET'||!file){unexpected.push(r.method()+' '+u.origin+u.pathname);return route.abort()}
@@ -143,7 +143,28 @@ try{
   await exported.locator('#angebot').getByRole('link',{name:'Zurück',exact:true}).click();
   await exported.waitForURL(url=>url.hash==='#vorteile');
   await exported.close();
+  await page.goto(origin+'/programs/automation-studio.html');
+  await page.locator('#flow-run').click();await result('flow-status',/Freigabe erforderlich/);
+  assert.equal(await page.locator('#flow-report').isDisabled(),true);
+  page.once('dialog',d=>d.accept());await page.locator('#flow-approve').click();await result('flow-status',/Abgeschlossen/);
+  const [flowResult]=await Promise.all([page.waitForEvent('download'),page.locator('#flow-report').click()]);
+  const proof=JSON.parse(await readFile(await flowResult.path(),'utf8'));assert.equal(proof.status,'completed');assert.equal(proof.results.at(-1).output.externalExecution,false);
+  const condition=page.getByRole('textbox',{name:'Eingaben grenze',exact:true});
+  await condition.fill(JSON.stringify({source:'lieferung',field:'averageWait',operator:'gte',value:31}));
+  assert.equal(await page.locator('#flow-run').isDisabled(),true);
+  await condition.locator('xpath=../..').getByRole('button',{name:'Eingaben übernehmen',exact:true}).click();
+  await page.locator('#flow-run').click();await result('flow-status',/Bedingung nicht erfüllt/);
+  assert.equal(await page.locator('#flow-approve').isVisible(),false);
+  assert.equal(await page.locator('#flow-report').isDisabled(),true);
+  const [workflowDownload]=await Promise.all([page.waitForEvent('download'),page.locator('#flow-save').click()]);
+  const workflowRaw=await readFile(await workflowDownload.path(),'utf8');assert.equal(JSON.parse(workflowRaw).steps[1].input.value,31);
+  page.once('dialog',d=>d.accept());await page.locator('#flow-import').setInputFiles({name:'workflow.json',mimeType:'application/json',buffer:Buffer.from(workflowRaw)});
+  await result('flow-status',/Workflow importiert/);
+  await page.locator('#flow-type').selectOption('margin');await page.locator('#flow-add').click();await result('flow-status',/Schritt hinzugefügt/);
+  await page.getByRole('heading',{name:/Deckungsbeitrag · margin-1/}).waitFor();
+  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
   assert.deepEqual(errors,[]);assert.deepEqual(unexpected,[]);
+  console.log('V118 automation studio browser PASS',viewport.width,'px: execute, approval, condition stop, report export, workflow import, add step, no external traffic.');
   console.log('V115 funnel browser PASS',viewport.width,'px: all stages, backward navigation, HTML export.');
   console.log('V114 website builder browser PASS',viewport.width,'px: editable preview, layout, HTML/project export, escaped text, project import, no external requests.');
   console.log('V113 workbench browser PASS',viewport.width,'px: shift status, quantities, add/remove, backup, report, no external requests.');
