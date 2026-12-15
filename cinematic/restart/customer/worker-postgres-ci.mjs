@@ -45,6 +45,17 @@ try{
  // V108 immutable product package pilot, actual PostgreSQL role and concurrent writes.
  await query(await readFile(new URL('./product-registry-schema-proposal.sql',import.meta.url),'utf8'));
  const productQuery=roleQuery('customer_product_runtime');
+ await query(await readFile(new URL('./product-runtime-schema-proposal.sql',import.meta.url),'utf8'));
+ const {rows:[productRole]}=await query("select rolcanlogin,rolsuper,rolbypassrls,rolinherit from pg_roles where rolname='customer_product_login'");
+ assert.deepEqual(productRole,{rolcanlogin:false,rolsuper:false,rolbypassrls:false,rolinherit:false});
+ const {rows:[productMembership]}=await query("select pg_get_userbyid(roleid) as role,admin_option,inherit_option,set_option from pg_auth_members where member=(select oid from pg_roles where rolname='customer_product_login')");
+ assert.deepEqual(productMembership,{role:'customer_product_runtime',admin_option:false,inherit_option:false,set_option:true});
+ const {rows:[productIdentity]}=await productQuery('select project_ref from customer_private.product_runtime_identity where singleton');
+ assert.equal(productIdentity.project_ref,'nflwfylmyhyxsdozkkwy');
+ await assert.rejects(productQuery('update customer_private.product_runtime_identity set project_ref=project_ref'),e=>e.code==='42501');
+ await assert.rejects(nativeQuery('select * from customer_private.product_runtime_identity'),e=>e.code==='42501');
+ await assert.rejects(roleQuery('customer_product_login')('select * from customer_private.product_packages'),e=>e.code==='42501');
+ console.log('V109 product runtime PASS: disabled login, explicit non-inherited membership, isolated immutable identity.');
  const productEnv={CUSTOMER_PRODUCT_REGISTRY_ENABLED:'true',CUSTOMER_PRODUCT_REGISTRY_STORAGE_VERIFIED:'true'};
  const reg=user=>makeProductRegistry({env:productEnv,query:productQuery,authenticate:fixtureAuth(user)});
  const reqA={tenantId:tenantA,template:'rampencontrol-de-tr'},reqB={tenantId:tenantB,template:'rampencontrol-de-tr'};
