@@ -4,3 +4,6 @@
 .builder-preview{display:block;width:100%;height:650px;max-height:85vh;border:1px solid #64748b;border-radius:12px;background:#fff}textarea{font:inherit;background:#0d1624;color:#fff;border:1px solid #64748b;border-radius:9px;padding:12px;min-width:0;resize:vertical}
 
 .flow-step{margin:12px 0;padding:16px;border:1px solid #354760;border-radius:12px}.flow-step textarea{width:100%;font-family:ui-monospace,monospace;font-size:13px}.flow-step button{margin:4px}#flow-results pre{white-space:pre-wrap;overflow-wrap:anywhere;max-width:100%}
+
+/* V118: contain nested editor and native file input intrinsic widths on narrow screens. */
+#flow-steps,#flow-results,.flow-step{min-width:0;max-width:100%;overflow-wrap:anywhere}.flow-step label,.flow-step textarea{min-width:0;max-width:100%}.flow-step button{max-width:calc(100% - 8px);overflow-wrap:anywhere}#flow-import,#flow-name,#flow-type{width:100%;max-width:100%;min-width:0}#flow-results section{min-width:0;max-width:100%}#flow-results pre{min-width:0;word-break:break-word}
