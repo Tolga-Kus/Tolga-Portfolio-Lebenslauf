@@ -292,3 +292,19 @@ p=Path('public/workspace/desktop.html');s=p.read_text();assert '</body>' in s
 s=s.replace('</body>','<script type="module" src="./customer-entry.mjs"></script></body>',1);p.write_text(s)
 PY73
 cp cinematic/restart/customer/customer-entry.mjs public/workspace/
+
+# V110: working browser tools using the same calculation core as customer gateway.
+node cinematic/restart/programs/build.mjs public/programs
+node --test cinematic/restart/programs/programs.test.mjs
+node --check public/programs/programs.mjs
+python3 - <<'PY110'
+from pathlib import Path
+for name in ['index.html','customer/index.html','saas/index.html']:
+ p=Path('public')/name; s=p.read_text(); assert '</body>' in s
+ href='./programs/' if name=='index.html' else '../programs/'
+ if name=='index.html':
+  anchor='<a class="side-contact"'; assert anchor in s; s=s.replace(anchor,f'<a href="{href}">Programme ausprobieren ↗</a>'+anchor,1)
+ else:
+  s=s.replace('</body>',f'<footer style="padding:1rem;text-align:center"><a href="{href}">Programme ohne Anmeldung ausprobieren ↗</a></footer></body>',1)
+ p.write_text(s)
+PY110
