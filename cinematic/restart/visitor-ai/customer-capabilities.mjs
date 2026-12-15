@@ -157,7 +157,7 @@ export function calculate(id,input){
  }
  bad();
 }
-export async function handleCapabilityRequest({readAccount,header,body,mode,shopRead=null}){
+export async function handleCapabilityRequest({readAccount,header,body,mode,shopRead=null,nativeDraftAvailable=false,resolveNativeCapability=null}){
  const result=(status,body)=>({status,body});
  const uuid=/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i;
  if(!body||typeof body!=="object"||Array.isArray(body)||!uuid.test(body.tenantId||""))return result(400,{error:"Ungültige Anfrage"});
@@ -169,7 +169,14 @@ export async function handleCapabilityRequest({readAccount,header,body,mode,shop
  const roles=account.body.memberships.filter(m=>m.tenantId===body.tenantId&&["owner","member"].includes(m.role));
  const role=roles.length===1?roles[0].role:null;
  const shopStatus=shopRead?.status(body.tenantId,role)||"not_connected";
- if(mode==="catalog")return result(200,{tenantId:body.tenantId,source:"operator_registry_snapshot",checkedOn:"2026-12-14",nativeCapabilities:NATIVE.map(c=>c.id==="shop.counts.read"?{...c,customerExecution:shopStatus}:c),localTools:["logistics.ramp.analysis","commerce.margin.analysis","automation.roi.analysis"],customerShopRead:shopStatus,localProductTemplates:[{id:"rampencontrol-de-tr",version:"1.0",publicationVerified:false,shopHandoff:true}],externalExecution:false});
+ if(mode==="catalog"){
+  let nativeDraftStatus="not_connected";
+  if(role&&nativeDraftAvailable===true&&typeof resolveNativeCapability==="function"){
+   nativeDraftStatus="native_grant_required";
+   try{const c=await resolveNativeCapability(body.tenantId,"landing_page.draft.generate");if(c?.tenantId===body.tenantId&&c.capabilityId==="landing_page.draft.generate"&&c.tenantScoped===true&&c.evidenceFresh===true&&c.availability==="verfügbar"&&c.riskClass==="draft_only")nativeDraftStatus="native_order_pilot";}catch{/* no grant confirmed */}
+  }
+  return result(200,{tenantId:body.tenantId,source:"operator_registry_snapshot",checkedOn:"2026-12-15",nativeCapabilities:NATIVE.map(c=>c.id==="shop.counts.read"?{...c,customerExecution:shopStatus}:c.id==="landing_page.draft.generate"?{...c,customerExecution:nativeDraftStatus}:c),localTools:["logistics.ramp.analysis","commerce.margin.analysis","automation.roi.analysis"],customerShopRead:shopStatus,nativeDraftChannel:{capabilityId:"landing_page.draft.generate",status:nativeDraftStatus,orderRequired:true,externalExecution:false},localProductTemplates:[{id:"rampencontrol-de-tr",version:"1.0",publicationVerified:false,shopHandoff:true}],externalExecution:false});
+ }
  if(body.id==="product.handoff.generate"){
   if(!role)return result(403,{error:"Unternehmenszugang nicht bestätigt"});
   try{return result(200,{tenantId:body.tenantId,id:body.id,mode:"deterministic_local",externalExecution:false,output:buildShopHandoff(body.input)})}catch{return result(400,{error:"Lieferpaket oder Qualitätsprüfung nicht bestätigt"})}
