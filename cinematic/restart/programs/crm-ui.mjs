@@ -1,0 +1,32 @@
+import {STAGES,validateRecord,upsert,metrics,quote,offer,exportBackup,importBackup,demo,euro} from './crm.mjs';
+const $=id=>document.getElementById(id),form=$('crm-form');
+let rows=[],editing=null,revision=0;
+const status=t=>{$('crm-status').textContent=t;};
+function reset(){editing=null;form.reset();$('crm-submit').textContent='Vorgang hinzufügen';$('crm-cancel').hidden=true;}
+const add=(tag,text,parent)=>{const e=document.createElement(tag);e.textContent=text;parent.append(e);return e;};
+function download(name,text,type='text/plain'){const u=URL.createObjectURL(new Blob([text],{type}));const a=document.createElement('a');a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);}
+function render(){
+ const m=metrics(rows,$('crm-date').value);
+ $('crm-kpis').textContent='Vorgänge: '+m.count+' · Offen: '+m.openCount+' · Angebote: '+m.proposalCount+' · Gewonnen (manuell): '+m.wonCount+'\nOffenes Nettovolumen: '+euro(m.openNetCents)+' · Kalkulierter Deckungsbeitrag: '+euro(m.openContributionCents)+'\nManuell gewonnene Vorgänge: '+euro(m.wonNetCents)+' · Fällige Wiedervorlagen: '+m.dueCount;
+ const body=$('crm-rows');body.replaceChildren();
+ const filter=$('crm-filter').value,search=$('crm-search').value.toLocaleLowerCase('de');
+ for(const r of rows.filter(r=>(filter==='all'||filter===r.stage||filter==='due'&&!['won','lost'].includes(r.stage)&&r.followUp&&r.followUp<=$('crm-date').value)&&[r.company,r.service,r.id].some(x=>x.toLocaleLowerCase('de').includes(search)))){
+  const tr=add('tr','',body);
+  for(const v of [r.id,r.company,r.service,STAGES[r.stage],euro(r.netCents),euro(quote(r).contributionCents),r.followUp||'–',r.note])add('td',v,tr);
+  const td=add('td','',tr);
+  for(const [label,action] of [['Bearbeiten',()=>{editing=r.id;for(const [k,v] of Object.entries(r))form.elements.namedItem(k).value=k.endsWith('Cents')?(v/100).toFixed(2):v;$('crm-submit').textContent='Änderung speichern';$('crm-cancel').hidden=false;form.elements.namedItem('id').focus();}],['Angebotsentwurf',()=>download(r.id+'-angebot.txt',offer(r))],['Entfernen',()=>{if(!confirm('Vorgang lokal entfernen?'))return;rows=rows.filter(x=>x.id!==r.id);revision++;if(editing===r.id)reset();render();status('Vorgang entfernt.');}]]){
+   const b=add('button',label,td);b.type='button';b.setAttribute('aria-label',label+' '+r.id);b.addEventListener('click',action);
+  }
+ }
+ $('crm-export').disabled=!rows.length;
+}
+function cents(s){if(typeof s!=='string'||!/^\d{1,7}(?:\.\d{1,2})?$/.test(s))throw Error();const [a,b='']=s.split('.');return Number(a)*100+Number(b.padEnd(2,'0'));}
+form.addEventListener('submit',e=>{e.preventDefault();try{const v=Object.fromEntries(new FormData(form));v.netCents=cents(v.netCents);v.costCents=cents(v.costCents);rows=upsert(rows,validateRecord(v),editing);revision++;reset();render();status('Vorgang lokal gespeichert.');}catch{status('Eingaben oder doppelte ID prüfen.');}});
+$('crm-cancel').addEventListener('click',reset);
+$('crm-filter').addEventListener('change',render);$('crm-search').addEventListener('input',render);
+$('crm-date').addEventListener('change',()=>{if(!$('crm-date').value)$('crm-date').value='2026-12-15';render();});
+$('crm-demo').addEventListener('click',()=>{if(rows.length&&!confirm('Bestehende Daten durch synthetische Beispiele ersetzen?'))return;rows=demo();revision++;reset();render();status('Synthetische Beispiele geladen.');});
+$('crm-export').addEventListener('click',()=>download('crm-sicherung.json',exportBackup(rows),'application/json'));
+$('crm-import').addEventListener('change',async e=>{const f=e.target.files[0],ticket=revision;if(!f)return;try{if(f.size>500000)throw Error();const next=importBackup(await f.text());if(ticket!==revision)throw Error();if(rows.length&&!confirm('Lokale Vorgänge durch Sicherung ersetzen?'))return;rows=next;revision++;reset();render();status('Sicherung geprüft und übernommen.');}catch{status('Import ungültig oder Daten geändert. Bestehende Daten unverändert.');}finally{e.target.value='';}});
+window.addEventListener('beforeunload',e=>{if(rows.length){e.preventDefault();e.returnValue='';}});
+render();
