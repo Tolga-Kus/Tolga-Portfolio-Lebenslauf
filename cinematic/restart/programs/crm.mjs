@@ -25,3 +25,21 @@ export function quote(row){
  const r=validateRecord(row);
  return calculate('commerce.margin.analysis',{netRevenueCents:r.netCents,variableCostCents:r.costCents,fixedCostCents:0,units:1});
 }
+
+export function metrics(rows,asOf){
+ if(!day(asOf))fail();
+ const a=validateList(rows),open=a.filter(x=>!['won','lost'].includes(x.stage)),won=a.filter(x=>x.stage==='won');
+ return {count:a.length,openCount:open.length,proposalCount:a.filter(x=>x.stage==='proposal').length,wonCount:won.length,openNetCents:open.reduce((n,x)=>n+x.netCents,0),wonNetCents:won.reduce((n,x)=>n+x.netCents,0),openContributionCents:open.reduce((n,x)=>n+x.netCents-x.costCents,0),dueCount:open.filter(x=>x.followUp!==''&&x.followUp<=asOf).length};
+}
+export function exportBackup(rows){return JSON.stringify({version:1,records:validateList(rows)},null,2);}
+export function importBackup(s){
+ if(typeof s!=='string'||s.length>500000)fail();
+ const v=JSON.parse(s.replace(/^\ufeff/,''));if(!exact(v,['version','records'])||v.version!==1)fail();
+ return validateList(v.records);
+}
+export const euro=n=>(n/100).toLocaleString('de-DE',{style:'currency',currency:'EUR'});
+export function offer(row){
+ const r=validateRecord(row),q=quote(r);
+ return ['MASCHINE OS – Unverbindlicher Angebotsentwurf','Vorgang: '+r.id,'Unternehmen: '+r.company,'Leistung: '+r.service,'Kalkulierter Nettopreis: '+euro(q.revenueCents),'','Leistungsumfang, Steuern, Zahlungsbedingungen, Gültigkeit und rechtliche Angaben vor Versand prüfen.','Kein verbindliches Angebot, keine Rechnung, keine Bestellung, keine automatische Übermittlung.'].join('\n');
+}
+export function demo(){return [{id:'CRM-001',company:'Musterlogistik A',service:'RampenControl Pilot',stage:'proposal',netCents:79000,costCents:25000,followUp:'2026-12-15',note:'Pilotumfang klären'},{id:'CRM-002',company:'Musterhandel B',service:'Landingpage',stage:'qualified',netCents:120000,costCents:40000,followUp:'2026-12-20',note:'Anforderungen prüfen'},{id:'CRM-003',company:'Musterbetrieb C',service:'Prozessanalyse',stage:'won',netCents:50000,costCents:15000,followUp:'',note:'Synthetischer Status, kein Umsatznachweis'}];}
