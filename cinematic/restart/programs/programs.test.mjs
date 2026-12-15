@@ -9,7 +9,7 @@ test('V110 generated public tools execute the exact shared calculation functions
  const dir=await mkdtemp(join(tmpdir(),'mos-programs-'));
  try{
   await buildPrograms(dir);
-  assert.deepEqual((await readdir(dir)).sort(),['automation-studio-ui.mjs','automation-studio.html','automation-studio.mjs','index.html','logistics-workbench-ui.mjs','logistics-workbench.html','logistics-workbench.mjs','program-logic.mjs','programs.css','programs.mjs','ramp-register-ui.mjs','ramp-register.html','ramp-register.mjs','website-builder-ui.mjs','website-builder.html','website-builder.mjs']);
+  assert.deepEqual((await readdir(dir)).sort(),['automation-studio-ui.mjs','automation-studio.html','automation-studio.mjs','crm-ui.mjs','crm.html','crm.mjs','index.html','logistics-workbench-ui.mjs','logistics-workbench.html','logistics-workbench.mjs','program-logic.mjs','programs.css','programs.mjs','ramp-register-ui.mjs','ramp-register.html','ramp-register.mjs','website-builder-ui.mjs','website-builder.html','website-builder.mjs']);
   const logic=await readFile(join(dir,'program-logic.mjs'),'utf8');
   assert.doesNotMatch(logic,/node:|process\.env|fetch\(|https?:\/\/|customer_private|createHash/);
   const html=await readFile(join(dir,'index.html'),'utf8');
@@ -92,5 +92,16 @@ test('V110 generated public tools execute the exact shared calculation functions
   const unknown=structuredClone(workflow);unknown.steps[0].type='send_email';assert.throws(()=>automation.validateWorkflow(unknown));
   const duplicate=structuredClone(workflow);duplicate.steps[1].id=duplicate.steps[0].id;assert.throws(()=>automation.validateWorkflow(duplicate));
   const empty=structuredClone(workflow);empty.steps[0].input.rows=[];assert.equal(automation.runWorkflow(empty).status,'failed');
+  const crm=await import(pathToFileURL(join(dir,'crm.mjs')).href);
+  const c=crm.demo();assert.deepEqual(crm.importBackup(crm.exportBackup(c)),c);
+  assert.deepEqual(crm.metrics(c,'2026-12-15'),{count:3,openCount:2,proposalCount:1,wonCount:1,openNetCents:199000,wonNetCents:50000,openContributionCents:134000,dueCount:1});
+  assert.equal(crm.quote(c[0]).contributionCents,54000);
+  assert.match(crm.offer(c[0]),/Unverbindlicher Angebotsentwurf/);
+  assert.doesNotMatch(crm.offer(c[0]),/Variable Kosten|Deckungsbeitrag/);
+  assert.throws(()=>crm.upsert(c,c[0]));
+  assert.throws(()=>crm.validateRecord({...c[0],followUp:'2026-02-30'}));
+  assert.throws(()=>crm.validateRecord({...c[0],netCents:1.5}));
+  assert.throws(()=>crm.importBackup(JSON.stringify({version:1,records:[c[0],c[0]]})));
+  assert.equal(crm.metrics(crm.upsert(c,{...c[0],stage:'won'},'CRM-001'),'2026-12-15').dueCount,0);
  }finally{await rm(dir,{recursive:true,force:true})}
 });
