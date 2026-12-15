@@ -1,6 +1,7 @@
 import {makeWorkspaceClient,attachWorkspace} from './workspace.mjs';
 import {makeFilesClient,attachFiles} from './files.mjs';
 import {attachOffice} from './office.mjs';
+import {attachCommandGuide,COMMANDS} from './command-guide.mjs';
 import {makeCommsClient,attachComms} from './comms.mjs';
 import {attachJarvis} from './jarvis.mjs';
 import {attachModelChat} from './model-chat.mjs';
@@ -155,8 +156,24 @@ function attachCapabilityCenter({getSession,getTenant,isEnabled,isRegistryEnable
  registrySave.addEventListener('click',()=>lock(()=>registryAction('reserve')));
  registryStatus.addEventListener('click',()=>lock(()=>registryAction('status')));
  form.addEventListener('submit',e=>{e.preventDefault();lock(async()=>{const ticket=++generation;downloads.replaceChildren();output.textContent='Berechnung läuft …';const id=select.value,input={};for(const el of fields.querySelectorAll('input'))input[el.name]=el.valueAsNumber;try{const result=await request('/account/tools/run',{id,input},ticket);if(result)output.textContent=Object.entries(result.output).map(([k,v])=>k+': '+(v===null?'nicht berechenbar':k.endsWith('Cents')?(v/100).toLocaleString('de-DE',{style:'currency',currency:'EUR'}):String(v))).join('\n')+'\nLokale Berechnung, keine externe Aktion.'}catch{if(ticket===generation)output.textContent='Bitte Eingaben prüfen; Berechnung nicht bestätigt.'}})});
+ const guide=attachCommandGuide({parent:section,open(id){
+  if(!getSession()||!isEnabled())return 'Unternehmenszugang nicht bestätigt.';
+  if(!Object.hasOwn(COMMANDS,id))return 'Programm nicht erkannt.';
+  if(COMMANDS[id].tool){
+   select.value=COMMANDS[id].tool;select.dispatchEvent(new Event('change'));
+   fields.querySelector('input')?.focus();return;
+  }
+  if(id==='native'){
+   const queue=document.getElementById('aq-panel');
+   if(!queue||queue.hidden)return 'Dauerhafte Beratungsaufträge sind nicht freigeschaltet.';
+   document.getElementById('aq-goal')?.focus();
+   return 'Beratungsauftrag vorbereiten und speichern. Nativer Jarvis benötigt zusätzlich einen freigeschalteten Kanal und eine eigene Freigabe.';
+  }
+  const target={kit:factory,zip:handoffButton,catalog}[id];
+  target?.focus();
+ }});
  document.getElementById('office-jarvis').append(section);
- const clear=()=>{generation++;list.replaceChildren();downloads.replaceChildren();shop.hidden=true;registrySave.hidden=registryStatus.hidden=true;output.textContent='';select.selectedIndex=0;render();section.hidden=true};
+ const clear=()=>{generation++;guide.clear();list.replaceChildren();downloads.replaceChildren();shop.hidden=true;registrySave.hidden=registryStatus.hidden=true;output.textContent='';select.selectedIndex=0;render();section.hidden=true};
  return {clear,show(){clear();section.hidden=!getSession()||!isEnabled();registrySave.hidden=registryStatus.hidden=section.hidden||!isRegistryEnabled()}};
 }
 

@@ -23,7 +23,7 @@ await context.route('**/*',async route=>{
   return route.fulfill({contentType:name.endsWith('.html')?'text/html':name.endsWith('.css')?'text/css':'text/javascript',body:await readFile(new URL('./'+name,import.meta.url))});
  }
  if(u.origin===gateway){
-  if(p==='/account/config')return enabled?json({available:true,url:provider,key:'sb_publishable_fake_browser_fixture',workspace:true,files:true,comms:true,agentQueue:true,localWorker:true,nativeJarvis:true,model:false}):json({available:false},503);
+  if(p==='/account/config')return enabled?json({available:true,url:provider,key:'sb_publishable_fake_browser_fixture',workspace:true,files:true,comms:true,agentQueue:true,localWorker:true,nativeJarvis:true,model:false,capabilityCenter:true}):json({available:false},503);
   if(p==='/account/worker/status'||p==='/account/worker/start'){
    const v=req.postDataJSON();assert.equal(req.headers().authorization,'Bearer synthetic-browser-only-token');
    assert.equal(v.tenantId,a);assert.equal(v.orderId,qaA);
@@ -94,6 +94,19 @@ try{
  await go('files');await text('#fm-list','Datei-A.txt');
  await go('comms');await text('#cm-list','Anfrage A');
  await go('jarvis');await page.locator('#jv-run').click();await text('#jv-output','Aufgabe A');
+ const guide=page.getByRole('region',{name:'Jarvis Auftragswegweiser'});
+ await guide.getByRole('textbox',{name:'Auftragsziel'}).fill('Marge und Zeitersparnis');await guide.getByRole('button',{name:'Passendes Programm suchen'}).click();
+ await guide.getByText('Mehrere passende Programme. Bitte eines auswählen.').waitFor();
+ await guide.getByRole('button',{name:'Deckungsbeitrag berechnen – öffnen'}).click();
+ assert.equal(await page.getByLabel('Unternehmenswerkzeug',{exact:true}).inputValue(),'commerce.margin.analysis');
+ await guide.getByRole('textbox',{name:'Auftragsziel'}).fill('Landingpage veröffentlichen');await guide.getByRole('button',{name:'Passendes Programm suchen'}).click();
+ await guide.getByText('Kein passendes ausführbares Programm erkannt.',{exact:false}).waitFor();
+ await guide.getByRole('textbox',{name:'Auftragsziel'}).fill('Landingpage erstellen');await guide.getByRole('button',{name:'Passendes Programm suchen'}).click();
+ await guide.getByRole('button',{name:'Landingpage-Auftrag vorbereiten – öffnen'}).click();
+ assert.equal(await page.evaluate(()=>document.activeElement.id),'aq-goal');
+ assert.equal(nativeExchanges.length,0);assert.equal(workerStarts,0);
+ console.log('V111 command guide PASS: explicit local selection, ambiguity, effect denial, no automatic dispatch.');
+
  assert.equal(await page.locator('#ai-panel').isVisible(),false);assert.equal(await page.locator('#co-panel').isVisible(),false);
  await text('#aq-list','Auftrag A');assert.ok(!(await page.locator('#aq-list').textContent()).includes('Auftrag B'));
  assert.equal(await page.locator('#aq-list').getByRole('button',{name:'In Beratungsplanung öffnen'}).isDisabled(),true);
@@ -124,7 +137,7 @@ try{
  await newOrder.getByText('Abgebrochen',{exact:false}).first().waitFor({state:'visible'});
  page.once('dialog',d=>d.accept());await newOrder.getByRole('button',{name:'Abgebrochenen Entwurf entfernen',exact:true}).click();await newOrder.waitFor({state:'detached'});
 
- await page.locator('#tenant').selectOption(b);await go('projects');await text('#ws-list','Aufgabe B');assert.ok(!(await page.locator('#ws-list').textContent()).includes('Aufgabe A'));
+ await page.locator('#tenant').selectOption(b);assert.equal(await guide.getByRole('textbox',{name:'Auftragsziel'}).inputValue(),'');await go('projects');await text('#ws-list','Aufgabe B');assert.ok(!(await page.locator('#ws-list').textContent()).includes('Aufgabe A'));
  await go('files');await text('#fm-list','Datei-B.txt');await go('comms');await text('#cm-list','Anfrage B');await go('jarvis');await text('#aq-list','Auftrag B');assert.ok(!(await page.locator('#aq-list').textContent()).includes('Auftrag A'));assert.ok(!(await page.locator('#aq-list').textContent()).includes('QA Worker Ergebnis A'));assert.ok(!(await page.locator('#aq-list').textContent()).includes('QA native Landingpage A'));
  await page.locator('#logout').click();await page.locator('#dashboard').waitFor({state:'hidden'});assert.equal(await page.locator('#ws-list').textContent(),'');assert.equal(await page.locator('#fm-list').textContent(),'');assert.equal(await page.locator('#cm-list').textContent(),'');assert.equal(await page.locator('#jv-output').textContent(),'');assert.equal(await page.locator('#aq-list').textContent(),'');assert.equal(await page.locator('#aq-goal').inputValue(),'');
  await text('#status','Abgemeldet');assert.equal(logout,1);

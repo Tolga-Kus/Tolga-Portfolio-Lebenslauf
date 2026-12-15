@@ -308,3 +308,8 @@ for name in ['index.html','customer/index.html','saas/index.html']:
   s=s.replace('</body>',f'<footer style="padding:1rem;text-align:center"><a href="{href}">Programme ohne Anmeldung ausprobieren ↗</a></footer></body>',1)
  p.write_text(s)
 PY110
+
+# V111 command guide: browser-local routing to existing customer tools.
+cp cinematic/restart/customer/command-guide.mjs public/customer/
+node --check public/customer/command-guide.mjs
+node --test cinematic/restart/customer/command-guide.test.mjs
