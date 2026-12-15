@@ -2,11 +2,11 @@ import {LABELS,validateWorkflow,runWorkflow,readWorkflow,demoWorkflow} from './a
 import {demoRows} from './ramp-register.mjs';
 import {demo} from './logistics-workbench.mjs';
 const $=id=>document.getElementById(id);
-let draft=demoWorkflow(),approved=[],result=null,revision=0;
+let draft=demoWorkflow(),approved=[],result=null,revision=0,dirty=null;
 const status=t=>{$('flow-status').textContent=t;};
 const states={completed:'Abgeschlossen',awaiting_review:'Freigabe erforderlich',condition_stopped:'Bedingung nicht erfüllt – gestoppt',failed:'Fehler – gestoppt'};
 function clearResult(){revision++;approved=[];result=null;$('flow-results').replaceChildren();$('flow-approve').hidden=true;$('flow-report').disabled=true;}
-function apply(next){draft=next;clearResult();render();}
+function apply(next){draft=next;dirty=null;clearResult();render();}
 function defaults(type){
  if(type==='ramp')return {rows:demoRows(),day:'',waitLimit:30};
  if(type==='margin')return {netRevenueCents:5900,variableCostCents:1600,fixedCostCents:80000,units:20};
@@ -31,13 +31,20 @@ function render(){
   input.value=JSON.stringify(s.input,null,2);input.rows=5;input.setAttribute('aria-label','Eingaben '+s.id);
   const controls=el('div','',item);
   const b=(name,action,disabled=false)=>{const button=el('button',name,controls);button.type='button';button.disabled=disabled;button.addEventListener('click',action);return button;};
-  input.addEventListener('input',()=>{clearResult();status('Eingaben geändert. Bitte Eingaben übernehmen.');$('flow-run').disabled=true;$('flow-save').disabled=true;});
-  b('Eingaben übernehmen',()=>{try{const v=JSON.parse(input.value);if(!v||typeof v!=='object'||Array.isArray(v))throw Error();draft.steps[i].input=v;clearResult();render();status('Eingaben übernommen. Workflow vor Ausführung prüfen.');}catch{status('JSON ungültig. Bitte korrigieren.');}});
+  input.addEventListener('input',()=>{
+   dirty=s.id;clearResult();status('Eingaben geändert. Bitte Eingaben übernehmen.');
+   $('flow-run').disabled=true;$('flow-save').disabled=true;$('flow-add').disabled=true;
+   for(const other of list.querySelectorAll('textarea'))other.disabled=other!==input;
+   for(const other of list.querySelectorAll('button'))other.disabled=true;
+   accept.disabled=false;revert.disabled=false;
+  });
+  const accept=b('Eingaben übernehmen',()=>{try{const v=JSON.parse(input.value);if(!v||typeof v!=='object'||Array.isArray(v))throw Error();draft.steps[i].input=v;dirty=null;clearResult();render();status('Eingaben übernommen. Workflow vor Ausführung prüfen.');}catch{status('JSON ungültig. Bitte korrigieren.');}});
+  const revert=b('Änderung verwerfen',()=>{dirty=null;clearResult();render();status('Änderung verworfen.');},true);
   b('Nach oben',()=>{const next=structuredClone(draft);[next.steps[i-1],next.steps[i]]=[next.steps[i],next.steps[i-1]];apply(next);},i===0||s.type==='report');
   b('Nach unten',()=>{const next=structuredClone(draft);[next.steps[i+1],next.steps[i]]=[next.steps[i],next.steps[i+1]];apply(next);},i>=draft.steps.length-2||s.type==='report');
   b('Entfernen',()=>{const next=structuredClone(draft);next.steps.splice(i,1);apply(next);},s.type==='report');
  }
- $('flow-run').disabled=false;$('flow-save').disabled=false;
+ $('flow-run').disabled=false;$('flow-save').disabled=false;$('flow-add').disabled=false;
 }
 function showResult(){
  const list=$('flow-results');list.replaceChildren();
@@ -46,7 +53,7 @@ function showResult(){
  $('flow-report').disabled=result.status!=='completed';
  status(states[result.status]+'. Nur lokale Berechnung, keine externe Ausführung.');
 }
-function run(){try{result=runWorkflow(draft,approved);showResult();}catch{clearResult();status('Workflow ungültig. Reihenfolge, Eingaben oder Referenzen prüfen.');}}
+function run(){if(dirty!==null)return;try{result=runWorkflow(draft,approved);showResult();}catch{clearResult();status('Workflow ungültig. Reihenfolge, Eingaben oder Referenzen prüfen.');}}
 $('flow-name').addEventListener('input',e=>{draft.name=e.target.value;clearResult();status('Name geändert.');});
 $('flow-add').addEventListener('click',()=>{
  if(draft.steps.length>=12){status('Maximal 12 Schritte.');return;}
