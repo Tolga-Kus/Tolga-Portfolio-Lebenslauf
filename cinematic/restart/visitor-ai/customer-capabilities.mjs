@@ -1,5 +1,6 @@
 // V91: server-only; no operator credentials, no external side effects. Snapshot is not a live execution claim.
 import {buildProductKit} from './customer-product-factory.mjs';
+import {buildShopHandoff} from './customer-product-handoff.mjs';
 const NATIVE=[
   {
     "id": "tiktok.post_draft.generate",
@@ -168,7 +169,11 @@ export async function handleCapabilityRequest({readAccount,header,body,mode,shop
  const roles=account.body.memberships.filter(m=>m.tenantId===body.tenantId&&["owner","member"].includes(m.role));
  const role=roles.length===1?roles[0].role:null;
  const shopStatus=shopRead?.status(body.tenantId,role)||"not_connected";
- if(mode==="catalog")return result(200,{tenantId:body.tenantId,source:"operator_registry_snapshot",checkedOn:"2026-12-14",nativeCapabilities:NATIVE.map(c=>c.id==="shop.counts.read"?{...c,customerExecution:shopStatus}:c),localTools:["logistics.ramp.analysis","commerce.margin.analysis","automation.roi.analysis"],customerShopRead:shopStatus,localProductTemplates:[{id:"rampencontrol-de-tr",version:"1.0",publicationVerified:false}],externalExecution:false});
+ if(mode==="catalog")return result(200,{tenantId:body.tenantId,source:"operator_registry_snapshot",checkedOn:"2026-12-14",nativeCapabilities:NATIVE.map(c=>c.id==="shop.counts.read"?{...c,customerExecution:shopStatus}:c),localTools:["logistics.ramp.analysis","commerce.margin.analysis","automation.roi.analysis"],customerShopRead:shopStatus,localProductTemplates:[{id:"rampencontrol-de-tr",version:"1.0",publicationVerified:false,shopHandoff:true}],externalExecution:false});
+ if(body.id==="product.handoff.generate"){
+  if(!role)return result(403,{error:"Unternehmenszugang nicht bestätigt"});
+  try{return result(200,{tenantId:body.tenantId,id:body.id,mode:"deterministic_local",externalExecution:false,output:buildShopHandoff(body.input)})}catch{return result(400,{error:"Lieferpaket oder Qualitätsprüfung nicht bestätigt"})}
+ }
  if(body.id==="product.kit.generate"){
   if(!role)return result(403,{error:"Unternehmenszugang nicht bestätigt"});
   try{return result(200,{tenantId:body.tenantId,id:body.id,mode:"deterministic_local",externalExecution:false,output:buildProductKit(body.input)})}catch{return result(400,{error:"Produktvorlage oder Qualitätsprüfung nicht bestätigt"})}
