@@ -9,7 +9,7 @@ test('V110 generated public tools execute the exact shared calculation functions
  const dir=await mkdtemp(join(tmpdir(),'mos-programs-'));
  try{
   await buildPrograms(dir);
-  assert.deepEqual((await readdir(dir)).sort(),['index.html','logistics-workbench-ui.mjs','logistics-workbench.html','logistics-workbench.mjs','program-logic.mjs','programs.css','programs.mjs','ramp-register-ui.mjs','ramp-register.html','ramp-register.mjs','website-builder-ui.mjs','website-builder.html','website-builder.mjs']);
+  assert.deepEqual((await readdir(dir)).sort(),['automation-studio-ui.mjs','automation-studio.html','automation-studio.mjs','index.html','logistics-workbench-ui.mjs','logistics-workbench.html','logistics-workbench.mjs','program-logic.mjs','programs.css','programs.mjs','ramp-register-ui.mjs','ramp-register.html','ramp-register.mjs','website-builder-ui.mjs','website-builder.html','website-builder.mjs']);
   const logic=await readFile(join(dir,'program-logic.mjs'),'utf8');
   assert.doesNotMatch(logic,/node:|process\.env|fetch\(|https?:\/\/|customer_private|createHash/);
   const html=await readFile(join(dir,'index.html'),'utf8');
@@ -76,5 +76,21 @@ test('V110 generated public tools execute the exact shared calculation functions
   assert.match(flow,/href="#start"/);
   assert.deepEqual(web.importProject(web.exportProject(funnel)),funnel);
   assert.doesNotMatch(flow,/<script|<form|https?:\/\//i);
+  const automation=await import(pathToFileURL(join(dir,'automation-studio.mjs')).href);
+  const workflow=automation.demoWorkflow();
+  assert.deepEqual(automation.readWorkflow(JSON.stringify(workflow)),workflow);
+  const pending=automation.runWorkflow(workflow);assert.equal(pending.status,'awaiting_review');assert.equal(pending.results.length,4);
+  assert.equal(pending.results[0].output.averageWait,30);assert.equal(pending.results[2].output.paybackMonths,0.79);
+  const completed=automation.runWorkflow(workflow,['pruefung']);assert.equal(completed.status,'completed');
+  assert.equal(completed.results.at(-1).output.externalExecution,false);
+  const stop=structuredClone(workflow);stop.steps[1].input.value=31;
+  assert.equal(automation.runWorkflow(stop,['pruefung']).status,'condition_stopped');
+  assert.equal(automation.runWorkflow(stop).results.length,2);
+  assert.throws(()=>automation.runWorkflow(workflow,['bericht']));
+  const bad=structuredClone(workflow);bad.steps[1].input.source='bericht';assert.throws(()=>automation.validateWorkflow(bad));
+  assert.throws(()=>automation.validateWorkflow({...workflow,trigger:'daily'}));
+  const unknown=structuredClone(workflow);unknown.steps[0].type='send_email';assert.throws(()=>automation.validateWorkflow(unknown));
+  const duplicate=structuredClone(workflow);duplicate.steps[1].id=duplicate.steps[0].id;assert.throws(()=>automation.validateWorkflow(duplicate));
+  const empty=structuredClone(workflow);empty.steps[0].input.rows=[];assert.equal(automation.runWorkflow(empty).status,'failed');
  }finally{await rm(dir,{recursive:true,force:true})}
 });
