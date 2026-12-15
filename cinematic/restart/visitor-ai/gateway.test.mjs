@@ -226,3 +226,5 @@ test('V107 native capability catalog honors tenant grant; generic tool run canno
 });
 
 import '../customer/product-registry.test.mjs';
+
+import '../customer/product-runtime.test.mjs';
