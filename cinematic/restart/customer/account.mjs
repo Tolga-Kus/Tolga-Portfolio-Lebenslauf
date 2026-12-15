@@ -72,7 +72,7 @@ function attachCapabilityCenter({getSession,getTenant,isEnabled,lock}){
  add('h3','MASCHINE OS – Funktionszentrale');
  add('p','Registrierte Betreiberfähigkeiten werden als historischer Katalog gezeigt. Drei Pilotwerkzeuge rechnen lokal. Ein separat freigegebener Kunden-Shop kann Produktzahlen lesend abrufen; keine Shop-Änderungen. Keine vertraulichen Daten eingeben.');
  const catalog=add('button','Fähigkeiten abrufen');catalog.type='button';
- const list=add('ul','');const shop=add('button','Eigene Shopify-Produktzahlen abrufen');shop.type='button';shop.hidden=true;const form=add('form','');const select=add('select','',form);select.setAttribute('aria-label','Unternehmenswerkzeug');
+ const list=add('ul','');const factory=add('button','RampenControl DE/TR – Produktdateien erzeugen');factory.type='button';const downloads=add('div','');const shop=add('button','Eigene Shopify-Produktzahlen abrufen');shop.type='button';shop.hidden=true;const form=add('form','');const select=add('select','',form);select.setAttribute('aria-label','Unternehmenswerkzeug');
  const tools={
   'logistics.ramp.analysis':{name:'Wareneingang: Wartezeit und Abfertigung',fields:{planned:['Geplanter Termin (Minuten seit Wochenbeginn)',480],arrival:['Ankunft (Minuten seit Wochenbeginn)',500],start:['Entladebeginn (Minuten seit Wochenbeginn)',520],end:['Entladeende (Minuten seit Wochenbeginn)',555]}},
   'commerce.margin.analysis':{name:'E-Commerce: Deckungsbeitrag',fields:{netRevenueCents:['Nettoerlös je Stück (Cent)',5900],variableCostCents:['Variable Kosten je Stück (Cent)',1600],fixedCostCents:['Fixkosten des Zeitraums (Cent)',80000],units:['Stückzahl',20]}},
@@ -92,11 +92,33 @@ function attachCapabilityCenter({getSession,getTenant,isEnabled,lock}){
   const result=await r.json();if(ticket!==generation||session!==getSession()||tenantId!==getTenant()||result.tenantId!==tenantId)return null;
   return result;
  }
- catalog.addEventListener('click',()=>lock(async()=>{const ticket=++generation;list.replaceChildren();shop.hidden=true;try{const result=await request('/account/capabilities',{},ticket);if(!result)return;shop.hidden=result.customerShopRead!=='configured_unverified';add('li','Registerstand: '+result.checkedOn+' · Betreiberzugriffe bleiben getrennt',list);for(const item of result.nativeCapabilities)add('li',item.id+' · '+(item.risk==='draft_only'?'Entwurf':'Lesefunktion')+' · '+(item.customerExecution==='configured_unverified'?'Kunden-Pilot konfiguriert, Live-Nachweis offen':'nicht verbunden'),list)}catch{if(ticket===generation)output.textContent='Katalog derzeit nicht bestätigt.'}}));
+ catalog.addEventListener('click',()=>lock(async()=>{const ticket=++generation;list.replaceChildren();downloads.replaceChildren();shop.hidden=true;try{const result=await request('/account/capabilities',{},ticket);if(!result)return;shop.hidden=result.customerShopRead!=='configured_unverified';add('li','Registerstand: '+result.checkedOn+' · Betreiberzugriffe bleiben getrennt',list);for(const item of result.nativeCapabilities)add('li',item.id+' · '+(item.risk==='draft_only'?'Entwurf':'Lesefunktion')+' · '+(item.customerExecution==='configured_unverified'?'Kunden-Pilot konfiguriert, Live-Nachweis offen':'nicht verbunden'),list)}catch{if(ticket===generation)output.textContent='Katalog derzeit nicht bestätigt.'}}));
  shop.addEventListener('click',()=>lock(async()=>{const ticket=++generation;output.textContent='Produktzahlen werden gelesen …';try{const result=await request('/account/tools/run',{id:'shop.counts.read',input:{}},ticket);if(!result)return;const d=result.output;const fmt=(n,p)=>(p==='AT_LEAST'?'mindestens ':'')+String(n);output.textContent='Produkte gesamt: '+fmt(d.total,d.totalPrecision)+'\nAktive Produkte: '+fmt(d.active,d.activePrecision)+'\nAbgerufen: '+d.checkedAt+'\n'+d.note}catch{if(ticket===generation)output.textContent='Shop-Zugriff nicht bestätigt. Keine automatische Wiederholung.'}}));
+ factory.addEventListener('click',()=>lock(async()=>{
+  const ticket=++generation,session=getSession(),tenant=getTenant();downloads.replaceChildren();output.textContent='Produktdateien werden erzeugt und geprüft …';
+  const current=()=>ticket===generation&&session===getSession()&&tenant===getTenant();
+  try{
+   const result=await request('/account/tools/run',{id:'product.kit.generate',input:{template:'rampencontrol-de-tr'}},ticket);
+   if(!result||!current())return;
+   const kit=result.output,expected={'rampencontrol.html':'text/html','ANLEITUNG.md':'text/plain','beispiele.csv':'text/csv','tests.json':'application/json','manifest.json':'application/json'};
+   const sha=async text=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(text))),n=>n.toString(16).padStart(2,'0')).join('');
+   if(result.id!=='product.kit.generate'||result.externalExecution!==false||kit?.manifest?.publicationVerified!==false||kit.manifest.template!=='rampencontrol-de-tr'||!Array.isArray(kit.files)||kit.files.length!==5||new Set(kit.files.map(f=>f.name)).size!==5||!Array.isArray(kit.manifest.files)||kit.manifest.files.length!==4)throw Error('Manifest');
+   for(const f of kit.files){
+    if(!Object.hasOwn(expected,f.name)||f.mime!==expected[f.name]||typeof f.content!=='string'||f.content.length>150000)throw Error('Datei');
+    const digest=await sha(f.content);if(!current())return;
+    if(f.name==='manifest.json'){if(digest!==kit.manifestSha256||JSON.stringify(JSON.parse(f.content))!==JSON.stringify(kit.manifest))throw Error('Manifest');}
+    else{const entries=kit.manifest.files.filter(m=>m.name===f.name);if(entries.length!==1||entries[0].sha256!==digest||entries[0].bytes!==new TextEncoder().encode(f.content).length)throw Error('Prüfsumme');}
+   }
+   if(!current())return;
+   const report=JSON.parse(kit.files.find(f=>f.name==='tests.json').content);
+   if(!Array.isArray(report.cases)||report.cases.length!==10||report.cases.some(t=>t.pass!==true))throw Error('Tests');
+   output.textContent='RampenControl '+kit.manifest.version+' · 10 Rechenlogiktests bestanden · 5 Dateien geprüft. Lokal herunterladen; nicht veröffentlicht und nicht dauerhaft gespeichert.';
+   for(const f of kit.files){const b=add('button',f.name+' herunterladen',downloads);b.type='button';b.onclick=()=>{if(!current())return;const u=URL.createObjectURL(new Blob([f.content],{type:'application/octet-stream'}));const a=document.createElement('a');a.href=u;a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)}}
+  }catch{if(current()){downloads.replaceChildren();output.textContent='Produktdateien oder Prüfsummen nicht bestätigt.'}}
+ }));
  form.addEventListener('submit',e=>{e.preventDefault();lock(async()=>{const ticket=++generation;output.textContent='Berechnung läuft …';const id=select.value,input={};for(const el of fields.querySelectorAll('input'))input[el.name]=el.valueAsNumber;try{const result=await request('/account/tools/run',{id,input},ticket);if(result)output.textContent=Object.entries(result.output).map(([k,v])=>k+': '+(v===null?'nicht berechenbar':k.endsWith('Cents')?(v/100).toLocaleString('de-DE',{style:'currency',currency:'EUR'}):String(v))).join('\n')+'\nLokale Berechnung, keine externe Aktion.'}catch{if(ticket===generation)output.textContent='Bitte Eingaben prüfen; Berechnung nicht bestätigt.'}})});
  document.getElementById('office-jarvis').append(section);
- const clear=()=>{generation++;list.replaceChildren();shop.hidden=true;output.textContent='';select.selectedIndex=0;render();section.hidden=true};
+ const clear=()=>{generation++;list.replaceChildren();downloads.replaceChildren();shop.hidden=true;output.textContent='';select.selectedIndex=0;render();section.hidden=true};
  return {clear,show(){clear();section.hidden=!getSession()||!isEnabled()}};
 }
 
