@@ -12,3 +12,5 @@
 body:has(#flow-steps) main{width:100%;min-width:0;overflow-wrap:anywhere}body:has(#flow-steps) h1{max-width:100%;overflow-wrap:anywhere;hyphens:auto}body:has(#flow-steps) button,body:has(#flow-steps) input,body:has(#flow-steps) select{max-width:100%;min-width:0;overflow-wrap:anywhere}body:has(#flow-steps) button{white-space:normal}body:has(#flow-steps) section{min-width:0;max-width:100%}
 
 .crm-main{width:100%;min-width:0;overflow-wrap:anywhere}.crm-main h1{max-width:100%;overflow-wrap:anywhere;hyphens:auto}.crm-main input,.crm-main select,.crm-main button{max-width:100%;min-width:0;overflow-wrap:anywhere}.crm-main section{min-width:0;max-width:100%}.crm-main #crm-import{width:100%}
+
+.control-main{width:100%;min-width:0;overflow-wrap:anywhere}.control-main h1{max-width:100%;overflow-wrap:anywhere;hyphens:auto}.control-main input,.control-main button{max-width:100%;min-width:0;overflow-wrap:anywhere}.control-main section,.control-main .filter-grid>div{min-width:0;max-width:100%}.control-main input[type=file]{width:100%}

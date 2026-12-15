@@ -9,7 +9,7 @@ test('V110 generated public tools execute the exact shared calculation functions
  const dir=await mkdtemp(join(tmpdir(),'mos-programs-'));
  try{
   await buildPrograms(dir);
-  assert.deepEqual((await readdir(dir)).sort(),['automation-studio-ui.mjs','automation-studio.html','automation-studio.mjs','crm-ui.mjs','crm.html','crm.mjs','index.html','logistics-workbench-ui.mjs','logistics-workbench.html','logistics-workbench.mjs','program-logic.mjs','programs.css','programs.mjs','ramp-register-ui.mjs','ramp-register.html','ramp-register.mjs','website-builder-ui.mjs','website-builder.html','website-builder.mjs']);
+  assert.deepEqual((await readdir(dir)).sort(),['automation-studio-ui.mjs','automation-studio.html','automation-studio.mjs','controlling-ui.mjs','controlling.html','controlling.mjs','crm-ui.mjs','crm.html','crm.mjs','index.html','logistics-workbench-ui.mjs','logistics-workbench.html','logistics-workbench.mjs','program-logic.mjs','programs.css','programs.mjs','ramp-register-ui.mjs','ramp-register.html','ramp-register.mjs','website-builder-ui.mjs','website-builder.html','website-builder.mjs']);
   const logic=await readFile(join(dir,'program-logic.mjs'),'utf8');
   assert.doesNotMatch(logic,/node:|process\.env|fetch\(|https?:\/\/|customer_private|createHash/);
   const html=await readFile(join(dir,'index.html'),'utf8');
@@ -103,5 +103,19 @@ test('V110 generated public tools execute the exact shared calculation functions
   assert.throws(()=>crm.validateRecord({...c[0],netCents:1.5}));
   assert.throws(()=>crm.importBackup(JSON.stringify({version:1,records:[c[0],c[0]]})));
   assert.equal(crm.metrics(crm.upsert(c,{...c[0],stage:'won'},'CRM-001'),'2026-12-15').dueCount,0);
+  const control=await import(pathToFileURL(join(dir,'controlling.mjs')).href);
+  const none=control.calculateReport(control.emptySources(),'2026-12-15');
+  assert.equal(none.sourceCount,0);assert.equal(none.crm,null);assert.equal(none.delivery,null);
+  const report=control.calculateReport(control.demoSources(),'2026-12-15');
+  assert.equal(report.sourceCount,3);assert.equal(report.delivery.count,3);assert.equal(report.delivery.totalWait,115);
+  assert.equal(report.delivery.latePercent,66.67);assert.equal(report.logistics.shiftOpen,1);
+  assert.equal(report.crm.openNetCents,199000);assert.equal(report.crm.dueCount,1);
+  assert.equal(report.externalExecution,false);assert.equal(report.verifiedRevenue,false);
+  const csv=reg.exportCsv(reg.demoRows());
+  const imported=control.readSource('ramp',csv.replace(';10;15;35',';999;999;999'));
+  assert.equal(control.calculateReport({...control.emptySources(),ramp:imported},'2026-12-15').delivery.totalWait,115);
+  assert.equal(control.calculateReport({...control.emptySources(),ramp:[]},'2026-12-15').delivery.averageWait,null);
+  assert.throws(()=>control.readSource('crm','{}'));assert.throws(()=>control.readSource('unknown','{}'));
+  assert.throws(()=>control.calculateReport(control.demoSources(),'2026-02-30'));
  }finally{await rm(dir,{recursive:true,force:true})}
 });
