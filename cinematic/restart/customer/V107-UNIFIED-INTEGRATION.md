@@ -1,0 +1,14 @@
+# V107 – Unified MASCHINE OS Customer Cloud
+
+## Source of truth
+- Customer Cloud integration base: portfolio-v21-explorable-universe, a0b97c46b520bebd484d92cfe9928abf81f41f0a. Retains the merged V98 native runtime and V101/V104 acceptance tools (portfolio PRs #11, #15, #16).
+- Local product/worker integration source: portfolio-v95-product-handoff, 1a3ea81959dc7ac2b95f26529a7e1b8dd2819acb (PR #19; workflow 49436203125 completed successfully). Ports the cumulative V91–V95 changes, not a second customer runtime.
+- Core: maschine-ui-pro PRs #672, #673 and #674 merged. Native customer-jarvis-draft is a separately gated, HMAC-signed draft channel. Portfolio PR #17 V106 wire qualification script and read-only disabled-endpoint CI are retained in this branch.
+- Registry read 2026-12-15 01:17:08 UTC: 26 capabilities, 16 available, 9 unconfirmed, 1 impaired. Qualification counts: 3 live-confirmed, 12 stale, 9 unproven, 1 draft-only, 1 impaired. These are operator facts, NOT tenant authorization or a proof of external effects. Historical catalog remains explicitly distinct from tenant capability grants.
+
+## Combined behavior
+The original gateway, membership model, native order exchange/history, signed client, native runtime and native database integration tests are preserved. The capability center adds three local calculators, RampenControl kit and ZIP handoff, the separately scoped Shopify read adapter, eight domain-specific local plans and local execution receipts. The existing native UI remains in the agent order panel. For landing_page.draft.generate the catalog shows native_order_pilot only when the native channel is configured and the existing per-tenant resolver confirms a fresh qualifying grant. It never allows native exchange through /account/tools/run; the existing order-bound native service independently checks session, approval and grant. No operator credentials are shared. Shopify and local worker remain independently gated.
+
+## Merge and release
+Run the full existing CI, including native Postgres fixtures, local worker receipts and replay, lockfile, site build and browser pilot; run V106 default-off qualification. Passing CI does not prove a signed live exchange. The signed wire qualification and existing two-account hosted pilot must still be completed with dedicated secrets and verified grants under the established runbook. Do not copy secret values or elevate runtime privileges. No new DB migration, payment, product upload, publication or production deployment in this integration branch.
+After the cumulative PR is accepted, reconcile older PRs #12/#13/#14/#18/#19 and #17 as superseded; do not merge them separately into the release branch. Preserve history. Old 3D design alternatives are not automatically merged. Follow-up: durable tenant product registry, job scheduler, provider-effect receipts and Shopify digital attachment checkout, then additional native capabilities through reviewed per-tenant contracts.
