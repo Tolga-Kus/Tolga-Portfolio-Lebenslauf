@@ -2,6 +2,7 @@ import {makeWorkspaceClient,attachWorkspace} from './workspace.mjs';
 import {makeFilesClient,attachFiles} from './files.mjs';
 import {attachOffice} from './office.mjs';
 import {attachCommandGuide,COMMANDS} from './command-guide.mjs';
+import {inspectProductArchive} from './product-quality.mjs';
 import {makeCommsClient,attachComms} from './comms.mjs';
 import {attachJarvis} from './jarvis.mjs';
 import {attachModelChat} from './model-chat.mjs';
@@ -129,9 +130,11 @@ function attachCapabilityCenter({getSession,getTenant,isEnabled,isRegistryEnable
    const digest=async data=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',data)),n=>n.toString(16).padStart(2,'0')).join('');
    if(bytes.length!==h.bytes||bytes[0]!==80||bytes[1]!==75||await digest(bytes)!==h.archiveSha256||await digest(new TextEncoder().encode(JSON.stringify([h.productId,h.version,h.channel,h.archiveSha256])))!==h.idempotencyKey)throw Error('Prüfsumme');
    if(!current())return;
+   const quality=await inspectProductArchive(bytes,h.manifestSha256);if(!current())return;
+   if(quality.archiveSha256!==h.archiveSha256)throw Error('Archiv');
    output.textContent='ZIP-Lieferpaket geprüft · '+h.bytes+' Bytes · lokale Übergabe, kein Shopify-Upload, keine Veröffentlichung. SHA-256: '+h.archiveSha256;
    const download=(title,name,data)=>{const b=add('button',title,downloads);b.type='button';b.onclick=()=>{if(!current())return;const u=URL.createObjectURL(new Blob([data],{type:'application/octet-stream'}));const a=document.createElement('a');a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)}};
-   download('ZIP herunterladen',h.filename,bytes);download('Übergabedaten herunterladen','shopify-handoff.json',JSON.stringify(h,null,2));
+   download('ZIP herunterladen',h.filename,bytes);download('Übergabedaten herunterladen','shopify-handoff.json',JSON.stringify(h,null,2));download('Qualitätsnachweis herunterladen','produkt-qualitaet.json',JSON.stringify(quality,null,2));
   }catch{if(current()){downloads.replaceChildren();output.textContent='ZIP oder Übergabenachweis nicht bestätigt.'}}
  }));
  async function registryAction(mode){
@@ -149,6 +152,8 @@ function attachCapabilityCenter({getSession,getTenant,isEnabled,isRegistryEnable
    const digest=async data=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',data)),n=>n.toString(16).padStart(2,'0')).join('');
    if(bytes.length!==h.bytes||bytes[0]!==80||bytes[1]!==75||await digest(bytes)!==h.archiveSha256||await digest(new TextEncoder().encode(JSON.stringify([h.productId,h.version,h.channel,h.archiveSha256])))!==h.idempotencyKey)throw Error('Prüfsumme');
    if(!current())return;
+   const quality=await inspectProductArchive(bytes);if(!current())return;
+   if(quality.archiveSha256!==h.archiveSha256)throw Error('Archiv');
    output.textContent=(h.created?'Neu gespeichert':'Bereits gespeichert und geprüft')+' · '+h.version+' · '+h.storedAt+' · SHA-256: '+h.archiveSha256+' · Kein Upload, keine Veröffentlichung.';
    const b=add('button','Gespeicherte ZIP-Datei herunterladen',downloads);b.type='button';b.onclick=()=>{if(!current())return;const u=URL.createObjectURL(new Blob([bytes],{type:'application/zip'}));const a=document.createElement('a');a.href=u;a.download=h.filename;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)};
   }catch{if(current()){downloads.replaceChildren();output.textContent='Speicherung oder Zugriff nicht bestätigt. Status abrufen; keine automatische Wiederholung.'}}

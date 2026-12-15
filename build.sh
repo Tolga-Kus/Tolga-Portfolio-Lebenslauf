@@ -313,3 +313,8 @@ PY110
 cp cinematic/restart/customer/command-guide.mjs public/customer/
 node --check public/customer/command-guide.mjs
 node --test cinematic/restart/customer/command-guide.test.mjs
+
+# V116: product quality verification in existing customer portal
+cp cinematic/restart/customer/product-quality.mjs public/customer/
+node --check public/customer/product-quality.mjs
+node --test cinematic/restart/customer/product-quality.test.mjs

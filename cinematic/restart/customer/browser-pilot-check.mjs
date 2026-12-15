@@ -1,13 +1,23 @@
 // Real Chromium, entirely mocked network. Never contacts a deployed service.
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
+import {createHash} from 'node:crypto';
+import {buildShopHandoff,storedZip} from '../visitor-ai/customer-product-handoff.mjs';
+import {buildProductKit} from '../visitor-ai/customer-product-factory.mjs';
 import {pathToFileURL} from 'node:url';
 const {chromium}=await import(pathToFileURL(process.env.PLAYWRIGHT_MODULE).href);
 const origin='https://maschine-os-portfolio-preview.onrender.com',gateway='https://maschine-os-jarvis-api.onrender.com',provider='https://nflwfylmyhyxsdozkkwy.supabase.co';
 const a='11111111-1111-4111-8111-111111111111',b='22222222-2222-4222-8222-222222222222',id='33333333-3333-4333-8333-333333333333';
 const qaA='55555555-5555-4555-8555-555555555555',qaB='66666666-6666-4666-8666-666666666666',qaNew='77777777-7777-4777-8777-777777777777';
 let durable=[{id:qaA,tenant_id:a,slot:1,created_by:id,domain:'logistics',goal:'Auftrag A',status:'draft',created_at:'2026-01-01T00:00:00Z'},{id:qaB,tenant_id:b,slot:1,created_by:id,domain:'office',goal:'Auftrag B',status:'draft',created_at:'2026-01-01T00:00:00Z'}];
-let workerStarts=0,workerResult=null,nativeExchanges=[];
+let workerStarts=0,workerResult=null,nativeExchanges=[],productCalls=0,corruptProduct=false;
+const template={template:'rampencontrol-de-tr'},validProduct=buildShopHandoff(template);
+const invalidFiles=buildProductKit(template).files.map(f=>f.name==='ANLEITUNG.md'?{...f,content:f.content+'altered'}:f);
+const badBytes=Buffer.from(storedZip(invalidFiles,s=>Buffer.from(s,'utf8')));
+const hash=v=>createHash('sha256').update(v).digest('hex');
+const badHandoff={...validProduct.handoff,bytes:badBytes.length,archiveSha256:hash(badBytes)};
+badHandoff.idempotencyKey=hash(JSON.stringify([badHandoff.productId,badHandoff.version,badHandoff.channel,badHandoff.archiveSha256]));
+const corrupt={handoff:badHandoff,archiveBase64:badBytes.toString('base64')};
 const browser=await chromium.launch({headless:true});
 const context=await browser.newContext({viewport:{width:390,height:844},serviceWorkers:'block'});
 const page=await context.newPage();page.setDefaultTimeout(10000);
@@ -24,6 +34,11 @@ await context.route('**/*',async route=>{
  }
  if(u.origin===gateway){
   if(p==='/account/config')return enabled?json({available:true,url:provider,key:'sb_publishable_fake_browser_fixture',workspace:true,files:true,comms:true,agentQueue:true,localWorker:true,nativeJarvis:true,model:false,capabilityCenter:true}):json({available:false},503);
+  if(p==='/account/tools/run'){
+   assert.equal(req.headers().authorization,'Bearer synthetic-browser-only-token');
+   assert.deepEqual(req.postDataJSON(),{tenantId:a,id:'product.handoff.generate',input:template});
+   productCalls++;return json({tenantId:a,id:'product.handoff.generate',mode:'deterministic_local',externalExecution:false,output:corruptProduct?corrupt:validProduct});
+  }
   if(p==='/account/worker/status'||p==='/account/worker/start'){
    const v=req.postDataJSON();assert.equal(req.headers().authorization,'Bearer synthetic-browser-only-token');
    assert.equal(v.tenantId,a);assert.equal(v.orderId,qaA);
@@ -106,6 +121,23 @@ try{
  assert.equal(await page.evaluate(()=>document.activeElement.id),'aq-goal');
  assert.equal(nativeExchanges.length,0);assert.equal(workerStarts,0);
  console.log('V111 command guide PASS: explicit local selection, ambiguity, effect denial, no automatic dispatch.');
+ const productPanel=page.getByRole('region',{name:'MASCHINE OS Funktionszentrale'});
+ const prepare=productPanel.getByRole('button',{name:'Shopify-Lieferpaket (ZIP) vorbereiten',exact:true});
+ await prepare.click();
+ await productPanel.getByText('ZIP-Lieferpaket geprüft',{exact:false}).waitFor();
+ const qualityButton=productPanel.getByRole('button',{name:'Qualitätsnachweis herunterladen',exact:true});
+ const [qualityDownload]=await Promise.all([page.waitForEvent('download'),qualityButton.click()]);
+ const quality=JSON.parse(await readFile(await qualityDownload.path(),'utf8'));
+ assert.equal(quality.archiveSha256,validProduct.handoff.archiveSha256);
+ assert.equal(quality.files.length,5);assert.equal(quality.logicTestsPassed,10);
+ assert.equal(quality.publicationVerified,false);
+ corruptProduct=true;await prepare.click();
+ await productPanel.getByText('ZIP oder Übergabenachweis nicht bestätigt.',{exact:true}).waitFor();
+ assert.equal(await qualityButton.count(),0);
+ assert.equal(await productPanel.getByRole('button',{name:'ZIP herunterladen',exact:true}).count(),0);
+ assert.equal(productCalls,2);
+ corruptProduct=false;await prepare.click();await qualityButton.waitFor();
+ console.log('V116 product quality browser PASS: actual generated ZIP receipt and internally inconsistent archive denied despite matching outer SHA-256.');
 
  assert.equal(await page.locator('#ai-panel').isVisible(),false);assert.equal(await page.locator('#co-panel').isVisible(),false);
  await text('#aq-list','Auftrag A');assert.ok(!(await page.locator('#aq-list').textContent()).includes('Auftrag B'));
@@ -137,7 +169,7 @@ try{
  await newOrder.getByText('Abgebrochen',{exact:false}).first().waitFor({state:'visible'});
  page.once('dialog',d=>d.accept());await newOrder.getByRole('button',{name:'Abgebrochenen Entwurf entfernen',exact:true}).click();await newOrder.waitFor({state:'detached'});
 
- await page.locator('#tenant').selectOption(b);assert.equal(await guide.getByRole('textbox',{name:'Auftragsziel'}).inputValue(),'');await go('projects');await text('#ws-list','Aufgabe B');assert.ok(!(await page.locator('#ws-list').textContent()).includes('Aufgabe A'));
+ await page.locator('#tenant').selectOption(b);assert.equal(await qualityButton.count(),0);assert.equal(await guide.getByRole('textbox',{name:'Auftragsziel'}).inputValue(),'');await go('projects');await text('#ws-list','Aufgabe B');assert.ok(!(await page.locator('#ws-list').textContent()).includes('Aufgabe A'));
  await go('files');await text('#fm-list','Datei-B.txt');await go('comms');await text('#cm-list','Anfrage B');await go('jarvis');await text('#aq-list','Auftrag B');assert.ok(!(await page.locator('#aq-list').textContent()).includes('Auftrag A'));assert.ok(!(await page.locator('#aq-list').textContent()).includes('QA Worker Ergebnis A'));assert.ok(!(await page.locator('#aq-list').textContent()).includes('QA native Landingpage A'));
  await page.locator('#logout').click();await page.locator('#dashboard').waitFor({state:'hidden'});assert.equal(await page.locator('#ws-list').textContent(),'');assert.equal(await page.locator('#fm-list').textContent(),'');assert.equal(await page.locator('#cm-list').textContent(),'');assert.equal(await page.locator('#jv-output').textContent(),'');assert.equal(await page.locator('#aq-list').textContent(),'');assert.equal(await page.locator('#aq-goal').inputValue(),'');
  await text('#status','Abgemeldet');assert.equal(logout,1);
