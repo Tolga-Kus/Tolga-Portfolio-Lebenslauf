@@ -69,5 +69,12 @@ test('V110 generated public tools execute the exact shared calculation functions
   assert.throws(()=>web.generatePage({...page,benefits:['eins']}));
   assert.throws(()=>web.importProject('{"version":2,"page":{}}'));
   assert.ok(web.generatePage({...page,layout:'product'}).indexOf('Das Produkt')<web.generatePage({...page,layout:'product'}).indexOf('Das Problem'));
+  const funnel={...page,layout:'funnel',cta:'Starten'};
+  const flow=web.generatePage(funnel);
+  for(const id of ['problem','loesung','vorteile','angebot']){assert.equal(flow.split('id="'+id+'"').length,2);assert.ok(flow.includes('href="#'+id+'"'));}
+  assert.match(flow,/Schritt 4 von 4/);
+  assert.match(flow,/href="#start"/);
+  assert.deepEqual(web.importProject(web.exportProject(funnel)),funnel);
+  assert.doesNotMatch(flow,/<script|<form|https?:\/\//i);
  }finally{await rm(dir,{recursive:true,force:true})}
 });
