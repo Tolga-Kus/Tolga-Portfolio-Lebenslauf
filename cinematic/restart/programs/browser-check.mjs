@@ -101,7 +101,7 @@ try{
   await preview.getByRole('heading',{name:'Das Produkt',exact:true}).waitFor();
   await preview.getByRole('link',{name:'Angebot ansehen'}).click();
   await preview.getByRole('heading',{name:'Das Produkt',exact:true}).waitFor();
-  const frame=page.frames().find(f=>f.url().startsWith('blob:'));assert.ok(frame);assert.equal(new URL(frame.url()).hash,'#angebot');
+  const frame=page.frames().find(f=>f.url().startsWith('blob:'));assert.ok(frame);await frame.waitForURL(/#angebot$/,{timeout:10000});assert.equal(new URL(frame.url()).hash,'#angebot');
   const [htmlDownload]=await Promise.all([page.waitForEvent('download'),page.locator('#download-html').click()]);
   const htmlText=await readFile(await htmlDownload.path(),'utf8');assert.match(htmlText,/Testseite für Warenmanagement/);assert.doesNotMatch(htmlText,/<script|<form/i);
   const [project]=await Promise.all([page.waitForEvent('download'),page.locator('#download-project').click()]);
