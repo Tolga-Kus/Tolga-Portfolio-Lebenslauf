@@ -72,7 +72,7 @@ function attachCapabilityCenter({getSession,getTenant,isEnabled,lock}){
  add('h3','MASCHINE OS – Funktionszentrale');
  add('p','Registrierte Betreiberfähigkeiten werden als historischer Katalog gezeigt. Drei Pilotwerkzeuge rechnen lokal. Ein separat freigegebener Kunden-Shop kann Produktzahlen lesend abrufen; keine Shop-Änderungen. Keine vertraulichen Daten eingeben.');
  const catalog=add('button','Fähigkeiten abrufen');catalog.type='button';
- const list=add('ul','');const factory=add('button','RampenControl DE/TR – Produktdateien erzeugen');factory.type='button';const downloads=add('div','');const shop=add('button','Eigene Shopify-Produktzahlen abrufen');shop.type='button';shop.hidden=true;const form=add('form','');const select=add('select','',form);select.setAttribute('aria-label','Unternehmenswerkzeug');
+ const list=add('ul','');const factory=add('button','RampenControl DE/TR – Produktdateien erzeugen');factory.type='button';const downloads=add('div','');const handoffButton=add('button','Shopify-Lieferpaket (ZIP) vorbereiten');handoffButton.type='button';const shop=add('button','Eigene Shopify-Produktzahlen abrufen');shop.type='button';shop.hidden=true;const form=add('form','');const select=add('select','',form);select.setAttribute('aria-label','Unternehmenswerkzeug');
  const tools={
   'logistics.ramp.analysis':{name:'Wareneingang: Wartezeit und Abfertigung',fields:{planned:['Geplanter Termin (Minuten seit Wochenbeginn)',480],arrival:['Ankunft (Minuten seit Wochenbeginn)',500],start:['Entladebeginn (Minuten seit Wochenbeginn)',520],end:['Entladeende (Minuten seit Wochenbeginn)',555]}},
   'commerce.margin.analysis':{name:'E-Commerce: Deckungsbeitrag',fields:{netRevenueCents:['Nettoerlös je Stück (Cent)',5900],variableCostCents:['Variable Kosten je Stück (Cent)',1600],fixedCostCents:['Fixkosten des Zeitraums (Cent)',80000],units:['Stückzahl',20]}},
@@ -115,6 +115,23 @@ function attachCapabilityCenter({getSession,getTenant,isEnabled,lock}){
    output.textContent='RampenControl '+kit.manifest.version+' · 10 Rechenlogiktests bestanden · 5 Dateien geprüft. Lokal herunterladen; nicht veröffentlicht und nicht dauerhaft gespeichert.';
    for(const f of kit.files){const b=add('button',f.name+' herunterladen',downloads);b.type='button';b.onclick=()=>{if(!current())return;const u=URL.createObjectURL(new Blob([f.content],{type:'application/octet-stream'}));const a=document.createElement('a');a.href=u;a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)}}
   }catch{if(current()){downloads.replaceChildren();output.textContent='Produktdateien oder Prüfsummen nicht bestätigt.'}}
+ }));
+ handoffButton.addEventListener('click',()=>lock(async()=>{
+  const ticket=++generation,session=getSession(),tenant=getTenant();downloads.replaceChildren();output.textContent='ZIP-Lieferpaket wird erstellt …';
+  const current=()=>ticket===generation&&session===getSession()&&tenant===getTenant();
+  try{
+   const result=await request('/account/tools/run',{id:'product.handoff.generate',input:{template:'rampencontrol-de-tr'}},ticket);
+   if(!result||!current())return;
+   const h=result.output?.handoff,b64=result.output?.archiveBase64;
+   if(result.id!=='product.handoff.generate'||result.externalExecution!==false||h?.schemaVersion!==1||h.productId!=='DEU-20261214-LOG-01'||h.version!=='1.0'||h.channel!=='shopify'||h.filename!=='RampenControl_DE-TR_1.0.zip'||h.releaseState!=='local_package_ready'||h.externalExecution!==false||h.shopProductId!==null||h.shopVariantId!==null||['shopAttachmentVerified','downloadChecksumVerified','checkoutVerified','publicationVerified','priceApproved','legalApproved'].some(k=>h[k]!==false)||typeof b64!=='string'||b64.length>3000000||!Number.isInteger(h.bytes)||h.bytes<1||h.bytes>2100000||!['archiveSha256','manifestSha256','idempotencyKey'].every(k=>/^[a-f0-9]{64}$/.test(h[k]||'')))throw Error('Übergabe');
+   const bytes=Uint8Array.from(atob(b64),c=>c.charCodeAt(0));
+   const digest=async data=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',data)),n=>n.toString(16).padStart(2,'0')).join('');
+   if(bytes.length!==h.bytes||bytes[0]!==80||bytes[1]!==75||await digest(bytes)!==h.archiveSha256||await digest(new TextEncoder().encode(JSON.stringify([h.productId,h.version,h.channel,h.archiveSha256])))!==h.idempotencyKey)throw Error('Prüfsumme');
+   if(!current())return;
+   output.textContent='ZIP-Lieferpaket geprüft · '+h.bytes+' Bytes · lokale Übergabe, kein Shopify-Upload, keine Veröffentlichung. SHA-256: '+h.archiveSha256;
+   const download=(title,name,data)=>{const b=add('button',title,downloads);b.type='button';b.onclick=()=>{if(!current())return;const u=URL.createObjectURL(new Blob([data],{type:'application/octet-stream'}));const a=document.createElement('a');a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)}};
+   download('ZIP herunterladen',h.filename,bytes);download('Übergabedaten herunterladen','shopify-handoff.json',JSON.stringify(h,null,2));
+  }catch{if(current()){downloads.replaceChildren();output.textContent='ZIP oder Übergabenachweis nicht bestätigt.'}}
  }));
  form.addEventListener('submit',e=>{e.preventDefault();lock(async()=>{const ticket=++generation;downloads.replaceChildren();output.textContent='Berechnung läuft …';const id=select.value,input={};for(const el of fields.querySelectorAll('input'))input[el.name]=el.valueAsNumber;try{const result=await request('/account/tools/run',{id,input},ticket);if(result)output.textContent=Object.entries(result.output).map(([k,v])=>k+': '+(v===null?'nicht berechenbar':k.endsWith('Cents')?(v/100).toLocaleString('de-DE',{style:'currency',currency:'EUR'}):String(v))).join('\n')+'\nLokale Berechnung, keine externe Aktion.'}catch{if(ticket===generation)output.textContent='Bitte Eingaben prüfen; Berechnung nicht bestätigt.'}})});
  document.getElementById('office-jarvis').append(section);
