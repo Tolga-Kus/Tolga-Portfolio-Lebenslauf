@@ -37,7 +37,7 @@ export function attachCommandGuide({parent,open}){
  const result=make('p','');result.setAttribute('role','status');
  const actions=make('div','');
  const clear=()=>{input.value='';result.textContent='';actions.replaceChildren();};
- const render=(choices)=>{actions.replaceChildren();for(const id of choices){const c=COMMANDS[id];const p=make('p',c.hint,actions);const b=make('button',c.label+' – öffnen',actions);b.type='button';b.addEventListener('click',()=>{open(id);result.textContent='Programm ausgewählt. Prüfen Sie die Eingaben und starten Sie es ausdrücklich.';actions.replaceChildren();});}};
+ const render=(choices)=>{actions.replaceChildren();for(const id of choices){const c=COMMANDS[id];const p=make('p',c.hint,actions);const b=make('button',c.label+' – öffnen',actions);b.type='button';b.addEventListener('click',()=>{const notice=open(id);result.textContent=typeof notice==='string'?notice:'Programm ausgewählt. Prüfen Sie die Eingaben und starten Sie es ausdrücklich.';actions.replaceChildren();});}};
  form.addEventListener('submit',e=>{e.preventDefault();const p=chooseCommand(input.value);result.textContent=p.status==='matched'?'Ein passendes Programm gefunden.':p.status==='ambiguous'?'Mehrere passende Programme. Bitte eines auswählen.':p.status==='invalid'?'Bitte ein gültiges Ziel eingeben.':'Kein passendes ausführbares Programm erkannt. Externe Aktionen sind hier nicht verfügbar.';render(p.choices);});
  input.addEventListener('input',()=>{result.textContent='';actions.replaceChildren();});
  const examples=make('button','Verfügbare Programme anzeigen');examples.type='button';examples.addEventListener('click',()=>{result.textContent='Wählen Sie ein Programm. Kein Auftrag wird dadurch ausgeführt.';render(Object.keys(COMMANDS));});
