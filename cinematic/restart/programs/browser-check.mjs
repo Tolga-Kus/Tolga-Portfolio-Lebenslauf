@@ -17,7 +17,7 @@ try{
   const errors=[],unexpected=[];
   page.on('pageerror',e=>errors.push(e.message));
   const origin='https://program-fixture.invalid';
-  const assets={'/programs/':'index.html','/programs/programs.css':'programs.css','/programs/programs.mjs':'programs.mjs','/programs/program-logic.mjs':'program-logic.mjs','/programs/ramp-register.html':'ramp-register.html','/programs/ramp-register.mjs':'ramp-register.mjs','/programs/ramp-register-ui.mjs':'ramp-register-ui.mjs','/programs/logistics-workbench.html':'logistics-workbench.html','/programs/logistics-workbench.mjs':'logistics-workbench.mjs','/programs/logistics-workbench-ui.mjs':'logistics-workbench-ui.mjs','/programs/website-builder.html':'website-builder.html','/programs/website-builder.mjs':'website-builder.mjs','/programs/website-builder-ui.mjs':'website-builder-ui.mjs','/programs/automation-studio.html':'automation-studio.html','/programs/automation-studio.mjs':'automation-studio.mjs','/programs/automation-studio-ui.mjs':'automation-studio-ui.mjs'};
+  const assets={'/programs/':'index.html','/programs/programs.css':'programs.css','/programs/programs.mjs':'programs.mjs','/programs/program-logic.mjs':'program-logic.mjs','/programs/ramp-register.html':'ramp-register.html','/programs/ramp-register.mjs':'ramp-register.mjs','/programs/ramp-register-ui.mjs':'ramp-register-ui.mjs','/programs/logistics-workbench.html':'logistics-workbench.html','/programs/logistics-workbench.mjs':'logistics-workbench.mjs','/programs/logistics-workbench-ui.mjs':'logistics-workbench-ui.mjs','/programs/website-builder.html':'website-builder.html','/programs/website-builder.mjs':'website-builder.mjs','/programs/website-builder-ui.mjs':'website-builder-ui.mjs','/programs/automation-studio.html':'automation-studio.html','/programs/automation-studio.mjs':'automation-studio.mjs','/programs/automation-studio-ui.mjs':'automation-studio-ui.mjs','/programs/crm.html':'crm.html','/programs/crm.mjs':'crm.mjs','/programs/crm-ui.mjs':'crm-ui.mjs'};
   await context.route('**/*',async route=>{
    const r=route.request(),u=new URL(r.url()),file=assets[u.pathname];
    if(u.origin!==origin||r.method()!=='GET'||!file){unexpected.push(r.method()+' '+u.origin+u.pathname);return route.abort()}
@@ -164,7 +164,33 @@ try{
   await page.getByRole('heading',{name:/Deckungsbeitrag · margin-1/}).waitFor();
   const overflow=await page.evaluate(()=>({width:innerWidth,scrollWidth:document.documentElement.scrollWidth,offenders:[...document.querySelectorAll('body *')].filter(e=>e.getBoundingClientRect().right>innerWidth+1).slice(0,12).map(e=>({tag:e.tagName,id:e.id,className:e.className,width:Math.round(e.getBoundingClientRect().width)}))}));
   assert.ok(overflow.scrollWidth<=overflow.width,JSON.stringify(overflow));
+  await page.goto(origin+'/programs/crm.html');
+  await page.locator('#crm-demo').click();await result('crm-kpis',/Vorgänge: 3 · Offen: 2/);
+  await result('crm-kpis',/Fällige Wiedervorlagen: 1/);
+  await page.locator('#crm-filter').selectOption('due');
+  assert.equal(await page.locator('#crm-rows tr').count(),1);
+  await page.locator('#crm-filter').selectOption('all');
+  await page.locator('#crm-search').fill('Musterhandel');
+  assert.equal(await page.locator('#crm-rows tr').count(),1);
+  await page.locator('#crm-search').fill('');
+  await page.getByRole('button',{name:'Bearbeiten CRM-001',exact:true}).click();
+  await page.locator('#crm-form [name=stage]').selectOption('won');
+  await page.locator('#crm-submit').click();await result('crm-kpis',/Fällige Wiedervorlagen: 0/);
+  const [offerFile]=await Promise.all([page.waitForEvent('download'),page.getByRole('button',{name:'Angebotsentwurf CRM-001',exact:true}).click()]);
+  const offerText=await readFile(await offerFile.path(),'utf8');assert.match(offerText,/Unverbindlicher Angebotsentwurf/);assert.doesNotMatch(offerText,/Variable Kosten|Deckungsbeitrag/);
+  for(const [name,value] of Object.entries({id:'BROWSER-CRM',company:'Musterfirma',service:'Testanalyse',netCents:'100',costCents:'30'}))await page.locator('#crm-form [name='+name+']').fill(value);
+  await page.locator('#crm-submit').click();await result('crm-kpis',/Vorgänge: 4/);
+  const [crmBackup]=await Promise.all([page.waitForEvent('download'),page.locator('#crm-export').click()]);
+  const crmRaw=await readFile(await crmBackup.path(),'utf8');assert.equal(JSON.parse(crmRaw).records.length,4);
+  page.once('dialog',d=>d.accept());await page.getByRole('button',{name:'Entfernen BROWSER-CRM',exact:true}).click();
+  await result('crm-kpis',/Vorgänge: 3/);
+  await page.locator('#crm-import').setInputFiles({name:'invalid.json',mimeType:'application/json',buffer:Buffer.from('{}')});
+  await result('crm-status',/Import ungültig/);assert.equal(await page.locator('#crm-rows tr').count(),3);
+  page.once('dialog',d=>d.accept());await page.locator('#crm-import').setInputFiles({name:'crm.json',mimeType:'application/json',buffer:Buffer.from(crmRaw)});
+  await result('crm-kpis',/Vorgänge: 4/);
+  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
   assert.deepEqual(errors,[]);assert.deepEqual(unexpected,[]);
+  console.log('V119 CRM browser PASS',viewport.width,'px: pipeline, search, due filter, edit, offer, backup, add/remove, no external traffic.');
   console.log('V118 automation studio browser PASS',viewport.width,'px: execute, approval, condition stop, report export, workflow import, add step, no external traffic.');
   console.log('V115 funnel browser PASS',viewport.width,'px: all stages, backward navigation, HTML export.');
   console.log('V114 website builder browser PASS',viewport.width,'px: editable preview, layout, HTML/project export, escaped text, project import, no external requests.');
