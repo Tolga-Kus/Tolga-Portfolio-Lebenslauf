@@ -9,7 +9,7 @@ test('V110 generated public tools execute the exact shared calculation functions
  const dir=await mkdtemp(join(tmpdir(),'mos-programs-'));
  try{
   await buildPrograms(dir);
-  assert.deepEqual((await readdir(dir)).sort(),['index.html','program-logic.mjs','programs.css','programs.mjs','ramp-register-ui.mjs','ramp-register.html','ramp-register.mjs']);
+  assert.deepEqual((await readdir(dir)).sort(),['index.html','logistics-workbench-ui.mjs','logistics-workbench.html','logistics-workbench.mjs','program-logic.mjs','programs.css','programs.mjs','ramp-register-ui.mjs','ramp-register.html','ramp-register.mjs']);
   const logic=await readFile(join(dir,'program-logic.mjs'),'utf8');
   assert.doesNotMatch(logic,/node:|process\.env|fetch\(|https?:\/\/|customer_private|createHash/);
   const html=await readFile(join(dir,'index.html'),'utf8');
@@ -42,5 +42,17 @@ test('V110 generated public tools execute the exact shared calculation functions
   assert.throws(()=>reg.validateRows(Array.from({length:1001},(_,i)=>({...rows[0],id:'X'+i}))));
   const changed=reg.exportCsv(rows).replace(';10;15;35',';999;999;999');
   assert.deepEqual(reg.parseCsv(changed),rows);
+  const wb=await import(pathToFileURL(join(dir,'logistics-workbench.mjs')).href);
+  const d=wb.demo();assert.deepEqual(wb.importBackup(wb.exportBackup(d)),d);
+  assert.deepEqual(wb.metrics(d),{shiftTotal:2,shiftOpen:1,urgentOpen:1,returnsTotal:2,returnsOpen:1,received:13,damaged:2,shortage:2,excess:1});
+  assert.throws(()=>wb.upsert('shift',d.shift,d.shift[0]));
+  assert.throws(()=>wb.validateRecord('shift',{...d.shift[0],day:'2026-02-30'}));
+  assert.throws(()=>wb.validateRecord('returns',{...d.returns[0],damaged:9}));
+  assert.throws(()=>wb.validateRecord('returns',{...d.returns[0],expected:-1}));
+  assert.throws(()=>wb.importBackup('{"version":2,"shift":[],"returns":[]}'));
+  assert.throws(()=>wb.importBackup(JSON.stringify({version:1,shift:[d.shift[0],d.shift[0]],returns:[]})));
+  assert.match(wb.report(d),/2 Fehlmenge|Fehlmenge: 2/);
+  const revised=wb.upsert('shift',d.shift,{...d.shift[0],state:'done'},'S-001');
+  assert.equal(wb.metrics({...d,shift:revised}).shiftOpen,0);
  }finally{await rm(dir,{recursive:true,force:true})}
 });
