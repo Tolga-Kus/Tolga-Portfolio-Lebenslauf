@@ -55,6 +55,10 @@ try{
   await result('register-status',/3 Lieferungen importiert/);
   page.once('dialog',d=>d.accept());await page.getByRole('button',{name:'Entfernen DEMO-003',exact:true}).click();
   await result('register-kpis',/Lieferungen: 2/);
+  for(const [name,value] of Object.entries({id:'BROWSER-NEW',planned:'2026-12-15T10:00',arrival:'2026-12-15T10:10',start:'2026-12-15T10:20',end:'2026-12-15T10:30'}))await page.locator('#delivery-form [name='+name+']').fill(value);
+  await page.getByRole('button',{name:'Lieferung hinzufügen',exact:true}).click();
+  await result('register-kpis',/Lieferungen: 3/);
+  await page.getByRole('button',{name:'Bearbeiten BROWSER-NEW',exact:true}).waitFor();
   assert.deepEqual(errors,[]);assert.deepEqual(unexpected,[]);
   console.log('V112 logistics register browser PASS',viewport.width,'px: add/edit/filter, CSV roundtrip, invalid import, delete, no external requests.');
   await context.close();
