@@ -9,7 +9,7 @@ test('V110 generated public tools execute the exact shared calculation functions
  const dir=await mkdtemp(join(tmpdir(),'mos-programs-'));
  try{
   await buildPrograms(dir);
-  assert.deepEqual((await readdir(dir)).sort(),['index.html','program-logic.mjs','programs.css','programs.mjs']);
+  assert.deepEqual((await readdir(dir)).sort(),['index.html','program-logic.mjs','programs.css','programs.mjs','ramp-register-ui.mjs','ramp-register.html','ramp-register.mjs']);
   const logic=await readFile(join(dir,'program-logic.mjs'),'utf8');
   assert.doesNotMatch(logic,/node:|process\.env|fetch\(|https?:\/\/|customer_private|createHash/);
   const html=await readFile(join(dir,'index.html'),'utf8');
@@ -24,5 +24,23 @@ test('V110 generated public tools execute the exact shared calculation functions
   assert.match(evaluate('roi',roi),/0,79 Monate/);
   assert.match(evaluate('roi',{...roi,monthlyCostCents:'1000'}),/nicht erreichbar/);
   assert.throws(()=>evaluate('roi',{...roi,runsPerMonth:'1.2'}));
+  const reg=await import(pathToFileURL(join(dir,'ramp-register.mjs')).href);
+  const rows=reg.demoRows();assert.equal(reg.summarize(rows).count,3);
+  assert.equal(reg.summarize(rows,{day:'2026-12-15'}).averageWait,27.5);
+  assert.equal(reg.summarize(rows,{filter:'late'}).count,2);
+  assert.equal(reg.summarize(rows,{filter:'waiting',waitLimit:30}).count,2);
+  assert.deepEqual(reg.parseCsv(reg.exportCsv(rows)),rows);
+  assert.deepEqual(reg.parseCsv('\ufeff'+reg.exportCsv(rows)),rows);
+  assert.deepEqual(reg.parseCsv(reg.exportCsv([])),[]);
+  assert.throws(()=>reg.parseCsv('id;planned;arrival;start;end\n=SUM(A1);2026-12-15T08:00;2026-12-15T08:10;2026-12-15T08:25;2026-12-15T09:00'));
+  assert.throws(()=>reg.upsert(rows,rows[0]));
+  assert.throws(()=>reg.upsert(rows,rows[1],rows[0].id));
+  assert.equal(reg.upsert(rows,{...rows[0],id:'UPDATED'},rows[0].id)[0].id,'UPDATED');
+  assert.equal(reg.upsert(rows,{...rows[0],id:'NEW'}).length,4);
+  assert.throws(()=>reg.summarize(rows,{day:'2026-02-30'}));
+  assert.throws(()=>reg.parseCsv('wrong'));
+  assert.throws(()=>reg.validateRows(Array.from({length:1001},(_,i)=>({...rows[0],id:'X'+i}))));
+  const changed=reg.exportCsv(rows).replace(';10;15;35',';999;999;999');
+  assert.deepEqual(reg.parseCsv(changed),rows);
  }finally{await rm(dir,{recursive:true,force:true})}
 });
