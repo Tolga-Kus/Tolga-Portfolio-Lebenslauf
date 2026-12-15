@@ -111,7 +111,31 @@ try{
   await preview.getByRole('heading',{name:'<script>alert(1)</script>',exact:true}).waitFor();
   page.once('dialog',d=>d.accept());await page.locator('#import-project').setInputFiles({name:'project.json',mimeType:'application/json',buffer:Buffer.from(projectRaw)});
   await preview.getByRole('heading',{name:'Testseite für Warenmanagement'}).waitFor();
+  await page.locator('#page-form [name=layout]').selectOption('funnel');
+  await page.locator('#page-form [name=cta]').fill('Starten');
+  await page.getByRole('button',{name:'HTML-Entwurf erzeugen'}).click();
+  await preview.getByRole('link',{name:'Starten',exact:true}).waitFor();
+  await preview.getByRole('link',{name:'Starten',exact:true}).click();
+  const flowFrame=page.frames().find(f=>f.url().startsWith('blob:'));assert.ok(flowFrame);
+  await flowFrame.waitForURL(/#problem$/);
+  for(const [from,to] of [['problem','loesung'],['loesung','vorteile'],['vorteile','angebot']]){
+   await preview.locator('#'+from).getByRole('link',{name:'Weiter',exact:true}).click();
+   await flowFrame.waitForURL(new RegExp('#'+to+'
+  console.log('V114 website builder browser PASS',viewport.width,'px: editable preview, layout, HTML/project export, escaped text, project import, no external requests.');
+  console.log('V113 workbench browser PASS',viewport.width,'px: shift status, quantities, add/remove, backup, report, no external requests.');
+  console.log('V112 logistics register browser PASS',viewport.width,'px: add/edit/filter, CSV roundtrip, invalid import, delete, no external requests.');
+  await context.close();
+  console.log('V110 public programs browser PASS',viewport.width,'px: real form input, invalid order, negative result, no payback, reload, no external requests.');
+ }
+}finally{await browser?.close();await rm(dir,{recursive:true,force:true})}
+));
+  }
+  await preview.locator('#angebot').getByRole('link',{name:'Zurück',exact:true}).click();
+  await flowFrame.waitForURL(/#vorteile$/);
+  const [funnelDownload]=await Promise.all([page.waitForEvent('download'),page.locator('#download-html').click()]);
+  assert.match(await readFile(await funnelDownload.path(),'utf8'),/Schritt 4 von 4/);
   assert.deepEqual(errors,[]);assert.deepEqual(unexpected,[]);
+  console.log('V115 funnel browser PASS',viewport.width,'px: all stages, backward navigation, HTML export.');
   console.log('V114 website builder browser PASS',viewport.width,'px: editable preview, layout, HTML/project export, escaped text, project import, no external requests.');
   console.log('V113 workbench browser PASS',viewport.width,'px: shift status, quantities, add/remove, backup, report, no external requests.');
   console.log('V112 logistics register browser PASS',viewport.width,'px: add/edit/filter, CSV roundtrip, invalid import, delete, no external requests.');
