@@ -101,7 +101,13 @@ try{
   await preview.getByRole('heading',{name:'Das Produkt',exact:true}).waitFor();
   await preview.getByRole('link',{name:'Angebot ansehen'}).click();
   await preview.getByRole('heading',{name:'Das Produkt',exact:true}).waitFor();
-  const frame=page.frames().find(f=>f.url().startsWith('blob:'));assert.ok(frame);await frame.waitForURL(/#angebot$/,{timeout:10000});assert.equal(new URL(frame.url()).hash,'#angebot');
+  assert.equal(await page.locator('#preview').getAttribute('sandbox'),'allow-same-origin');
+  const assertPreviewTarget=async id=>{
+   const target=preview.locator('#'+id+'[data-preview-active="true"]');
+   await target.waitFor({state:'visible',timeout:10000});
+   assert.equal(await target.evaluate(el=>{const r=el.getBoundingClientRect();return r.top<innerHeight&&r.bottom>0;}),true);
+  };
+  await assertPreviewTarget('angebot');
   const [htmlDownload]=await Promise.all([page.waitForEvent('download'),page.locator('#download-html').click()]);
   const htmlText=await readFile(await htmlDownload.path(),'utf8');assert.match(htmlText,/Testseite für Warenmanagement/);assert.doesNotMatch(htmlText,/<script|<form/i);
   const [project]=await Promise.all([page.waitForEvent('download'),page.locator('#download-project').click()]);
@@ -116,16 +122,27 @@ try{
   await page.getByRole('button',{name:'HTML-Entwurf erzeugen'}).click();
   await preview.getByRole('link',{name:'Starten',exact:true}).waitFor();
   await preview.getByRole('link',{name:'Starten',exact:true}).click();
-  const flowFrame=page.frames().find(f=>f.url().startsWith('blob:'));assert.ok(flowFrame);
-  await flowFrame.waitForURL(/#problem$/);
+  await assertPreviewTarget('problem');
   for(const [from,to] of [['problem','loesung'],['loesung','vorteile'],['vorteile','angebot']]){
    await preview.locator('#'+from).getByRole('link',{name:'Weiter',exact:true}).click();
-   await flowFrame.waitForURL(url=>url.hash==='#'+to);
+   await assertPreviewTarget(to);
   }
   await preview.locator('#angebot').getByRole('link',{name:'Zurück',exact:true}).click();
-  await flowFrame.waitForURL(/#vorteile$/);
+  await assertPreviewTarget('vorteile');
   const [funnelDownload]=await Promise.all([page.waitForEvent('download'),page.locator('#download-html').click()]);
-  assert.match(await readFile(await funnelDownload.path(),'utf8'),/Schritt 4 von 4/);
+  const standalone=await readFile(await funnelDownload.path(),'utf8');assert.match(standalone,/Schritt 4 von 4/);
+  const exported=await context.newPage();
+  await exported.route(origin+'/exported-funnel.html',r=>r.fulfill({contentType:'text/html',body:standalone}));
+  await exported.goto(origin+'/exported-funnel.html');
+  await exported.getByRole('link',{name:'Starten',exact:true}).click();
+  await exported.waitForURL(url=>url.hash==='#problem');
+  for(const [from,to] of [['problem','loesung'],['loesung','vorteile'],['vorteile','angebot']]){
+   await exported.locator('#'+from).getByRole('link',{name:'Weiter',exact:true}).click();
+   await exported.waitForURL(url=>url.hash==='#'+to);
+  }
+  await exported.locator('#angebot').getByRole('link',{name:'Zurück',exact:true}).click();
+  await exported.waitForURL(url=>url.hash==='#vorteile');
+  await exported.close();
   assert.deepEqual(errors,[]);assert.deepEqual(unexpected,[]);
   console.log('V115 funnel browser PASS',viewport.width,'px: all stages, backward navigation, HTML export.');
   console.log('V114 website builder browser PASS',viewport.width,'px: editable preview, layout, HTML/project export, escaped text, project import, no external requests.');
