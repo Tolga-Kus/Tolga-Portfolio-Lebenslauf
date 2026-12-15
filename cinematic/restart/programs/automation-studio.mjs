@@ -1,0 +1,72 @@
+// V118: bounded deterministic workflow runner. No network, eval, scheduler or external action.
+import {calculate} from './program-logic.mjs';
+import {summarize} from './ramp-register.mjs';
+import {metrics} from './logistics-workbench.mjs';
+const types=['ramp','margin','roi','handover','condition','review','report'];
+const idOk=s=>typeof s==='string'&&/^[A-Za-z0-9][A-Za-z0-9_-]{0,39}$/.test(s);
+const own=(o,k)=>Object.hasOwn(o,k);
+const plain=v=>v!==null&&typeof v==='object'&&!Array.isArray(v);
+const exact=(v,keys)=>plain(v)&&Object.keys(v).length===keys.length&&keys.every(k=>own(v,k));
+const fail=()=>{throw Error('Ungültiger Workflow.');};
+const outputs={ramp:['count','late','waiting','averageWait','averageHandling','totalWait'],margin:['revenueCents','variableCostCents','contributionCents','resultBeforeTaxCents'],roi:['minutesSavedPerMonth','estimatedTimeValueCents','estimatedNetValueCents','paybackMonths'],handover:['shiftTotal','shiftOpen','urgentOpen','returnsTotal','returnsOpen','received','damaged','shortage','excess']};
+export const LABELS=Object.freeze({ramp:'Lieferkennzahlen',margin:'Deckungsbeitrag',roi:'Automatisierungs-ROI',handover:'Schicht und Retouren',condition:'Bedingung',review:'Manuelle Freigabe',report:'Bericht'});
+function calculateStep(type,input){
+ if(type==='ramp'){
+  if(!exact(input,['rows','day','waitLimit']))fail();
+  const {rows,...stats}=summarize(input.rows,{day:input.day,waitLimit:input.waitLimit});return stats;
+ }
+ if(type==='handover')return metrics(input);
+ if(type==='margin')return calculate('commerce.margin.analysis',input);
+ if(type==='roi')return calculate('automation.roi.analysis',input);
+ fail();
+}
+export function validateWorkflow(w){
+ if(!exact(w,['version','name','trigger','steps'])||w.version!==1||typeof w.name!=='string'||!w.name.trim()||w.name.length>100||/[\u0000-\u001f]/.test(w.name)||w.trigger!=='manual'||!Array.isArray(w.steps)||w.steps.length<1||w.steps.length>12)fail();
+ const prior=new Map();
+ for(const step of w.steps){
+  if(!exact(step,['id','type','input'])||!idOk(step.id)||prior.has(step.id)||!types.includes(step.type)||!plain(step.input))fail();
+  const {type,input}=step;
+  if(own(outputs,type))calculateStep(type,input);
+  else if(type==='condition'){
+   if(!exact(input,['source','field','operator','value'])||!prior.has(input.source)||!own(outputs,prior.get(input.source))||!outputs[prior.get(input.source)].includes(input.field)||!['gt','gte','lt','lte','eq'].includes(input.operator)||typeof input.value!=='number'||!Number.isFinite(input.value)||Math.abs(input.value)>1e15)fail();
+  }else if(type==='review'){
+   if(!exact(input,['note'])||typeof input.note!=='string'||!input.note.trim()||input.note.length>300||/[\u0000-\u001f]/.test(input.note))fail();
+  }else if(!exact(input,[]))fail();
+  prior.set(step.id,type);
+ }
+ if(w.steps.at(-1).type!=='report'||w.steps.filter(s=>s.type==='report').length!==1)fail();
+ return JSON.parse(JSON.stringify(w));
+}
+const compare=(a,op,b)=>({gt:()=>a>b,gte:()=>a>=b,lt:()=>a<b,lte:()=>a<=b,eq:()=>a===b})[op]();
+export function runWorkflow(workflow,approvedIds=[]){
+ const w=validateWorkflow(workflow);
+ if(!Array.isArray(approvedIds)||new Set(approvedIds).size!==approvedIds.length||approvedIds.some(id=>!w.steps.some(s=>s.id===id&&s.type==='review')))fail();
+ const results=[],byId=new Map();
+ for(const s of w.steps){
+  const record={id:s.id,type:s.type,status:'completed',output:null};
+  try{
+   if(own(outputs,s.type))record.output=calculateStep(s.type,s.input);
+   else if(s.type==='condition'){
+    const actual=byId.get(s.input.source)?.[s.input.field];
+    if(typeof actual!=='number'||!Number.isFinite(actual))throw Error('Keine numerische Kennzahl verfügbar.');
+    const passed=compare(actual,s.input.operator,s.input.value);
+    record.output={actual,passed};
+    if(!passed){record.status='condition_stopped';results.push(record);return {status:'condition_stopped',results};}
+   }else if(s.type==='review'){
+    if(!approvedIds.includes(s.id)){record.status='awaiting_review';record.output={note:s.input.note};results.push(record);return {status:'awaiting_review',results};}
+    record.output={approved:true,note:s.input.note};
+   }else record.output={workflow:w.name,completedSteps:results.length,externalExecution:false,mode:'local_calculation',records:results.map(r=>({...r}))};
+   byId.set(s.id,record.output);results.push(record);
+  }catch{record.status='failed';results.push(record);return {status:'failed',results};}
+ }
+ return {status:'completed',results};
+}
+export function readWorkflow(s){if(typeof s!=='string'||s.length>250000)fail();return validateWorkflow(JSON.parse(s.replace(/^\ufeff/,'')));}
+export function demoWorkflow(){
+ return {version:1,name:'Wareneingang und Wirtschaftlichkeit',trigger:'manual',steps:[
+ {id:'lieferung',type:'ramp',input:{rows:[{id:'L-001',planned:'2026-12-15T08:00',arrival:'2026-12-15T08:10',start:'2026-12-15T08:40',end:'2026-12-15T09:00'}],day:'',waitLimit:20}},
+ {id:'grenze',type:'condition',input:{source:'lieferung',field:'averageWait',operator:'gte',value:20}},
+ {id:'wirtschaftlichkeit',type:'roi',input:{minutesSaved:5,runsPerMonth:300,hourlyCents:4000,monthlyCostCents:0,setupCents:79000}},
+ {id:'pruefung',type:'review',input:{note:'Kennzahlen und Annahmen vor Weitergabe fachlich prüfen.'}},
+ {id:'bericht',type:'report',input:{}}]};
+}
