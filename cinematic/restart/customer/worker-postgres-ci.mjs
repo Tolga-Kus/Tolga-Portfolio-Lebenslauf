@@ -86,12 +86,12 @@ try{
  assert.equal(started.status,200);assert.equal(started.body.execution.status,'review_pending');
  assert.match(started.body.execution.result,/QA Service/);
  assert.deepEqual(Object.keys(started.body.execution).sort(),['id','receipt','result','status']);
- const proof=started.body.execution.receipt;
- assert.equal(proof.version,3);assert.equal(proof.mode,'local_plan');assert.equal(proof.externalExecution,false);assert.equal(proof.modelInvocation,false);assert.equal(proof.recoveryRequired,false);
- assert.deepEqual(proof.events.map(e=>e.event),['queued','claimed','started','result_ready']);
- assert.equal(proof.resultSha256,createHash('sha256').update(started.body.execution.result,'utf8').digest('hex'));
- assert.deepEqual(Object.keys(proof).sort(),['createdAt','events','externalExecution','mode','modelInvocation','recoveryRequired','resultSha256','updatedAt','version']);
- for(const e of proof.events)assert.deepEqual(Object.keys(e).sort(),['at','event']);
+ const localReceipt=started.body.execution.receipt;
+ assert.equal(localReceipt.version,3);assert.equal(localReceipt.mode,'local_plan');assert.equal(localReceipt.externalExecution,false);assert.equal(localReceipt.modelInvocation,false);assert.equal(localReceipt.recoveryRequired,false);
+ assert.deepEqual(localReceipt.events.map(e=>e.event),['queued','claimed','started','result_ready']);
+ assert.equal(localReceipt.resultSha256,createHash('sha256').update(started.body.execution.result,'utf8').digest('hex'));
+ assert.deepEqual(Object.keys(localReceipt).sort(),['createdAt','events','externalExecution','mode','modelInvocation','recoveryRequired','resultSha256','updatedAt','version']);
+ for(const e of localReceipt.events)assert.deepEqual(Object.keys(e).sort(),['at','event']);
  for(const secret of [userA,userB,sidA,sidB])assert.ok(!JSON.stringify(started.body.execution).includes(secret));
  const repeated=await service.start('fixture',request(tenantB,orderService));
  assert.equal(repeated.status,200);assert.deepEqual(repeated.body.execution,started.body.execution);
