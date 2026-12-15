@@ -78,7 +78,7 @@ export function makeGateway({env=process.env,upstream=fetch,now=()=>Date.now(),w
     let chunks=[],length=0;
     for await(const chunk of req){length+=chunk.length;if(length>4096){req.destroy();return}chunks.push(chunk)}
     const body=JSON.parse(Buffer.concat(chunks).toString('utf8'));
-    const result=await handleCapabilityRequest({readAccount,header:req.headers.authorization,body,mode:req.url.endsWith('/run')?'run':'catalog',shopRead});
+    const result=await handleCapabilityRequest({readAccount,header:req.headers.authorization,body,mode:req.url.endsWith('/run')?'run':'catalog',shopRead,nativeDraftAvailable:native.available,resolveNativeCapability});
     return json(res,result.status,result.body);
    }catch{return json(res,400,{error:'Ungültige Anfrage.'})}
   }
