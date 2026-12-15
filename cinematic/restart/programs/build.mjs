@@ -6,7 +6,7 @@ import {calculate} from '../visitor-ai/customer-capabilities.mjs';
 import {calculateRamp} from '../visitor-ai/customer-product-factory.mjs';
 export async function buildPrograms(out){
  await mkdir(out,{recursive:true});
- for(const name of ['index.html','programs.css','programs.mjs','ramp-register.html','ramp-register.mjs','ramp-register-ui.mjs'])await copyFile(new URL('./'+name,import.meta.url),resolve(out,name));
+ for(const name of ['index.html','programs.css','programs.mjs','ramp-register.html','ramp-register.mjs','ramp-register-ui.mjs','logistics-workbench.html','logistics-workbench.mjs','logistics-workbench-ui.mjs'])await copyFile(new URL('./'+name,import.meta.url),resolve(out,name));
  await writeFile(resolve(out,'program-logic.mjs'),'export '+calculate.toString()+'\nexport '+calculateRamp.toString()+'\n','utf8');
 }
 if(process.argv[1]&&pathToFileURL(resolve(process.argv[1])).href===import.meta.url)await buildPrograms(resolve(process.argv[2]||'public/programs'));

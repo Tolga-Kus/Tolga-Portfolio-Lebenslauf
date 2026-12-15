@@ -17,7 +17,7 @@ try{
   const errors=[],unexpected=[];
   page.on('pageerror',e=>errors.push(e.message));
   const origin='https://program-fixture.invalid';
-  const assets={'/programs/':'index.html','/programs/programs.css':'programs.css','/programs/programs.mjs':'programs.mjs','/programs/program-logic.mjs':'program-logic.mjs','/programs/ramp-register.html':'ramp-register.html','/programs/ramp-register.mjs':'ramp-register.mjs','/programs/ramp-register-ui.mjs':'ramp-register-ui.mjs'};
+  const assets={'/programs/':'index.html','/programs/programs.css':'programs.css','/programs/programs.mjs':'programs.mjs','/programs/program-logic.mjs':'program-logic.mjs','/programs/ramp-register.html':'ramp-register.html','/programs/ramp-register.mjs':'ramp-register.mjs','/programs/ramp-register-ui.mjs':'ramp-register-ui.mjs','/programs/logistics-workbench.html':'logistics-workbench.html','/programs/logistics-workbench.mjs':'logistics-workbench.mjs','/programs/logistics-workbench-ui.mjs':'logistics-workbench-ui.mjs'};
   await context.route('**/*',async route=>{
    const r=route.request(),u=new URL(r.url()),file=assets[u.pathname];
    if(u.origin!==origin||r.method()!=='GET'||!file){unexpected.push(r.method()+' '+u.origin+u.pathname);return route.abort()}
@@ -59,7 +59,36 @@ try{
   await page.getByRole('button',{name:'Lieferung hinzufügen',exact:true}).click();
   await result('register-kpis',/Lieferungen: 3/);
   await page.getByRole('button',{name:'Bearbeiten BROWSER-NEW',exact:true}).waitFor();
+  page.once('dialog',d=>d.accept());await page.goto(origin+'/programs/logistics-workbench.html');
+  await page.getByRole('button',{name:'Beispiele laden',exact:true}).click();
+  await result('workbench-kpis',/Schicht: 2 Einträge · 1 offen · 1 dringend offen/);
+  await result('workbench-kpis',/2 beschädigte Stücke · 2 Fehlmenge · 1 Mehrmenge/);
+  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+  await page.getByRole('button',{name:'Bearbeiten S-001',exact:true}).click();
+  await page.locator('#shift-form [name=state]').selectOption('done');
+  await page.locator('#shift-save').click();await result('workbench-kpis',/Schicht: 2 Einträge · 0 offen/);
+  await page.locator('#shift-filter').selectOption('pending');
+  assert.equal(await page.locator('#shift-rows tr').count(),0);
+  await page.locator('#shift-filter').selectOption('all');
+  await page.getByRole('button',{name:'Bearbeiten R-001',exact:true}).click();
+  await page.locator('#returns-form [name=damaged]').fill('9');
+  await page.locator('#returns-save').click();await result('workbench-status',/Eingaben, Menge/);
+  await page.locator('#returns-form [name=damaged]').fill('1');
+  await page.locator('#returns-save').click();await result('workbench-kpis',/1 beschädigte Stücke/);
+  const [backup]=await Promise.all([page.waitForEvent('download'),page.locator('#export-backup').click()]);
+  const raw=await readFile(await backup.path(),'utf8');assert.equal(JSON.parse(raw).returns[0].damaged,1);
+  const [report]=await Promise.all([page.waitForEvent('download'),page.locator('#export-report').click()]);
+  assert.match(await readFile(await report.path(),'utf8'),/Fehlmenge: 2/);
+  await page.locator('#import-backup').setInputFiles({name:'invalid.json',mimeType:'application/json',buffer:Buffer.from('{}')});
+  await result('workbench-status',/Sicherung ungültig/);assert.equal(await page.locator('#returns-rows tr').count(),2);
+  page.once('dialog',d=>d.accept());await page.locator('#import-backup').setInputFiles({name:'backup.json',mimeType:'application/json',buffer:Buffer.from(raw)});
+  await result('workbench-status',/Sicherung geprüft und übernommen/);
+  for(const [name,value] of Object.entries({id:'BROWSER-RET',sku:'ART-300',expected:'5',received:'4',damaged:'0'}))await page.locator('#returns-form [name='+name+']').fill(value);
+  await page.locator('#returns-save').click();await result('workbench-kpis',/Retouren: 3 Vorgänge/);
+  page.once('dialog',d=>d.accept());await page.getByRole('button',{name:'Entfernen BROWSER-RET',exact:true}).click();
+  await result('workbench-kpis',/Retouren: 2 Vorgänge/);
   assert.deepEqual(errors,[]);assert.deepEqual(unexpected,[]);
+  console.log('V113 workbench browser PASS',viewport.width,'px: shift status, quantities, add/remove, backup, report, no external requests.');
   console.log('V112 logistics register browser PASS',viewport.width,'px: add/edit/filter, CSV roundtrip, invalid import, delete, no external requests.');
   await context.close();
   console.log('V110 public programs browser PASS',viewport.width,'px: real form input, invalid order, negative result, no payback, reload, no external requests.');
