@@ -10,7 +10,7 @@ const origin='https://maschine-os-portfolio-preview.onrender.com',gateway='https
 const a='11111111-1111-4111-8111-111111111111',b='22222222-2222-4222-8222-222222222222',id='33333333-3333-4333-8333-333333333333';
 const qaA='55555555-5555-4555-8555-555555555555',qaB='66666666-6666-4666-8666-666666666666',qaNew='77777777-7777-4777-8777-777777777777';
 let durable=[{id:qaA,tenant_id:a,slot:1,created_by:id,domain:'logistics',goal:'Auftrag A',status:'draft',created_at:'2026-01-01T00:00:00Z'},{id:qaB,tenant_id:b,slot:1,created_by:id,domain:'office',goal:'Auftrag B',status:'draft',created_at:'2026-01-01T00:00:00Z'}];
-let workerStarts=0,workerResult=null,nativeExchanges=[],productCalls=0,corruptProduct=false;
+let workerStarts=0,workerResult=null,nativeExchanges=[],productCalls=0,corruptProduct=false,shopPages=0;
 const template={template:'rampencontrol-de-tr'},validProduct=buildShopHandoff(template);
 const invalidFiles=buildProductKit(template).files.map(f=>f.name==='ANLEITUNG.md'?{...f,content:f.content+'altered'}:f);
 const badBytes=Buffer.from(storedZip(invalidFiles,s=>Buffer.from(s,'utf8')));
@@ -34,6 +34,17 @@ await context.route('**/*',async route=>{
  }
  if(u.origin===gateway){
   if(p==='/account/config')return enabled?json({available:true,url:provider,key:'sb_publishable_fake_browser_fixture',workspace:true,files:true,comms:true,agentQueue:true,localWorker:true,nativeJarvis:true,model:false,capabilityCenter:true}):json({available:false},503);
+  if(p==='/account/capabilities'){
+   assert.deepEqual(req.postDataJSON(),{tenantId:a});
+   return json({tenantId:a,checkedOn:'2026-12-15',customerShopRead:'configured_unverified',nativeCapabilities:[]});
+  }
+  if(p==='/account/tools/run'&&req.postDataJSON().id==='shop.catalog.read'){
+   assert.equal(req.headers().authorization,'Bearer synthetic-browser-only-token');
+   const cursor=shopPages===0?null:'cursor2';
+   assert.deepEqual(req.postDataJSON(),{tenantId:a,id:'shop.catalog.read',input:{cursor}});
+   shopPages++;
+   return json({tenantId:a,id:'shop.catalog.read',mode:'customer_shopify_readonly',externalRead:true,externalExecution:false,output:{products:[{id:'gid://shopify/Product/'+shopPages,title:'Produkt '+shopPages,status:shopPages===1?'DRAFT':'ACTIVE'}],nextCursor:shopPages===1?'cursor2':null,checkedAt:'2026-12-15T10:00:00Z'}});
+  }
   if(p==='/account/tools/run'){
    assert.equal(req.headers().authorization,'Bearer synthetic-browser-only-token');
    assert.deepEqual(req.postDataJSON(),{tenantId:a,id:'product.handoff.generate',input:template});
@@ -138,6 +149,16 @@ try{
  assert.equal(productCalls,2);
  corruptProduct=false;await prepare.click();await qualityButton.waitFor();
  console.log('V116 product quality browser PASS: actual generated ZIP receipt and internally inconsistent archive denied despite matching outer SHA-256.');
+ await productPanel.getByRole('button',{name:'Fähigkeiten abrufen',exact:true}).click();
+ const readShop=productPanel.getByRole('button',{name:'Eigenen Shopify-Produktkatalog lesen',exact:true});
+ await readShop.waitFor();await readShop.click();
+ const shopList=productPanel.getByRole('list',{name:'Eigener Shopify-Produktkatalog'});
+ await shopList.getByText('Produkt 1 · Entwurf',{exact:true}).waitFor();
+ const nextShop=productPanel.getByRole('button',{name:'Nächste Produktseite lesen',exact:true});
+ await nextShop.click();
+ await shopList.getByText('Produkt 2 · Aktiv',{exact:true}).waitFor();
+ assert.equal(await nextShop.isVisible(),false);assert.equal(shopPages,2);
+ console.log('V117 catalog browser PASS: read-only pages, product status, no auto pagination.');
 
  assert.equal(await page.locator('#ai-panel').isVisible(),false);assert.equal(await page.locator('#co-panel').isVisible(),false);
  await text('#aq-list','Auftrag A');assert.ok(!(await page.locator('#aq-list').textContent()).includes('Auftrag B'));
@@ -169,7 +190,7 @@ try{
  await newOrder.getByText('Abgebrochen',{exact:false}).first().waitFor({state:'visible'});
  page.once('dialog',d=>d.accept());await newOrder.getByRole('button',{name:'Abgebrochenen Entwurf entfernen',exact:true}).click();await newOrder.waitFor({state:'detached'});
 
- await page.locator('#tenant').selectOption(b);assert.equal(await qualityButton.count(),0);assert.equal(await guide.getByRole('textbox',{name:'Auftragsziel'}).inputValue(),'');await go('projects');await text('#ws-list','Aufgabe B');assert.ok(!(await page.locator('#ws-list').textContent()).includes('Aufgabe A'));
+ await page.locator('#tenant').selectOption(b);assert.equal(await shopList.textContent(),'');assert.equal(await readShop.isVisible(),false);assert.equal(await qualityButton.count(),0);assert.equal(await guide.getByRole('textbox',{name:'Auftragsziel'}).inputValue(),'');await go('projects');await text('#ws-list','Aufgabe B');assert.ok(!(await page.locator('#ws-list').textContent()).includes('Aufgabe A'));
  await go('files');await text('#fm-list','Datei-B.txt');await go('comms');await text('#cm-list','Anfrage B');await go('jarvis');await text('#aq-list','Auftrag B');assert.ok(!(await page.locator('#aq-list').textContent()).includes('Auftrag A'));assert.ok(!(await page.locator('#aq-list').textContent()).includes('QA Worker Ergebnis A'));assert.ok(!(await page.locator('#aq-list').textContent()).includes('QA native Landingpage A'));
  await page.locator('#logout').click();await page.locator('#dashboard').waitFor({state:'hidden'});assert.equal(await page.locator('#ws-list').textContent(),'');assert.equal(await page.locator('#fm-list').textContent(),'');assert.equal(await page.locator('#cm-list').textContent(),'');assert.equal(await page.locator('#jv-output').textContent(),'');assert.equal(await page.locator('#aq-list').textContent(),'');assert.equal(await page.locator('#aq-goal').inputValue(),'');
  await text('#status','Abgemeldet');assert.equal(logout,1);

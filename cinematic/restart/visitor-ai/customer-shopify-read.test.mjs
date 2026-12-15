@@ -66,3 +66,42 @@ test('V92 route rechecks authenticated memberships and revocation before read',a
  member=true;role='owner';assert.equal((await invoke({tenantId:tenant,id:'shop.counts.read',input:{}})).status,200);
  member=false;assert.equal((await invoke({tenantId:tenant,id:'shop.counts.read',input:{}})).status,403);assert.equal(f.calls(),1);
 });
+
+test('V117 catalog pages use a fixed query and only return product identifiers, titles and status',async()=>{
+ let time=100000,calls=0;
+ const adapter=makeCustomerShopRead({env,now:()=>time,upstream:async(url,options)=>{
+  calls++;const body=JSON.parse(options.body);
+  assert.equal(url,'https://'+domain+'/admin/api/2026-10/graphql.json');
+  assert.match(body.query,/^query CustomerProductPage/);assert.doesNotMatch(body.query,/mutation/);
+  assert.deepEqual(body.variables,{after:calls===1?null:'cursor1'});
+  return new Response(JSON.stringify({data:{...sample.data,products:{nodes:[{id:'gid://shopify/Product/'+calls,title:'Test '+calls,status:calls===1?'DRAFT':'ACTIVE',secret:'not returned'}],pageInfo:{hasNextPage:calls===1,endCursor:'cursor1'}}}}));
+ }});
+ const input={cursor:null},invoke=(body,role='owner',member=true)=>handleCapabilityRequest({readAccount:async()=>({status:200,body:{memberships:member?[{tenantId:tenant,role}]:[]}}),body,mode:'run',shopRead:adapter});
+ const body={tenantId:tenant,id:'shop.catalog.read',input};
+ assert.equal((await invoke({...body,tenantId:other})).status,403);
+ assert.equal((await invoke(body,'member')).status,403);
+ assert.equal((await invoke(body,'owner',false)).status,403);
+ assert.equal((await invoke({...body,input:{cursor:'invalid cursor'}})).status,400);
+ assert.equal((await invoke({...body,input:{cursor:null,query:'mutation'}})).status,400);
+ assert.equal(calls,0);
+ const first=await invoke(body);assert.equal(first.status,200);
+ assert.deepEqual(first.body.output.products,[{id:'gid://shopify/Product/1',title:'Test 1',status:'DRAFT'}]);
+ assert.equal(first.body.output.nextCursor,'cursor1');assert.equal(first.body.externalExecution,false);
+ assert.equal((await invoke({...body,input:{cursor:'cursor1'}})).status,429);
+ time+=30000;
+ const next=await invoke({...body,input:{cursor:'cursor1'}});assert.equal(next.status,200);assert.equal(next.body.output.nextCursor,null);assert.equal(next.body.output.products[0].status,'ACTIVE');assert.equal(calls,2);
+});
+test('V117 invalid provider catalog and excess privileges fail closed',async()=>{
+ const node={id:'gid://shopify/Product/1',title:'Test',status:'DRAFT'};
+ for(const [patch,expected] of [
+  [{products:{nodes:[node,node],pageInfo:{hasNextPage:false}}},502],
+  [{products:{nodes:[{...node,status:'INVALID'}],pageInfo:{hasNextPage:false}}},502],
+  [{products:{nodes:[node],pageInfo:{hasNextPage:true,endCursor:null}}},502],
+  [{products:{nodes:[node],pageInfo:{hasNextPage:true,endCursor:'same'}}},502],
+  [{currentAppInstallation:{accessScopes:[{handle:'read_products'},{handle:'write_products'}]}},403],
+  [{shop:{id:'gid://shopify/Shop/999',myshopifyDomain:domain}},502]
+ ]){
+  const adapter=makeCustomerShopRead({env,upstream:async()=>new Response(JSON.stringify({data:{...sample.data,products:{nodes:[node],pageInfo:{hasNextPage:false}},...patch}}))});
+  assert.equal((await adapter.run({tenantId:tenant,role:'owner',input:{cursor:'same'},mode:'catalog'})).status,expected);
+ }
+});

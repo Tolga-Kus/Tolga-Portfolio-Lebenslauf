@@ -185,9 +185,9 @@ export async function handleCapabilityRequest({readAccount,header,body,mode,shop
   if(!role)return result(403,{error:"Unternehmenszugang nicht bestätigt"});
   try{return result(200,{tenantId:body.tenantId,id:body.id,mode:"deterministic_local",externalExecution:false,output:buildProductKit(body.input)})}catch{return result(400,{error:"Produktvorlage oder Qualitätsprüfung nicht bestätigt"})}
  }
- if(body.id==="shop.counts.read"){
+ if(body.id==="shop.counts.read"||body.id==="shop.catalog.read"){
   if(shopStatus!=="configured_unverified")return result(403,{error:"Shop-Lesezugriff nicht freigeschaltet."});
-  return shopRead.run({tenantId:body.tenantId,role,input:body.input});
+  return shopRead.run({tenantId:body.tenantId,role,input:body.input,mode:body.id==="shop.catalog.read"?"catalog":"counts"});
  }
  try{return result(200,{tenantId:body.tenantId,id:body.id,mode:"deterministic_local",externalExecution:false,output:calculate(body.id,body.input)})}catch{return result(400,{error:"Unbekanntes Werkzeug oder ungültige Eingaben"})}
 }
