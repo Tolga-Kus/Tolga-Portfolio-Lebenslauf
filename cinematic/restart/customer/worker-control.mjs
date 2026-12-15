@@ -1,6 +1,7 @@
 // V87 server-only reference worker. Do not copy to public/ or expose as an HTTP action.
 // Receipts and repository adapter must be supplied by a trusted, authenticated backend.
 // Only local deterministic planning is enabled; no provider, private gateway or external action.
+import {buildDomainBrief} from './agent-domain-plans.mjs';
 const uuid=/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i;
 const profiles=Object.freeze({
  logistics:'Materialfluss, Mengenabweichungen, Bestandsprüfung',
@@ -51,15 +52,7 @@ export function transition(row,command,now){
   default:deny();
  }
 }
-export function localBrief(row){
- if(row.mode!=='local_plan'||!Object.hasOwn(profiles,row.domain)||!textOk(row.goal,1500))deny();
- return ['MASCHINE OS – regelbasierter Beratungsentwurf','Ziel: '+row.goal,'Fachbereich: '+profiles[row.domain],
-  '1. Ausgangsprozess und anonymisierte Beispiele dokumentieren.',
-  '2. Datenqualität, Verantwortlichkeiten und Schnittstellen prüfen.',
-  '3. Abgegrenzten Testablauf, Fehlerfälle und messbare Abnahmekriterien festlegen.',
-  '4. Ergebnisse fachlich prüfen und Freigabe dokumentieren.',
-  'Keine externe Ausführung, kein Modellaufruf, keine bestätigte Einsparung.'].join('\n');
-}
+export function localBrief(row){return buildDomainBrief(row)}
 // Required repository contract: get(id), compareAndSwap(id,expectedVersion,next).
 // CAS must be atomic, tenant-bound and persist row plus journal in the same transaction.
 // authorize(row) must check current identity/session, membership, order, scope and receipt revocation.
