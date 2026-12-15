@@ -66,13 +66,13 @@ export function makeClient(config,transport=fetch){
   logout
  };
 }
-function attachCapabilityCenter({getSession,getTenant,isEnabled,lock}){
+function attachCapabilityCenter({getSession,getTenant,isEnabled,isRegistryEnabled,lock}){
  const section=document.createElement('section');section.hidden=true;section.setAttribute('aria-label','MASCHINE OS Funktionszentrale');
  const add=(tag,text,parent=section)=>{const e=document.createElement(tag);e.textContent=text;parent.append(e);return e};
  add('h3','MASCHINE OS – Funktionszentrale');
  add('p','Registrierte Betreiberfähigkeiten werden als historischer Katalog gezeigt. Drei Pilotwerkzeuge rechnen lokal. Ein separat freigegebener Kunden-Shop kann Produktzahlen lesend abrufen; keine Shop-Änderungen. Keine vertraulichen Daten eingeben.');
  const catalog=add('button','Fähigkeiten abrufen');catalog.type='button';
- const list=add('ul','');const factory=add('button','RampenControl DE/TR – Produktdateien erzeugen');factory.type='button';const downloads=add('div','');const handoffButton=add('button','Shopify-Lieferpaket (ZIP) vorbereiten');handoffButton.type='button';const shop=add('button','Eigene Shopify-Produktzahlen abrufen');shop.type='button';shop.hidden=true;const form=add('form','');const select=add('select','',form);select.setAttribute('aria-label','Unternehmenswerkzeug');
+ const list=add('ul','');const factory=add('button','RampenControl DE/TR – Produktdateien erzeugen');factory.type='button';const downloads=add('div','');const handoffButton=add('button','Shopify-Lieferpaket (ZIP) vorbereiten');handoffButton.type='button';const registrySave=add('button','Lieferpaket dauerhaft registrieren (Inhaber)');registrySave.type='button';registrySave.hidden=true;const registryStatus=add('button','Gespeichertes Lieferpaket abrufen (Inhaber)');registryStatus.type='button';registryStatus.hidden=true;const shop=add('button','Eigene Shopify-Produktzahlen abrufen');shop.type='button';shop.hidden=true;const form=add('form','');const select=add('select','',form);select.setAttribute('aria-label','Unternehmenswerkzeug');
  const tools={
   'logistics.ramp.analysis':{name:'Wareneingang: Wartezeit und Abfertigung',fields:{planned:['Geplanter Termin (Minuten seit Wochenbeginn)',480],arrival:['Ankunft (Minuten seit Wochenbeginn)',500],start:['Entladebeginn (Minuten seit Wochenbeginn)',520],end:['Entladeende (Minuten seit Wochenbeginn)',555]}},
   'commerce.margin.analysis':{name:'E-Commerce: Deckungsbeitrag',fields:{netRevenueCents:['Nettoerlös je Stück (Cent)',5900],variableCostCents:['Variable Kosten je Stück (Cent)',1600],fixedCostCents:['Fixkosten des Zeitraums (Cent)',80000],units:['Stückzahl',20]}},
@@ -133,27 +133,48 @@ function attachCapabilityCenter({getSession,getTenant,isEnabled,lock}){
    download('ZIP herunterladen',h.filename,bytes);download('Übergabedaten herunterladen','shopify-handoff.json',JSON.stringify(h,null,2));
   }catch{if(current()){downloads.replaceChildren();output.textContent='ZIP oder Übergabenachweis nicht bestätigt.'}}
  }));
+ async function registryAction(mode){
+  if(!isRegistryEnabled())return;
+  if(mode==='reserve'&&!window.confirm('Dieses lokale RampenControl-Lieferpaket unveränderlich für dieses Unternehmen speichern? Kein Shop-Upload.'))return;
+  const ticket=++generation,session=getSession(),tenant=getTenant();downloads.replaceChildren();output.textContent='Produktregister wird geprüft …';
+  const current=()=>ticket===generation&&session===getSession()&&tenant===getTenant();
+  try{
+   const r=await request('/account/products/'+mode,{template:'rampencontrol-de-tr'},ticket);
+   if(!r||!current())return;
+   const h=r.package;
+   if(h===null&&mode==='status'){output.textContent='Kein Paket im Register vorhanden.';return}
+   if(h?.registryStatus!=='stored_verified'||h.productId!=='DEU-20261214-LOG-01'||h.version!=='1.0'||h.channel!=='shopify'||h.filename!=='RampenControl_DE-TR_1.0.zip'||h.externalExecution!==false||h.publicationVerified!==false||h.shopProductId!==null||h.shopVariantId!==null||typeof h.archiveBase64!=='string'||h.archiveBase64.length>3000000||!Number.isInteger(h.bytes)||h.bytes<1||h.bytes>2097152||!Number.isFinite(Date.parse(h.storedAt))||typeof h.created!=='boolean'||!/^[a-f0-9]{64}$/.test(h.archiveSha256||'')||!/^[a-f0-9]{64}$/.test(h.idempotencyKey||''))throw Error('Nachweis');
+   const bytes=Uint8Array.from(atob(h.archiveBase64),c=>c.charCodeAt(0));
+   const digest=async data=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',data)),n=>n.toString(16).padStart(2,'0')).join('');
+   if(bytes.length!==h.bytes||bytes[0]!==80||bytes[1]!==75||await digest(bytes)!==h.archiveSha256||await digest(new TextEncoder().encode(JSON.stringify([h.productId,h.version,h.channel,h.archiveSha256])))!==h.idempotencyKey)throw Error('Prüfsumme');
+   if(!current())return;
+   output.textContent=(h.created?'Neu gespeichert':'Bereits gespeichert und geprüft')+' · '+h.version+' · '+h.storedAt+' · SHA-256: '+h.archiveSha256+' · Kein Upload, keine Veröffentlichung.';
+   const b=add('button','Gespeicherte ZIP-Datei herunterladen',downloads);b.type='button';b.onclick=()=>{if(!current())return;const u=URL.createObjectURL(new Blob([bytes],{type:'application/zip'}));const a=document.createElement('a');a.href=u;a.download=h.filename;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)};
+  }catch{if(current()){downloads.replaceChildren();output.textContent='Speicherung oder Zugriff nicht bestätigt. Status abrufen; keine automatische Wiederholung.'}}
+ }
+ registrySave.addEventListener('click',()=>lock(()=>registryAction('reserve')));
+ registryStatus.addEventListener('click',()=>lock(()=>registryAction('status')));
  form.addEventListener('submit',e=>{e.preventDefault();lock(async()=>{const ticket=++generation;downloads.replaceChildren();output.textContent='Berechnung läuft …';const id=select.value,input={};for(const el of fields.querySelectorAll('input'))input[el.name]=el.valueAsNumber;try{const result=await request('/account/tools/run',{id,input},ticket);if(result)output.textContent=Object.entries(result.output).map(([k,v])=>k+': '+(v===null?'nicht berechenbar':k.endsWith('Cents')?(v/100).toLocaleString('de-DE',{style:'currency',currency:'EUR'}):String(v))).join('\n')+'\nLokale Berechnung, keine externe Aktion.'}catch{if(ticket===generation)output.textContent='Bitte Eingaben prüfen; Berechnung nicht bestätigt.'}})});
  document.getElementById('office-jarvis').append(section);
- const clear=()=>{generation++;list.replaceChildren();downloads.replaceChildren();shop.hidden=true;output.textContent='';select.selectedIndex=0;render();section.hidden=true};
- return {clear,show(){clear();section.hidden=!getSession()||!isEnabled()}};
+ const clear=()=>{generation++;list.replaceChildren();downloads.replaceChildren();shop.hidden=true;registrySave.hidden=registryStatus.hidden=true;output.textContent='';select.selectedIndex=0;render();section.hidden=true};
+ return {clear,show(){clear();section.hidden=!getSession()||!isEnabled();registrySave.hidden=registryStatus.hidden=section.hidden||!isRegistryEnabled()}};
 }
 
 if(typeof document!=='undefined'){
  const $=id=>document.getElementById(id);
- let capabilityCenterEnabled=false,modelEnabled=false,nativeJarvisClient=null,workerClient=null,agentQueueClient=null,commsClient=null,filesClient=null,workspaceClient=null,client=null,session=null,email='',timer=null,busy=false,generation=0;
+ let capabilityCenterEnabled=false,productRegistryEnabled=false,modelEnabled=false,nativeJarvisClient=null,workerClient=null,agentQueueClient=null,commsClient=null,filesClient=null,workspaceClient=null,client=null,session=null,email='',timer=null,busy=false,generation=0;
  const status=message=>{$('status').textContent=message};
  const update=()=>{for(const id of ['send','confirm','reset','check','existing'])$(id).disabled=busy||!client;$('logout').disabled=!client||!session;$('tenant').disabled=busy;};
  const clear=()=>{generation++;capabilityCenter.clear();agentQueue.clear();coordinator.clear();modelChat.clear();jarvis.clear();comms.clear();files.clear();workspace.clear();session=null;office.clear();document.querySelector('main').classList.remove('customer-active');email='';clearTimeout(timer);$('email').value='';$('code').value='';$('tenant').replaceChildren();$('login').hidden=false;$('dashboard').hidden=true;$('verify').hidden=true;$('request').hidden=false;update()};
  const lock=async(fn)=>{if(busy||!client)return;busy=true;update();try{await fn()}catch(e){status(e.message||'Anmeldung derzeit nicht möglich.')}finally{busy=false;update()}};
- const load=async()=>{capabilityCenterEnabled=false;nativeJarvisClient=null;workerClient=null;agentQueueClient=null;$('retry').hidden=true;status('Verfügbarkeit wird geprüft …');try{const r=await fetch(GATEWAY+'/account/config',{cache:'no-store',credentials:'omit',redirect:'error',signal:AbortSignal.timeout(55000)});if(!r.ok)throw Error();const config=await r.json();client=makeClient(config);modelEnabled=config.model===true;capabilityCenterEnabled=config.capabilityCenter===true;if(config.workspace===true)workspaceClient=makeWorkspaceClient(config);if(config.files===true)filesClient=makeFilesClient(config);if(config.comms===true)commsClient=makeCommsClient(config);if(config.agentQueue===true)agentQueueClient=makeAgentQueueClient(config);if(config.agentQueue===true&&config.localWorker===true)workerClient=makeWorkerClient(config);if(config.agentQueue===true&&config.nativeJarvis===true)nativeJarvisClient=makeNativeUiClient(config);status('Bereit für bereits eingeladene Unternehmen.')}catch{$('retry').hidden=false;status('Kundenanmeldung noch nicht freigeschaltet. Die öffentliche Demo bleibt verfügbar.')}update()};
+ const load=async()=>{capabilityCenterEnabled=false;productRegistryEnabled=false;nativeJarvisClient=null;workerClient=null;agentQueueClient=null;$('retry').hidden=true;status('Verfügbarkeit wird geprüft …');try{const r=await fetch(GATEWAY+'/account/config',{cache:'no-store',credentials:'omit',redirect:'error',signal:AbortSignal.timeout(55000)});if(!r.ok)throw Error();const config=await r.json();client=makeClient(config);modelEnabled=config.model===true;capabilityCenterEnabled=config.capabilityCenter===true;productRegistryEnabled=config.productRegistry===true;if(config.workspace===true)workspaceClient=makeWorkspaceClient(config);if(config.files===true)filesClient=makeFilesClient(config);if(config.comms===true)commsClient=makeCommsClient(config);if(config.agentQueue===true)agentQueueClient=makeAgentQueueClient(config);if(config.agentQueue===true&&config.localWorker===true)workerClient=makeWorkerClient(config);if(config.agentQueue===true&&config.nativeJarvis===true)nativeJarvisClient=makeNativeUiClient(config);status('Bereit für bereits eingeladene Unternehmen.')}catch{$('retry').hidden=false;status('Kundenanmeldung noch nicht freigeschaltet. Die öffentliche Demo bleibt verfügbar.')}update()};
  const workspace=attachWorkspace({getSession:()=>session,getTenant:()=>$('tenant').value,getClient:()=>workspaceClient,lock});
  const files=attachFiles({getSession:()=>session,getTenant:()=>$('tenant').value,getClient:()=>filesClient,lock});
  const comms=attachComms({getSession:()=>session,getTenant:()=>$('tenant').value,getClient:()=>commsClient,lock});
  const jarvis=attachJarvis({getSession:()=>session,getTenant:()=>$('tenant').value,getClients:()=>({workspace:workspaceClient,files:filesClient,comms:commsClient}),lock});
  const modelChat=attachModelChat({getSession:()=>session,getTenant:()=>$('tenant').value,isEnabled:()=>modelEnabled,lock});
  const coordinator=attachCoordinator({getSession:()=>session,getTenant:()=>$('tenant').value,isEnabled:()=>modelEnabled,getFilesClient:()=>filesClient,lock});
- const capabilityCenter=attachCapabilityCenter({getSession:()=>session,getTenant:()=>$('tenant').value,isEnabled:()=>capabilityCenterEnabled,lock});
+ const capabilityCenter=attachCapabilityCenter({getSession:()=>session,getTenant:()=>$('tenant').value,isEnabled:()=>capabilityCenterEnabled,isRegistryEnabled:()=>productRegistryEnabled,lock});
  const agentQueue=attachAgentQueue({getSession:()=>session,getTenant:()=>$('tenant').value,getClient:()=>agentQueueClient,getWorkerClient:()=>workerClient,getNativeClient:()=>nativeJarvisClient,isModelEnabled:()=>modelEnabled,lock});
  const office=attachOffice({getSession:()=>session,getCapabilities:()=>({workspace:!!workspaceClient,files:!!filesClient,comms:!!commsClient,jarvis:true})});
  $('tenant').addEventListener('change',()=>{capabilityCenter.show();agentQueue.show();coordinator.show();modelChat.show();jarvis.clear();workspace.show();files.show();comms.show()});
