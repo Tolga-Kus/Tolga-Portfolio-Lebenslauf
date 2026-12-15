@@ -75,6 +75,11 @@ function attachCapabilityCenter({getSession,getTenant,isEnabled,isRegistryEnable
  add('p','Registrierte Betreiberfähigkeiten werden als historischer Katalog gezeigt. Drei Pilotwerkzeuge rechnen lokal. Ein separat freigegebener Kunden-Shop kann Produktzahlen lesend abrufen; keine Shop-Änderungen. Keine vertraulichen Daten eingeben.');
  const catalog=add('button','Fähigkeiten abrufen');catalog.type='button';
  const list=add('ul','');const factory=add('button','RampenControl DE/TR – Produktdateien erzeugen');factory.type='button';const downloads=add('div','');const handoffButton=add('button','Shopify-Lieferpaket (ZIP) vorbereiten');handoffButton.type='button';const registrySave=add('button','Lieferpaket dauerhaft registrieren (Inhaber)');registrySave.type='button';registrySave.hidden=true;const registryStatus=add('button','Gespeichertes Lieferpaket abrufen (Inhaber)');registryStatus.type='button';registryStatus.hidden=true;const shop=add('button','Eigene Shopify-Produktzahlen abrufen');shop.type='button';shop.hidden=true;const form=add('form','');const select=add('select','',form);select.setAttribute('aria-label','Unternehmenswerkzeug');
+ const shopCatalog=add('button','Eigenen Shopify-Produktkatalog lesen');shopCatalog.type='button';shopCatalog.hidden=true;
+ const shopNext=add('button','Nächste Produktseite lesen');shopNext.type='button';shopNext.hidden=true;
+ const shopList=add('ul','');shopList.setAttribute('aria-label','Eigener Shopify-Produktkatalog');
+ let shopCursor=null;
+ const resetShop=()=>{shopCursor=null;shopList.replaceChildren();shopNext.hidden=true;shopCatalog.hidden=true;};
  const tools={
   'logistics.ramp.analysis':{name:'Wareneingang: Wartezeit und Abfertigung',fields:{planned:['Geplanter Termin (Minuten seit Wochenbeginn)',480],arrival:['Ankunft (Minuten seit Wochenbeginn)',500],start:['Entladebeginn (Minuten seit Wochenbeginn)',520],end:['Entladeende (Minuten seit Wochenbeginn)',555]}},
   'commerce.margin.analysis':{name:'E-Commerce: Deckungsbeitrag',fields:{netRevenueCents:['Nettoerlös je Stück (Cent)',5900],variableCostCents:['Variable Kosten je Stück (Cent)',1600],fixedCostCents:['Fixkosten des Zeitraums (Cent)',80000],units:['Stückzahl',20]}},
@@ -94,8 +99,23 @@ function attachCapabilityCenter({getSession,getTenant,isEnabled,isRegistryEnable
   const result=await r.json();if(ticket!==generation||session!==getSession()||tenantId!==getTenant()||result.tenantId!==tenantId)return null;
   return result;
  }
- catalog.addEventListener('click',()=>lock(async()=>{const ticket=++generation;list.replaceChildren();downloads.replaceChildren();shop.hidden=true;try{const result=await request('/account/capabilities',{},ticket);if(!result)return;shop.hidden=result.customerShopRead!=='configured_unverified';add('li','Registerstand: '+result.checkedOn+' · Betreiberzugriffe bleiben getrennt',list);for(const item of result.nativeCapabilities)add('li',item.id+' · '+(item.risk==='draft_only'?'Entwurf':'Lesefunktion')+' · '+(item.customerExecution==='configured_unverified'?'Shop-Pilot konfiguriert, Live-Nachweis offen':item.customerExecution==='native_order_pilot'?'Nativer Entwurf über gespeicherten Auftrag und separate Freigabe':item.customerExecution==='native_grant_required'?'Nativer Kanal: Mandantenfreigabe fehlt':'nicht verbunden'),list)}catch{if(ticket===generation)output.textContent='Katalog derzeit nicht bestätigt.'}}));
+ catalog.addEventListener('click',()=>lock(async()=>{const ticket=++generation;list.replaceChildren();downloads.replaceChildren();shop.hidden=true;resetShop();try{const result=await request('/account/capabilities',{},ticket);if(!result)return;shop.hidden=result.customerShopRead!=='configured_unverified';shopCatalog.hidden=shop.hidden;add('li','Registerstand: '+result.checkedOn+' · Betreiberzugriffe bleiben getrennt',list);for(const item of result.nativeCapabilities)add('li',item.id+' · '+(item.risk==='draft_only'?'Entwurf':'Lesefunktion')+' · '+(item.customerExecution==='configured_unverified'?'Shop-Pilot konfiguriert, Live-Nachweis offen':item.customerExecution==='native_order_pilot'?'Nativer Entwurf über gespeicherten Auftrag und separate Freigabe':item.customerExecution==='native_grant_required'?'Nativer Kanal: Mandantenfreigabe fehlt':'nicht verbunden'),list)}catch{if(ticket===generation)output.textContent='Katalog derzeit nicht bestätigt.'}}));
  shop.addEventListener('click',()=>lock(async()=>{const ticket=++generation;downloads.replaceChildren();output.textContent='Produktzahlen werden gelesen …';try{const result=await request('/account/tools/run',{id:'shop.counts.read',input:{}},ticket);if(!result)return;const d=result.output;const fmt=(n,p)=>(p==='AT_LEAST'?'mindestens ':'')+String(n);output.textContent='Produkte gesamt: '+fmt(d.total,d.totalPrecision)+'\nAktive Produkte: '+fmt(d.active,d.activePrecision)+'\nAbgerufen: '+d.checkedAt+'\n'+d.note}catch{if(ticket===generation)output.textContent='Shop-Zugriff nicht bestätigt. Keine automatische Wiederholung.'}}));
+ async function loadShopPage(cursor){
+  const ticket=++generation;downloads.replaceChildren();shopList.replaceChildren();shopNext.hidden=true;shopCursor=null;output.textContent='Eigener Shop wird gelesen …';
+  try{
+   const r=await request('/account/tools/run',{id:'shop.catalog.read',input:{cursor}},ticket);
+   if(!r)return;
+   const d=r.output,items=d?.products;
+   if(r.id!=='shop.catalog.read'||r.externalRead!==true||r.externalExecution!==false||!Array.isArray(items)||items.length>20||items.some(x=>typeof x.id!=='string'||typeof x.title!=='string'||x.title.length>255||!['ACTIVE','DRAFT','ARCHIVED','UNLISTED'].includes(x.status))||new Set(items.map(x=>x.id)).size!==items.length||d.nextCursor!==null&&(typeof d.nextCursor!=='string'||!d.nextCursor||d.nextCursor.length>2048||d.nextCursor===cursor)||!Number.isFinite(Date.parse(d.checkedAt)))throw Error('Katalog');
+   const labels={ACTIVE:'Aktiv',DRAFT:'Entwurf',ARCHIVED:'Archiviert',UNLISTED:'Nicht gelistet'};
+   for(const p of items)add('li',p.title+' · '+labels[p.status],shopList);
+   shopCursor=d.nextCursor;shopNext.hidden=shopCursor===null;
+   output.textContent=items.length+' Produkte auf dieser Seite · '+d.checkedAt+' · Nur lesend. Aktiv ist kein Verkaufsnachweis. Weitere Abfrage frühestens nach 30 Sekunden.';
+  }catch{if(ticket===generation){shopCursor=cursor;shopNext.hidden=cursor===null;output.textContent='Katalog nicht bestätigt. Bitte frühestens nach 30 Sekunden ausdrücklich erneut abrufen.';}}
+ }
+ shopCatalog.addEventListener('click',()=>lock(()=>loadShopPage(null)));
+ shopNext.addEventListener('click',()=>{if(shopCursor!==null)lock(()=>loadShopPage(shopCursor));});
  factory.addEventListener('click',()=>lock(async()=>{
   const ticket=++generation,session=getSession(),tenant=getTenant();downloads.replaceChildren();output.textContent='Produktdateien werden erzeugt und geprüft …';
   const current=()=>ticket===generation&&session===getSession()&&tenant===getTenant();
@@ -178,7 +198,7 @@ function attachCapabilityCenter({getSession,getTenant,isEnabled,isRegistryEnable
   target?.focus();
  }});
  document.getElementById('office-jarvis').append(section);
- const clear=()=>{generation++;guide.clear();list.replaceChildren();downloads.replaceChildren();shop.hidden=true;registrySave.hidden=registryStatus.hidden=true;output.textContent='';select.selectedIndex=0;render();section.hidden=true};
+ const clear=()=>{generation++;guide.clear();list.replaceChildren();downloads.replaceChildren();resetShop();shop.hidden=true;registrySave.hidden=registryStatus.hidden=true;output.textContent='';select.selectedIndex=0;render();section.hidden=true};
  return {clear,show(){clear();section.hidden=!getSession()||!isEnabled();registrySave.hidden=registryStatus.hidden=section.hidden||!isRegistryEnabled()}};
 }
 
