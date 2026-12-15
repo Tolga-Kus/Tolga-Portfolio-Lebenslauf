@@ -17,7 +17,7 @@ try{
   const errors=[],unexpected=[];
   page.on('pageerror',e=>errors.push(e.message));
   const origin='https://program-fixture.invalid';
-  const assets={'/programs/':'index.html','/programs/programs.css':'programs.css','/programs/programs.mjs':'programs.mjs','/programs/program-logic.mjs':'program-logic.mjs','/programs/ramp-register.html':'ramp-register.html','/programs/ramp-register.mjs':'ramp-register.mjs','/programs/ramp-register-ui.mjs':'ramp-register-ui.mjs','/programs/logistics-workbench.html':'logistics-workbench.html','/programs/logistics-workbench.mjs':'logistics-workbench.mjs','/programs/logistics-workbench-ui.mjs':'logistics-workbench-ui.mjs'};
+  const assets={'/programs/':'index.html','/programs/programs.css':'programs.css','/programs/programs.mjs':'programs.mjs','/programs/program-logic.mjs':'program-logic.mjs','/programs/ramp-register.html':'ramp-register.html','/programs/ramp-register.mjs':'ramp-register.mjs','/programs/ramp-register-ui.mjs':'ramp-register-ui.mjs','/programs/logistics-workbench.html':'logistics-workbench.html','/programs/logistics-workbench.mjs':'logistics-workbench.mjs','/programs/logistics-workbench-ui.mjs':'logistics-workbench-ui.mjs','/programs/website-builder.html':'website-builder.html','/programs/website-builder.mjs':'website-builder.mjs','/programs/website-builder-ui.mjs':'website-builder-ui.mjs'};
   await context.route('**/*',async route=>{
    const r=route.request(),u=new URL(r.url()),file=assets[u.pathname];
    if(u.origin!==origin||r.method()!=='GET'||!file){unexpected.push(r.method()+' '+u.origin+u.pathname);return route.abort()}
@@ -87,7 +87,65 @@ try{
   await page.locator('#returns-save').click();await result('workbench-kpis',/Retouren: 3 Vorgänge/);
   page.once('dialog',d=>d.accept());await page.getByRole('button',{name:'Entfernen BROWSER-RET',exact:true}).click();
   await result('workbench-kpis',/Retouren: 2 Vorgänge/);
+  page.once('dialog',d=>d.accept());await page.goto(origin+'/programs/website-builder.html');
+  await result('builder-status',/HTML-Entwurf erstellt/);
+  const preview=page.frameLocator('#preview');
+  await preview.getByRole('heading',{name:'Wartezeiten sichtbar machen.'}).waitFor();
+  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+  await page.locator('#page-form [name=headline]').fill('Testseite für Warenmanagement');
+  assert.equal(await page.locator('#download-html').isDisabled(),true);
+  await page.locator('#page-form [name=layout]').selectOption('product');
+  await page.locator('#page-form [name=theme]').selectOption('forest');
+  await page.getByRole('button',{name:'HTML-Entwurf erzeugen'}).click();
+  await preview.getByRole('heading',{name:'Testseite für Warenmanagement'}).waitFor();
+  await preview.getByRole('heading',{name:'Das Produkt',exact:true}).waitFor();
+  await preview.getByRole('link',{name:'Angebot ansehen'}).click();
+  await preview.getByRole('heading',{name:'Das Produkt',exact:true}).waitFor();
+  assert.equal(await page.locator('#preview').getAttribute('sandbox'),'allow-same-origin');
+  const assertPreviewTarget=async id=>{
+   const target=preview.locator('#'+id+'[data-preview-active="true"]');
+   await target.waitFor({state:'visible',timeout:10000});
+   assert.equal(await target.evaluate(el=>{const r=el.getBoundingClientRect();return r.top<innerHeight&&r.bottom>0;}),true);
+  };
+  await assertPreviewTarget('angebot');
+  const [htmlDownload]=await Promise.all([page.waitForEvent('download'),page.locator('#download-html').click()]);
+  const htmlText=await readFile(await htmlDownload.path(),'utf8');assert.match(htmlText,/Testseite für Warenmanagement/);assert.doesNotMatch(htmlText,/<script|<form/i);
+  const [project]=await Promise.all([page.waitForEvent('download'),page.locator('#download-project').click()]);
+  const projectRaw=await readFile(await project.path(),'utf8');assert.equal(JSON.parse(projectRaw).page.theme,'forest');
+  await page.locator('#page-form [name=headline]').fill('<script>alert(1)</script>');
+  await page.getByRole('button',{name:'HTML-Entwurf erzeugen'}).click();
+  await preview.getByRole('heading',{name:'<script>alert(1)</script>',exact:true}).waitFor();
+  page.once('dialog',d=>d.accept());await page.locator('#import-project').setInputFiles({name:'project.json',mimeType:'application/json',buffer:Buffer.from(projectRaw)});
+  await preview.getByRole('heading',{name:'Testseite für Warenmanagement'}).waitFor();
+  await page.locator('#page-form [name=layout]').selectOption('funnel');
+  await page.locator('#page-form [name=cta]').fill('Starten');
+  await page.getByRole('button',{name:'HTML-Entwurf erzeugen'}).click();
+  await preview.getByRole('link',{name:'Starten',exact:true}).waitFor();
+  await preview.getByRole('link',{name:'Starten',exact:true}).click();
+  await assertPreviewTarget('problem');
+  for(const [from,to] of [['problem','loesung'],['loesung','vorteile'],['vorteile','angebot']]){
+   await preview.locator('#'+from).getByRole('link',{name:'Weiter',exact:true}).click();
+   await assertPreviewTarget(to);
+  }
+  await preview.locator('#angebot').getByRole('link',{name:'Zurück',exact:true}).click();
+  await assertPreviewTarget('vorteile');
+  const [funnelDownload]=await Promise.all([page.waitForEvent('download'),page.locator('#download-html').click()]);
+  const standalone=await readFile(await funnelDownload.path(),'utf8');assert.match(standalone,/Schritt 4 von 4/);
+  const exported=await context.newPage();
+  await exported.route(origin+'/exported-funnel.html',r=>r.fulfill({contentType:'text/html',body:standalone}));
+  await exported.goto(origin+'/exported-funnel.html');
+  await exported.getByRole('link',{name:'Starten',exact:true}).click();
+  await exported.waitForURL(url=>url.hash==='#problem');
+  for(const [from,to] of [['problem','loesung'],['loesung','vorteile'],['vorteile','angebot']]){
+   await exported.locator('#'+from).getByRole('link',{name:'Weiter',exact:true}).click();
+   await exported.waitForURL(url=>url.hash==='#'+to);
+  }
+  await exported.locator('#angebot').getByRole('link',{name:'Zurück',exact:true}).click();
+  await exported.waitForURL(url=>url.hash==='#vorteile');
+  await exported.close();
   assert.deepEqual(errors,[]);assert.deepEqual(unexpected,[]);
+  console.log('V115 funnel browser PASS',viewport.width,'px: all stages, backward navigation, HTML export.');
+  console.log('V114 website builder browser PASS',viewport.width,'px: editable preview, layout, HTML/project export, escaped text, project import, no external requests.');
   console.log('V113 workbench browser PASS',viewport.width,'px: shift status, quantities, add/remove, backup, report, no external requests.');
   console.log('V112 logistics register browser PASS',viewport.width,'px: add/edit/filter, CSV roundtrip, invalid import, delete, no external requests.');
   await context.close();

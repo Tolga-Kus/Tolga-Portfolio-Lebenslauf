@@ -21,6 +21,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - run: node --check cinematic/restart/programs/browser-check.mjs
       - run: node --check cinematic/restart/customer/account.mjs
       - run: node --check cinematic/restart/customer/hosted-pilot-check.mjs
       - run: node --check cinematic/restart/customer/native-hosted-acceptance.mjs
