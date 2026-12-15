@@ -159,3 +159,72 @@ test('native customer exchange and history are disabled without dedicated runtim
   }
  });
 });
+
+import {calculate,handleCapabilityRequest} from './customer-capabilities.mjs';
+test('V91 calculations and invalid inputs',()=>{
+ assert.deepEqual(calculate('logistics.ramp.analysis',{planned:480,arrival:500,start:520,end:555}),{delayMinutes:20,waitMinutes:20,handlingMinutes:35});
+ assert.equal(calculate('commerce.margin.analysis',{netRevenueCents:5900,variableCostCents:1600,fixedCostCents:80000,units:20}).resultBeforeTaxCents,6000);
+ assert.equal(calculate('automation.roi.analysis',{minutesSaved:5,runsPerMonth:300,hourlyCents:4000,monthlyCostCents:0,setupCents:79000}).paybackMonths,0.79);
+ assert.equal(calculate('automation.roi.analysis',{minutesSaved:0,runsPerMonth:300,hourlyCents:4000,monthlyCostCents:100,setupCents:79000}).paybackMonths,null);
+ assert.throws(()=>calculate('logistics.ramp.analysis',{planned:480,arrival:500,start:490,end:555}));
+ assert.throws(()=>calculate('commerce.margin.analysis',{netRevenueCents:5900,variableCostCents:1600,fixedCostCents:80000,units:20,secret:'x'}));
+ assert.throws(()=>calculate('email.inbox.read',{}));
+});
+test('V91 native catalog is historical and never authorizes owner operations',async()=>{
+ const tenantId='11111111-1111-4111-8111-111111111111';
+ const readAccount=async()=>({status:200,body:{memberships:[{tenantId,role:'member'}]}});
+ const catalog=await handleCapabilityRequest({readAccount,body:{tenantId},mode:'catalog'});
+ assert.equal(catalog.status,200);assert.equal(catalog.body.nativeCapabilities.length,26);
+ assert.ok(catalog.body.nativeCapabilities.every(x=>x.customerExecution==='not_connected'));
+ assert.equal((await handleCapabilityRequest({readAccount,body:{tenantId,id:'email.inbox.read',input:{}},mode:'run'})).status,400);
+ assert.equal((await handleCapabilityRequest({readAccount,body:{tenantId:'22222222-2222-4222-8222-222222222222'},mode:'catalog'})).status,403);
+ assert.equal((await handleCapabilityRequest({readAccount:async()=>({status:401}),body:{tenantId},mode:'catalog'})).status,401);
+});
+test('V91 HTTP routes require invitation, trusted origin and current membership',async()=>{
+ const tenantId='11111111-1111-4111-8111-111111111111',userId='22222222-2222-4222-8222-222222222222';
+ let revoked=false;
+ await withServer({env:customerEnv,upstream:async(url,{headers})=>{
+  const u=new URL(url);
+  if(u.pathname==='/auth/v1/settings')return Response.json(inviteOnly);
+  if(headers.Authorization!=='Bearer mock.pilot.token')return Response.json({}, {status:401});
+  if(u.pathname==='/auth/v1/user')return Response.json({id:userId,email_confirmed_at:'2026-12-14',is_anonymous:false});
+  assert.equal(u.pathname,'/rest/v1/customer_memberships');
+  return Response.json(revoked?[]:[{tenant_id:tenantId,role:'member'}]);
+ }},async base=>{
+  const post=(path,body,headers={})=>fetch(base+path,{method:'POST',headers:{Origin:origin,Authorization:'Bearer mock.pilot.token','Content-Type':'application/json',...headers},body:JSON.stringify(body)});
+  assert.equal((await post('/account/capabilities',{tenantId},{Origin:'https://foreign.example'})).status,403);
+  assert.equal((await post('/account/capabilities',{tenantId},{Authorization:'Bearer wrong.pilot.token'})).status,401);
+  const c=await post('/account/capabilities',{tenantId});assert.equal(c.status,200);assert.equal((await c.json()).nativeCapabilities.length,26);
+  const r=await post('/account/tools/run',{tenantId,id:'logistics.ramp.analysis',input:{planned:480,arrival:500,start:520,end:555}});assert.equal(r.status,200);assert.equal((await r.json()).output.waitMinutes,20);
+  assert.equal((await post('/account/tools/run',{tenantId,id:'product.offer_draft.generate',input:{}})).status,400);
+  revoked=true;assert.equal((await post('/account/capabilities',{tenantId})).status,403);
+ });
+});
+
+import './customer-shopify-read.test.mjs';
+
+import '../customer/v93-agent-receipts.test.mjs';
+
+import './customer-product-factory.test.mjs';
+
+import './customer-product-handoff.test.mjs';
+
+// V107: native order exchange and local product tools share a portal, not execution permissions.
+test('V107 native capability catalog honors tenant grant; generic tool run cannot invoke native exchange',async()=>{
+ const tenantId='11111111-1111-4111-8111-111111111111',other='22222222-2222-4222-8222-222222222222';let calls=0;
+ const readAccount=async()=>({status:200,body:{memberships:[{tenantId,role:'owner'}]}});
+ const grant={tenantId,capabilityId:'landing_page.draft.generate',tenantScoped:true,evidenceFresh:true,availability:'verfügbar',riskClass:'draft_only'};
+ const resolveNativeCapability=async(t,id)=>{calls++;assert.equal(t,tenantId);assert.equal(id,grant.capabilityId);return grant};
+ const config={readAccount,nativeDraftAvailable:true,resolveNativeCapability};
+ const catalog=await handleCapabilityRequest({...config,mode:'catalog',body:{tenantId}});
+ assert.equal(catalog.body.nativeDraftChannel.status,'native_order_pilot');assert.equal(catalog.body.nativeCapabilities.find(c=>c.id===grant.capabilityId).customerExecution,'native_order_pilot');
+ assert.equal(catalog.body.externalExecution,false);assert.equal(calls,1);
+ assert.equal((await handleCapabilityRequest({...config,mode:'catalog',body:{tenantId:other}})).status,403);assert.equal(calls,1);
+ assert.equal((await handleCapabilityRequest({...config,mode:'run',body:{tenantId,id:grant.capabilityId,input:{}}})).status,400);assert.equal(calls,1);
+ const stale=await handleCapabilityRequest({...config,resolveNativeCapability:async()=>({...grant,evidenceFresh:false}),mode:'catalog',body:{tenantId}});assert.equal(stale.body.nativeDraftChannel.status,'native_grant_required');
+ const disabled=await handleCapabilityRequest({...config,nativeDraftAvailable:false,mode:'catalog',body:{tenantId}});assert.equal(disabled.body.nativeDraftChannel.status,'not_connected');assert.equal(calls,1);
+});
+
+import '../customer/product-registry.test.mjs';
+
+import '../customer/product-runtime.test.mjs';
