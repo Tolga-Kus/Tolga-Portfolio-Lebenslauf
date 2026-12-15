@@ -9,7 +9,7 @@ test('V110 generated public tools execute the exact shared calculation functions
  const dir=await mkdtemp(join(tmpdir(),'mos-programs-'));
  try{
   await buildPrograms(dir);
-  assert.deepEqual((await readdir(dir)).sort(),['index.html','logistics-workbench-ui.mjs','logistics-workbench.html','logistics-workbench.mjs','program-logic.mjs','programs.css','programs.mjs','ramp-register-ui.mjs','ramp-register.html','ramp-register.mjs']);
+  assert.deepEqual((await readdir(dir)).sort(),['index.html','logistics-workbench-ui.mjs','logistics-workbench.html','logistics-workbench.mjs','program-logic.mjs','programs.css','programs.mjs','ramp-register-ui.mjs','ramp-register.html','ramp-register.mjs','website-builder-ui.mjs','website-builder.html','website-builder.mjs']);
   const logic=await readFile(join(dir,'program-logic.mjs'),'utf8');
   assert.doesNotMatch(logic,/node:|process\.env|fetch\(|https?:\/\/|customer_private|createHash/);
   const html=await readFile(join(dir,'index.html'),'utf8');
@@ -54,5 +54,20 @@ test('V110 generated public tools execute the exact shared calculation functions
   assert.match(wb.report(d),/2 Fehlmenge|Fehlmenge: 2/);
   const revised=wb.upsert('shift',d.shift,{...d.shift[0],state:'done'},'S-001');
   assert.equal(wb.metrics({...d,shift:revised}).shiftOpen,0);
+  const web=await import(pathToFileURL(join(dir,'website-builder.mjs')).href);
+  const page=web.example(),markup=web.generatePage(page);
+  assert.match(markup,/Wartezeiten sichtbar machen/);
+  assert.match(markup,/href="#angebot"/);
+  assert.match(markup,/default-src 'none'/);
+  assert.doesNotMatch(markup,/<script|<form|https?:\/\//i);
+  assert.deepEqual(web.importProject(web.exportProject(page)),page);
+  const escaped=web.generatePage({...page,headline:'<script>alert(1)</script>',brand:'A & B'});
+  assert.match(escaped,/&lt;script&gt;alert\(1\)&lt;\/script&gt;/);
+  assert.match(escaped,/A &amp; B/);
+  assert.doesNotMatch(escaped,/<script/i);
+  assert.throws(()=>web.generatePage({...page,theme:'arbitrary'}));
+  assert.throws(()=>web.generatePage({...page,benefits:['eins']}));
+  assert.throws(()=>web.importProject('{"version":2,"page":{}}'));
+  assert.ok(web.generatePage({...page,layout:'product'}).indexOf('Das Produkt')<web.generatePage({...page,layout:'product'}).indexOf('Das Problem'));
  }finally{await rm(dir,{recursive:true,force:true})}
 });
