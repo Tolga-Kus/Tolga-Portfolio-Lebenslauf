@@ -7,3 +7,6 @@
 
 /* V118: contain nested editor and native file input intrinsic widths on narrow screens. */
 #flow-steps,#flow-results,.flow-step{min-width:0;max-width:100%;overflow-wrap:anywhere}.flow-step label,.flow-step textarea{min-width:0;max-width:100%}.flow-step button{max-width:calc(100% - 8px);overflow-wrap:anywhere}#flow-import,#flow-name,#flow-type{width:100%;max-width:100%;min-width:0}#flow-results section{min-width:0;max-width:100%}#flow-results pre{min-width:0;word-break:break-word}
+
+/* Long German headings and button labels must wrap, not enlarge the viewport. */
+body:has(#flow-steps) main{width:100%;min-width:0;overflow-wrap:anywhere}body:has(#flow-steps) h1{max-width:100%;overflow-wrap:anywhere;hyphens:auto}body:has(#flow-steps) button,body:has(#flow-steps) input,body:has(#flow-steps) select{max-width:100%;min-width:0;overflow-wrap:anywhere}body:has(#flow-steps) button{white-space:normal}body:has(#flow-steps) section{min-width:0;max-width:100%}
