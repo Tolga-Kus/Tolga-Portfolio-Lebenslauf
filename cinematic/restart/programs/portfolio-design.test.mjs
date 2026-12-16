@@ -16,7 +16,7 @@ test('V124 shared portfolio renderer preserves routes and generates 22 worlds',a
   for(const x of d){await put('business/'+x.id+'.html');await put('functions/fall-'+x.caseId+'.html');await put('cinematic-assets/solutions/'+x.id+'.svg','<svg/>');}
   for(const name of ['programs/index.html','saas/index.html','workspace/index.html','customer/index.html','programs/ramp-register.html','programs/crm.html','programs/website-builder.html','programs/automation-studio.html','programs/controlling.html'])await put(name);
   await buildPortfolioDesign(root,d);
-  assert.equal((await readdir(join(root,'design'))).length,32);
+  assert.equal((await readdir(join(root,'design'))).length,36);
   const gallery=await readFile(join(root,'design/index.html'),'utf8');
   assert.match(gallery,/10 Leistungswelten/);assert.match(gallery,/12 Branchenvorlagen/);
   for(const p of cinematicPresets){
@@ -32,7 +32,7 @@ test('V124 shared portfolio renderer preserves routes and generates 22 worlds',a
    assert.ok(html.includes('fall-'+x.caseId+'.html'));assert.match(html,/keine Live-Ausführung/);
   }
   assert.ok(gallery.includes('./spatial-studio.html'));
-  assert.ok(gallery.includes('./architecture-night-city.html'));
+  assert.ok(gallery.includes('./architecture-night-city.html'));assert.ok(gallery.includes('./architecture-editor.html'));
   const city=await readFile(join(root,'design/architecture-night-city.html'),'utf8');
   const original=await readFile(new URL('./architecture-night-city.html',import.meta.url),'utf8');
   assert.equal(city.replace('<a href="./" style="align-self:center;font-size:12px">Designbibliothek</a>',''),original);
@@ -69,4 +69,18 @@ test('V124 shared portfolio renderer preserves routes and generates 22 worlds',a
   assert.match(home,/id="design-factory"/);assert.ok(home.includes('./design/architecture-night-city.html'));assert.match(home,/Original contact/);assert.match(home,/id="nachweise"/);
   for(const name of ['programs/index.html','saas/index.html','workspace/index.html','customer/index.html']){const html=await readFile(join(root,name),'utf8');assert.match(html,/existing-content/);assert.ok(html.includes('href="../design/"'));}
  }finally{await rm(root,{recursive:true,force:true});}
+});
+
+test('architecture editor personalizes only bounded text and leaves trusted script intact',async()=>{
+ const {personalizeCity,cityExample}=await import('./architecture-personalize.mjs');
+ const master=await readFile(new URL('./architecture-night-city.html',import.meta.url),'utf8');
+ const brief={...cityExample,brand:'Studio & Partner',hero:'<script>alert(1)</script>'};
+ const output=personalizeCity(master,brief);
+ assert.match(output,/<title>Studio &amp; Partner — Architektur-Entwurf<\/title>/);
+ assert.match(output,/&lt;script&gt;alert\(1\)&lt;\/script&gt;/);
+ const scripts=s=>[...s.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(x=>x[1]);
+ assert.deepEqual(scripts(output),scripts(master));
+ assert.equal(scripts(output).length,1);
+ for(const patch of [{brand:''},{hero:'x'.repeat(66)},{intro:'x\nx'},{url:'https://example.invalid'}])assert.throws(()=>personalizeCity(master,{...cityExample,...patch}));
+ assert.throws(()=>personalizeCity(master.replace('data-copy="hero"','data-copy="other"'),cityExample));
 });
