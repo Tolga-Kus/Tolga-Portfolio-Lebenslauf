@@ -10,6 +10,15 @@ const exact=(v,keys)=>record(v)&&Object.keys(v).length===keys.length&&keys.every
 const id=v=>typeof v==='string'&&uuid.test(v);
 const sameId=(a,b)=>id(a)&&id(b)&&a.toLowerCase()===b.toLowerCase();
 
+// Customer-only policy is stricter than the generic Core landing-page validator.
+const customerDraft=p=>record(p)&&p.payload_type==='landing_page_draft_v1'&&
+ p.draft_status==='DRAFT_ONLY'&&['lead','booking','waitlist'].includes(p.page_goal)&&
+ ['b2b','b2c'].includes(p.business_type)&&p.offer_ref===null&&p.claims_verified===false&&
+ p.contains_ai_generated_content===false&&exact(p.legal,['imprint_url','privacy_url','withdrawal_url','order_on_page'])&&
+ p.legal.imprint_url===null&&p.legal.privacy_url===null&&p.legal.withdrawal_url===null&&p.legal.order_on_page===false&&
+ ['social_proof','trust_facts','faq'].every(k=>Array.isArray(p[k])&&p[k].length===0)&&
+ !Object.hasOwn(p,'ab_variant')&&!Object.hasOwn(p,'conversion_goal');
+
 // requestRaw must be the exact locally generated and authorized request bytes.
 // validateDraft must be a trusted server-side full payload validator, not a
 // customer argument. This verifier never grants customer authority.
@@ -47,7 +56,7 @@ export function verifyJournalReply({requestRaw,responseRaw,signature,secret,now,
  }else{
   if(!exact(o,['status','tenantId','orderId','approvalId','productionReady','reviewRequired','payload'])||
      o.status!=='draft_ready'||o.productionReady!==false||o.reviewRequired!==true||
-     !record(o.payload)||typeof validateDraft!=='function'||validateDraft(o.payload)!==true)deny();
+     !customerDraft(o.payload)||typeof validateDraft!=='function'||validateDraft(structuredClone(o.payload))!==true)deny();
   outcome={status:o.status,...scope,productionReady:false,reviewRequired:true,payload:o.payload};
  }
  return {kind:'ready',resultRef:result.resultRef,replayed:result.replayed,outcome};
