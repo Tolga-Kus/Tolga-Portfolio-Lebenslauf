@@ -28,7 +28,7 @@ try{
   // Test the same menu module used inside the public Jarvis assistant, without a model or network.
   await page.route(origin+'/jarvis-fixture/',r=>r.fulfill({contentType:'text/html',body:'<!doctype html><html lang="de"><meta name="viewport" content="width=device-width,initial-scale=1"><body><div data-site-command></div><script type="module" src="/visitor-ai/menu-fixture.mjs"></script></body></html>'}));
   await page.route(origin+'/visitor-ai/menu-fixture.mjs',r=>r.fulfill({contentType:'text/javascript',body:"import {mountSiteCommands} from './site-command.mjs';mountSiteCommands(document,new URL('/',location.href));"}));
-  for(const name of ['site-command.mjs','direct-tools.mjs','direct-website.mjs'])await page.route(origin+'/visitor-ai/'+name,async r=>r.fulfill({contentType:'text/javascript',body:await readFile(new URL('../visitor-ai/'+name,import.meta.url))}));
+  for(const name of ['site-command.mjs','direct-tools.mjs','direct-website.mjs','direct-crm.mjs'])await page.route(origin+'/visitor-ai/'+name,async r=>r.fulfill({contentType:'text/javascript',body:await readFile(new URL('../visitor-ai/'+name,import.meta.url))}));
   await page.goto(origin+'/jarvis-fixture/');
   const menu=page.getByLabel('Jarvis Funktionsauswahl',{exact:true});
   await menu.selectOption('margin');
@@ -51,6 +51,20 @@ try{
   assert.equal(jarvisJson.page.brand,'Browsertest Betrieb');assert.equal(jarvisJson.page.layout,'cinematic-barber');
   await website.getByLabel('Überschrift',{exact:true}).fill('Neue Angaben');
   assert.equal(await website.getByRole('button',{name:'HTML herunterladen',exact:true}).isVisible(),false);
+  await menu.selectOption('crm');
+  const jarvisCrm=page.getByRole('region',{name:'Jarvis CRM und Angebotsproduktion'});
+  await jarvisCrm.getByRole('button',{name:'Synthetische Beispiele laden',exact:true}).click();
+  await jarvisCrm.getByText('Vorgänge: 3 · Offen: 2',{exact:false}).waitFor();
+  await jarvisCrm.getByRole('button',{name:'Bearbeiten CRM-001',exact:true}).click();
+  await jarvisCrm.getByLabel('Vertriebsphase',{exact:true}).selectOption('won');
+  await jarvisCrm.getByRole('button',{name:'Änderung speichern',exact:true}).click();
+  await jarvisCrm.getByText('Vorgänge: 3 · Offen: 1',{exact:false}).waitFor();
+  const [jarvisOffer]=await Promise.all([page.waitForEvent('download'),jarvisCrm.getByRole('button',{name:'Angebotsentwurf CRM-001',exact:true}).click()]);
+  assert.match(await readFile(await jarvisOffer.path(),'utf8'),/Unverbindlicher Angebotsentwurf/);
+  const [jarvisCrmBackup]=await Promise.all([page.waitForEvent('download'),jarvisCrm.getByRole('button',{name:'CRM-Sicherung herunterladen',exact:true}).click()]);
+  assert.equal(JSON.parse(await readFile(await jarvisCrmBackup.path(),'utf8')).records[0].stage,'won');
+  await menu.selectOption('margin');await menu.selectOption('crm');
+  await jarvisCrm.getByText('Vorgänge: 3 · Offen: 1',{exact:false}).waitFor();
   await menu.selectOption('native');
   assert.equal(await website.isVisible(),false);
   console.log('V132 Jarvis menu browser fixture PASS: custom calculator, real website/project downloads, invalidation and gated native selection.');
