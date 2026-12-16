@@ -36,6 +36,7 @@ async function interact3D(page, id) {
       await page.keyboard.press('ArrowRight');
       const moved = await page.waitForFunction(() => /Reihe/.test(document.querySelector('.dock__status')?.textContent ?? ''), null, { timeout: 20000 }).then(() => true, () => false);
       if (moved) break;
+      if (attempt === 3) throw new Error('Seat key had no effect');
     }
     return page.evaluate(() => document.querySelector('.dock__status').textContent);
   }
