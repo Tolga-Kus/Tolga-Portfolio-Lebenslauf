@@ -402,6 +402,10 @@ try{
   await result('vehicle-status',/Fahrzeugseite erstellt/);
   const vehicle=page.frameLocator('#vehicle-preview');
   await vehicle.getByRole('heading',{name:'Fahrzeug erleben'}).waitFor();
+  // Fail explicitly when the parent CSP blocks the generated inline stylesheet.
+  assert.equal(await vehicle.locator('.vehicle-panel-0').evaluate(el=>getComputedStyle(el).display),'grid');
+  assert.equal(await vehicle.locator('.vehicle-panel-3').evaluate(el=>getComputedStyle(el).display),'none');
+
   await vehicle.locator('label[for="view-3"]').click();
   await vehicle.locator('.vehicle-panel-3').waitFor({state:'visible'});
   assert.equal(await vehicle.locator('#view-3').isChecked(),true);
