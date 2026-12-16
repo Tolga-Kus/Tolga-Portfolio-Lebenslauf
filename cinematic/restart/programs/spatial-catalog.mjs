@@ -14,3 +14,13 @@ export function cameraTarget(floor,room=null){
  return {position:[r.x+3,y+4.4,r.z+4.1],target:[r.x,y+.6,r.z]};
 }
 export function roomAt(id){const room=rooms.find(x=>x.id===id);if(!room)throw Error('Unknown room');return room;}
+
+/** Stable orbit camera, independent of renderer and usable for future media capture. */
+export function roomOrbitCamera(floor,room,angle){
+ if(!Number.isFinite(angle)||angle<0||angle>360)throw Error('Invalid viewing angle');
+ if(room===null)return cameraTarget(floor);
+ const r=roomAt(room);
+ if(!spatialManifest.floors.includes(floor))throw Error('Unknown floor');
+ const y=floor*spatialManifest.height,t=angle*Math.PI/180;
+ return {position:[r.x+4.4*Math.cos(t),y+4.4,r.z+4.4*Math.sin(t)],target:[r.x,y+.6,r.z]};
+}
