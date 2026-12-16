@@ -12,6 +12,14 @@ export async function createWebsiteDraft(input,load=loadBuilder){
  const b=await load(),validated=b.validatePage({...page,benefits:[benefit1,benefit2,benefit3]});
  return {html:b.generatePage(validated),project:b.exportProject(validated),mode:'local_website_draft',published:false,reviewRequired:true};
 }
+
+// Use the same factory as the standalone editor; do not invent a second renderer.
+export async function createJarvisProduction(brief,selectedId,load=()=>import('../programs/website-offer-factory.mjs')){
+ const factory=await load();
+ const raw=factory.exportProductionPackage(brief,selectedId);
+ return {raw,package:JSON.parse(raw)};
+}
+
 export function mountDirectWebsite(parent){
  const mk=(tag,text='')=>{const el=document.createElement(tag);el.textContent=text;return el};
  const panel=mk('section');panel.hidden=true;panel.setAttribute('aria-label','Jarvis Webseitenproduktion');parent.append(panel);
@@ -39,5 +47,36 @@ export function mountDirectWebsite(parent){
   html.onclick=()=>{if(current===revision&&result)download(result.html,'text/html;charset=utf-8','jarvis-webseitenentwurf.html')};
   json.onclick=()=>{if(current===revision&&result)download(result.project,'application/json','jarvis-webseitenprojekt.json')};
   form.append(submit);panel.insertBefore(sample,status);panel.insertBefore(sampleButton,status);panel.append(form,html,json);invalidate();
+
+  // Explicit local production request; separate fields avoid silent assumptions.
+  const factory=mk('section');factory.setAttribute('aria-label','Jarvis Website und Angebot');
+  factory.append(mk('h3','Website & Offer Factory'),mk('p','Verwendet Markenname, Überschrift als Leistung, Kundenproblem und drei Vorteile aus dem Formular oben. Ergänzen Sie Branche und Zielgruppe. Drei lokale Designkonzepte, kein Versand oder Hosting.'));
+  const factoryForm=mk('form'),factoryFields={};
+  for(const [key,label,max] of [['audience','Zielgruppe für Angebot',100],['price','Optionaler Preis in EUR',10]]){
+   const l=mk('label',label),i=mk('input');i.maxLength=max;i.required=key!=='price';i.setAttribute('aria-label',label);factoryFields[key]=i;l.append(i);factoryForm.append(l);
+  }
+  for(const [key,label,values] of [['sector','Branche für Angebot',scenes.cinematicPresets.map(p=>[p.id,p.label])],['variant','Bevorzugtes Design',[['cinematic','Cinematic'],['editorial','Editorial'],['funnel','Funnel']]]]){
+   const l=mk('label',label),i=mk('select');i.setAttribute('aria-label',label);for(const [v,t] of values){const o=mk('option',t);o.value=v;i.append(o)}factoryFields[key]=i;l.append(i);factoryForm.append(l);
+  }
+  const go=mk('button','Website-Paket und Angebot erstellen'),save=mk('button','Produktionspaket herunterladen'),offer=mk('button','Angebot herunterladen'),factoryStatus=mk('p'),offerPreview=mk('pre');
+  go.type='submit';save.type=offer.type='button';factoryStatus.setAttribute('role','status');offerPreview.style.whiteSpace='pre-wrap';offerPreview.style.overflowWrap='anywhere';
+  let packageResult=null,packageRevision=0;
+  const clearPackage=()=>{packageRevision++;packageResult=null;save.disabled=offer.disabled=true;go.disabled=false;offerPreview.textContent='';factoryStatus.textContent='Briefing prüfen und Produktionspaket erstellen.'};
+  form.addEventListener('input',clearPackage);sampleButton.addEventListener('click',clearPackage);
+  factoryForm.addEventListener('input',clearPackage);factoryForm.addEventListener('change',clearPackage);
+  factoryForm.onsubmit=async e=>{e.preventDefault();clearPackage();const run=packageRevision;go.disabled=true;factoryStatus.textContent='Entwürfe werden erstellt …';
+   try{
+    const brief={brand:fields.brand.value,sector:factoryFields.sector.value,audience:factoryFields.audience.value,service:fields.headline.value,problem:fields.problem.value,benefits:[fields.benefit1.value,fields.benefit2.value,fields.benefit3.value],price:factoryFields.price.value};
+    const produced=await createJarvisProduction(brief,factoryFields.variant.value);
+    if(current!==revision||run!==packageRevision)return;
+    packageResult=produced;save.disabled=offer.disabled=false;offerPreview.textContent=produced.package.offer.subject+'\n\n'+produced.package.offer.body;
+    factoryStatus.textContent='Drei Designs und Angebotsentwurf erstellt. Freigaben offen; nichts versendet.';
+   }catch{if(current===revision&&run===packageRevision)factoryStatus.textContent='Briefing prüfen. Leistung maximal 90 Zeichen; drei bestätigte Vorteile erforderlich.'}
+   finally{if(current===revision&&run===packageRevision)go.disabled=false}
+  };
+  save.onclick=()=>{if(current===revision&&packageResult)download(packageResult.raw,'application/json','jarvis-website-produktionspaket.json')};
+  offer.onclick=()=>{if(current===revision&&packageResult){const o=packageResult.package.offer;download(o.subject+'\n\n'+o.body+'\n\n'+o.notice,'text/plain;charset=utf-8','jarvis-website-angebot.txt')}};
+  factoryForm.append(go);factory.append(factoryForm,factoryStatus,offerPreview,save,offer);panel.append(factory);clearPackage();
+
  }};
 }
