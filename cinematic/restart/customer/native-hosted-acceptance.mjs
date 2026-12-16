@@ -8,6 +8,8 @@ import {randomUUID} from 'node:crypto';
 import {makeClient} from './account.mjs';
 import {makeAgentQueueClient,nextSlot} from './agent-queue.mjs';
 import {makeNativeUiClient} from './native-jarvis-ui.mjs';
+import {prepareNativeWebsite} from './native-website-handoff.mjs';
+import {importProject,generatePage} from '../programs/website-builder.mjs';
 const origin='https://maschine-os-portfolio-preview.onrender.com',gateway='https://maschine-os-jarvis-api.onrender.com',project='https://nflwfylmyhyxsdozkkwy.supabase.co';
 const tenants=['71000000-0000-4000-8000-000000000001','71000000-0000-4000-8000-000000000002'];
 const args=process.argv.slice(2);
@@ -77,6 +79,13 @@ try{
   check(history.length===2&&history[0].outcome.requestId===result.requestId&&history[1].outcome.requestId===q.requestId,'Persistent complete history after client recreation');
   check((await nativeResponse('exchange',a.token,{...target,approved:true,input})).status===409,'Completed order cannot execute again');
   check((await nativeResponse('history',b.token,target)).status===403,'Foreign result denied');
+  phase='website artifact';
+  // Use only the persisted, correlated response, not a local replacement for the Core.
+  const website=prepareNativeWebsite(history[0].outcome,{tenantId:tenants[0],orderId:order.id,brand:'Fiktiver Pilotbetrieb',layout:'funnel',theme:'midnight'});
+  const project=importProject(website.project);
+  check(website.published===false&&website.reviewRequired===true&&project.headline===p.hero.headline&&project.offer===input.offer,'Persisted native result yields an editable website project');
+  check(website.html===generatePage(project)&&!/<script|<form/i.test(website.html),'Same renderer produces a bounded offline HTML draft');
+  check(!website.project.includes(order.id)&&!website.html.includes(order.id),'No order identifier embedded in website files');
   phase='revocation';
   await client.logout(a.token);a.loggedOut=true;
   const revoked=await nativeResponse('history',a.token,target);
