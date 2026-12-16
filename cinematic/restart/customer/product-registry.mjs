@@ -7,7 +7,7 @@ const valid=v=>typeof v==='string'&&uuid.test(v);
 const sha=x=>createHash('sha256').update(x).digest('hex');
 const reply=(status,body)=>({status,body});
 const denied=()=>reply(403,{error:'Produktregister-Zugang nicht bestätigt.'});
-const authJoin=" from public.customer_memberships m join auth.users u on u.id=m.user_id join auth.sessions s on s.user_id=u.id where m.tenant_id=$1 and m.user_id=$2 and s.id=$3 and m.active and m.role='owner' and (s.not_after is null or s.not_after>statement_timestamp()) and u.email_confirmed_at is not null and u.is_anonymous=false and u.deleted_at is null and (u.banned_until is null or u.banned_until<=statement_timestamp()) and to_timestamp($4::double precision/1000)>statement_timestamp()";
+const authJoin=" from public.customer_memberships m join lateral customer_private.runtime_session_identity(m.user_id,$3::uuid) s on true where m.tenant_id=$1 and m.user_id=$2 and s.id=$3 and m.active and m.role='owner' and (s.not_after is null or s.not_after>statement_timestamp()) and s.email_confirmed_at is not null and s.is_anonymous=false and s.deleted_at is null and (s.banned_until is null or s.banned_until<=statement_timestamp()) and to_timestamp($4::double precision/1000)>statement_timestamp()";
 const eligible="exists(select 1"+authJoin+")";
 const identityFilter="p.tenant_id=$1 and p.product_id=$5 and p.version=$6 and p.channel=$7";
 export function makeProductRegistry({env={},query,upstream=fetch,now=Date.now,authenticate=makeWorkerAuthenticator({env:{...env,CUSTOMER_WORKER_LOCAL_ENABLED:env.CUSTOMER_PRODUCT_REGISTRY_ENABLED},upstream,now})}={}){

@@ -67,6 +67,14 @@ jobs:
       - run: |
           export PG_TEST_MODULE="$GITHUB_WORKSPACE/node_modules/pg/lib/index.js"
           node cinematic/restart/customer/worker-postgres-ci.mjs
+  supabase-role-grants:
+    # Applies all schema/role proposals as NON-superuser postgres on the real
+    # Supabase Postgres image; fails on any WARNING (e.g. ineffective auth grants).
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash cinematic/restart/customer/supabase-role-ci.sh
   full-site-build:
     runs-on: ubuntu-latest
     timeout-minutes: 15
