@@ -16,7 +16,7 @@ test('V124 shared portfolio renderer preserves routes and generates 22 worlds',a
   for(const x of d){await put('business/'+x.id+'.html');await put('functions/fall-'+x.caseId+'.html');await put('cinematic-assets/solutions/'+x.id+'.svg','<svg/>');}
   for(const name of ['programs/index.html','saas/index.html','workspace/index.html','customer/index.html','programs/ramp-register.html','programs/crm.html','programs/website-builder.html','programs/automation-studio.html','programs/controlling.html'])await put(name);
   await buildPortfolioDesign(root,d);
-  assert.equal((await readdir(join(root,'design'))).length,28);
+  assert.equal((await readdir(join(root,'design'))).length,31);
   const gallery=await readFile(join(root,'design/index.html'),'utf8');
   assert.match(gallery,/10 Leistungswelten/);assert.match(gallery,/12 Branchenvorlagen/);
   for(const p of cinematicPresets){
@@ -50,6 +50,13 @@ test('V124 shared portfolio renderer preserves routes and generates 22 worlds',a
   assert.throws(()=>roomOrbitCamera(3,'web',90));
   assert.throws(()=>roomOrbitCamera(1,'unknown',90));
   assert.deepEqual(roomOrbitCamera(1,null,90),cameraTarget(1));
+  assert.ok(gallery.includes('./logistics-experience.html'));
+  const logistics=await readFile(join(root,'design/logistics-experience.html'),'utf8');
+  assert.equal((logistics.match(/data-dock="/g)||[]).length,3);
+  assert.match(logistics,/id="target"/);assert.match(logistics,/id="export"/);
+  assert.match(logistics,/synthetische Daten/);
+  assert.equal(roomAt('logistics').route,'../design/logistics-experience.html');
+  assert.match(await readFile(join(root,'design/logistics-experience.mjs'),'utf8'),/from '..\/programs\/ramp-register\.mjs'/);
   const home=await readFile(join(root,'index.html'),'utf8');
   assert.match(home,/id="design-factory"/);assert.match(home,/Original contact/);assert.match(home,/id="nachweise"/);
   for(const name of ['programs/index.html','saas/index.html','workspace/index.html','customer/index.html']){const html=await readFile(join(root,name),'utf8');assert.match(html,/existing-content/);assert.ok(html.includes('href="../design/"'));}
