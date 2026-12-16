@@ -25,7 +25,7 @@ try{
  browser=await chromium.launch({headless:true,args:process.platform==='linux'?['--use-angle=swiftshader','--enable-unsafe-swiftshader']:[],...(process.env.CHROMIUM_EXECUTABLE_PATH?{executablePath:process.env.CHROMIUM_EXECUTABLE_PATH}:{})});
  for(const width of [375,768,1440])for(const mode of ['normal','reduced-motion','no-webgl']){
   const row={width,mode,checks:[],errors:[],externalRequests:[],threeRequests:[]};rows.push(row);
-  const context=await browser.newContext({viewport:{width,height:900},reducedMotion:mode==='reduced-motion'?'reduce':'no-preference',acceptDownloads:true});
+  const context=await browser.newContext({viewport:{width,height:900},hasTouch:width===375,isMobile:width===375,reducedMotion:mode==='reduced-motion'?'reduce':'no-preference',acceptDownloads:true});
   await context.route('**/*',route=>{
    const url=route.request().url();
    if(url.startsWith(base+'/'))return route.continue();
@@ -45,10 +45,20 @@ try{
   }
   assert.equal((await page.goto(base+'/')).status(),200);
   await page.waitForFunction(()=>document.documentElement.dataset.funnelReady==='true');
+  await page.waitForFunction(()=>{
+   const heading=document.querySelector('.hero h1');
+   if(!heading)return false;
+   return [heading,...heading.querySelectorAll('*'),document.querySelector('.hero-copy'),document.querySelector('header')].every(e=>e&&Number(getComputedStyle(e).opacity)>=.95);
+  });
+  row.checks.push('hero headline and navigation visible after entrance');
   await fit('homepage');
   await page.screenshot({path:out+`/home-${width}-${mode}.png`});
-  await page.locator('.home-top a[href="#kontakt"]').click();
-  assert.equal(new URL(page.url()).hash,'#kontakt');
+  await page.locator('header a[href="#kontakt"]').first().click();
+  // The current homepage uses smooth scrolling without changing the URL hash.
+  await page.waitForFunction(()=>{
+   const rect=document.getElementById('kontakt').getBoundingClientRect();
+   return rect.top>=-1&&rect.top<innerHeight/2;
+  });
   const form=page.locator('#home-contact-form');
   // Never send: exercise the configured transport with an intercepted response.
   const endpoint=await form.getAttribute('data-endpoint');
@@ -77,8 +87,9 @@ try{
   assert.equal((await page.goto(base+'/design/logistics-experience.html')).status(),200);
   await page.waitForFunction(()=>document.getElementById('count').textContent==='3');
   await fit('logistics');
-  assert.equal(row.threeRequests.length,0,'Three.js must remain opt-in');
+  assert.equal(row.threeRequests.filter(url=>url.startsWith(base+'/cinematic-assets/vendor/')).length,0,'The warehouse Three.js vendor must remain opt-in');
   const open=page.locator('#open-3d');
+  if(process.env.CHAIN_EXPECT_HALL==='1')assert.equal(await open.count(),1,'Expected the warehouse opt-in on this branch');
   if(await open.count()){
    await open.click();
    if(mode==='no-webgl'){
@@ -90,12 +101,23 @@ try{
     assert.equal(await page.locator('#hall-3d').isVisible(),true);
     assert.equal(await open.getAttribute('aria-expanded'),'true');
     row.checks.push('opt-in WebGL renders');
+    const canvas=page.locator('#hall-3d');await canvas.scrollIntoViewIfNeeded();
+    const rect=await canvas.boundingBox(),picked=new Set();
+    for(let y=2;y<=8;y++)for(let x=1;x<=9;x++){
+     const px=rect.x+rect.width*x/10,py=rect.y+rect.height*y/10;
+     if(width===375)await page.touchscreen.tap(px,py);else await page.mouse.click(px,py);
+     picked.add(await page.locator('#delivery-id').textContent());
+    }
+    assert.deepEqual([...picked].sort(),['DEMO-001','DEMO-002','DEMO-003'],'All three trucks must select the same deliveries as the HTML controls');
+    await open.click();assert.equal(await canvas.isVisible(),false);
+    await open.click();assert.equal(await canvas.isVisible(),true);
+    row.checks.push('all three truck hit targets, close and reopen');
    }
   }else row.checks.push('2D logistics baseline');
   await page.locator('[data-dock="1"]').focus();await page.keyboard.press('Enter');
   assert.equal(await page.locator('#delivery-id').textContent(),'DEMO-002');
   assert.equal(await page.locator('[data-dock="1"]').getAttribute('aria-pressed'),'true');
-  await page.locator('#target').fill('0');
+  await page.locator('#target').focus();await page.keyboard.press('Home');
   assert.match(await page.locator('#gain').textContent(),/\d+ Min\./);
   const download=page.waitForEvent('download');await page.locator('#export').click();
   const csv=await download;assert.equal(csv.suggestedFilename(),'rampencontrol-erlebnisdemo.csv');
@@ -103,11 +125,26 @@ try{
   await page.locator('#leitstand').scrollIntoViewIfNeeded();
   await page.screenshot({path:out+`/logistics-${width}-${mode}.png`});
   await fit('logistics interaction');
+  if(await open.count()&&mode!=='no-webgl'){
+   await page.locator('#hall-3d').evaluate(canvas=>{
+    const gl=canvas.getContext('webgl2');
+    const extension=gl?.getExtension('WEBGL_lose_context');
+    if(!extension)throw Error('Context-loss fixture requires WEBGL_lose_context');
+    extension.loseContext();
+   });
+   await page.waitForFunction(()=>document.getElementById('hall-status').textContent.includes('unterbrochen'));
+   assert.equal(await page.locator('#hall-3d').isVisible(),false);
+   await page.locator('[data-dock="2"]').click();
+   assert.equal(await page.locator('#delivery-id').textContent(),'DEMO-003');
+   row.checks.push('real WebGL context loss retains HTML controls');
+  }
   await page.getByRole('link',{name:'RampenControl öffnen',exact:true}).click();
+  await page.waitForURL(base+'/programs/ramp-register.html');
   assert.equal(new URL(page.url()).pathname,'/programs/ramp-register.html');
   assert.equal((await page.request.get(page.url())).status(),200);
   await page.goto(base+'/design/logistics-experience.html');
   await page.getByRole('link',{name:'Pilot anfragen',exact:true}).click();
+  await page.waitForURL(base+'/#kontakt');
   assert.equal(new URL(page.url()).hash,'#kontakt');
   await page.locator('#home-contact-form').waitFor({state:'visible'});
   row.checks.push('keyboard selection, CSV export, RampenControl and contact navigation');
