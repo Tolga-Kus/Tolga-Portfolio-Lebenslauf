@@ -365,3 +365,17 @@ from pathlib import Path
 p=Path('public/index.html'); s=p.read_text(); a='<a class="side-contact"'; assert a in s
 s=s.replace(a,'<a href="./design/visual-dashboards.html">Visual Dashboards ↗</a>'+a,1);p.write_text(s)
 PYDASH
+
+# Built-in original artwork: verify bytes, write public WebP files.
+python3 - <<'PYNEON'
+from pathlib import Path
+import base64
+files = [["01-kommandozentrum.webp",192910],["02-webseiten-fabrik.webp",248608],["03-funnel-fabrik.webp",188268],["04-jarvis.webp",209262],["05-plattform.webp",211492],["06-medien-fabrik.webp",258474],["07-3d-buero.webp",234300],["08-kundenreise.webp",200546]]
+out=Path('public/neon-assets');out.mkdir(exist_ok=True)
+for name,size in files:
+ data=base64.b64decode((Path('cinematic/restart/immersive/assets')/(name+'.b64')).read_text().strip(),validate=True)
+ assert len(data)==size and data[:4]==b'RIFF' and data[8:12]==b'WEBP', name
+ (out/name).write_bytes(data)
+PYNEON
+node --check public/design/original-worlds.mjs
+node cinematic/restart/immersive/original-worlds.test.mjs
