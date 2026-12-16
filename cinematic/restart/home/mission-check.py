@@ -10,10 +10,12 @@ class Launchpad(HTMLParser):
         self.active = False
         self.links = []
         self.cards = 0
+        self.sections = 0
     def handle_starttag(self, tag, attrs):
         a = dict(attrs)
         if tag == 'section' and a.get('id') == 'arbeitszentrale':
             self.active = True
+            self.sections += 1
         if not self.active:
             return
         if tag == 'article' and 'mission-card' in a.get('class', '').split():
@@ -32,7 +34,9 @@ expected = {
     './programs/crm.html', './programs/automation-studio.html',
     './design/spatial-studio.html', './jarvis/?mode=advisor', './customer/',
 }
-assert p.cards == 6 and len(p.links) == len(expected) and set(p.links) == expected
+assert p.sections == 1, f'Expected one canonical launchpad, got {p.sections}'
+assert p.cards == 6, f'Expected six cards, got {p.cards}'
+assert len(p.links) == len(expected) and set(p.links) == expected, f'Unexpected launchpad links: {p.links}'
 for link in p.links:
     u = urlsplit(link)
     assert not u.scheme and not u.netloc and '..' not in u.path
