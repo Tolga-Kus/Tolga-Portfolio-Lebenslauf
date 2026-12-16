@@ -160,12 +160,15 @@ try{
   assert.equal(await page.locator('#factory-variant option').count(),3);
   const [offerDownload]=await Promise.all([page.waitForEvent('download'),page.locator('#factory-offer').click()]);
   assert.match(await readFile(await offerDownload.path(),'utf8'),/Test Atelier/);
+  const [packageDownload]=await Promise.all([page.waitForEvent('download'),page.locator('#factory-package').click()]);
+  const production=JSON.parse(await readFile(await packageDownload.path(),'utf8'));
+  assert.equal(production.artifacts.length,3);assert.equal(production.executionAuthorized,false);assert.equal(production.effects.sent,false);
   await page.locator('#factory-variant').selectOption('cinematic');
   page.once('dialog',d=>d.accept());await page.locator('#factory-apply').click();
   await result('builder-status',/HTML-Entwurf erstellt/);
   assert.equal(await page.locator('#page-form [name=layout]').inputValue(),'cinematic-fashion');
   await page.locator('#factory-form [name=brand]').fill('Geändertes Atelier');
-  assert.equal(await page.locator('#factory-offer').isDisabled(),true);
+  assert.equal(await page.locator('#factory-offer').isDisabled(),true);assert.equal(await page.locator('#factory-package').isDisabled(),true);
   page.once('dialog',d=>d.accept());await page.locator('#load-page-demo').click();
   await result('builder-status',/HTML-Entwurf erstellt/);
   const preview=page.frameLocator('#preview');
