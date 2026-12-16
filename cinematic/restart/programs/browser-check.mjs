@@ -51,6 +51,16 @@ try{
   assert.equal(jarvisJson.page.brand,'Browsertest Betrieb');assert.equal(jarvisJson.page.layout,'cinematic-barber');
   await website.getByLabel('Überschrift',{exact:true}).fill('Neue Angaben');
   assert.equal(await website.getByRole('button',{name:'HTML herunterladen',exact:true}).isVisible(),false);
+  const jarvisFactory=website.getByRole('region',{name:'Jarvis Website und Angebot'});
+  await jarvisFactory.getByLabel('Zielgruppe für Angebot',{exact:true}).fill('Testkunden');
+  await jarvisFactory.getByLabel('Branche für Angebot',{exact:true}).selectOption('fashion');
+  await jarvisFactory.getByRole('button',{name:'Website-Paket und Angebot erstellen',exact:true}).click();
+  await jarvisFactory.getByText('Drei Designs und Angebotsentwurf erstellt.',{exact:false}).waitFor();
+  const [jarvisPackage]=await Promise.all([page.waitForEvent('download'),jarvisFactory.getByRole('button',{name:'Produktionspaket herunterladen',exact:true}).click()]);
+  const productionPackage=JSON.parse(await readFile(await jarvisPackage.path(),'utf8'));
+  assert.equal(productionPackage.artifacts.length,3);assert.equal(productionPackage.brief.brand,'Browsertest Betrieb');assert.equal(productionPackage.executionAuthorized,false);
+  await jarvisFactory.getByLabel('Zielgruppe für Angebot',{exact:true}).fill('Andere Testkunden');
+  assert.equal(await jarvisFactory.getByRole('button',{name:'Produktionspaket herunterladen',exact:true}).isDisabled(),true);
   await menu.selectOption('crm');
   const jarvisCrm=page.getByRole('region',{name:'Jarvis CRM und Angebotsproduktion'});
   await jarvisCrm.getByRole('button',{name:'Synthetische Beispiele laden',exact:true}).click();
