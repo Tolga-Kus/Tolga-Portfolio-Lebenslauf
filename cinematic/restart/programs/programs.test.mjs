@@ -9,7 +9,7 @@ test('V110 generated public tools execute the exact shared calculation functions
  const dir=await mkdtemp(join(tmpdir(),'mos-programs-'));
  try{
   await buildPrograms(dir);
-  assert.deepEqual((await readdir(dir)).sort(),['automation-studio-ui.mjs','automation-studio.html','automation-studio.mjs','cinematic-media.mjs','cinematic-scenes.mjs','controlling-ui.mjs','controlling.html','controlling.mjs','crm-ui.mjs','crm.html','crm.mjs','index.html','logistics-workbench-ui.mjs','logistics-workbench.html','logistics-workbench.mjs','program-logic.mjs','programs.css','programs.mjs','ramp-register-ui.mjs','ramp-register.html','ramp-register.mjs','website-builder-ui.mjs','website-builder.html','website-builder.mjs']);
+  assert.deepEqual((await readdir(dir)).sort(),['automation-studio-ui.mjs','automation-studio.html','automation-studio.mjs','cinematic-barber-master.mjs','cinematic-media.mjs','cinematic-scenes.mjs','controlling-ui.mjs','controlling.html','controlling.mjs','crm-ui.mjs','crm.html','crm.mjs','index.html','logistics-workbench-ui.mjs','logistics-workbench.html','logistics-workbench.mjs','program-logic.mjs','programs.css','programs.mjs','ramp-register-ui.mjs','ramp-register.html','ramp-register.mjs','website-builder-ui.mjs','website-builder.html','website-builder.mjs']);
   const logic=await readFile(join(dir,'program-logic.mjs'),'utf8');
   assert.doesNotMatch(logic,/node:|process\.env|fetch\(|https?:\/\/|customer_private|createHash/);
   const html=await readFile(join(dir,'index.html'),'utf8');
