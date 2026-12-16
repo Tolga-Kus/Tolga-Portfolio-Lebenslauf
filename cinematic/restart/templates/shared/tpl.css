@@ -38,7 +38,9 @@ html.tpl-3d .tpl-flat { display: none !important; }
   .tpl-bar { font-size: 12px; gap: 8px; padding: 0 10px; }
   .tpl-bar .tpl-brand { letter-spacing: .06em; }
   .tpl-bar .tpl-cta { padding: 8px 10px; }
+  .tpl-bar .tpl-long { display: none; }
 }
+@media (min-width: 401px) { .tpl-bar .tpl-short { display: none; } }
 .tpl-bar a:focus-visible, .tpl-flat a:focus-visible, .tpl-flat button:focus-visible { outline: 2px solid var(--tpl-gold); outline-offset: 3px; }
 .tpl-status { position: fixed; left: 50%; bottom: 12px; transform: translateX(-50%); z-index: 1001; margin: 0; padding: 8px 14px; max-width: calc(100vw - 24px); background: #101112e6; border: 1px solid var(--tpl-line); color: var(--tpl-muted); font: 13px/1.4 var(--tpl-sans); text-align: center; }
 .tpl-status:empty { display: none; }

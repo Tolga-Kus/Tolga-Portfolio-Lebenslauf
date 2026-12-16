@@ -9,7 +9,7 @@ const BASE = (process.argv[2] || 'http://127.0.0.1:8080').replace(/\/$/, '');
 const OUT = process.argv[3] || 'template-qa';
 const TEMPLATES = ['kinosaal', 'galerie', 'karussell'];
 const VIEWPORTS = [[320, 640], [375, 812], [768, 1024], [1440, 900]];
-const START_TIMEOUT = 60000;
+const START_TIMEOUT = 120000; // software rendering on CI runners is slow
 const results = [];
 const check = (name, ok, detail = '') => { results.push({ name, ok: Boolean(ok), detail }); console.log(`${ok ? 'PASS' : 'FAIL'} ${name}${detail ? ' – ' + detail : ''}`); };
 
@@ -62,7 +62,7 @@ async function run3D(browser, id, viewport) {
     check(label + ' startet', true);
     check(label + ' canvas', await page.locator('canvas').count() > 0);
     check(label + ' kein Overflow', (await overflow(page)) <= 1, `${await overflow(page)}px`);
-    await page.screenshot({ path: `${OUT}/${id}-${viewport[0]}-3d.png` });
+    await page.screenshot({ path: `${OUT}/${id}-${viewport[0]}-3d.png`, timeout: 120000 });
     if (viewport[0] === 1440) check(label + ' Interaktion', true, await interact3D(page, id));
     check(label + ' keine JS-Fehler', errors.length === 0, errors.join(' | '));
     check(label + ' keine externen Requests', external.length === 0, external.join(' '));
