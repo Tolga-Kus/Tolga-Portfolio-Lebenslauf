@@ -9,7 +9,7 @@ test('V110 generated public tools execute the exact shared calculation functions
  const dir=await mkdtemp(join(tmpdir(),'mos-programs-'));
  try{
   await buildPrograms(dir);
-  assert.deepEqual((await readdir(dir)).sort(),['automation-studio-ui.mjs','automation-studio.html','automation-studio.mjs','controlling-ui.mjs','controlling.html','controlling.mjs','crm-ui.mjs','crm.html','crm.mjs','index.html','logistics-workbench-ui.mjs','logistics-workbench.html','logistics-workbench.mjs','program-logic.mjs','programs.css','programs.mjs','ramp-register-ui.mjs','ramp-register.html','ramp-register.mjs','website-builder-ui.mjs','website-builder.html','website-builder.mjs']);
+  assert.deepEqual((await readdir(dir)).sort(),['automation-studio-ui.mjs','automation-studio.html','automation-studio.mjs','cinematic-scenes.mjs','controlling-ui.mjs','controlling.html','controlling.mjs','crm-ui.mjs','crm.html','crm.mjs','index.html','logistics-workbench-ui.mjs','logistics-workbench.html','logistics-workbench.mjs','program-logic.mjs','programs.css','programs.mjs','ramp-register-ui.mjs','ramp-register.html','ramp-register.mjs','website-builder-ui.mjs','website-builder.html','website-builder.mjs']);
   const logic=await readFile(join(dir,'program-logic.mjs'),'utf8');
   assert.doesNotMatch(logic,/node:|process\.env|fetch\(|https?:\/\/|customer_private|createHash/);
   const html=await readFile(join(dir,'index.html'),'utf8');
@@ -76,6 +76,22 @@ test('V110 generated public tools execute the exact shared calculation functions
   assert.match(flow,/href="#start"/);
   assert.deepEqual(web.importProject(web.exportProject(funnel)),funnel);
   assert.doesNotMatch(flow,/<script|<form|https?:\/\//i);
+  const cine=await import(pathToFileURL(join(dir,'cinematic-scenes.mjs')).href);
+  assert.equal(cine.cinematicPresets.length,12);
+  const illustrations=new Set();
+  for(const p of cine.cinematicPresets){
+   const design=cine.cinematicExample(p.id),result=web.generatePage(design);
+   assert.deepEqual(web.importProject(web.exportProject(design)),design);
+   assert.match(result,/class="art art-a"/);assert.match(result,/class="art art-b"/);
+   assert.match(result,/id="scene-a" checked/);assert.match(result,/id="scene-b"/);
+   assert.match(result,/animation-timeline:view\(\)/);assert.match(result,/prefers-reduced-motion/);
+   assert.doesNotMatch(result,/<script|<form|https?:\/\//i);
+   assert.match(web.generatePage({...design,headline:'<img src=x onerror=alert(1)>'}),/&lt;img src=x onerror=alert\(1\)&gt;/);
+   illustrations.add(cine.cinematicScene(design.layout).html.match(/<svg[\s\S]*?<\/svg>/)[0]);
+  }
+  assert.equal(illustrations.size,12);
+  assert.throws(()=>web.generatePage({...page,layout:'cinematic-unknown'}));
+  assert.throws(()=>cine.cinematicExample('unknown'));
   const automation=await import(pathToFileURL(join(dir,'automation-studio.mjs')).href);
   const workflow=automation.demoWorkflow();
   assert.deepEqual(automation.readWorkflow(JSON.stringify(workflow)),workflow);
