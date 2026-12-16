@@ -40,3 +40,30 @@ test('V2 history reads only protocol2 rows under current tenant/session authoriz
  const f=fixture(),r=await f.service.history('synthetic',{tenantId:tenant,orderId:order});assert.equal(r.status,200);assert.equal(f.network(),0);
  assert.ok(f.calls.find(x=>x.sql.startsWith('select a.slot')).sql.includes('a.protocol_version=2'));
 });
+test('marked V1 service cannot append a legacy slot to an existing V2 order',async()=>{
+ let exchanges=0;
+ const env={CUSTOMER_JARVIS_NATIVE_ENABLED:'true',CUSTOMER_JARVIS_NATIVE_STORAGE_VERIFIED:'true',CUSTOMER_AGENT_QUEUE_RLS_VERIFIED:'true',CUSTOMER_JARVIS_PROTOCOL_VERSION:'1',CUSTOMER_JARVIS_V2_STORAGE_VERIFIED:'true'};
+ const service=makeNativeJarvisService({env,now:()=>now,makeId:()=>approval,authenticate:async()=>({userId:user,sessionId:session,expiresAt:now+120000}),resolveCapability:async()=>({tenantId:tenant,capabilityId:'landing_page.draft.generate',tenantScoped:true,evidenceFresh:true,availability:'verfügbar',riskClass:'draft_only'}),query:async(sql)=>{
+  if(sql.startsWith('select o.id'))return {rows:[{id:order,goal}]};
+  if(sql.startsWith('insert into customer_private.jarvis_native_approvals'))return {rows:sql.includes('a.protocol_version<>1')?[]:[{approval_id:approval,expires_ms:now+60000}]};
+  return {rows:[{request_id:approval}]};
+ },client:{available:true,exchange:async()=>{exchanges++;return {status:'needs_input',tenantId:tenant,orderId:order,approvalId:approval,requestId:approval,questions:[{field:'audience',text:'Who?'}]}}}});
+ assert.equal((await service.exchange('synthetic',request)).status,409);assert.equal(exchanges,0);
+});
+
+for(const marked of [false,true])test(`V1 exchange still persists and reads its own history with marked schema ${marked}`,async()=>{
+ const calls=[];let exchanges=0;
+ const outcome={status:'needs_input',tenantId:tenant,orderId:order,approvalId:approval,requestId:approval,questions:[{field:'audience',text:'Who?'}]};
+ const env={CUSTOMER_JARVIS_NATIVE_ENABLED:'true',CUSTOMER_JARVIS_NATIVE_STORAGE_VERIFIED:'true',CUSTOMER_AGENT_QUEUE_RLS_VERIFIED:'true',CUSTOMER_JARVIS_PROTOCOL_VERSION:'1',CUSTOMER_JARVIS_V2_STORAGE_VERIFIED:String(marked)};
+ const service=makeNativeJarvisService({env,now:()=>now,makeId:()=>approval,authenticate:async()=>({userId:user,sessionId:session,expiresAt:now+120000}),resolveCapability:async()=>({tenantId:tenant,capabilityId:'landing_page.draft.generate',tenantScoped:true,evidenceFresh:true,availability:'verfügbar',riskClass:'draft_only'}),query:async(sql)=>{
+  calls.push(sql);
+  if(!marked)assert.equal(sql.includes('protocol_version'),false,'legacy schema has no protocol column');
+  if(sql.startsWith('select o.id'))return {rows:[{id:order,goal}]};
+  if(sql.startsWith('insert into customer_private.jarvis_native_approvals'))return {rows:[{approval_id:approval,expires_ms:now+60000}]};
+  if(sql.startsWith('select a.slot'))return {rows:[{slot:1,input,outcome}]};
+  return {rows:[{request_id:approval}]};
+ },client:{available:true,exchange:async()=>{exchanges++;return outcome}}});
+ assert.equal((await service.exchange('synthetic',request)).status,200);assert.equal(exchanges,1);
+ const history=await service.history('synthetic',{tenantId:tenant,orderId:order});assert.equal(history.status,200);assert.equal(history.body.exchanges[0].slot,1);
+ if(marked){assert.ok(calls.find(s=>s.startsWith('insert into customer_private.jarvis_native_receipts')).includes('a.protocol_version=1'));assert.ok(calls.find(s=>s.startsWith('select a.slot')).includes('a.protocol_version=1'))}
+});
