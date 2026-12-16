@@ -48,7 +48,11 @@ try{
   await fit('homepage');
   await page.screenshot({path:out+`/home-${width}-${mode}.png`});
   await page.locator('header a[href="#kontakt"]').first().click();
-  assert.equal(new URL(page.url()).hash,'#kontakt');
+  // The current homepage uses smooth scrolling without changing the URL hash.
+  await page.waitForFunction(()=>{
+   const rect=document.getElementById('kontakt').getBoundingClientRect();
+   return rect.top>=-1&&rect.top<innerHeight/2;
+  });
   const form=page.locator('#home-contact-form');
   // Never send: exercise the configured transport with an intercepted response.
   const endpoint=await form.getAttribute('data-endpoint');
