@@ -1,5 +1,5 @@
 // Premium editorial collection renderer. Local, rights-declared raster images only.
-import {validateRaster} from './cinematic-media.mjs';
+import {validateRaster} from '../programs/cinematic-media.mjs';
 const esc=s=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function text(v,max){if(typeof v!=='string'||!v.trim()||v.length>max||/[\x00-\x1f\x7f]/.test(v))throw Error('Textfeld prüfen');return v.trim()}
 function exact(v,keys){return v&&typeof v==='object'&&!Array.isArray(v)&&Object.keys(v).length===keys.length&&keys.every(k=>Object.hasOwn(v,k))}
