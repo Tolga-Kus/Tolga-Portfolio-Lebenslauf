@@ -14,7 +14,7 @@ export function generatePage(input,media=null){
  const v=validatePage(input),t=themes[v.theme],e=esc;
  const assets=validateMedia(media);
  if(assets&&!isCinematicLayout(v.layout))throw Error('Medien benötigen ein Cinematic-Layout.');
- const scene=assets?mediaScene(assets):isCinematicLayout(v.layout)?cinematicScene(v.layout):null;
+ const scene=assets?mediaScene(assets):isCinematicLayout(v.layout)?cinematicScene(v.layout,v.theme):null;
  const master=v.layout==='cinematic-barber'&&v.theme==='midnight'?barberMaster(v,scene,Boolean(assets)):null;
  const styles=':root{color-scheme:'+(v.theme==='light'?'light':'dark')+';font-family:system-ui,sans-serif;background:'+t.bg+';color:'+t.text+'}*{box-sizing:border-box}body{margin:0}main{max-width:1000px;margin:auto;padding:clamp(16px,5vw,56px)}header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;font-weight:700}h1{font-size:clamp(34px,7vw,72px);line-height:1.04;overflow-wrap:anywhere;margin:36px 0 16px}h2{font-size:clamp(22px,4vw,36px)}p,li{line-height:1.65;overflow-wrap:anywhere}section{padding:clamp(18px,4vw,32px);border-radius:20px;margin-top:24px;background:'+t.surface+'}.hero{padding:32px 0}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:16px}.grid section{margin:0}.cta{display:inline-block;padding:12px 20px;background:'+t.accent+';color:#102131;border-radius:10px;font-weight:700;text-decoration:none;overflow-wrap:anywhere}footer{margin-top:32px;font-size:14px}a:focus-visible{outline:3px solid currentColor;outline-offset:4px}';
  const problem='<section><h2>Das Problem</h2><p>'+e(v.problem)+'</p></section>';
