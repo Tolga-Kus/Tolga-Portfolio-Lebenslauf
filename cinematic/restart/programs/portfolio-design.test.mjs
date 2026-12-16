@@ -16,7 +16,7 @@ test('V124 shared portfolio renderer preserves routes and generates 22 worlds',a
   for(const x of d){await put('business/'+x.id+'.html');await put('functions/fall-'+x.caseId+'.html');await put('cinematic-assets/solutions/'+x.id+'.svg','<svg/>');}
   for(const name of ['programs/index.html','saas/index.html','workspace/index.html','customer/index.html','programs/ramp-register.html','programs/crm.html','programs/website-builder.html','programs/automation-studio.html','programs/controlling.html'])await put(name);
   await buildPortfolioDesign(root,d);
-  assert.equal((await readdir(join(root,'design'))).length,37);
+  assert.equal((await readdir(join(root,'design'))).length,45);
   const gallery=await readFile(join(root,'design/index.html'),'utf8');
   assert.match(gallery,/10 Leistungswelten/);assert.match(gallery,/12 Branchenvorlagen/);
   for(const p of cinematicPresets){
@@ -33,6 +33,15 @@ test('V124 shared portfolio renderer preserves routes and generates 22 worlds',a
   }
   assert.ok(gallery.includes('./spatial-studio.html'));assert.ok(gallery.includes('./fashion-editor.html'));assert.ok(gallery.includes('./media-studio.html'));
   assert.match(await readFile(join(root,'design/fashion-editor.html'),'utf8'),/id="collection-preview"/);
+  assert.ok(gallery.includes('./architecture-night-city.html'));assert.ok(gallery.includes('./architecture-editor.html'));
+  const city=await readFile(join(root,'design/architecture-night-city.html'),'utf8');
+  const original=await readFile(new URL('./architecture-night-city.html',import.meta.url),'utf8');
+  assert.equal(city.replace('<a href="./" style="align-self:center;font-size:12px">Designbibliothek</a>',''),original);
+  assert.match(city,/id="city"/);assert.match(city,/id="light"/);assert.match(city,/id="motion"/);
+  assert.equal((city.match(/data-view="/g)||[]).length,3);
+  assert.match(city,/default-src 'none'/);assert.match(city,/form-action 'none'/);
+  assert.doesNotMatch(city,/<script[^>]+src=|<iframe|<form\b/i);
+  assert.ok(gallery.includes('./automotive-editor.html'));
   const spatial=await readFile(join(root,'design/spatial-studio.html'),'utf8');
   assert.match(spatial,/id="floor"/);assert.match(spatial,/id="room"/);assert.match(spatial,/id="light"/);
   assert.equal(spatialManifest.floors.length,3);assert.equal(spatialManifest.rooms.length,4);
@@ -59,7 +68,7 @@ test('V124 shared portfolio renderer preserves routes and generates 22 worlds',a
   assert.equal(roomAt('logistics').route,'../design/logistics-experience.html');
   assert.match(await readFile(join(root,'design/logistics-experience.mjs'),'utf8'),/from '..\/programs\/ramp-register\.mjs'/);
   const home=await readFile(join(root,'index.html'),'utf8');
-  assert.match(home,/id="design-factory"/);assert.match(home,/Original contact/);assert.match(home,/id="nachweise"/);
+  assert.match(home,/id="design-factory"/);for(const route of ["architecture-night-city","architecture-editor","fashion-editor","automotive-editor","media-studio"])assert.ok(home.includes("./design/"+route+".html"));assert.match(home,/Original contact/);assert.match(home,/id="nachweise"/);
   for(const name of ['programs/index.html','saas/index.html','workspace/index.html','customer/index.html']){const html=await readFile(join(root,name),'utf8');assert.match(html,/existing-content/);assert.ok(html.includes('href="../design/"'));}
  }finally{await rm(root,{recursive:true,force:true});}
 });
@@ -103,4 +112,31 @@ test('media import rejects forged execution and assigns files in canonical slot 
  assert.throws(()=>matchMediaFiles(plan,[...files.slice(1),files[1]]));
  assert.throws(()=>matchMediaFiles(plan,files.map((f,i)=>i===0?{...f,name:'other.png'}:f)));
  assert.throws(()=>matchMediaFiles(plan,files.map((f,i)=>i===0?{...f,type:'image/jpeg'}:f)));
+});
+
+test('architecture editor personalizes only bounded text and leaves trusted script intact',async()=>{
+ const {personalizeCity,cityExample}=await import('./architecture-personalize.mjs');
+ const master=await readFile(new URL('./architecture-night-city.html',import.meta.url),'utf8');
+ const brief={...cityExample,brand:'Studio & Partner',hero:'<script>alert(1)</script>'};
+ const output=personalizeCity(master,brief);
+ assert.match(output,/<title>Studio &amp; Partner — Architektur-Entwurf<\/title>/);
+ assert.match(output,/&lt;script&gt;alert\(1\)&lt;\/script&gt;/);
+ const scripts=s=>[...s.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(x=>x[1]);
+ assert.deepEqual(scripts(output),scripts(master));
+ assert.equal(scripts(output).length,1);
+ for(const patch of [{brand:''},{hero:'x'.repeat(66)},{intro:'x\nx'},{url:'https://example.invalid'}])assert.throws(()=>personalizeCity(master,{...cityExample,...patch}));
+ assert.throws(()=>personalizeCity(master.replace('data-copy="hero"','data-copy="other"'),cityExample));
+});
+
+test('automotive studio renders four local vehicle perspectives and rejects malformed briefs',async()=>{
+ const {generateVehicle,exportVehicle}=await import('./automotive-scene.mjs');
+ const png='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZkAAAAASUVORK5CYII=';
+ const brief={brand:'Test & Studio',model:'Design Concept',headline:'<script>Test</script>',intro:'Fiktives Fahrzeug',source:'Synthetische Testdateien',rightsDeclared:true,views:['Front','Seite','Heck','Innenraum'].map(position=>({position,description:'Testansicht',image:png}))};
+ const html=generateVehicle(brief);
+ assert.match(html,/Test &amp; Studio/);assert.match(html,/&lt;script&gt;Test&lt;\/script&gt;/);
+ assert.equal((html.match(/class="view-radio"/g)||[]).length,4);
+ assert.match(html,/\.view-radio:checked\+label\+\.vehicle-panel/);
+ assert.doesNotMatch(html,/<script\b|<form\b|https?:\/\//i);
+ const p=JSON.parse(exportVehicle(brief));assert.equal(p.vehicle.views.length,4);assert.equal(p.published,false);assert.equal(p.reviewRequired,true);
+ for(const patch of [{rightsDeclared:false},{views:brief.views.slice(0,3)},{views:[...brief.views].reverse()},{source:''},{views:brief.views.map(x=>({...x,image:'https://example.invalid/a.png'}))}])assert.throws(()=>generateVehicle({...brief,...patch}));
 });
