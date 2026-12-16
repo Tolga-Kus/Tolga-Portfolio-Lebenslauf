@@ -32,7 +32,7 @@ export async function buildPortfolioDesign(root,content){
   const svg=markup.match(/<svg[\s\S]*?<\/svg>/)?.[0]??'';
   if(!svg)throw Error('Missing illustrative scene '+p.id);
   const name='vorlage-'+p.id+'.html';
-  await writeFile(join(out,name),markup);
+  await writeFile(join(out,name),markup.replace('<footer>','<footer><p><a href="./">Zur Designbibliothek</a> · <a href="../programs/website-builder.html">Eigene Vorlage gestalten</a> · <a href="../#kontakt">Projekt anfragen</a></p>'));
   industryTiles.push('<article class="tile"><div class="visual" aria-hidden="true">'+svg+'</div><p class="eyebrow">Designstudie / '+e(p.label)+'</p><h3>'+e(p.headline)+'</h3><p>'+e(p.subheadline)+'</p><a class="cta" href="./'+name+'">Interaktive Vorlage öffnen</a></article>');
  }
  const serviceTiles=[];
@@ -53,7 +53,7 @@ export async function buildPortfolioDesign(root,content){
  const section='<section class="solid mos-design-entry" id="design-factory"><div class="wrap"><div class="sec-head"><span class="eyebrow">Cinematic Design Factory</span><h2 class="h2">Unsere Lösungen. <em>Visuell erlebbar.</em></h2><p class="lead">Zehn Leistungswelten mit Vorher-Nachher-Vergleich und zwölf interaktive Branchenvorlagen. Designstudien, keine echten Kundenreferenzen.</p></div><div class="mos-section-actions"><a class="btn btn-primary" href="./design/">Designwelt öffnen ↗</a><a class="btn btn-ghost" href="./programs/website-builder.html">Selbst gestalten ↗</a></div></div></section>';
  h=h.replace(anchor,section+anchor);const menu='<a class="side-contact"';if(!h.includes(menu))throw Error('Sidebar anchor missing');h=h.replace(menu,'<a href="./design/">Cinematic Design Factory ↗</a>'+menu);await writeFile(home,h);
  for(const [id] of services){const f=join(root,'business',id+'.html');const s=await readFile(f,'utf8');if(!s.includes('</body>'))throw Error('Service shell missing');await writeFile(f,s.replace('</body>','<section class="section"><p><a class="action" href="../design/leistung-'+id+'.html">Interaktive Leistungswelt erleben ↗</a></p></section></body>'));}
- for(const name of ['programs/index.html','saas/index.html','workspace/index.html']){const f=join(root,name);const s=await readFile(f,'utf8');if(!s.includes('</body>'))throw Error('Platform shell missing '+name);await writeFile(f,s.replace('</body>','<footer><p><a href="../design/">Cinematic Design Factory &amp; Portfolio ↗</a></p></footer></body>'));}
+ for(const name of ['programs/index.html','saas/index.html','workspace/index.html','customer/index.html']){const f=join(root,name);const s=await readFile(f,'utf8');if(!s.includes('</body>'))throw Error('Platform shell missing '+name);await writeFile(f,s.replace('</body>','<footer><p><a href="../design/">Cinematic Design Factory &amp; Portfolio ↗</a></p></footer></body>'));}
  console.log('V124 shared design catalogue: 12 industry exports, 10 portfolio stories, homepage and platform navigation');
 }
 if(process.argv[1]&&pathToFileURL(resolve(process.argv[1])).href===import.meta.url){
