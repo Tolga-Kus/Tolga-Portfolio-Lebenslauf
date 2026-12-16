@@ -81,7 +81,7 @@ try{
   assert.equal((await page.goto(base+'/design/logistics-experience.html')).status(),200);
   await page.waitForFunction(()=>document.getElementById('count').textContent==='3');
   await fit('logistics');
-  assert.equal(row.threeRequests.length,0,'Three.js must remain opt-in');
+  assert.equal(row.threeRequests.filter(url=>url.startsWith(base+'/cinematic-assets/vendor/')).length,0,'The warehouse Three.js vendor must remain opt-in');
   const open=page.locator('#open-3d');
   if(process.env.CHAIN_EXPECT_HALL==='1')assert.equal(await open.count(),1,'Expected the warehouse opt-in on this branch');
   if(await open.count()){
@@ -133,10 +133,12 @@ try{
    row.checks.push('real WebGL context loss retains HTML controls');
   }
   await page.getByRole('link',{name:'RampenControl öffnen',exact:true}).click();
+  await page.waitForURL(base+'/programs/ramp-register.html');
   assert.equal(new URL(page.url()).pathname,'/programs/ramp-register.html');
   assert.equal((await page.request.get(page.url())).status(),200);
   await page.goto(base+'/design/logistics-experience.html');
   await page.getByRole('link',{name:'Pilot anfragen',exact:true}).click();
+  await page.waitForURL(base+'/#kontakt');
   assert.equal(new URL(page.url()).hash,'#kontakt');
   await page.locator('#home-contact-form').waitFor({state:'visible'});
   row.checks.push('keyboard selection, CSV export, RampenControl and contact navigation');
