@@ -9,7 +9,7 @@ test('V110 generated public tools execute the exact shared calculation functions
  const dir=await mkdtemp(join(tmpdir(),'mos-programs-'));
  try{
   await buildPrograms(dir);
-  assert.deepEqual((await readdir(dir)).sort(),['automation-studio-ui.mjs','automation-studio.html','automation-studio.mjs','cinematic-barber-master.mjs','cinematic-media.mjs','cinematic-scenes.mjs','controlling-ui.mjs','controlling.html','controlling.mjs','crm-ui.mjs','crm.html','crm.mjs','index.html','logistics-workbench-ui.mjs','logistics-workbench.html','logistics-workbench.mjs','program-logic.mjs','programs.css','programs.mjs','ramp-register-ui.mjs','ramp-register.html','ramp-register.mjs','website-builder-ui.mjs','website-builder.html','website-builder.mjs']);
+  assert.deepEqual((await readdir(dir)).sort(),['automation-studio-ui.mjs','automation-studio.html','automation-studio.mjs','cinematic-barber-master.mjs','cinematic-media.mjs','cinematic-scenes.mjs','controlling-ui.mjs','controlling.html','controlling.mjs','crm-ui.mjs','crm.html','crm.mjs','index.html','logistics-workbench-ui.mjs','logistics-workbench.html','logistics-workbench.mjs','program-logic.mjs','programs.css','programs.mjs','ramp-register-ui.mjs','ramp-register.html','ramp-register.mjs','website-builder-ui.mjs','website-builder.html','website-builder.mjs','website-offer-factory.mjs']);
   const logic=await readFile(join(dir,'program-logic.mjs'),'utf8');
   assert.doesNotMatch(logic,/node:|process\.env|fetch\(|https?:\/\/|customer_private|createHash/);
   const html=await readFile(join(dir,'index.html'),'utf8');
@@ -158,4 +158,17 @@ test('V110 generated public tools execute the exact shared calculation functions
   assert.throws(()=>control.readSource('crm','{}'));assert.throws(()=>control.readSource('unknown','{}'));
   assert.throws(()=>control.calculateReport(control.demoSources(),'2026-02-30'));
  }finally{await rm(dir,{recursive:true,force:true})}
+});
+
+test('website factory creates three distinct local designs and a review-only offer',async()=>{
+ const {createWebsiteProposal}=await import('./website-offer-factory.mjs');
+ const brief={brand:'Test Studio',sector:'fashion',audience:'Testkunden',service:'Individuelle Modeberatung',problem:'Auswahl ist aufwendig.',benefits:['Beratung vorbereiten','Varianten vergleichen','Auswahl eingrenzen'],price:'1490'};
+ const result=createWebsiteProposal(brief);
+ assert.equal(result.variants.length,3);
+ assert.deepEqual(result.variants.map(x=>x.page.layout),['cinematic-fashion','service','funnel']);
+ assert.equal(new Set(result.variants.map(x=>x.html)).size,3);
+ assert.ok(result.variants.every(x=>x.html.includes('Test Studio')&&x.html.includes("form-action 'none'")&&JSON.parse(x.project).version===1));
+ assert.equal(result.offer.sendStatus,'DRAFT_ONLY');assert.equal(result.offer.reviewRequired,true);assert.match(result.offer.body,/1490 EUR/);
+ assert.match(createWebsiteProposal({...brief,price:''}).offer.body,/Preis: nach Abstimmung/);
+ for(const patch of [{sector:'constructor'},{price:'-5'},{brand:'<script>'},{benefits:['nur einer']},{publish:true}])assert.throws(()=>createWebsiteProposal({...brief,...patch}));
 });
