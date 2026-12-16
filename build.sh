@@ -270,7 +270,7 @@ node --check public/visitor-ai/agents.mjs
 node --test cinematic/restart/visitor-ai/agents.test.mjs
 
 node --check public/visitor-ai/workspace.mjs
-node --test cinematic/restart/visitor-ai/workspace.test.mjs cinematic/restart/visitor-ai/site-command.test.mjs
+node --test cinematic/restart/visitor-ai/workspace.test.mjs cinematic/restart/visitor-ai/site-command.test.mjs cinematic/restart/visitor-ai/direct-tools.test.mjs
 
 # V72 customer pilot: separate static portal; identity service stays disabled by default.
 mkdir -p public/customer

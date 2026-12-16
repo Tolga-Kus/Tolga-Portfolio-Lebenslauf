@@ -4,7 +4,7 @@ root=Path('public')
 src=Path('cinematic/restart/visitor-ai')
 out=root/'visitor-ai'
 out.mkdir(exist_ok=True)
-for name in ['chat.mjs','worker.mjs','advisor.mjs','advisor-data.json','cloud.mjs','knowledge.mjs','knowledge-data.json','voice.mjs','documents.mjs','vision.mjs','memory.mjs','agents.mjs','workspace.mjs','site-command.mjs','workspace.css','README.md']:
+for name in ['chat.mjs','worker.mjs','advisor.mjs','advisor-data.json','cloud.mjs','knowledge.mjs','knowledge-data.json','voice.mjs','documents.mjs','vision.mjs','memory.mjs','agents.mjs','workspace.mjs','site-command.mjs','direct-tools.mjs','workspace.css','README.md']:
     shutil.copyfile(src/name,out/name)
 targets=[root/'index.html']
 for folder in ['saas','business','functions','lab','showcase']:

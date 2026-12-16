@@ -1,6 +1,7 @@
 // V92: deterministic site command router; never executes model-supplied URLs or business actions.
 // V130: existing navigation expanded into the canonical public Jarvis menu.
 // No arbitrary URLs, model-supplied actions, automatic requests or customer authority.
+import {mountDirectTools} from './direct-tools.mjs';
 const additional={
  "programs": {
   "label": "Programme",
@@ -591,18 +592,19 @@ export function mountSiteCommands(root,base){
   }
   const demo=mk('button','Lokales Rechenbeispiel ausführen');demo.type='button';demo.hidden=true;
   const output=mk('p');output.setAttribute('role','status');
+  const direct=mk('div'),directTools=mountDirectTools(direct);
   let selected=null,revision=0;
-  const display=cmd=>{revision++;selected=null;link.hidden=true;link.removeAttribute('href');demo.hidden=true;demo.disabled=false;output.textContent='';
+  const display=cmd=>{revision++;selected=null;link.hidden=true;link.removeAttribute('href');demo.hidden=true;demo.disabled=false;output.textContent='';directTools.select(null);
    const entry=cmd&&menuEntries.find(e=>e.id===cmd.id);
    if(!entry){result.textContent='Kein bekannter Bereich. Bitte ein Menüelement auswählen. Externe Aktionen sind hier nicht verfügbar.';return}
    const url=new URL(entry.path,base);if(url.origin!==base.origin)throw Error('Ungültiges Ziel');
    selected=entry;select.value=entry.id;result.textContent=entry.label+' · '+({lokal:'Lokales Werkzeug',demo:'Demo / Information',pilot:'Geschützter Pilot / Freigabe',optional:'Optionaler Modellstart',gesperrt:'Nicht für Live-Ausführung freigegeben'}[entry.level])+': '+entry.description;
-   link.href=url.href;link.textContent=entry.label+' öffnen ↗';link.hidden=false;demo.hidden=!demoIds.includes(entry.id);
+   link.href=url.href;link.textContent=entry.label+' öffnen ↗';link.hidden=false;demo.hidden=!demoIds.includes(entry.id);directTools.select(entry.id);
   };
   select.onchange=()=>display(select.value?{id:select.value}:null);
   demo.onclick=async()=>{if(!selected||!demoIds.includes(selected.id))return;const current=revision,id=selected.id;demo.disabled=true;output.textContent='Berechnung läuft …';try{const value=await runMenuDemo(id);if(current===revision)output.textContent=value}catch{if(current===revision)output.textContent='Beispiel konnte nicht ausgeführt werden. Programm direkt öffnen.'}finally{if(current===revision)demo.disabled=false}};
   for(const id of ['programs','builder','crm','automation','design','native']){const b=mk('button',routes[id].label);b.type='button';b.onclick=()=>display({id});quick.append(b)}
   form.append(input,submit);form.onsubmit=e=>{e.preventDefault();display(resolveSiteCommand(input.value))};
-  target.append(title,help,form,select,quick,result,link,demo,output);
+  target.append(title,help,form,select,quick,result,link,demo,output,direct);
  }
 }
