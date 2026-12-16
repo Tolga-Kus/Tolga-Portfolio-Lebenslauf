@@ -16,6 +16,7 @@ trap 'rm -rf "$tmp"' EXIT
 npm pack gsap@3.13.0 --ignore-scripts --silent --pack-destination "$tmp"
 tar -xzf "$tmp/gsap-3.13.0.tgz" -C "$tmp" package/dist/gsap.min.js package/dist/ScrollTrigger.min.js
 cp "$tmp/package/dist/gsap.min.js" "$tmp/package/dist/ScrollTrigger.min.js" public/cinematic-assets/vendor/
+cp cinematic/upstream/GSAP-NOTICE.txt public/cinematic-assets/vendor/
 test -s public/cinematic-assets/vendor/gsap.min.js
 test -s public/cinematic-assets/vendor/ScrollTrigger.min.js
 node --check public/cinematic-assets/v18.js
@@ -204,6 +205,7 @@ cp -R "$tmp/lumen-three/package/build" "$tmp/lumen-three/package/examples" publi
 cp "$tmp/lumen-three/package/LICENSE" public/lumen-assets/three/LICENSE.txt
 tar -xzf "$tmp/gsap-3.13.0.tgz" -C "$tmp" package/dist/SplitText.min.js package/dist/gsap.min.js package/dist/ScrollTrigger.min.js
 cp "$tmp/package/dist/"{SplitText,gsap,ScrollTrigger}.min.js public/lumen-assets/
+cp cinematic/upstream/GSAP-NOTICE.txt public/lumen-assets/
 python3 cinematic/restart/lumen/build.py
 node --check public/lumen-assets/main.js
 node --check public/lumen-assets/load-scene.mjs
