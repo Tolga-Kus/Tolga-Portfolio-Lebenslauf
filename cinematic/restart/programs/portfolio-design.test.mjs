@@ -16,7 +16,7 @@ test('V124 shared portfolio renderer preserves routes and generates 22 worlds',a
   for(const x of d){await put('business/'+x.id+'.html');await put('functions/fall-'+x.caseId+'.html');await put('cinematic-assets/solutions/'+x.id+'.svg','<svg/>');}
   for(const name of ['programs/index.html','saas/index.html','workspace/index.html','customer/index.html','programs/ramp-register.html','programs/crm.html','programs/website-builder.html','programs/automation-studio.html','programs/controlling.html'])await put(name);
   await buildPortfolioDesign(root,d);
-  assert.equal((await readdir(join(root,'design'))).length,31);
+  assert.equal((await readdir(join(root,'design'))).length,34);
   const gallery=await readFile(join(root,'design/index.html'),'utf8');
   assert.match(gallery,/10 Leistungswelten/);assert.match(gallery,/12 Branchenvorlagen/);
   for(const p of cinematicPresets){
@@ -31,7 +31,8 @@ test('V124 shared portfolio renderer preserves routes and generates 22 worlds',a
    assert.match(html,/id="story-before" checked/);assert.match(html,/id="story-after"/);
    assert.ok(html.includes('fall-'+x.caseId+'.html'));assert.match(html,/keine Live-Ausführung/);
   }
-  assert.ok(gallery.includes('./spatial-studio.html'));
+  assert.ok(gallery.includes('./spatial-studio.html'));assert.ok(gallery.includes('./fashion-editor.html'));
+  assert.match(await readFile(join(root,'design/fashion-editor.html'),'utf8'),/id="collection-preview"/);
   const spatial=await readFile(join(root,'design/spatial-studio.html'),'utf8');
   assert.match(spatial,/id="floor"/);assert.match(spatial,/id="room"/);assert.match(spatial,/id="light"/);
   assert.equal(spatialManifest.floors.length,3);assert.equal(spatialManifest.rooms.length,4);
@@ -61,4 +62,17 @@ test('V124 shared portfolio renderer preserves routes and generates 22 worlds',a
   assert.match(home,/id="design-factory"/);assert.match(home,/Original contact/);assert.match(home,/id="nachweise"/);
   for(const name of ['programs/index.html','saas/index.html','workspace/index.html','customer/index.html']){const html=await readFile(join(root,name),'utf8');assert.match(html,/existing-content/);assert.ok(html.includes('href="../design/"'));}
  }finally{await rm(root,{recursive:true,force:true});}
+});
+
+test('fashion studio renders a three-photo collection with only local assets and escaped text',async()=>{
+ const {generateCollection,exportCollection}=await import('./fashion-collection.mjs');
+ const png='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZkAAAAASUVORK5CYII=';
+ const brief={brand:'Test & Atelier',headline:'Kollektion',intro:'Testentwurf',source:'Synthetische Testdateien',rightsDeclared:true,looks:['Look A','Look B','<script>'].map(name=>({name,description:'Beispiel',image:png}))};
+ const html=generateCollection(brief);
+ assert.match(html,/Test &amp; Atelier/);assert.match(html,/&lt;script&gt;/);
+ assert.equal((html.match(/class="look-card"/g)||[]).length,3);
+ assert.match(html,/#look-2:checked~\.details \.detail-2/);
+ assert.doesNotMatch(html,/<script\b|<form\b|https?:\/\//i);
+ const p=JSON.parse(exportCollection(brief));assert.equal(p.collection.looks.length,3);assert.equal(p.published,false);assert.equal(p.reviewRequired,true);
+ for(const patch of [{rightsDeclared:false},{looks:brief.looks.slice(0,2)},{source:''},{looks:[...brief.looks,{name:'Remote',description:'X',image:'https://example.invalid/a.png'}]}])assert.throws(()=>generateCollection({...brief,...patch}));
 });
