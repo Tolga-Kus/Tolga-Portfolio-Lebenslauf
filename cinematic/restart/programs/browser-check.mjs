@@ -1,5 +1,6 @@
 // Real Chromium, isolated generated public program bundle, synthetic inputs only.
 import assert from 'node:assert/strict';
+import {createHash} from 'node:crypto';
 import {mkdtemp,readFile,rm} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
@@ -379,6 +380,43 @@ try{
   await page.locator('#light').click();await result('status',/NACHT/);
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
   console.log('AUREL master browser PASS',viewport.width,'px; renderer:',cityMode);
+  // Test the generated editor CSP and the actual opaque sandbox preview.
+  const sourceCity=await readFile(new URL('./architecture-night-city.html',import.meta.url),'utf8');
+  const sourceScript=sourceCity.match(/<script>([\s\S]*?)<\/script>/)[1];
+  const cityHash=createHash('sha256').update(sourceScript.replace(/\r\n?/g,'\n')).digest('base64');
+  const editorCity=(await readFile(new URL('./architecture-editor.html',import.meta.url),'utf8')).replace("script-src 'self'; style-src 'self';","script-src 'self' 'sha256-"+cityHash+"'; style-src 'self' 'unsafe-inline';");
+  // Playwright's serviceWorkers:'block' injects a Navigator getter shim that
+  // throws in an opaque sandbox. Use a separate context with explicit network
+  // denial and document CSP instead; keep the real application sandbox intact.
+  const editorContext=await browser.newContext({viewport,reducedMotion:'reduce',serviceWorkers:'allow'});
+  try{
+   const editorPage=await editorContext.newPage(),editorErrors=[],editorUnexpected=[];
+   editorPage.on('pageerror',e=>editorErrors.push(e.message));
+   await editorContext.route('**/*',async r=>{
+    if(r.request().url()===origin+'/programs/programs.css'&&r.request().method()==='GET')return r.fulfill({contentType:'text/css',body:await readFile(join(dir,'programs.css'))});
+    editorUnexpected.push(r.request().method()+' '+r.request().url());await r.abort();
+   });
+  await editorPage.route(origin+'/design/architecture-editor.html',r=>r.fulfill({contentType:'text/html',body:editorCity}));
+  await editorPage.route(origin+'/design/architecture-master-source.txt',r=>r.fulfill({contentType:'text/plain',body:sourceCity}));
+  for(const name of ['architecture-editor.mjs','architecture-personalize.mjs'])await editorPage.route(origin+'/design/'+name,async r=>r.fulfill({contentType:'text/javascript',body:await readFile(new URL('./'+name,import.meta.url))}));
+  await editorPage.goto(origin+'/design/architecture-editor.html');
+  await editorPage.locator('#city-brief [name=brand]').fill('Test Architektur');
+  await editorPage.locator('#city-brief button[type=submit]').click();
+  await editorPage.waitForFunction(()=>document.querySelector('#city-status')?.textContent.includes('Personalisierter Entwurf erstellt'));
+  const cityFrame=editorPage.frameLocator('#city-preview');
+  await cityFrame.getByText('Test Architektur',{exact:true}).waitFor();
+  await cityFrame.locator('html[data-scene]').waitFor();
+  await cityFrame.locator('#light').click();
+  await cityFrame.getByText(/TAG \/ PANORAMA/).waitFor();
+  assert.equal(await editorPage.locator('#city-preview').getAttribute('sandbox'),'allow-scripts');
+  const [cityDownload]=await Promise.all([editorPage.waitForEvent('download'),editorPage.locator('#city-download').click()]);
+  assert.match(await readFile(await cityDownload.path(),'utf8'),/<title>Test Architektur — Architektur-Entwurf<\/title>/);
+  await editorPage.locator('#city-brief [name=brand]').fill('Neuer Entwurf');
+  assert.equal(await editorPage.locator('#city-download').isDisabled(),true);
+  console.log('Architecture personalization PASS',viewport.width,'px: brand, sandbox, export and invalidation.');
+   assert.deepEqual(editorErrors,[]);assert.deepEqual(editorUnexpected,[]);
+   assert.equal(editorContext.serviceWorkers().length,0);
+  }finally{await editorContext.close();}
   assert.deepEqual(errors,[]);assert.deepEqual(unexpected,[]);
   console.log('V120 controlling browser PASS',viewport.width,'px: missing sources, combined metrics, actual CRM import, invalid import retention, report export, no external traffic.');
   console.log('V119 CRM browser PASS',viewport.width,'px: pipeline, search, due filter, edit, offer, backup, add/remove, no external traffic.');
