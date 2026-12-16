@@ -275,7 +275,9 @@ node --test cinematic/restart/visitor-ai/workspace.test.mjs cinematic/restart/vi
 # V72 customer pilot: separate static portal; identity service stays disabled by default.
 mkdir -p public/customer
 cp cinematic/restart/customer/index.html cinematic/restart/customer/account.mjs cinematic/restart/customer/workspace.mjs cinematic/restart/customer/files.mjs cinematic/restart/customer/office.mjs cinematic/restart/customer/office.css cinematic/restart/customer/comms.mjs cinematic/restart/customer/jarvis.mjs cinematic/restart/customer/knowledge.mjs cinematic/restart/customer/model-chat.mjs cinematic/restart/customer/coordinator.mjs cinematic/restart/customer/agent-queue.mjs public/customer/
-cp cinematic/restart/customer/native-jarvis-ui.mjs public/customer/
+cp cinematic/restart/customer/native-jarvis-ui.mjs cinematic/restart/customer/native-website-handoff.mjs public/customer/
+node --test cinematic/restart/customer/native-website-handoff.test.mjs
+node --check public/customer/native-website-handoff.mjs
 node --check public/customer/account.mjs
 node --check public/customer/agent-queue.mjs
 node --test cinematic/restart/customer/account.test.mjs cinematic/restart/customer/workspace.test.mjs cinematic/restart/customer/files.test.mjs cinematic/restart/customer/office.test.mjs cinematic/restart/customer/comms.test.mjs cinematic/restart/customer/jarvis.test.mjs cinematic/restart/customer/knowledge.test.mjs cinematic/restart/customer/model-chat.test.mjs cinematic/restart/customer/coordinator.test.mjs cinematic/restart/customer/agent-queue.test.mjs
