@@ -336,3 +336,4 @@ test -s public/cinematic-assets/vendor/three.module.js
 
 # V130: unified Jarvis menu route validation after all generated pages exist.
 node cinematic/restart/visitor-ai/menu-build.mjs public
+python3 cinematic/restart/home/mission-check.py public
