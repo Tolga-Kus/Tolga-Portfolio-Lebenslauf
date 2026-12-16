@@ -38,11 +38,27 @@ test('reject expired scope, stale request, unknown or duplicate questions and fo
  {...ready.outcome,questions:[ready.outcome.questions[0],ready.outcome.questions[0]]}])
  assert.throws(()=>verify({...envelope,result:{...ready,outcome}}));
 });
+const customerPayload={payload_type:'landing_page_draft_v1',draft_status:'DRAFT_ONLY',page_goal:'lead',business_type:'b2b',offer_ref:null,claims_verified:false,contains_ai_generated_content:false,legal:{imprint_url:null,privacy_url:null,withdrawal_url:null,order_on_page:false},social_proof:[],trust_facts:[],faq:[]};
 test('draft needs full trusted validator and never promotes production readiness',()=>{
- const outcome={status:'draft_ready',...scope,productionReady:false,reviewRequired:true,payload:{synthetic:true}};
+ const outcome={status:'draft_ready',...scope,productionReady:false,reviewRequired:true,payload:customerPayload};
  const e={...envelope,result:{...ready,outcome}};
  assert.throws(()=>verify(e));
  assert.throws(()=>verify(e,{validateDraft:()=>false}));
- assert.deepEqual(verify(e,{validateDraft:p=>p.synthetic===true}).outcome,outcome);
+ assert.deepEqual(verify(e,{validateDraft:p=>p.payload_type==='landing_page_draft_v1'}).outcome,outcome);
  assert.throws(()=>verify({...e,result:{...ready,outcome:{...outcome,productionReady:true}}},{validateDraft:()=>true}));
+});
+
+test('even a permissive generic validator cannot grant operator or sales policy',()=>{
+ const outcome={status:'draft_ready',...scope,productionReady:false,reviewRequired:true,payload:customerPayload};
+ for(const changes of [{page_goal:'sale'},{offer_ref:{artifact_id:'foreign'}},{claims_verified:true},
+ {contains_ai_generated_content:true},{legal:{...customerPayload.legal,order_on_page:true}},
+ {legal:{...customerPayload.legal,privacy_url:'https://example.invalid'}},{social_proof:[{quote:'fake'}]},
+ {trust_facts:['unverified']},{faq:[{}]},{ab_variant:{}},{conversion_goal:{}},{draft_status:'PUBLISHED'}]){
+  assert.throws(()=>verify({...envelope,result:{...ready,outcome:{...outcome,payload:{...customerPayload,...changes}}}},{validateDraft:()=>true}));
+ }
+});
+test('trusted validator cannot mutate returned signed payload',()=>{
+ const outcome={status:'draft_ready',...scope,productionReady:false,reviewRequired:true,payload:customerPayload};
+ const result=verify({...envelope,result:{...ready,outcome}},{validateDraft:p=>{p.legal.order_on_page=true;return true}});
+ assert.equal(result.outcome.payload.legal.order_on_page,false);
 });
