@@ -1,0 +1,9 @@
+/* Kinosaal brand layer over the upstream Codrops CSS (original code). */
+.tpl--kinosaal { --page-padding: 1rem; }
+html.tpl-3d .tpl--kinosaal .panel { top: calc(var(--tpl-bar-h) + var(--page-padding)); }
+@media screen and (min-width: 901px) and (min-height: 721px) {
+  html.tpl-3d .tpl--kinosaal .panel { max-height: calc(100vh - var(--tpl-bar-h) - 2 * var(--page-padding)); overflow: auto; }
+}
+html.tpl-3d .tpl--kinosaal .tpl-status { bottom: auto; top: calc(var(--tpl-bar-h) + 8px); }
+.tpl-demo-note { margin: .6rem 0 0; font-size: .75rem; line-height: 1.4; opacity: .75; }
+.tpl-demo-note a { color: #e4ba83; }

@@ -1,0 +1,37 @@
+name: Open-source 3D template library QA
+on:
+  pull_request:
+    paths:
+      - 'cinematic/restart/templates/**'
+      - 'build.sh'
+      - '.github/workflows/template-library-qa.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  templates:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Build the site including the V140 template library
+        run: bash build.sh
+      - name: Install browser test dependencies
+        run: |
+          npm install --no-save --no-audit --no-fund playwright
+          npx playwright install --with-deps chromium
+      - name: Browser check (320/375/768/1440, 3D, reduced motion, WebGL off, keyboard, CTA)
+        run: |
+          python3 -m http.server 8080 --directory public >/tmp/tpl-http.log 2>&1 &
+          for i in $(seq 30); do curl -sf http://127.0.0.1:8080/ >/dev/null && break; sleep 1; done
+          node cinematic/restart/templates/browser-check.mjs http://127.0.0.1:8080 template-qa
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: template-library-qa
+          path: template-qa/
+          retention-days: 7
+          if-no-files-found: warn

@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' data: blob:; base-uri 'none'; form-action 'none'">
+<title>3D-Produktkarussell – Schablone | MASCHINE OS</title>
+<meta name="description" content="3D-Schablone für Produkt- und Leistungswelten: Karussells drehen sich beim Scrollen, ein Klick öffnet die Detailansicht mit Fakten und Kontaktweg.">
+<link rel="stylesheet" href="../shared/tpl.css">
+<script type="module" src="./entry.mjs"></script>
+</head>
+<body class="tpl tpl--karussell">
+<header class="tpl-bar">
+  <a class="tpl-brand" href="../../../">MASCHINE OS</a>
+  <a class="tpl-hide-s" href="../">3D-Schablonen</a>
+  <a class="tpl-hide-s" href="../../">Designbibliothek</a>
+  <span class="tpl-spacer"></span>
+  <a data-tpl-switch href="?ansicht=2d">2D-Ansicht</a>
+  <a class="tpl-cta" href="../../../#kontakt">Projekt anfragen</a>
+</header>
+<p class="tpl-status" data-tpl-status role="status" aria-live="polite"></p>
+
+<div class="tpl-stage">
+  <div class="frame" aria-hidden="true"></div>
+  <main id="smooth-content">
+    <div class="scene-wrapper">
+<!--SLOT:karussell-scenes-->
+    </div>
+    <section class="tpl-end" aria-labelledby="k-end">
+      <p class="tpl-eyebrow">Ihre Produkte. Ihre Welt.</p>
+      <h2 id="k-end">Dieses Karussell mit Ihren Inhalten?</h2>
+      <p>Titel anklicken öffnet die Detailansicht. Ziehen dreht ein Karussell. Escape schließt.</p>
+      <div class="tpl-actions"><a class="tpl-btn tpl-btn--primary" href="../../../#kontakt">Projekt anfragen</a><a class="tpl-btn" href="../">Alle 3D-Schablonen</a></div>
+    </section>
+  </main>
+  <div class="preview-wrapper">
+<!--SLOT:karussell-previews-->
+  </div>
+</div>
+
+<main class="tpl-flat" id="inhalt">
+  <p class="tpl-eyebrow">3D-Schablone · Profil product · Produkt- &amp; Leistungswelten</p>
+  <h1>Leistungen, die sich drehen, wenn man scrollt.</h1>
+  <p class="tpl-lead">Jede Leistungswelt ist ein 3D-Karussell. Beim Scrollen dreht und neigt es sich; ein Klick auf den Titel öffnet die Detailansicht mit Problem, Zielprozess, Nutzen und Kennzahl – und dem direkten Weg zur Anfrage.</p>
+  <div class="tpl-actions">
+    <a class="tpl-btn tpl-btn--primary" href="../../../#kontakt">Projekt anfragen</a>
+    <a class="tpl-btn" data-tpl-switch-flat href="?ansicht=3d">3D-Karussell starten</a>
+    <a class="tpl-btn" href="../">Alle 3D-Schablonen</a>
+  </div>
+  <section class="tpl-section" aria-labelledby="k-list">
+    <p class="tpl-eyebrow">Fünf Leistungswelten</p>
+    <h2 id="k-list">Was sich im Karussell dreht.</h2>
+<!--SLOT:karussell-cards-->
+  </section>
+  <footer>Grundlage: Open-Source-Demo „On-Scroll 3D Carousel“ von Codrops (MIT), angepasst. Eigene, zur Laufzeit gezeichnete Bilder statt der Originalbilder. <a href="./LICENSE-codrops.txt">Lizenz</a> · <a href="../THIRD_PARTY_NOTICES.txt">Drittanbieter-Hinweise</a></footer>
+</main>
+</body>
+</html>
