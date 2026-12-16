@@ -365,6 +365,20 @@ try{
   await page.locator('#import-csv').setInputFiles({name:'dock.csv',mimeType:'text/csv',buffer:Buffer.from(dockCsv)});
   await result('register-kpis',/Gesamte Wartezeit: 115 min/);
   console.log('V127 logistics experience browser PASS',viewport.width,'px: selectable docks, scenario, shared CSV handoff.');
+  // Fixed, original premium master: no third-party network or customer code.
+  await page.route(origin+'/design/architecture-night-city.html',async r=>r.fulfill({contentType:'text/html',body:await readFile(new URL('./architecture-night-city.html',import.meta.url))}));
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await page.goto(origin+'/design/architecture-night-city.html');
+  await page.waitForFunction(()=>['webgl','canvas','fallback'].includes(document.documentElement.dataset.scene));
+  const cityMode=await page.locator('html').getAttribute('data-scene');
+  assert.equal(await page.locator('#motion').getAttribute('aria-pressed'),'true');
+  await page.locator('#light').click();await result('status',/TAG/);
+  await page.locator('[data-view="1"]').click();await result('status',/TOWER/);
+  assert.equal(await page.locator('[data-view="1"]').getAttribute('aria-pressed'),'true');
+  await page.locator('[data-view="2"]').click();await result('status',/QUARTIER/);
+  await page.locator('#light').click();await result('status',/NACHT/);
+  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+  console.log('AUREL master browser PASS',viewport.width,'px; renderer:',cityMode);
   assert.deepEqual(errors,[]);assert.deepEqual(unexpected,[]);
   console.log('V120 controlling browser PASS',viewport.width,'px: missing sources, combined metrics, actual CRM import, invalid import retention, report export, no external traffic.');
   console.log('V119 CRM browser PASS',viewport.width,'px: pipeline, search, due filter, edit, offer, backup, add/remove, no external traffic.');

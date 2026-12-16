@@ -29,6 +29,10 @@ export function mountDirectWebsite(parent){
   const current=++revision;panel.replaceChildren();panel.hidden=true;
   if(id!=='builder')return;
   panel.hidden=false;panel.append(mk('h3','Webseite direkt mit Jarvis erstellen'),mk('p','Eigene Angaben eingeben oder eine ausdrücklich fiktive Vorlage laden. Keine KI-Kosten, keine Veröffentlichung, keine Übermittlung.'));
+  const master=mk('a','Premium-Master AUREL / Night City erleben ↗');
+  master.href=new URL('../design/architecture-night-city.html',import.meta.url).href;
+  panel.append(master,mk('p','Interaktive eigenständige 3D-Designstudie. Noch kein automatisch personalisierbarer Kundenexport.'));
+
   const status=mk('p','Vorlagen werden geladen …');status.setAttribute('role','status');panel.append(status);
   let b,scenes;try{[b,scenes]=await Promise.all([loadBuilder(),loadScenes()])}catch{if(current===revision)status.textContent='Builder nicht verfügbar. Bitte direkt öffnen.';return}
   if(current!==revision)return;
