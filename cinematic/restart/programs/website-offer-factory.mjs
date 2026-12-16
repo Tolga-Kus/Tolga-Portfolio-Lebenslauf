@@ -29,7 +29,7 @@ export function createWebsiteProposal(brief,mediaBrief=null){
  const page={brand,headline:service,subheadline:'Für '+audience+'. Lernen Sie unser Angebot kennen.',problem,
   solution:'Entdecken Sie '+service+' und besprechen Sie den passenden Leistungsumfang.',offer:'Leistungsumfang und Konditionen werden individuell vereinbart.',cta:'Angebot entdecken',benefits};
  const variants=[
-  {id:'cinematic',label:'Cinematic – '+sector.label,page:{...page,theme:'midnight',layout:'cinematic-'+sector.id}},
+  {id:'cinematic',label:'Cinematic – '+sector.label,page:{...page,theme:sector.id==='fashion'?'light':'midnight',layout:'cinematic-'+sector.id}},
   {id:'editorial',label:'Editorial – klare Leistungsseite',page:{...page,theme:'light',layout:'service'}},
   {id:'funnel',label:'Funnel – geführter Kundenweg',page:{...page,theme:'forest',layout:'funnel'}}
  ].map(v=>{const p=validatePage(v.page);return {id:v.id,label:v.label,page:p,html:generatePage(p,v.id==='cinematic'&&assets?assets.media:null),project:v.id==='cinematic'&&assets?exportMediaProject(p,assets.media):exportProject(p)}});
