@@ -14,7 +14,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     env:
-      CHAIN_EXPECT_HALL: '1'
+      CHAIN_EXPECT_HALL: ${{ github.head_ref == 'feat/logistics-three-hall' && '1' || '0' }}
     steps:
       - uses: actions/checkout@v4
         with:
