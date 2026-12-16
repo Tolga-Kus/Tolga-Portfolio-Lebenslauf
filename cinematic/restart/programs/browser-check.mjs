@@ -17,7 +17,7 @@ try{
   const errors=[],unexpected=[];
   page.on('pageerror',e=>errors.push(e.message));
   const origin='https://program-fixture.invalid';
-  const assets={'/programs/':'index.html','/programs/programs.css':'programs.css','/programs/programs.mjs':'programs.mjs','/programs/program-logic.mjs':'program-logic.mjs','/programs/ramp-register.html':'ramp-register.html','/programs/ramp-register.mjs':'ramp-register.mjs','/programs/ramp-register-ui.mjs':'ramp-register-ui.mjs','/programs/logistics-workbench.html':'logistics-workbench.html','/programs/logistics-workbench.mjs':'logistics-workbench.mjs','/programs/logistics-workbench-ui.mjs':'logistics-workbench-ui.mjs','/programs/website-builder.html':'website-builder.html','/programs/website-builder.mjs':'website-builder.mjs','/programs/website-builder-ui.mjs':'website-builder-ui.mjs','/programs/cinematic-scenes.mjs':'cinematic-scenes.mjs','/programs/cinematic-media.mjs':'cinematic-media.mjs','/programs/cinematic-barber-master.mjs':'cinematic-barber-master.mjs','/programs/automation-studio.html':'automation-studio.html','/programs/automation-studio.mjs':'automation-studio.mjs','/programs/automation-studio-ui.mjs':'automation-studio-ui.mjs','/programs/crm.html':'crm.html','/programs/crm.mjs':'crm.mjs','/programs/crm-ui.mjs':'crm-ui.mjs','/programs/controlling.html':'controlling.html','/programs/controlling.mjs':'controlling.mjs','/programs/controlling-ui.mjs':'controlling-ui.mjs'};
+  const assets={'/programs/':'index.html','/programs/programs.css':'programs.css','/programs/programs.mjs':'programs.mjs','/programs/program-logic.mjs':'program-logic.mjs','/programs/ramp-register.html':'ramp-register.html','/programs/ramp-register.mjs':'ramp-register.mjs','/programs/ramp-register-ui.mjs':'ramp-register-ui.mjs','/programs/logistics-workbench.html':'logistics-workbench.html','/programs/logistics-workbench.mjs':'logistics-workbench.mjs','/programs/logistics-workbench-ui.mjs':'logistics-workbench-ui.mjs','/programs/website-builder.html':'website-builder.html','/programs/website-builder.mjs':'website-builder.mjs','/programs/website-builder-ui.mjs':'website-builder-ui.mjs','/programs/website-offer-factory.mjs':'website-offer-factory.mjs','/programs/cinematic-scenes.mjs':'cinematic-scenes.mjs','/programs/cinematic-media.mjs':'cinematic-media.mjs','/programs/cinematic-barber-master.mjs':'cinematic-barber-master.mjs','/programs/automation-studio.html':'automation-studio.html','/programs/automation-studio.mjs':'automation-studio.mjs','/programs/automation-studio-ui.mjs':'automation-studio-ui.mjs','/programs/crm.html':'crm.html','/programs/crm.mjs':'crm.mjs','/programs/crm-ui.mjs':'crm-ui.mjs','/programs/controlling.html':'controlling.html','/programs/controlling.mjs':'controlling.mjs','/programs/controlling-ui.mjs':'controlling-ui.mjs'};
   for(const name of ['logistics-experience.html','logistics-experience.css','logistics-experience.mjs'])assets['/design/'+name]=name;
   await context.route('**/*',async route=>{
    const r=route.request(),u=new URL(r.url()),file=assets[u.pathname];
@@ -150,6 +150,23 @@ try{
   page.once('dialog',d=>d.accept());await page.getByRole('button',{name:'Entfernen BROWSER-RET',exact:true}).click();
   await result('workbench-kpis',/Retouren: 2 Vorgänge/);
   page.once('dialog',d=>d.accept());await page.goto(origin+'/programs/website-builder.html');
+  await result('builder-status',/HTML-Entwurf erstellt/);
+  // Real browser acceptance for the one-brief factory on both viewports.
+  const brief={brand:'Test Atelier',audience:'Testkunden',service:'Individuelle Modeberatung',problem:'Auswahl ist aufwendig.',benefits:'Beratung vorbereiten\nVarianten vergleichen\nAuswahl eingrenzen',price:'1490'};
+  for(const [name,value] of Object.entries(brief))await page.locator('#factory-form [name='+name+']').fill(value);
+  await page.locator('#factory-sector').selectOption('fashion');
+  await page.locator('#factory-form button[type=submit]').click();
+  await result('factory-status',/Drei lokale Entwürfe/);
+  assert.equal(await page.locator('#factory-variant option').count(),3);
+  const [offerDownload]=await Promise.all([page.waitForEvent('download'),page.locator('#factory-offer').click()]);
+  assert.match(await readFile(await offerDownload.path(),'utf8'),/Test Atelier/);
+  await page.locator('#factory-variant').selectOption('cinematic');
+  page.once('dialog',d=>d.accept());await page.locator('#factory-apply').click();
+  await result('builder-status',/HTML-Entwurf erstellt/);
+  assert.equal(await page.locator('#page-form [name=layout]').inputValue(),'cinematic-fashion');
+  await page.locator('#factory-form [name=brand]').fill('Geändertes Atelier');
+  assert.equal(await page.locator('#factory-offer').isDisabled(),true);
+  page.once('dialog',d=>d.accept());await page.locator('#load-page-demo').click();
   await result('builder-status',/HTML-Entwurf erstellt/);
   const preview=page.frameLocator('#preview');
   await preview.getByRole('heading',{name:'Wartezeiten sichtbar machen.'}).waitFor();
