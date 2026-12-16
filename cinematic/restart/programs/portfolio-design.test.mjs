@@ -1,0 +1,37 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {mkdtemp,mkdir,readFile,writeFile,readdir,rm} from 'node:fs/promises';
+import {tmpdir} from 'node:os';
+import {join,dirname} from 'node:path';
+import {buildPortfolioDesign} from './portfolio-design.mjs';
+import {cinematicPresets,cinematicExample} from './cinematic-scenes.mjs';
+import {generatePage} from './website-builder.mjs';
+test('V124 shared portfolio renderer preserves routes and generates 22 worlds',async()=>{
+ const root=await mkdtemp(join(tmpdir(),'mos-design-'));
+ try{
+  const d=JSON.parse(await readFile(new URL('../refine/content.json',import.meta.url),'utf8'));
+  const put=async(name,text='<html><body>existing-content</body></html>')=>{const f=join(root,name);await mkdir(dirname(f),{recursive:true});await writeFile(f,text);};
+  await put('index.html','<html><body><a class="side-contact" href="#kontakt">Contact</a><section class="console solid" id="nachweise">Evidence</section><section id="kontakt">Original contact</section></body></html>');
+  for(const x of d){await put('business/'+x.id+'.html');await put('functions/fall-'+x.caseId+'.html');await put('cinematic-assets/solutions/'+x.id+'.svg','<svg/>');}
+  for(const name of ['programs/index.html','saas/index.html','workspace/index.html','customer/index.html','programs/ramp-register.html','programs/crm.html','programs/website-builder.html','programs/automation-studio.html','programs/controlling.html'])await put(name);
+  await buildPortfolioDesign(root,d);
+  assert.equal((await readdir(join(root,'design'))).length,24);
+  const gallery=await readFile(join(root,'design/index.html'),'utf8');
+  assert.match(gallery,/10 Leistungswelten/);assert.match(gallery,/12 Branchenvorlagen/);
+  for(const p of cinematicPresets){
+   const f='vorlage-'+p.id+'.html';assert.ok(gallery.includes('./'+f));
+   const html=await readFile(join(root,'design',f),'utf8');
+   assert.equal(html.replace('<p><a href="./">Zur Designbibliothek</a> · <a href="../programs/website-builder.html">Eigene Vorlage gestalten</a> · <a href="../#kontakt">Projekt anfragen</a></p>',''),generatePage(cinematicExample(p.id)));
+   assert.doesNotMatch(html,/<script|<form/i);
+  }
+  for(const x of d){
+   const f='leistung-'+x.id+'.html';assert.ok(gallery.includes('./'+f));
+   const html=await readFile(join(root,'design',f),'utf8');
+   assert.match(html,/id="story-before" checked/);assert.match(html,/id="story-after"/);
+   assert.ok(html.includes('fall-'+x.caseId+'.html'));assert.match(html,/keine Live-Ausführung/);
+  }
+  const home=await readFile(join(root,'index.html'),'utf8');
+  assert.match(home,/id="design-factory"/);assert.match(home,/Original contact/);assert.match(home,/id="nachweise"/);
+  for(const name of ['programs/index.html','saas/index.html','workspace/index.html','customer/index.html']){const html=await readFile(join(root,name),'utf8');assert.match(html,/existing-content/);assert.ok(html.includes('href="../design/"'));}
+ }finally{await rm(root,{recursive:true,force:true});}
+});
