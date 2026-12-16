@@ -172,3 +172,16 @@ test('website factory creates three distinct local designs and a review-only off
  assert.match(createWebsiteProposal({...brief,price:''}).offer.body,/Preis: nach Abstimmung/);
  for(const patch of [{sector:'constructor'},{price:'-5'},{brand:'<script>'},{benefits:['nur einer']},{publish:true}])assert.throws(()=>createWebsiteProposal({...brief,...patch}));
 });
+
+test('production package is versioned, reproducible and never an execution permit',async()=>{
+ const {exportProductionPackage}=await import('./website-offer-factory.mjs');
+ const brief={brand:'Test Studio',sector:'fashion',audience:'Testkunden',service:'Individuelle Modeberatung',problem:'Auswahl ist aufwendig.',benefits:['Beratung vorbereiten','Varianten vergleichen','Auswahl eingrenzen'],price:'1490'};
+ const raw=exportProductionPackage(brief,'cinematic'),p=JSON.parse(raw);
+ assert.equal(raw,exportProductionPackage(brief,'cinematic'));
+ assert.equal(p.schemaVersion,1);assert.equal(p.status,'DRAFT_ONLY');assert.equal(p.executionAuthorized,false);
+ assert.equal(p.artifacts.length,3);assert.equal(p.selectedVariant,'cinematic');
+ assert.ok(p.artifacts.every(x=>x.html.includes('Test Studio')&&x.project.version===1));
+ assert.equal(p.offer.reviewRequired,true);assert.ok(Object.values(p.review).every(x=>x==='pending'));
+ assert.deepEqual(p.effects,{published:false,sent:false,paymentReceived:false});
+ assert.throws(()=>exportProductionPackage(brief,'unknown'));
+});
