@@ -1,0 +1,28 @@
+// Deterministic local brief-to-site-and-proposal factory. No research, AI model,
+// external assets, email send, publication, customer claims or pricing authority.
+import {cinematicPresets} from './cinematic-scenes.mjs';
+import {generatePage,validatePage,exportProject} from './website-builder.mjs';
+const bounded=(v,max)=>typeof v==='string'&&v.trim().length>0&&v.length<=max&&!/[\x00-\x1f\x7f<>]/.test(v);
+const keys=['brand','sector','audience','service','problem','benefits','price'];
+const deny=()=>{throw Error('Briefing prüfen. Keine vertraulichen Angaben oder unbelegten Behauptungen.')};
+const trim=(v,max)=>{if(!bounded(v,max))deny();return v.trim()};
+export function createWebsiteProposal(brief){
+ if(!brief||typeof brief!=='object'||Array.isArray(brief)||Object.keys(brief).length!==keys.length||keys.some(k=>!Object.hasOwn(brief,k)))deny();
+ const brand=trim(brief.brand,70),audience=trim(brief.audience,100),service=trim(brief.service,90),problem=trim(brief.problem,600);
+ const sector=cinematicPresets.find(p=>p.id===brief.sector);if(!sector)deny();
+ if(!Array.isArray(brief.benefits)||brief.benefits.length<3||brief.benefits.length>5)deny();
+ const benefits=brief.benefits.map(b=>trim(b,180));
+ // A price is optional and explicitly supplied by the operator. Never invent one.
+ const price=brief.price;if(typeof price!=='string'||price!==''&&!/^[1-9]\d{0,6}(?:[.,]\d{1,2})?$/.test(price))deny();
+ const page={brand,headline:service,subheadline:'Für '+audience+'. Lernen Sie unser Angebot kennen.',problem,
+  solution:'Entdecken Sie '+service+' und besprechen Sie den passenden Leistungsumfang.',offer:'Leistungsumfang und Konditionen werden individuell vereinbart.',cta:'Angebot entdecken',benefits};
+ const variants=[
+  {id:'cinematic',label:'Cinematic – '+sector.label,page:{...page,theme:'midnight',layout:'cinematic-'+sector.id}},
+  {id:'editorial',label:'Editorial – klare Leistungsseite',page:{...page,theme:'light',layout:'service'}},
+  {id:'funnel',label:'Funnel – geführter Kundenweg',page:{...page,theme:'forest',layout:'funnel'}}
+ ].map(v=>{const p=validatePage(v.page);return {id:v.id,label:v.label,page:p,html:generatePage(p),project:exportProject(p)}});
+ const priceText=price?'Vorgeschlagener Projektpreis: '+price.replace('.',',')+' EUR (Steuern, Umfang und Gültigkeit vor Versand klären).':'Preis: nach Abstimmung des Leistungsumfangs.';
+ const subject='Website-Konzept für '+brand;
+ const body=['Guten Tag,','','für '+brand+' habe ich ein unveröffentlichtes Website-Konzept zum Thema „'+service+'“ vorbereitet. Zielgruppe: '+audience+'.','','Ausgangspunkt laut Briefing: '+problem,'','Vorgeschlagener Umfang:','- Eine responsive Website auf Basis der ausgewählten Designrichtung.','- Leistungsdarstellung, klarer Kundenweg und Angebotsbereich.','- Anpassung bereitgestellter, lizenzierter Medien sowie eine vereinbarte Abnahme.','- Kontakt, Hosting und rechtliche Inhalte erst nach gesonderter Abstimmung.','',priceText,'','Gerne besprechen wir die Entwürfe und den konkreten Bedarf in einem unverbindlichen Gespräch.','','Mit freundlichen Grüßen','MASCHINE OS / Tolga Kus'].join('\n');
+ return {brand,sector:sector.id,variants,offer:{subject,body,reviewRequired:true,sendStatus:'DRAFT_ONLY',notice:'Nur Entwurf. Empfänger, Rechtsgrundlage, Preis, Fakten, Anlagen und Freigabe vor Versand prüfen.'}};
+}
