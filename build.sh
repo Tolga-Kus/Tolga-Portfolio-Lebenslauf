@@ -333,3 +333,6 @@ node --check public/design/spatial-studio.mjs
 node --check public/design/spatial-catalog.mjs
 test -s public/design/spatial-studio.html
 test -s public/cinematic-assets/vendor/three.module.js
+
+# V130: unified Jarvis menu route validation after all generated pages exist.
+node cinematic/restart/visitor-ai/menu-build.mjs public
