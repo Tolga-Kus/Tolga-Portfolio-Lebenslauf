@@ -25,7 +25,7 @@ export function makeJournalTransport({enabled=false,projectRef,secret,upstream,a
  return {available,async exchange(stepId){
   if(!available||typeof stepId!=='string'||!/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(stepId))deny();
   try{
-   const first=await authorize(stepId);
+   const first=structuredClone(await authorize(stepId));
    if(!first||first.step?.requestId!==stepId)deny();
    const prepared=prepareJournalRequest({...first,now:now(),secret});
    const response=await upstream(endpoint,{method:'POST',headers:{'Content-Type':'application/json','x-mos-customer-signature':prepared.signature},
@@ -36,7 +36,7 @@ export function makeJournalTransport({enabled=false,projectRef,secret,upstream,a
    const responseRaw=await boundedBody(response);
    // Independent authority read after I/O: revoked or changed approvals,
    // grants, step inputs or goals cannot yield a customer-visible result.
-   const last=await authorize(stepId);
+   const last=structuredClone(await authorize(stepId));
    if(!last||last.step?.requestId!==stepId)deny();
    const rechecked=prepareJournalRequest({...last,now:now(),secret});
    const a=JSON.parse(prepared.requestRaw),b=JSON.parse(rechecked.requestRaw);
