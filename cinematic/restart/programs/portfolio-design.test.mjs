@@ -89,3 +89,18 @@ test('media plans are deterministic, scoped to studio slots and never authorize 
  }
  for(const v of [{studio:'constructor',subject:'x',style:'y'},{studio:'fashion',subject:'',style:'y'},{studio:'fashion',subject:'x',style:'y',send:true}])assert.throws(()=>createMediaPlan(v));
 });
+
+test('media import rejects forged execution and assigns files in canonical slot order',async()=>{
+ const {createMediaPlan,importMediaPlan,matchMediaFiles}=await import('./premium-media-plan.mjs');
+ const plan=createMediaPlan({studio:'fashion',subject:'Fiktive Kollektion',style:'Editorial'});
+ assert.deepEqual(importMediaPlan(JSON.stringify(plan),'fashion'),plan);
+ assert.throws(()=>importMediaPlan(JSON.stringify({...plan,executionAuthorized:true}),'fashion'));
+ assert.throws(()=>importMediaPlan(JSON.stringify(plan),'automotive'));
+ assert.throws(()=>importMediaPlan(JSON.stringify({...plan,assets:plan.assets.map(a=>({...a,status:'generated'}))}),'fashion'));
+ const files=plan.assets.map(a=>({name:a.slot+'.png',size:200,type:'image/png'}));
+ assert.deepEqual(matchMediaFiles(plan,[...files].reverse()),files);
+ assert.throws(()=>matchMediaFiles(plan,files.slice(1)));
+ assert.throws(()=>matchMediaFiles(plan,[...files.slice(1),files[1]]));
+ assert.throws(()=>matchMediaFiles(plan,files.map((f,i)=>i===0?{...f,name:'other.png'}:f)));
+ assert.throws(()=>matchMediaFiles(plan,files.map((f,i)=>i===0?{...f,type:'image/jpeg'}:f)));
+});
