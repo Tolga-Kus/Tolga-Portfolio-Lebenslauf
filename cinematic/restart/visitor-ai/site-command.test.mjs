@@ -29,3 +29,14 @@ test('menu runs only three allowlisted calculations using the existing calculati
  await assert.rejects(runMenuDemo('shop',()=>assert.fail('unexpected load')));
  await assert.rejects(runMenuDemo('native',()=>assert.fail('unexpected load')));
 });
+
+import {readDirectToolSelection,sharedMenuManifest,directToolIds} from './site-command.mjs';
+test('operator launch selects only existing local tools and never effects',()=>{
+ for(const id of directToolIds)assert.equal(readDirectToolSelection('?mode=overview&tool='+id),id);
+ for(const q of ['?tool=native','?tool=shop','?tool=constructor','?tool=https%3A%2F%2Fevil.invalid','?tool=builder&tool=crm','?tool=../crm','?tool=','?tool='+ 'a'.repeat(513),null])assert.equal(readDirectToolSelection(q),null);
+ const manifest=sharedMenuManifest();assert.equal(manifest.schemaVersion,1);assert.equal(manifest.entries.length,60);
+ assert.deepEqual(manifest.entries.filter(e=>e.directTool).map(e=>e.id).sort(),[...directToolIds].sort());
+ assert.equal(manifest.entries.find(e=>e.id==='customer').level,'pilot');
+ assert.equal(manifest.entries.find(e=>e.id==='native').directTool,false);
+ assert.ok(manifest.entries.every(e=>Array.isArray(e.aliases)&&e.aliases.length));
+});
