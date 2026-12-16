@@ -57,6 +57,16 @@ s=re.sub(r'<script src="https://cdn.jsdelivr.net/npm/lenis[^"]+"></script>','',s
 s=s.replace('<script type="module" src="js/scene.js"></script>','<script type="module" src="./lumen-assets/load-scene.mjs"></script>').replace('src="js/main.js"','src="./lumen-assets/main.js"')
 s=s.replace('</body>','<i class="home-progress" aria-hidden="true"></i><a class="btn btn-primary home-float" href="#kontakt">Kontakt ↗</a><script type="module" src="./home-assets/sidebar.mjs"></script><script type="module" src="./home-assets/home.mjs"></script></body>',1)
 assert all(x not in s for x in ['18,000 GPUs','99.995%','SOC 2','2,400+ AI','images.unsplash.com','beatbox','frozen.html'])
+# Carry the task-first launcher into the FINAL Lumen homepage, not only V52.
+mission=re.search(r'<section class="home-section mission-launch" id="arbeitszentrale".*?</section>',old,re.S)
+assert mission is not None, 'V52 mission launchpad missing'
+mission_html=mission.group(0).replace('class="home-section mission-launch"','class="mission-launch solid"',1)
+mission_anchor='<section class="features solid edge" id="dienstleistungen">'
+assert s.count(mission_anchor)==1 and 'id="arbeitszentrale"' not in s
+s=s.replace(mission_anchor,mission_html+mission_anchor,1)
+nav_anchor='<a href="#dienstleistungen">Leistungen</a>'
+assert s.count(nav_anchor)==1
+s=s.replace(nav_anchor,'<a href="#arbeitszentrale">Programme</a>'+nav_anchor,1)
 (root/'index.html').write_text(s)
 for a,b in [('css/style.css','style.css'),('js/scene.js','scene.js'),('LICENSE','LICENSE.txt'),('adapt.css','adapt.css'),('load-scene.mjs','load-scene.mjs')]:shutil.copyfile(src/a,out/b)
 j=(src/'js/main.js').read_text()
