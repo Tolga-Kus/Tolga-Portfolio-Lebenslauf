@@ -3,6 +3,7 @@ import {readRaster} from './cinematic-media.mjs';
 import {generatePage,validatePage,example,exportProject,exportMediaProject,importBuilderProject} from './website-builder.mjs';
 const $=id=>document.getElementById(id),form=$('page-form');
 let current=null,html='',previewUrl=null,media=null,mediaGeneration=0;
+async function checkMediaDimensions(assets){if(!assets)return;for(const src of [assets.before,assets.after]){const img=new Image();img.src=src;await img.decode();if(!img.naturalWidth||!img.naturalHeight||img.naturalWidth*img.naturalHeight>16000000)throw Error('Auflösung ungültig.');}}
 function mediaStatus(text){$('media-status').textContent=text;}
 function setMedia(next){mediaGeneration++;media=next;$('media-before-file').value='';$('media-after-file').value='';mediaStatus(media?'Zwei lokale Bilder bereit.':'Keine eigenen Bilder geladen.');invalidate();}
 const status=t=>{$('builder-status').textContent=t};
@@ -37,17 +38,14 @@ form.addEventListener('submit',e=>{e.preventDefault();render();});form.addEventL
 $('load-page-demo').addEventListener('click',()=>{if(!confirm('Eingaben durch Beispiel ersetzen?'))return;fill(example());render();});
 $('download-html').addEventListener('click',()=>{if(current)download('landingpage-entwurf.html',html,'text/html;charset=utf-8');});
 $('download-project').addEventListener('click',()=>{if(current)download('landingpage-projekt.json',media?exportMediaProject(current,media):exportProject(current),'application/json');});
-$('import-project').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{if(f.size>6*1024*1024)throw Error();const v=importBuilderProject(await f.text());if(!confirm('Eingaben durch Projekt ersetzen?'))return;fill(v.page,v.media);render();}catch{status('Projektdatei ungültig. Eingaben unverändert.');}finally{e.target.value='';}});
+$('import-project').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{if(f.size>6*1024*1024)throw Error();const v=importBuilderProject(await f.text());await checkMediaDimensions(v.media);if(!confirm('Eingaben durch Projekt ersetzen?'))return;fill(v.page,v.media);render();}catch{status('Projektdatei ungültig. Eingaben unverändert.');}finally{e.target.value='';}});
 $('load-media').addEventListener('click',async()=>{
  const ticket=++mediaGeneration;
  const before=$('media-before-file').files[0],after=$('media-after-file').files[0];
  try{
   const [a,b]=await Promise.all([readRaster(before),readRaster(after)]);
   // Verify that the browser can decode both images and cap dimensions.
-  for(const src of [a,b]){
-   const img=new Image();img.src=src;await img.decode();
-   if(img.naturalWidth*img.naturalHeight>16000000)throw Error('Auflösung zu groß.');
-  }
+  await checkMediaDimensions({before:a,after:b});
   if(ticket!==mediaGeneration)return;
   setMedia({before:a,after:b});status('Bilder übernommen. Cinematic-Layout auswählen und HTML erzeugen.');
  }catch{if(ticket===mediaGeneration)mediaStatus('Bilder nicht übernommen. Zwei gültige Bilder bis 2 MiB wählen.');}
