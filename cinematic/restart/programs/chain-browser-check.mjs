@@ -45,6 +45,12 @@ try{
   }
   assert.equal((await page.goto(base+'/')).status(),200);
   await page.waitForFunction(()=>document.documentElement.dataset.funnelReady==='true');
+  await page.waitForFunction(()=>{
+   const heading=document.querySelector('.hero h1');
+   if(!heading)return false;
+   return [heading,...heading.querySelectorAll('*'),document.querySelector('.hero-copy'),document.querySelector('header')].every(e=>e&&Number(getComputedStyle(e).opacity)>=.95);
+  });
+  row.checks.push('hero headline and navigation visible after entrance');
   await fit('homepage');
   await page.screenshot({path:out+`/home-${width}-${mode}.png`});
   await page.locator('header a[href="#kontakt"]').first().click();
