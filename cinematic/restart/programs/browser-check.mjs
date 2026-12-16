@@ -222,7 +222,7 @@ try{
   assert.ok(fashionArtifact.html.includes(fashionBefore.toString('base64')));
   assert.ok(fashionArtifact.html.includes(fashionAfter.toString('base64')));
   for(const artifact of fashionPack.artifacts.filter(a=>a.id!=='cinematic')){
-   assert.equal(artifact.project.version,1);assert.doesNotMatch(artifact.html,/data:image\\/png;base64,/);
+   assert.equal(artifact.project.version,1);assert.equal(artifact.html.includes('data:image/png;base64,'),false);
   }
   page.once('dialog',d=>d.accept());await page.locator('#factory-apply').click();
   await result('builder-status',/HTML-Entwurf erstellt/);
