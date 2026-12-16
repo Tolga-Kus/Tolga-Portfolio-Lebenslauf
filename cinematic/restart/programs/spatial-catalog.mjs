@@ -1,6 +1,6 @@
 // V125 original parametric building. Units are illustrative metres, not construction plans.
 const rooms=Object.freeze([
- Object.freeze({id:'logistics',name:'Logistik',x:-2.2,z:-1.6,width:3.8,depth:2.6,color:0x65bcbf,route:'../programs/ramp-register.html',action:'Lieferverwaltung öffnen'}),
+ Object.freeze({id:'logistics',name:'Logistik',x:-2.2,z:-1.6,width:3.8,depth:2.6,color:0x65bcbf,route:'../design/logistics-experience.html',action:'Interaktiven Logistik-Leitstand öffnen'}),
  Object.freeze({id:'office',name:'Büro & Kommunikation',x:2.2,z:-1.6,width:3.8,depth:2.6,color:0xc2b3f1,route:'../design/leistung-office.html',action:'Büroprozess ansehen'}),
  Object.freeze({id:'web',name:'Design Studio',x:-2.2,z:1.6,width:3.8,depth:2.6,color:0xe6b77c,route:'../programs/website-builder.html',action:'Webseiten-Builder öffnen'}),
  Object.freeze({id:'control',name:'Jarvis & Steuerung',x:2.2,z:1.6,width:3.8,depth:2.6,color:0x9bd5a5,route:'../saas/',action:'Jarvis-Prozess-Demo öffnen'})
