@@ -318,3 +318,10 @@ node --test cinematic/restart/customer/command-guide.test.mjs
 cp cinematic/restart/customer/product-quality.mjs public/customer/
 node --check public/customer/product-quality.mjs
 node --test cinematic/restart/customer/product-quality.test.mjs
+
+# V124: shared public design catalogue and portfolio service stories.
+node cinematic/restart/programs/portfolio-design.mjs public
+node --test cinematic/restart/programs/portfolio-design.test.mjs
+test -s public/design/index.html
+test -s public/design/vorlage-barber.html
+test -s public/design/leistung-logistik.html
