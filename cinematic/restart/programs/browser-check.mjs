@@ -229,6 +229,13 @@ try{
   console.log('V121 cinematic browser PASS',viewport.width,'px: presets, radio comparison, motion preferences, export and no external traffic.');
   await page.locator('#cinematic-preset').selectOption('barber');
   page.once('dialog',d=>d.accept());await page.locator('#load-cinematic').click();
+  await sceneFrame.locator('.barber-master').waitFor();
+  await sceneFrame.getByText('Illustrative Vorschau · Fotomedien noch nicht geladen',{exact:true}).waitFor();
+  await sceneFrame.getByRole('link',{name:'Look entdecken'}).click();
+  await sceneFrame.locator('#transformation[data-preview-active="true"]').waitFor();
+  await sceneFrame.getByRole('link',{name:'Handwerk',exact:true}).click();
+  await sceneFrame.locator('#loesung[data-preview-active="true"]').waitFor();
+  assert.equal(await sceneFrame.locator('html').evaluate(el=>el.scrollWidth<=el.clientWidth),true);
   const pngBuffer=async color=>Buffer.from(await page.evaluate(c=>{const canvas=document.createElement('canvas');canvas.width=32;canvas.height=20;const ctx=canvas.getContext('2d');ctx.fillStyle=c;ctx.fillRect(0,0,32,20);return canvas.toDataURL('image/png').split(',')[1]},color),'base64');
   await page.locator('#media-before-file').setInputFiles({name:'before.png',mimeType:'image/png',buffer:await pngBuffer('#222222')});
   await page.locator('#media-after-file').setInputFiles({name:'after.png',mimeType:'image/png',buffer:await pngBuffer('#ffcc88')});
