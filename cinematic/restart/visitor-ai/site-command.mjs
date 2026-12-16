@@ -564,6 +564,17 @@ const categories=Object.freeze({home:'Übersicht',services:'Übersicht',function
 const descriptions={home:'Startseite und Gesamtangebot öffnen.',services:'Leistungen und Lösungen im Detail ansehen.',functions:'Dokumentierte Funktionen und Nachweise erkunden.',saas:'Lokale Unternehmenswerkzeuge und Prozessdemos ausprobieren.',board:'Lokales Auftragsboard öffnen; kein externer Auftrag.',office:'Lokale Projekte und Unternehmensdateien in der Demo ansehen.',workspace:'Virtuellen Arbeitsplatz erkunden.',customer:'Geschützter Einladungszugang; Anmeldung und Freigabe erforderlich.',jarvis:'Zentrale Jarvis-Bedienoberfläche öffnen.',agents:'Lokale regelbasierte Aufträge planen und ausführen.',knowledge:'Öffentliches Webseitenwissen ohne Modellstart durchsuchen.',documents:'Eigene Dateien lokal lesen und Textstellen finden.',pilot:'Projektbedarf vorbereiten und Kontaktmöglichkeiten ansehen.',contact:'Kontaktbereich öffnen; keine automatische Nachricht.'};
 export const menuEntries=Object.freeze(Object.entries(routes).map(([id,r])=>Object.freeze({id,label:r.label,path:r.path,group:r.group||categories[id],level:r.level||(['customer','pilot','contact'].includes(id)?'pilot':'demo'),description:r.description||descriptions[id]})));
 export const demoIds=Object.freeze(['ramp','margin','roi']);
+// V136 (#43): select existing local tools only, never execute a command on load.
+export const directToolIds=Object.freeze(['ramp','margin','roi','builder','crm','automation']);
+export function readDirectToolSelection(search){
+ if(typeof search!=='string'||search.length>512)return null;
+ const params=new URLSearchParams(search),ids=params.getAll('tool'),modes=params.getAll('mode');
+ if(modes.length!==1||modes[0]!=='overview'||ids.length!==1||!directToolIds.includes(ids[0]))return null;
+ return menuEntries.some(e=>e.id===ids[0]&&e.level==='lokal')?ids[0]:null;
+}
+export function sharedMenuManifest(){
+ return {schemaVersion:1,entries:menuEntries.map(e=>({...e,aliases:[...routes[e.id].aliases],directTool:e.level==='lokal'&&directToolIds.includes(e.id)}))};
+}
 export async function runMenuDemo(id,load=()=>import('../programs/program-logic.mjs')){
  if(!demoIds.includes(id))throw Error('Keine lokale Beispielausführung für diesen Bereich.');
  const {calculate}=await load();
@@ -579,7 +590,7 @@ export function resolveSiteCommand(value){
  const entry=Object.entries(routes).find(([,v])=>v.aliases.includes(normalized));
  return entry?{id:entry[0],label:entry[1].label,path:entry[1].path}:null;
 }
-export function mountSiteCommands(root,base){
+export function mountSiteCommands(root,base,{initialTool=null}={}){
  for(const target of root.querySelectorAll('[data-site-command]')){
   const mk=(tag,text='')=>{const el=document.createElement(tag);el.textContent=text;return el};
   const form=mk('form'),input=mk('input'),submit=mk('button','Ziel suchen'),result=mk('p'),link=mk('a','Bereich öffnen');
@@ -599,7 +610,7 @@ export function mountSiteCommands(root,base){
   let selected=null,revision=0;
   const display=cmd=>{revision++;selected=null;link.hidden=true;link.removeAttribute('href');demo.hidden=true;demo.disabled=false;output.textContent='';directTools.select(null);directWebsite.select(null);directCrm.select(null);directAutomation.select(null);
    const entry=cmd&&menuEntries.find(e=>e.id===cmd.id);
-   if(!entry){result.textContent='Kein bekannter Bereich. Bitte ein Menüelement auswählen. Externe Aktionen sind hier nicht verfügbar.';return}
+   if(!entry){select.value='';result.textContent='Kein bekannter Bereich. Bitte ein Menüelement auswählen. Externe Aktionen sind hier nicht verfügbar.';return}
    const url=new URL(entry.path,base);if(url.origin!==base.origin)throw Error('Ungültiges Ziel');
    selected=entry;select.value=entry.id;result.textContent=entry.label+' · '+({lokal:'Lokales Werkzeug',demo:'Demo / Information',pilot:'Geschützter Pilot / Freigabe',optional:'Optionaler Modellstart',gesperrt:'Nicht für Live-Ausführung freigegeben'}[entry.level])+': '+entry.description;
    link.href=url.href;link.textContent=entry.label+' öffnen ↗';link.hidden=false;demo.hidden=!demoIds.includes(entry.id);directTools.select(entry.id);directWebsite.select(entry.id);directCrm.select(entry.id);directAutomation.select(entry.id);
@@ -609,5 +620,6 @@ export function mountSiteCommands(root,base){
   for(const id of ['programs','builder','crm','automation','design','native']){const b=mk('button',routes[id].label);b.type='button';b.onclick=()=>display({id});quick.append(b)}
   form.append(input,submit);form.onsubmit=e=>{e.preventDefault();display(resolveSiteCommand(input.value))};
   target.append(title,help,form,select,quick,result,link,demo,output,direct);
+  if(directToolIds.includes(initialTool)&&menuEntries.some(e=>e.id===initialTool&&e.level==='lokal')&&target.closest('#workspace-overview'))display({id:initialTool});
  }
 }
