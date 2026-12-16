@@ -403,11 +403,11 @@ try{
   const vehicle=page.frameLocator('#vehicle-preview');
   await vehicle.getByRole('heading',{name:'Fahrzeug erleben'}).waitFor();
   await vehicle.locator('label[for="view-3"]').click();
-  await vehicle.locator('.slide-3').waitFor({state:'visible'});
+  await vehicle.locator('.vehicle-panel-3').waitFor({state:'visible'});
   assert.equal(await vehicle.locator('#view-3').isChecked(),true);
   assert.equal(await vehicle.locator('#view-0').isChecked(),false);
-  for(const i of [0,1,2])await vehicle.locator('.slide-'+i).waitFor({state:'hidden',timeout:5000});
-  assert.equal(await vehicle.locator('.slide-0').isVisible(),false);
+  for(const i of [0,1,2])await vehicle.locator('.vehicle-panel-'+i).waitFor({state:'hidden',timeout:5000});
+  assert.equal(await vehicle.locator('.vehicle-panel-0').isVisible(),false);
   assert.equal(await vehicle.locator('html').evaluate(el=>el.scrollWidth<=el.clientWidth),true);
   const [vehicleFile]=await Promise.all([page.waitForEvent('download'),page.locator('#vehicle-project').click()]);
   assert.equal(JSON.parse(await readFile(await vehicleFile.path(),'utf8')).vehicle.views.length,4);
