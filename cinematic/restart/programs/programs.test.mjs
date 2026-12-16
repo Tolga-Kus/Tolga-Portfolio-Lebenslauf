@@ -106,6 +106,16 @@ test('V110 generated public tools execute the exact shared calculation functions
   assert.doesNotMatch(mediaHtml,/<script|<form|https?:\/\//i);
   assert.deepEqual(web.importBuilderProject(web.exportMediaProject(master,assets)),{page:master,media:assets});
   assert.deepEqual(web.importBuilderProject(web.exportProject(page)),{page,media:null});
+  const barberHtml=web.generatePage(master,assets);
+  assert.match(barberHtml,/class="barber-master"/);
+  assert.match(barberHtml,/id="transformation"/);
+  assert.match(barberHtml,/href="#transformation"/);
+  assert.match(barberHtml,/Präzision trifft Persönlichkeit/);
+  assert.match(web.generatePage(master),/Fotomedien noch nicht geladen/);
+  assert.doesNotMatch(web.generatePage({...master,theme:'light'}),/class="barber-master"/);
+  assert.equal((barberHtml.match(/id="start"/g)||[]).length,1);
+  assert.match(web.generatePage({...master,brand:'<script>alert(1)</script>'},assets),/&lt;script&gt;alert\(1\)&lt;\/script&gt;/);
+  assert.doesNotMatch(barberHtml,/<script|<form|https?:\/\//i);
   const automation=await import(pathToFileURL(join(dir,'automation-studio.mjs')).href);
   const workflow=automation.demoWorkflow();
   assert.deepEqual(automation.readWorkflow(JSON.stringify(workflow)),workflow);
