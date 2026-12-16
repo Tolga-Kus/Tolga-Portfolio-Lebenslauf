@@ -204,3 +204,25 @@ test('factory embeds local media only in cinematic artifact and keeps rights rev
  assert.throws(()=>createWebsiteProposal(brief,{...input,media:{before:'https://example.invalid/a.png',after:png}}));
  assert.throws(()=>createWebsiteProposal(brief,{...input,media:null}));
 });
+
+test('fashion concept has its own editorial composition, two original collections and safe export',async()=>{
+ const {cinematicExample,cinematicScene}=await import('./cinematic-scenes.mjs');
+ const {generatePage}=await import('./website-builder.mjs');
+ const {createWebsiteProposal}=await import('./website-offer-factory.mjs');
+ const p=cinematicExample('fashion'),html=generatePage(p);
+ assert.equal(p.theme,'light');
+ assert.match(html,/class="cine-scene fashion-collection"/);
+ assert.match(html,/Georgia,serif/);
+ assert.match(html,/id="scene-a" checked/);assert.match(html,/id="scene-b"/);
+ assert.equal((html.match(/translate\(48 83\)/g)||[]).length,2);
+ assert.equal((html.match(/translate\(396 83\)/g)||[]).length,2);
+ assert.match(html,/ILLUSTRATIVE DESIGNVORSCHAU/);
+ assert.match(html,/prefers-reduced-motion/);
+ assert.doesNotMatch(html,/<script\b|<form\b/i);
+ assert.match(cinematicScene('cinematic-fashion','forest').css,/#0c211b/);
+ const brief={brand:'Test Atelier',sector:'fashion',audience:'Testkunden',service:'Individuelle Modeberatung',problem:'Auswahl ist aufwendig.',benefits:['Beratung vorbereiten','Varianten vergleichen','Auswahl eingrenzen'],price:''};
+ const proposal=createWebsiteProposal(brief);
+ assert.equal(proposal.variants[0].page.theme,'light');
+ assert.match(proposal.variants[0].html,/fashion-collection/);
+ assert.equal(proposal.offer.sendStatus,'DRAFT_ONLY');
+});
