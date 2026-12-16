@@ -1,4 +1,4 @@
-import {createWebsiteProposal} from './website-offer-factory.mjs';
+import {createWebsiteProposal,exportProductionPackage} from './website-offer-factory.mjs';
 import {cinematicPresets,cinematicExample} from './cinematic-scenes.mjs';
 import {readRaster} from './cinematic-media.mjs';
 import {generatePage,validatePage,example,exportProject,exportMediaProject,importBuilderProject} from './website-builder.mjs';
@@ -62,18 +62,21 @@ fill(example());render();
 
 
 const factoryForm=$('factory-form'),factoryVariant=$('factory-variant'),factoryApply=$('factory-apply'),factoryOffer=$('factory-offer');
-let factoryResult=null;
+const factoryPackage=$('factory-package');
+let factoryResult=null,factoryBrief=null;
 for(const preset of cinematicPresets){const o=document.createElement('option');o.value=preset.id;o.textContent=preset.label;$('factory-sector').append(o)}
-function clearFactory(){factoryResult=null;factoryVariant.replaceChildren();factoryVariant.disabled=factoryApply.disabled=factoryOffer.disabled=true;$('factory-offer-preview').textContent='';}
+function clearFactory(){factoryResult=null;factoryBrief=null;factoryPackage.disabled=true;factoryVariant.replaceChildren();factoryVariant.disabled=factoryApply.disabled=factoryOffer.disabled=true;$('factory-offer-preview').textContent='';}
 factoryForm.addEventListener('input',()=>{clearFactory();$('factory-status').textContent='Briefing geändert – neu erzeugen.'});
 factoryForm.addEventListener('submit',e=>{e.preventDefault();clearFactory();try{
  const brief=Object.fromEntries(new FormData(factoryForm));brief.benefits=brief.benefits.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
- factoryResult=createWebsiteProposal(brief);
+ factoryResult=createWebsiteProposal(brief);factoryBrief=structuredClone(brief);
  for(const v of factoryResult.variants){const o=document.createElement('option');o.value=v.id;o.textContent=v.label;factoryVariant.append(o)}
- factoryVariant.disabled=factoryApply.disabled=factoryOffer.disabled=false;
+ factoryVariant.disabled=factoryApply.disabled=factoryOffer.disabled=factoryPackage.disabled=false;
  $('factory-offer-preview').textContent=factoryResult.offer.subject+'\n\n'+factoryResult.offer.body+'\n\n'+factoryResult.offer.notice;
  $('factory-status').textContent='Drei lokale Entwürfe und ein Angebot erstellt. Nicht veröffentlicht oder versendet.';
  }catch{$('factory-status').textContent='Briefing prüfen. Drei bis fünf bestätigte Vorteile eingeben.'}
 });
 factoryApply.addEventListener('click',()=>{const v=factoryResult?.variants.find(x=>x.id===factoryVariant.value);if(v&&confirm('Editor durch dieses Konzept ersetzen?')){fill(v.page);render();}});
 factoryOffer.addEventListener('click',()=>{if(factoryResult)download('website-angebotsentwurf.txt',factoryResult.offer.subject+'\n\n'+factoryResult.offer.body+'\n\n'+factoryResult.offer.notice,'text/plain;charset=utf-8')});
+
+factoryPackage.addEventListener('click',()=>{if(factoryResult&&factoryBrief)download('website-produktionspaket.json',exportProductionPackage(factoryBrief,factoryVariant.value),'application/json')});
