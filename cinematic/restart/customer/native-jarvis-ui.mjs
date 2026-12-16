@@ -67,13 +67,13 @@ export function mountNativeOrder({row,client,session,tenant,item,current,lock}){
  function collect(){const v={};for(const [k,e] of Object.entries(controls)){const s=e.value.trim();if(s)v[k]=fields[k].list?s.split(/\r?\n/).map(x=>x.trim()).filter(Boolean):s}return v}
  function mountWebsiteExport(article,outcome){
   const area=mk('section'),title=mk('h5','Webseitenentwurf weiterbearbeiten'),note=mk('p','Nur lokaler Export. Im Webseiten-Builder importieren, Medien ergänzen und fachlich prüfen. Keine Veröffentlichung. Nur die vom Builder unterstützten Inhalte werden übernommen; Ablauf, FAQ und weitere Felder bleiben im Jarvis-Verlauf.');
-  const brandLabel=mk('label','Markenname'),brand=mk('input');brand.type='text';brand.maxLength=70;brand.placeholder='Ihr Firmenname';brandLabel.append(brand);
-  const designLabel=mk('label','Layout'),design=mk('select');
+  const brandLabel=mk('label','Markenname'),brand=mk('input');brand.type='text';brand.setAttribute('aria-label','Markenname');brand.maxLength=70;brand.placeholder='Ihr Firmenname';brandLabel.append(brand);
+  const designLabel=mk('label','Layout'),design=mk('select');design.setAttribute('aria-label','Layout');
   for(const [id,label] of [['service','Unternehmensseite'],['product','Produktseite'],['funnel','Funnel'],...cinematicPresets.map(p=>['cinematic-'+p.id,p.label])]){
    const option=mk('option',label);option.value=id;design.append(option);
   }
   designLabel.append(design);
-  const themeLabel=mk('label','Farbstil'),theme=mk('select');
+  const themeLabel=mk('label','Farbstil'),theme=mk('select');theme.setAttribute('aria-label','Farbstil');
   for(const [id,label] of [['midnight','Midnight'],['light','Light'],['forest','Forest']]){const opt=mk('option',label);opt.value=id;theme.append(opt)}
   themeLabel.append(theme);
   const feedback=mk('p');feedback.setAttribute('role','status');
