@@ -318,3 +318,16 @@ node --test cinematic/restart/customer/command-guide.test.mjs
 cp cinematic/restart/customer/product-quality.mjs public/customer/
 node --check public/customer/product-quality.mjs
 node --test cinematic/restart/customer/product-quality.test.mjs
+
+# V124: shared public design catalogue and portfolio service stories.
+node cinematic/restart/programs/portfolio-design.mjs public
+node --test cinematic/restart/programs/portfolio-design.test.mjs
+test -s public/design/index.html
+test -s public/design/vorlage-barber.html
+test -s public/design/leistung-logistik.html
+
+# V125: existing local Three.js vendor + original spatial explorer.
+node --check public/design/spatial-studio.mjs
+node --check public/design/spatial-catalog.mjs
+test -s public/design/spatial-studio.html
+test -s public/cinematic-assets/vendor/three.module.js
