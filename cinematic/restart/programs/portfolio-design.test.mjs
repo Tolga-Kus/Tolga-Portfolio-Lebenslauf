@@ -140,3 +140,15 @@ test('automotive studio renders four local vehicle perspectives and rejects malf
  const p=JSON.parse(exportVehicle(brief));assert.equal(p.vehicle.views.length,4);assert.equal(p.published,false);assert.equal(p.reviewRequired,true);
  for(const patch of [{rightsDeclared:false},{views:brief.views.slice(0,3)},{views:[...brief.views].reverse()},{source:''},{views:brief.views.map(x=>({...x,image:'https://example.invalid/a.png'}))}])assert.throws(()=>generateVehicle({...brief,...patch}));
 });
+
+test('logistics 3D is opt-in and preserves accessible controls and the process entry',async()=>{
+ const html=await readFile(new URL('./logistics-experience.html',import.meta.url),'utf8');
+ const js=await readFile(new URL('./logistics-experience.mjs',import.meta.url),'utf8');
+ assert.match(html,/id="open-3d"/);
+ assert.match(html,/<canvas id="hall-3d"[^>]*hidden/);
+ assert.equal((html.match(/data-dock="/g)||[]).length,3);
+ assert.match(html,/href="\.\.\/saas\/#journey"/);
+ assert.match(js,/await import\('\.\.\/cinematic-assets\/vendor\/three\.module\.js'\)/);
+ assert.match(js,/prefers-reduced-motion/);
+ assert.match(js,/new T\.Raycaster/);
+});
