@@ -352,3 +352,7 @@ for name,href in [('index.html','./design/immersive-media.html'),('workspace/ind
         s=s.replace('</body>','<p data-mos-immersive-media style="position:relative;padding:16px;text-align:center"><a style="color:inherit" href="'+href+'">Erlebnisstudio: Scroll-Spirale und virtueller Laptop</a></p></body>',1)
         p.write_text(s)
 PYMEDIA
+
+node --check public/design/immersive-detail.mjs
+node --check public/design/immersive-detail-ui.mjs
+node cinematic/restart/immersive/details.test.mjs
