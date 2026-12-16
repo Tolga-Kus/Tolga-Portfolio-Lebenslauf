@@ -1,0 +1,216 @@
+PASS Designbibliothek → Schablonen
+PASS Bibliothek CTA → Kontakt
+PASS kinosaal 320px 3D startet
+PASS kinosaal 320px 3D canvas
+PASS kinosaal 320px 3D kein Overflow – 0px
+PASS kinosaal 320px 3D keine JS-Fehler
+PASS kinosaal 320px 3D keine externen Requests
+PASS kinosaal 320px reduced-motion zeigt 2D
+PASS kinosaal 320px reduced-motion Status – Reduzierte Bewegung ist aktiv. Das 3D-Erlebnis startet nur auf Wunsch.
+PASS kinosaal 320px reduced-motion kein Overflow – 0px
+PASS kinosaal 320px reduced-motion 3D-Opt-in passend
+PASS kinosaal 320px reduced-motion keine JS-Fehler
+PASS kinosaal 320px reduced-motion keine externen Requests
+PASS kinosaal 320px webgl-off zeigt 2D
+PASS kinosaal 320px webgl-off Status – 3D ist auf diesem Gerät nicht verfügbar. Alle Inhalte und Kontaktwege bleiben hier nutzbar.
+PASS kinosaal 320px webgl-off kein Overflow – 0px
+PASS kinosaal 320px webgl-off 3D-Opt-in passend
+PASS kinosaal 320px webgl-off keine JS-Fehler
+PASS kinosaal 320px webgl-off keine externen Requests
+PASS kinosaal 375px 3D startet
+PASS kinosaal 375px 3D canvas
+PASS kinosaal 375px 3D kein Overflow – 0px
+PASS kinosaal 375px 3D keine JS-Fehler
+PASS kinosaal 375px 3D keine externen Requests
+PASS kinosaal 375px reduced-motion zeigt 2D
+PASS kinosaal 375px reduced-motion Status – Reduzierte Bewegung ist aktiv. Das 3D-Erlebnis startet nur auf Wunsch.
+PASS kinosaal 375px reduced-motion kein Overflow – 0px
+PASS kinosaal 375px reduced-motion 3D-Opt-in passend
+PASS kinosaal 375px reduced-motion CTA per Tastatur → Kontakt – /#kontakt
+PASS kinosaal 375px reduced-motion keine JS-Fehler
+PASS kinosaal 375px reduced-motion keine externen Requests
+PASS kinosaal 375px webgl-off zeigt 2D
+PASS kinosaal 375px webgl-off Status – 3D ist auf diesem Gerät nicht verfügbar. Alle Inhalte und Kontaktwege bleiben hier nutzbar.
+PASS kinosaal 375px webgl-off kein Overflow – 0px
+PASS kinosaal 375px webgl-off 3D-Opt-in passend
+PASS kinosaal 375px webgl-off CTA per Tastatur → Kontakt – /#kontakt
+PASS kinosaal 375px webgl-off keine JS-Fehler
+PASS kinosaal 375px webgl-off keine externen Requests
+PASS kinosaal 768px 3D startet
+PASS kinosaal 768px 3D canvas
+PASS kinosaal 768px 3D kein Overflow – 0px
+PASS kinosaal 768px 3D keine JS-Fehler
+PASS kinosaal 768px 3D keine externen Requests
+PASS kinosaal 768px reduced-motion zeigt 2D
+PASS kinosaal 768px reduced-motion Status – Reduzierte Bewegung ist aktiv. Das 3D-Erlebnis startet nur auf Wunsch.
+PASS kinosaal 768px reduced-motion kein Overflow – 0px
+PASS kinosaal 768px reduced-motion 3D-Opt-in passend
+PASS kinosaal 768px reduced-motion keine JS-Fehler
+PASS kinosaal 768px reduced-motion keine externen Requests
+PASS kinosaal 768px webgl-off zeigt 2D
+PASS kinosaal 768px webgl-off Status – 3D ist auf diesem Gerät nicht verfügbar. Alle Inhalte und Kontaktwege bleiben hier nutzbar.
+PASS kinosaal 768px webgl-off kein Overflow – 0px
+PASS kinosaal 768px webgl-off 3D-Opt-in passend
+PASS kinosaal 768px webgl-off keine JS-Fehler
+PASS kinosaal 768px webgl-off keine externen Requests
+PASS kinosaal 1440px 3D startet
+PASS kinosaal 1440px 3D canvas
+PASS kinosaal 1440px 3D kein Overflow – 0px
+PASS kinosaal 1440px 3D Interaktion – Reihe G · Platz 11
+PASS kinosaal 1440px 3D keine JS-Fehler
+PASS kinosaal 1440px 3D keine externen Requests
+PASS kinosaal 1440px reduced-motion zeigt 2D
+PASS kinosaal 1440px reduced-motion Status – Reduzierte Bewegung ist aktiv. Das 3D-Erlebnis startet nur auf Wunsch.
+PASS kinosaal 1440px reduced-motion kein Overflow – 0px
+PASS kinosaal 1440px reduced-motion 3D-Opt-in passend
+PASS kinosaal 1440px reduced-motion keine JS-Fehler
+PASS kinosaal 1440px reduced-motion keine externen Requests
+PASS kinosaal 1440px webgl-off zeigt 2D
+PASS kinosaal 1440px webgl-off Status – 3D ist auf diesem Gerät nicht verfügbar. Alle Inhalte und Kontaktwege bleiben hier nutzbar.
+PASS kinosaal 1440px webgl-off kein Overflow – 0px
+PASS kinosaal 1440px webgl-off 3D-Opt-in passend
+PASS kinosaal 1440px webgl-off keine JS-Fehler
+PASS kinosaal 1440px webgl-off keine externen Requests
+PASS galerie 320px 3D startet
+PASS galerie 320px 3D canvas
+PASS galerie 320px 3D kein Overflow – 0px
+PASS galerie 320px 3D keine JS-Fehler
+PASS galerie 320px 3D keine externen Requests
+PASS galerie 320px reduced-motion zeigt 2D
+PASS galerie 320px reduced-motion Status – Reduzierte Bewegung ist aktiv. Das 3D-Erlebnis startet nur auf Wunsch.
+PASS galerie 320px reduced-motion kein Overflow – 0px
+PASS galerie 320px reduced-motion 3D-Opt-in passend
+PASS galerie 320px reduced-motion keine JS-Fehler
+PASS galerie 320px reduced-motion keine externen Requests
+PASS galerie 320px webgl-off zeigt 2D
+PASS galerie 320px webgl-off Status – 3D ist auf diesem Gerät nicht verfügbar. Alle Inhalte und Kontaktwege bleiben hier nutzbar.
+PASS galerie 320px webgl-off kein Overflow – 0px
+PASS galerie 320px webgl-off 3D-Opt-in passend
+PASS galerie 320px webgl-off keine JS-Fehler
+PASS galerie 320px webgl-off keine externen Requests
+PASS galerie 375px 3D startet
+PASS galerie 375px 3D canvas
+PASS galerie 375px 3D kein Overflow – 0px
+PASS galerie 375px 3D keine JS-Fehler
+PASS galerie 375px 3D keine externen Requests
+PASS galerie 375px reduced-motion zeigt 2D
+PASS galerie 375px reduced-motion Status – Reduzierte Bewegung ist aktiv. Das 3D-Erlebnis startet nur auf Wunsch.
+PASS galerie 375px reduced-motion kein Overflow – 0px
+PASS galerie 375px reduced-motion 3D-Opt-in passend
+PASS galerie 375px reduced-motion CTA per Tastatur → Kontakt – /#kontakt
+PASS galerie 375px reduced-motion keine JS-Fehler
+PASS galerie 375px reduced-motion keine externen Requests
+PASS galerie 375px webgl-off zeigt 2D
+PASS galerie 375px webgl-off Status – 3D ist auf diesem Gerät nicht verfügbar. Alle Inhalte und Kontaktwege bleiben hier nutzbar.
+PASS galerie 375px webgl-off kein Overflow – 0px
+PASS galerie 375px webgl-off 3D-Opt-in passend
+PASS galerie 375px webgl-off CTA per Tastatur → Kontakt – /#kontakt
+PASS galerie 375px webgl-off keine JS-Fehler
+PASS galerie 375px webgl-off keine externen Requests
+PASS galerie 768px 3D startet
+PASS galerie 768px 3D canvas
+PASS galerie 768px 3D kein Overflow – 0px
+PASS galerie 768px 3D keine JS-Fehler
+PASS galerie 768px 3D keine externen Requests
+PASS galerie 768px reduced-motion zeigt 2D
+PASS galerie 768px reduced-motion Status – Reduzierte Bewegung ist aktiv. Das 3D-Erlebnis startet nur auf Wunsch.
+PASS galerie 768px reduced-motion kein Overflow – 0px
+PASS galerie 768px reduced-motion 3D-Opt-in passend
+PASS galerie 768px reduced-motion keine JS-Fehler
+PASS galerie 768px reduced-motion keine externen Requests
+PASS galerie 768px webgl-off zeigt 2D
+PASS galerie 768px webgl-off Status – 3D ist auf diesem Gerät nicht verfügbar. Alle Inhalte und Kontaktwege bleiben hier nutzbar.
+PASS galerie 768px webgl-off kein Overflow – 0px
+PASS galerie 768px webgl-off 3D-Opt-in passend
+PASS galerie 768px webgl-off keine JS-Fehler
+PASS galerie 768px webgl-off keine externen Requests
+PASS galerie 1440px 3D startet
+PASS galerie 1440px 3D canvas
+PASS galerie 1440px 3D kein Overflow – 0px
+PASS galerie 1440px 3D Interaktion – 10 Leistungslinks
+PASS galerie 1440px 3D keine JS-Fehler
+PASS galerie 1440px 3D keine externen Requests
+PASS galerie 1440px reduced-motion zeigt 2D
+PASS galerie 1440px reduced-motion Status – Reduzierte Bewegung ist aktiv. Das 3D-Erlebnis startet nur auf Wunsch.
+PASS galerie 1440px reduced-motion kein Overflow – 0px
+PASS galerie 1440px reduced-motion 3D-Opt-in passend
+PASS galerie 1440px reduced-motion keine JS-Fehler
+PASS galerie 1440px reduced-motion keine externen Requests
+PASS galerie 1440px webgl-off zeigt 2D
+PASS galerie 1440px webgl-off Status – 3D ist auf diesem Gerät nicht verfügbar. Alle Inhalte und Kontaktwege bleiben hier nutzbar.
+PASS galerie 1440px webgl-off kein Overflow – 0px
+PASS galerie 1440px webgl-off 3D-Opt-in passend
+PASS galerie 1440px webgl-off keine JS-Fehler
+PASS galerie 1440px webgl-off keine externen Requests
+PASS karussell 320px 3D startet
+PASS karussell 320px 3D canvas
+PASS karussell 320px 3D kein Overflow – 0px
+PASS karussell 320px 3D keine JS-Fehler
+PASS karussell 320px 3D keine externen Requests
+PASS karussell 320px reduced-motion zeigt 2D
+PASS karussell 320px reduced-motion Status – Reduzierte Bewegung ist aktiv. Das 3D-Erlebnis startet nur auf Wunsch.
+PASS karussell 320px reduced-motion kein Overflow – 0px
+PASS karussell 320px reduced-motion 3D-Opt-in passend
+PASS karussell 320px reduced-motion keine JS-Fehler
+PASS karussell 320px reduced-motion keine externen Requests
+PASS karussell 320px webgl-off zeigt 2D
+PASS karussell 320px webgl-off Status – 3D ist auf diesem Gerät nicht verfügbar. Alle Inhalte und Kontaktwege bleiben hier nutzbar.
+PASS karussell 320px webgl-off kein Overflow – 0px
+PASS karussell 320px webgl-off 3D-Opt-in passend
+PASS karussell 320px webgl-off keine JS-Fehler
+PASS karussell 320px webgl-off keine externen Requests
+PASS karussell 375px 3D startet
+PASS karussell 375px 3D canvas
+PASS karussell 375px 3D kein Overflow – 0px
+PASS karussell 375px 3D keine JS-Fehler
+PASS karussell 375px 3D keine externen Requests
+PASS karussell 375px reduced-motion zeigt 2D
+PASS karussell 375px reduced-motion Status – Reduzierte Bewegung ist aktiv. Das 3D-Erlebnis startet nur auf Wunsch.
+PASS karussell 375px reduced-motion kein Overflow – 0px
+PASS karussell 375px reduced-motion 3D-Opt-in passend
+PASS karussell 375px reduced-motion CTA per Tastatur → Kontakt – /#kontakt
+PASS karussell 375px reduced-motion keine JS-Fehler
+PASS karussell 375px reduced-motion keine externen Requests
+PASS karussell 375px webgl-off zeigt 2D
+PASS karussell 375px webgl-off Status – 3D ist auf diesem Gerät nicht verfügbar. Alle Inhalte und Kontaktwege bleiben hier nutzbar.
+PASS karussell 375px webgl-off kein Overflow – 0px
+PASS karussell 375px webgl-off 3D-Opt-in passend
+PASS karussell 375px webgl-off CTA per Tastatur → Kontakt – /#kontakt
+PASS karussell 375px webgl-off keine JS-Fehler
+PASS karussell 375px webgl-off keine externen Requests
+PASS karussell 768px 3D startet
+PASS karussell 768px 3D canvas
+PASS karussell 768px 3D kein Overflow – 0px
+PASS karussell 768px 3D keine JS-Fehler
+PASS karussell 768px 3D keine externen Requests
+PASS karussell 768px reduced-motion zeigt 2D
+PASS karussell 768px reduced-motion Status – Reduzierte Bewegung ist aktiv. Das 3D-Erlebnis startet nur auf Wunsch.
+PASS karussell 768px reduced-motion kein Overflow – 0px
+PASS karussell 768px reduced-motion 3D-Opt-in passend
+PASS karussell 768px reduced-motion keine JS-Fehler
+PASS karussell 768px reduced-motion keine externen Requests
+PASS karussell 768px webgl-off zeigt 2D
+PASS karussell 768px webgl-off Status – 3D ist auf diesem Gerät nicht verfügbar. Alle Inhalte und Kontaktwege bleiben hier nutzbar.
+PASS karussell 768px webgl-off kein Overflow – 0px
+PASS karussell 768px webgl-off 3D-Opt-in passend
+PASS karussell 768px webgl-off keine JS-Fehler
+PASS karussell 768px webgl-off keine externen Requests
+PASS karussell 1440px 3D startet
+PASS karussell 1440px 3D canvas
+PASS karussell 1440px 3D kein Overflow – 0px
+PASS karussell 1440px 3D Interaktion – Vorschau per Tastatur geöffnet/geschlossen, CTA ../../../#kontakt
+PASS karussell 1440px 3D keine JS-Fehler
+PASS karussell 1440px 3D keine externen Requests
+PASS karussell 1440px reduced-motion zeigt 2D
+PASS karussell 1440px reduced-motion Status – Reduzierte Bewegung ist aktiv. Das 3D-Erlebnis startet nur auf Wunsch.
+PASS karussell 1440px reduced-motion kein Overflow – 0px
+PASS karussell 1440px reduced-motion 3D-Opt-in passend
+PASS karussell 1440px reduced-motion keine JS-Fehler
+PASS karussell 1440px reduced-motion keine externen Requests
+PASS karussell 1440px webgl-off zeigt 2D
+PASS karussell 1440px webgl-off Status – 3D ist auf diesem Gerät nicht verfügbar. Alle Inhalte und Kontaktwege bleiben hier nutzbar.
+PASS karussell 1440px webgl-off kein Overflow – 0px
+PASS karussell 1440px webgl-off 3D-Opt-in passend
+PASS karussell 1440px webgl-off keine JS-Fehler
+PASS karussell 1440px webgl-off keine externen Requests
+215/215 checks passed

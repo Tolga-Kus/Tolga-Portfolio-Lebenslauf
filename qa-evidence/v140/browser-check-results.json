@@ -1,0 +1,1077 @@
+[
+ {
+  "name": "Designbibliothek → Schablonen",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "Bibliothek CTA → Kontakt",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "kinosaal 320px 3D startet",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "kinosaal 320px 3D canvas",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "kinosaal 320px 3D kein Overflow",
+  "ok": true,
+  "detail": "0px"
+ },
+ {
+  "name": "kinosaal 320px 3D keine JS-Fehler",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "kinosaal 320px 3D keine externen Requests",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "kinosaal 320px reduced-motion zeigt 2D",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "kinosaal 320px reduced-motion Status",
+  "ok": true,
+  "detail": "Reduzierte Bewegung ist aktiv. Das 3D-Erlebnis startet nur auf Wunsch."
+ },
+ {
+  "name": "kinosaal 320px reduced-motion kein Overflow",
+  "ok": true,
+  "detail": "0px"
+ },
+ {
+  "name": "kinosaal 320px reduced-motion 3D-Opt-in passend",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "kinosaal 320px reduced-motion keine JS-Fehler",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "kinosaal 320px reduced-motion keine externen Requests",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "kinosaal 320px webgl-off zeigt 2D",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "kinosaal 320px webgl-off Status",
+  "ok": true,
+  "detail": "3D ist auf diesem Gerät nicht verfügbar. Alle Inhalte und Kontaktwege bleiben hier nutzbar."
+ },
+ {
+  "name": "kinosaal 320px webgl-off kein Overflow",
+  "ok": true,
+  "detail": "0px"
+ },
+ {
+  "name": "kinosaal 320px webgl-off 3D-Opt-in passend",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "kinosaal 320px webgl-off keine JS-Fehler",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "kinosaal 320px webgl-off keine externen Requests",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "kinosaal 375px 3D startet",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "kinosaal 375px 3D canvas",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "kinosaal 375px 3D kein Overflow",
+  "ok": true,
+  "detail": "0px"
+ },
+ {
+  "name": "kinosaal 375px 3D keine JS-Fehler",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "kinosaal 375px 3D keine externen Requests",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "kinosaal 375px reduced-motion zeigt 2D",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "kinosaal 375px reduced-motion Status",
+  "ok": true,
+  "detail": "Reduzierte Bewegung ist aktiv. Das 3D-Erlebnis startet nur auf Wunsch."
+ },
+ {
+  "name": "kinosaal 375px reduced-motion kein Overflow",
+  "ok": true,
+  "detail": "0px"
+ },
+ {
+  "name": "kinosaal 375px reduced-motion 3D-Opt-in passend",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "kinosaal 375px reduced-motion CTA per Tastatur → Kontakt",
+  "ok": true,
+  "detail": "/#kontakt"
+ },
+ {
+  "name": "kinosaal 375px reduced-motion keine JS-Fehler",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "kinosaal 375px reduced-motion keine externen Requests",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "kinosaal 375px webgl-off zeigt 2D",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "kinosaal 375px webgl-off Status",
+  "ok": true,
+  "detail": "3D ist auf diesem Gerät nicht verfügbar. Alle Inhalte und Kontaktwege bleiben hier nutzbar."
+ },
+ {
+  "name": "kinosaal 375px webgl-off kein Overflow",
+  "ok": true,
+  "detail": "0px"
+ },
+ {
+  "name": "kinosaal 375px webgl-off 3D-Opt-in passend",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "kinosaal 375px webgl-off CTA per Tastatur → Kontakt",
+  "ok": true,
+  "detail": "/#kontakt"
+ },
+ {
+  "name": "kinosaal 375px webgl-off keine JS-Fehler",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "kinosaal 375px webgl-off keine externen Requests",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "kinosaal 768px 3D startet",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "kinosaal 768px 3D canvas",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "kinosaal 768px 3D kein Overflow",
+  "ok": true,
+  "detail": "0px"
+ },
+ {
+  "name": "kinosaal 768px 3D keine JS-Fehler",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "kinosaal 768px 3D keine externen Requests",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "kinosaal 768px reduced-motion zeigt 2D",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "kinosaal 768px reduced-motion Status",
+  "ok": true,
+  "detail": "Reduzierte Bewegung ist aktiv. Das 3D-Erlebnis startet nur auf Wunsch."
+ },
+ {
+  "name": "kinosaal 768px reduced-motion kein Overflow",
+  "ok": true,
+  "detail": "0px"
+ },
+ {
+  "name": "kinosaal 768px reduced-motion 3D-Opt-in passend",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "kinosaal 768px reduced-motion keine JS-Fehler",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "kinosaal 768px reduced-motion keine externen Requests",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "kinosaal 768px webgl-off zeigt 2D",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "kinosaal 768px webgl-off Status",
+  "ok": true,
+  "detail": "3D ist auf diesem Gerät nicht verfügbar. Alle Inhalte und Kontaktwege bleiben hier nutzbar."
+ },
+ {
+  "name": "kinosaal 768px webgl-off kein Overflow",
+  "ok": true,
+  "detail": "0px"
+ },
+ {
+  "name": "kinosaal 768px webgl-off 3D-Opt-in passend",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "kinosaal 768px webgl-off keine JS-Fehler",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "kinosaal 768px webgl-off keine externen Requests",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "kinosaal 1440px 3D startet",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "kinosaal 1440px 3D canvas",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "kinosaal 1440px 3D kein Overflow",
+  "ok": true,
+  "detail": "0px"
+ },
+ {
+  "name": "kinosaal 1440px 3D Interaktion",
+  "ok": true,
+  "detail": "Reihe G · Platz 11"
+ },
+ {
+  "name": "kinosaal 1440px 3D keine JS-Fehler",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "kinosaal 1440px 3D keine externen Requests",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "kinosaal 1440px reduced-motion zeigt 2D",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "kinosaal 1440px reduced-motion Status",
+  "ok": true,
+  "detail": "Reduzierte Bewegung ist aktiv. Das 3D-Erlebnis startet nur auf Wunsch."
+ },
+ {
+  "name": "kinosaal 1440px reduced-motion kein Overflow",
+  "ok": true,
+  "detail": "0px"
+ },
+ {
+  "name": "kinosaal 1440px reduced-motion 3D-Opt-in passend",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "kinosaal 1440px reduced-motion keine JS-Fehler",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "kinosaal 1440px reduced-motion keine externen Requests",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "kinosaal 1440px webgl-off zeigt 2D",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "kinosaal 1440px webgl-off Status",
+  "ok": true,
+  "detail": "3D ist auf diesem Gerät nicht verfügbar. Alle Inhalte und Kontaktwege bleiben hier nutzbar."
+ },
+ {
+  "name": "kinosaal 1440px webgl-off kein Overflow",
+  "ok": true,
+  "detail": "0px"
+ },
+ {
+  "name": "kinosaal 1440px webgl-off 3D-Opt-in passend",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "kinosaal 1440px webgl-off keine JS-Fehler",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "kinosaal 1440px webgl-off keine externen Requests",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "galerie 320px 3D startet",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "galerie 320px 3D canvas",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "galerie 320px 3D kein Overflow",
+  "ok": true,
+  "detail": "0px"
+ },
+ {
+  "name": "galerie 320px 3D keine JS-Fehler",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "galerie 320px 3D keine externen Requests",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "galerie 320px reduced-motion zeigt 2D",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "galerie 320px reduced-motion Status",
+  "ok": true,
+  "detail": "Reduzierte Bewegung ist aktiv. Das 3D-Erlebnis startet nur auf Wunsch."
+ },
+ {
+  "name": "galerie 320px reduced-motion kein Overflow",
+  "ok": true,
+  "detail": "0px"
+ },
+ {
+  "name": "galerie 320px reduced-motion 3D-Opt-in passend",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "galerie 320px reduced-motion keine JS-Fehler",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "galerie 320px reduced-motion keine externen Requests",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "galerie 320px webgl-off zeigt 2D",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "galerie 320px webgl-off Status",
+  "ok": true,
+  "detail": "3D ist auf diesem Gerät nicht verfügbar. Alle Inhalte und Kontaktwege bleiben hier nutzbar."
+ },
+ {
+  "name": "galerie 320px webgl-off kein Overflow",
+  "ok": true,
+  "detail": "0px"
+ },
+ {
+  "name": "galerie 320px webgl-off 3D-Opt-in passend",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "galerie 320px webgl-off keine JS-Fehler",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "galerie 320px webgl-off keine externen Requests",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "galerie 375px 3D startet",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "galerie 375px 3D canvas",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "galerie 375px 3D kein Overflow",
+  "ok": true,
+  "detail": "0px"
+ },
+ {
+  "name": "galerie 375px 3D keine JS-Fehler",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "galerie 375px 3D keine externen Requests",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "galerie 375px reduced-motion zeigt 2D",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "galerie 375px reduced-motion Status",
+  "ok": true,
+  "detail": "Reduzierte Bewegung ist aktiv. Das 3D-Erlebnis startet nur auf Wunsch."
+ },
+ {
+  "name": "galerie 375px reduced-motion kein Overflow",
+  "ok": true,
+  "detail": "0px"
+ },
+ {
+  "name": "galerie 375px reduced-motion 3D-Opt-in passend",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "galerie 375px reduced-motion CTA per Tastatur → Kontakt",
+  "ok": true,
+  "detail": "/#kontakt"
+ },
+ {
+  "name": "galerie 375px reduced-motion keine JS-Fehler",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "galerie 375px reduced-motion keine externen Requests",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "galerie 375px webgl-off zeigt 2D",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "galerie 375px webgl-off Status",
+  "ok": true,
+  "detail": "3D ist auf diesem Gerät nicht verfügbar. Alle Inhalte und Kontaktwege bleiben hier nutzbar."
+ },
+ {
+  "name": "galerie 375px webgl-off kein Overflow",
+  "ok": true,
+  "detail": "0px"
+ },
+ {
+  "name": "galerie 375px webgl-off 3D-Opt-in passend",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "galerie 375px webgl-off CTA per Tastatur → Kontakt",
+  "ok": true,
+  "detail": "/#kontakt"
+ },
+ {
+  "name": "galerie 375px webgl-off keine JS-Fehler",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "galerie 375px webgl-off keine externen Requests",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "galerie 768px 3D startet",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "galerie 768px 3D canvas",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "galerie 768px 3D kein Overflow",
+  "ok": true,
+  "detail": "0px"
+ },
+ {
+  "name": "galerie 768px 3D keine JS-Fehler",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "galerie 768px 3D keine externen Requests",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "galerie 768px reduced-motion zeigt 2D",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "galerie 768px reduced-motion Status",
+  "ok": true,
+  "detail": "Reduzierte Bewegung ist aktiv. Das 3D-Erlebnis startet nur auf Wunsch."
+ },
+ {
+  "name": "galerie 768px reduced-motion kein Overflow",
+  "ok": true,
+  "detail": "0px"
+ },
+ {
+  "name": "galerie 768px reduced-motion 3D-Opt-in passend",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "galerie 768px reduced-motion keine JS-Fehler",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "galerie 768px reduced-motion keine externen Requests",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "galerie 768px webgl-off zeigt 2D",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "galerie 768px webgl-off Status",
+  "ok": true,
+  "detail": "3D ist auf diesem Gerät nicht verfügbar. Alle Inhalte und Kontaktwege bleiben hier nutzbar."
+ },
+ {
+  "name": "galerie 768px webgl-off kein Overflow",
+  "ok": true,
+  "detail": "0px"
+ },
+ {
+  "name": "galerie 768px webgl-off 3D-Opt-in passend",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "galerie 768px webgl-off keine JS-Fehler",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "galerie 768px webgl-off keine externen Requests",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "galerie 1440px 3D startet",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "galerie 1440px 3D canvas",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "galerie 1440px 3D kein Overflow",
+  "ok": true,
+  "detail": "0px"
+ },
+ {
+  "name": "galerie 1440px 3D Interaktion",
+  "ok": true,
+  "detail": "10 Leistungslinks"
+ },
+ {
+  "name": "galerie 1440px 3D keine JS-Fehler",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "galerie 1440px 3D keine externen Requests",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "galerie 1440px reduced-motion zeigt 2D",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "galerie 1440px reduced-motion Status",
+  "ok": true,
+  "detail": "Reduzierte Bewegung ist aktiv. Das 3D-Erlebnis startet nur auf Wunsch."
+ },
+ {
+  "name": "galerie 1440px reduced-motion kein Overflow",
+  "ok": true,
+  "detail": "0px"
+ },
+ {
+  "name": "galerie 1440px reduced-motion 3D-Opt-in passend",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "galerie 1440px reduced-motion keine JS-Fehler",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "galerie 1440px reduced-motion keine externen Requests",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "galerie 1440px webgl-off zeigt 2D",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "galerie 1440px webgl-off Status",
+  "ok": true,
+  "detail": "3D ist auf diesem Gerät nicht verfügbar. Alle Inhalte und Kontaktwege bleiben hier nutzbar."
+ },
+ {
+  "name": "galerie 1440px webgl-off kein Overflow",
+  "ok": true,
+  "detail": "0px"
+ },
+ {
+  "name": "galerie 1440px webgl-off 3D-Opt-in passend",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "galerie 1440px webgl-off keine JS-Fehler",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "galerie 1440px webgl-off keine externen Requests",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "karussell 320px 3D startet",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "karussell 320px 3D canvas",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "karussell 320px 3D kein Overflow",
+  "ok": true,
+  "detail": "0px"
+ },
+ {
+  "name": "karussell 320px 3D keine JS-Fehler",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "karussell 320px 3D keine externen Requests",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "karussell 320px reduced-motion zeigt 2D",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "karussell 320px reduced-motion Status",
+  "ok": true,
+  "detail": "Reduzierte Bewegung ist aktiv. Das 3D-Erlebnis startet nur auf Wunsch."
+ },
+ {
+  "name": "karussell 320px reduced-motion kein Overflow",
+  "ok": true,
+  "detail": "0px"
+ },
+ {
+  "name": "karussell 320px reduced-motion 3D-Opt-in passend",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "karussell 320px reduced-motion keine JS-Fehler",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "karussell 320px reduced-motion keine externen Requests",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "karussell 320px webgl-off zeigt 2D",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "karussell 320px webgl-off Status",
+  "ok": true,
+  "detail": "3D ist auf diesem Gerät nicht verfügbar. Alle Inhalte und Kontaktwege bleiben hier nutzbar."
+ },
+ {
+  "name": "karussell 320px webgl-off kein Overflow",
+  "ok": true,
+  "detail": "0px"
+ },
+ {
+  "name": "karussell 320px webgl-off 3D-Opt-in passend",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "karussell 320px webgl-off keine JS-Fehler",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "karussell 320px webgl-off keine externen Requests",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "karussell 375px 3D startet",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "karussell 375px 3D canvas",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "karussell 375px 3D kein Overflow",
+  "ok": true,
+  "detail": "0px"
+ },
+ {
+  "name": "karussell 375px 3D keine JS-Fehler",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "karussell 375px 3D keine externen Requests",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "karussell 375px reduced-motion zeigt 2D",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "karussell 375px reduced-motion Status",
+  "ok": true,
+  "detail": "Reduzierte Bewegung ist aktiv. Das 3D-Erlebnis startet nur auf Wunsch."
+ },
+ {
+  "name": "karussell 375px reduced-motion kein Overflow",
+  "ok": true,
+  "detail": "0px"
+ },
+ {
+  "name": "karussell 375px reduced-motion 3D-Opt-in passend",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "karussell 375px reduced-motion CTA per Tastatur → Kontakt",
+  "ok": true,
+  "detail": "/#kontakt"
+ },
+ {
+  "name": "karussell 375px reduced-motion keine JS-Fehler",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "karussell 375px reduced-motion keine externen Requests",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "karussell 375px webgl-off zeigt 2D",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "karussell 375px webgl-off Status",
+  "ok": true,
+  "detail": "3D ist auf diesem Gerät nicht verfügbar. Alle Inhalte und Kontaktwege bleiben hier nutzbar."
+ },
+ {
+  "name": "karussell 375px webgl-off kein Overflow",
+  "ok": true,
+  "detail": "0px"
+ },
+ {
+  "name": "karussell 375px webgl-off 3D-Opt-in passend",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "karussell 375px webgl-off CTA per Tastatur → Kontakt",
+  "ok": true,
+  "detail": "/#kontakt"
+ },
+ {
+  "name": "karussell 375px webgl-off keine JS-Fehler",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "karussell 375px webgl-off keine externen Requests",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "karussell 768px 3D startet",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "karussell 768px 3D canvas",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "karussell 768px 3D kein Overflow",
+  "ok": true,
+  "detail": "0px"
+ },
+ {
+  "name": "karussell 768px 3D keine JS-Fehler",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "karussell 768px 3D keine externen Requests",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "karussell 768px reduced-motion zeigt 2D",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "karussell 768px reduced-motion Status",
+  "ok": true,
+  "detail": "Reduzierte Bewegung ist aktiv. Das 3D-Erlebnis startet nur auf Wunsch."
+ },
+ {
+  "name": "karussell 768px reduced-motion kein Overflow",
+  "ok": true,
+  "detail": "0px"
+ },
+ {
+  "name": "karussell 768px reduced-motion 3D-Opt-in passend",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "karussell 768px reduced-motion keine JS-Fehler",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "karussell 768px reduced-motion keine externen Requests",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "karussell 768px webgl-off zeigt 2D",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "karussell 768px webgl-off Status",
+  "ok": true,
+  "detail": "3D ist auf diesem Gerät nicht verfügbar. Alle Inhalte und Kontaktwege bleiben hier nutzbar."
+ },
+ {
+  "name": "karussell 768px webgl-off kein Overflow",
+  "ok": true,
+  "detail": "0px"
+ },
+ {
+  "name": "karussell 768px webgl-off 3D-Opt-in passend",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "karussell 768px webgl-off keine JS-Fehler",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "karussell 768px webgl-off keine externen Requests",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "karussell 1440px 3D startet",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "karussell 1440px 3D canvas",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "karussell 1440px 3D kein Overflow",
+  "ok": true,
+  "detail": "0px"
+ },
+ {
+  "name": "karussell 1440px 3D Interaktion",
+  "ok": true,
+  "detail": "Vorschau per Tastatur geöffnet/geschlossen, CTA ../../../#kontakt"
+ },
+ {
+  "name": "karussell 1440px 3D keine JS-Fehler",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "karussell 1440px 3D keine externen Requests",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "karussell 1440px reduced-motion zeigt 2D",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "karussell 1440px reduced-motion Status",
+  "ok": true,
+  "detail": "Reduzierte Bewegung ist aktiv. Das 3D-Erlebnis startet nur auf Wunsch."
+ },
+ {
+  "name": "karussell 1440px reduced-motion kein Overflow",
+  "ok": true,
+  "detail": "0px"
+ },
+ {
+  "name": "karussell 1440px reduced-motion 3D-Opt-in passend",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "karussell 1440px reduced-motion keine JS-Fehler",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "karussell 1440px reduced-motion keine externen Requests",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "karussell 1440px webgl-off zeigt 2D",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "karussell 1440px webgl-off Status",
+  "ok": true,
+  "detail": "3D ist auf diesem Gerät nicht verfügbar. Alle Inhalte und Kontaktwege bleiben hier nutzbar."
+ },
+ {
+  "name": "karussell 1440px webgl-off kein Overflow",
+  "ok": true,
+  "detail": "0px"
+ },
+ {
+  "name": "karussell 1440px webgl-off 3D-Opt-in passend",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "karussell 1440px webgl-off keine JS-Fehler",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "karussell 1440px webgl-off keine externen Requests",
+  "ok": true,
+  "detail": ""
+ }
+]
