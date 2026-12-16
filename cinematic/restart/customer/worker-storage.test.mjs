@@ -31,7 +31,7 @@ test('repository validates tenant and version, includes atomic journal and live-
  const repo=makeWorkerRepository({tenantId:a,query:async(sql,params)=>{
   assert.deepEqual(params.slice(0,2),[a,id]);
   if(sql.startsWith('select snapshot'))return {rows:[{snapshot:row}]};
-  if(sql.startsWith('select 1')){assert.equal(params[2],0);assert.match(sql,/auth.sessions/);return {rows:[{}]}}
+  if(sql.startsWith('select 1')){assert.equal(params[2],0);assert.match(sql,/customer_private\.runtime_session_identity\(m\.user_id,\(e\.snapshot->>.sessionId.\)::uuid\)/);assert.doesNotMatch(sql,/auth\./);return {rows:[{}]}}
   assert.match(sql,/e.version=\$3/);assert.match(sql,/e.snapshot->'events'/);assert.match(sql,/m.active/);assert.equal(params[2],0);assert.deepEqual(JSON.parse(params[3]),next);return {rows:++updates===1?[{id}]:[]};
  }});
  assert.deepEqual(await repo.get(id),row);assert.equal(await repo.authorize(row),true);
