@@ -338,3 +338,17 @@ test -s public/cinematic-assets/vendor/three.module.js
 
 # V130: unified Jarvis menu route validation after all generated pages exist.
 node cinematic/restart/visitor-ai/menu-build.mjs public
+
+
+# Immersive media studio: existing website and desktop entry, no replacement of current workspace.
+test -s public/design/immersive-media.html
+python3 - <<'PYMEDIA'
+from pathlib import Path
+for name,href in [('index.html','./design/immersive-media.html'),('workspace/index.html','../design/immersive-media.html'),('workspace/desktop.html','../design/immersive-media.html')]:
+    p=Path('public')/name
+    s=p.read_text()
+    assert '</body>' in s
+    if 'data-mos-immersive-media' not in s:
+        s=s.replace('</body>','<p data-mos-immersive-media style="position:relative;padding:16px;text-align:center"><a style="color:inherit" href="'+href+'">Erlebnisstudio: Scroll-Spirale und virtueller Laptop</a></p></body>',1)
+        p.write_text(s)
+PYMEDIA
