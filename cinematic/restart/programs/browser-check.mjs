@@ -26,7 +26,7 @@ try{
   });
   const result=async(id,re)=>{await page.waitForFunction(({id,source})=>new RegExp(source).test(document.getElementById(id).textContent),{id,source:re.source});};
   // Test the same menu module used inside the public Jarvis assistant, without a model or network.
-  await page.route(origin+'/jarvis-fixture/',r=>r.fulfill({contentType:'text/html',body:'<!doctype html><html lang="de"><meta name="viewport" content="width=device-width,initial-scale=1"><body><div id="workspace-overview"><div data-site-command></div></div><script type="module" src="/visitor-ai/menu-fixture.mjs"></script></body></html>'}));
+  await page.route(url=>url.origin===origin&&url.pathname==='/jarvis-fixture/',r=>r.fulfill({contentType:'text/html',body:'<!doctype html><html lang="de"><meta name="viewport" content="width=device-width,initial-scale=1"><body><div id="workspace-overview"><div data-site-command></div></div><script type="module" src="/visitor-ai/menu-fixture.mjs"></script></body></html>'}));
   await page.route(origin+'/visitor-ai/menu-fixture.mjs',r=>r.fulfill({contentType:'text/javascript',body:"import {mountSiteCommands,readDirectToolSelection} from './site-command.mjs';mountSiteCommands(document,new URL('/',location.href),{initialTool:readDirectToolSelection(location.search)});"}));
   for(const name of ['site-command.mjs','direct-tools.mjs','direct-website.mjs','direct-crm.mjs','direct-automation.mjs'])await page.route(origin+'/visitor-ai/'+name,async r=>r.fulfill({contentType:'text/javascript',body:await readFile(new URL('../visitor-ai/'+name,import.meta.url))}));
   await page.goto(origin+'/jarvis-fixture/?mode=overview&tool=builder');
