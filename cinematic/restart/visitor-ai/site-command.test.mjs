@@ -29,3 +29,13 @@ test('menu runs only three allowlisted calculations using the existing calculati
  await assert.rejects(runMenuDemo('shop',()=>assert.fail('unexpected load')));
  await assert.rejects(runMenuDemo('native',()=>assert.fail('unexpected load')));
 });
+
+import {readDirectToolSelection,sharedMenuManifest,directToolIds} from './site-command.mjs';
+test('V136 current preview selects only explicit overview local tools',()=>{
+ for(const id of directToolIds)assert.equal(readDirectToolSelection('?mode=overview&tool='+id),id);
+ for(const q of ['?tool=builder','?mode=chat&tool=builder','?mode=overview&mode=chat&tool=builder','?mode=overview&tool=native','?mode=overview&tool=shop','?mode=overview&tool=builder&tool=crm','?mode=overview&tool=constructor','?mode=overview&tool=../crm','?mode=overview&tool=https%3A%2F%2Fevil.invalid',null])assert.equal(readDirectToolSelection(q),null);
+ const manifest=sharedMenuManifest();assert.equal(manifest.schemaVersion,1);assert.equal(manifest.entries.length,menuEntries.length);
+ assert.deepEqual(manifest.entries.filter(e=>e.directTool).map(e=>e.id).sort(),[...directToolIds].sort());
+ assert.ok(manifest.entries.filter(e=>e.directTool).every(e=>e.level==='lokal'));
+ assert.equal(manifest.entries.find(e=>e.id==='native').directTool,false);
+});
