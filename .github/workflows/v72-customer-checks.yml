@@ -23,6 +23,10 @@ jobs:
           node-version: '22'
       - run: node --check cinematic/restart/programs/browser-check.mjs
       - run: node --test cinematic/restart/customer/product-quality.test.mjs
+      - run: node --test cinematic/restart/customer/jarvis-v2-response.test.mjs
+      - run: node --test cinematic/restart/customer/jarvis-v2-request.test.mjs
+      - run: node --test cinematic/restart/customer/jarvis-v2-transport.test.mjs
+      - run: node --test cinematic/restart/customer/jarvis-v2-authority.test.mjs
       - run: node --check cinematic/restart/customer/account.mjs
       - run: node --check cinematic/restart/customer/hosted-pilot-check.mjs
       - run: node --check cinematic/restart/customer/native-hosted-acceptance.mjs
