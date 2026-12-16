@@ -18,10 +18,11 @@ try{
   page.on('pageerror',e=>errors.push(e.message));
   const origin='https://program-fixture.invalid';
   const assets={'/programs/':'index.html','/programs/programs.css':'programs.css','/programs/programs.mjs':'programs.mjs','/programs/program-logic.mjs':'program-logic.mjs','/programs/ramp-register.html':'ramp-register.html','/programs/ramp-register.mjs':'ramp-register.mjs','/programs/ramp-register-ui.mjs':'ramp-register-ui.mjs','/programs/logistics-workbench.html':'logistics-workbench.html','/programs/logistics-workbench.mjs':'logistics-workbench.mjs','/programs/logistics-workbench-ui.mjs':'logistics-workbench-ui.mjs','/programs/website-builder.html':'website-builder.html','/programs/website-builder.mjs':'website-builder.mjs','/programs/website-builder-ui.mjs':'website-builder-ui.mjs','/programs/cinematic-scenes.mjs':'cinematic-scenes.mjs','/programs/cinematic-media.mjs':'cinematic-media.mjs','/programs/cinematic-barber-master.mjs':'cinematic-barber-master.mjs','/programs/automation-studio.html':'automation-studio.html','/programs/automation-studio.mjs':'automation-studio.mjs','/programs/automation-studio-ui.mjs':'automation-studio-ui.mjs','/programs/crm.html':'crm.html','/programs/crm.mjs':'crm.mjs','/programs/crm-ui.mjs':'crm-ui.mjs','/programs/controlling.html':'controlling.html','/programs/controlling.mjs':'controlling.mjs','/programs/controlling-ui.mjs':'controlling-ui.mjs'};
+  for(const name of ['logistics-experience.html','logistics-experience.css','logistics-experience.mjs'])assets['/design/'+name]=name;
   await context.route('**/*',async route=>{
    const r=route.request(),u=new URL(r.url()),file=assets[u.pathname];
    if(u.origin!==origin||r.method()!=='GET'||!file){unexpected.push(r.method()+' '+u.origin+u.pathname);return route.abort()}
-   await route.fulfill({contentType:file.endsWith('.html')?'text/html':file.endsWith('.css')?'text/css':'text/javascript',body:await readFile(join(dir,file))});
+   await route.fulfill({contentType:file.endsWith('.html')?'text/html':file.endsWith('.css')?'text/css':'text/javascript',body:await readFile(file.startsWith('logistics-experience.')?new URL('./'+file,import.meta.url):join(dir,file))});
   });
   const result=async(id,re)=>{await page.waitForFunction(({id,source})=>new RegExp(source).test(document.getElementById(id).textContent),{id,source:re.source});};
   await page.goto(origin+'/programs/');
@@ -257,6 +258,22 @@ try{
   await result('builder-status',/HTML-Entwurf erstellt/);
   await sceneFrame.locator('.media-photo.after').evaluate(img=>img.decode());
   console.log('V122 local media browser PASS',viewport.width,'px: raster decode, manual compare, versioned project roundtrip.');
+  await page.goto(origin+'/design/logistics-experience.html');
+  await result('total-wait',/115 Min/);
+  await result('total-gain',/40 Min/);
+  await page.locator('[data-dock="2"]').click();
+  await result('delivery-id',/DEMO-003/);await result('wait',/60 Min/);
+  assert.equal(await page.locator('[data-dock="2"]').getAttribute('aria-pressed'),'true');
+  await page.locator('#target').fill('15');
+  await result('gain',/45 Min/);await result('total-gain',/70 Min/);
+  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+  const [dockFile]=await Promise.all([page.waitForEvent('download'),page.locator('#export').click()]);
+  const dockCsv=await readFile(await dockFile.path(),'utf8');
+  assert.match(dockCsv,/DEMO-003;.*;30;60;40/);
+  await page.goto(origin+'/programs/ramp-register.html');
+  await page.locator('#import-csv').setInputFiles({name:'dock.csv',mimeType:'text/csv',buffer:Buffer.from(dockCsv)});
+  await result('register-kpis',/Gesamte Wartezeit: 115 min/);
+  console.log('V127 logistics experience browser PASS',viewport.width,'px: selectable docks, scenario, shared CSV handoff.');
   assert.deepEqual(errors,[]);assert.deepEqual(unexpected,[]);
   console.log('V120 controlling browser PASS',viewport.width,'px: missing sources, combined metrics, actual CRM import, invalid import retention, report export, no external traffic.');
   console.log('V119 CRM browser PASS',viewport.width,'px: pipeline, search, due filter, edit, offer, backup, add/remove, no external traffic.');
