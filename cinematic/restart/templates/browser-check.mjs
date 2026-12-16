@@ -31,13 +31,10 @@ async function open(browser, id, [width, height], { reducedMotion = 'no-preferen
 
 async function interact3D(page, id) {
   if (id === 'kinosaal') {
-    // On slow software rendering the first key can land before the engine listens; retry a few times.
-    for (let attempt = 0; attempt < 4; attempt++) {
-      await page.keyboard.press('ArrowRight');
-      const moved = await page.waitForFunction(() => /Reihe/.test(document.querySelector('.dock__status')?.textContent ?? ''), null, { timeout: 20000 }).then(() => true, () => false);
-      if (moved) break;
-      if (attempt === 3) throw new Error('Seat key had no effect');
-    }
+    // The dock shows the seat once the camera flight has finished; software rendering on CI
+    // runners draws only a few frames a second, so the flight can take minutes of wall time.
+    await page.keyboard.press('ArrowRight');
+    await page.waitForFunction(() => /Reihe/.test(document.querySelector('.dock__status')?.textContent ?? ''), null, { timeout: 180000 });
     return page.evaluate(() => document.querySelector('.dock__status').textContent);
   }
   if (id === 'galerie') {
