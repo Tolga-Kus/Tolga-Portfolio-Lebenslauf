@@ -16,7 +16,7 @@ $('preview').addEventListener('load',()=>{
  if(!current||!previewUrl||frame.src!==previewUrl)return;
  const doc=frame.contentDocument;
  if(!doc||doc.URL!==previewUrl)return;
- const allowed=new Set(['start','problem','loesung','vorteile','angebot']);
+ const allowed=new Set(['start','problem','loesung','vorteile','angebot','transformation']);
  doc.addEventListener('click',event=>{
   const link=event.target.closest?.('a[href]');
   if(!link)return;
