@@ -31,6 +31,9 @@ export function mountDirectWebsite(parent){
   panel.hidden=false;panel.append(mk('h3','Webseite direkt mit Jarvis erstellen'),mk('p','Eigene Angaben eingeben oder eine ausdrücklich fiktive Vorlage laden. Keine KI-Kosten, keine Veröffentlichung, keine Übermittlung.'));
   const fashion=mk('a','Fashion Studio – eigene Fotokollektion erstellen ↗');
   fashion.href=new URL('../design/fashion-editor.html',import.meta.url).href;panel.append(fashion);
+  const automotive=mk('a','Automotive Studio – Fahrzeugseite erstellen ↗');
+  automotive.href=new URL('../design/automotive-editor.html',import.meta.url).href;panel.append(automotive);
+
   const status=mk('p','Vorlagen werden geladen …');status.setAttribute('role','status');panel.append(status);
   let b,scenes;try{[b,scenes]=await Promise.all([loadBuilder(),loadScenes()])}catch{if(current===revision)status.textContent='Builder nicht verfügbar. Bitte direkt öffnen.';return}
   if(current!==revision)return;

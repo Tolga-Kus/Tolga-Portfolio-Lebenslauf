@@ -390,6 +390,34 @@ try{
   await page.locator('[name=headline]').fill('Neue Kollektion');
   assert.equal(await page.locator('#collection-html').isDisabled(),true);
   console.log('Fashion photo studio PASS',viewport.width,'px: local image decode, look selection, export, invalidation.');
+  for(const name of ['automotive-editor.html','automotive-editor.mjs','automotive-scene.mjs'])await page.route(origin+'/design/'+name,async r=>r.fulfill({contentType:name.endsWith('.html')?'text/html':'text/javascript',body:await readFile(new URL('./'+name,import.meta.url))}));
+  await page.goto(origin+'/design/automotive-editor.html');
+  for(const [k,v] of Object.entries({brand:'Test Motors',model:'Design Concept',headline:'Fahrzeug erleben',intro:'Fiktives Projekt',source:'Synthetische Testdateien'}))await page.locator('#vehicle-form [name='+k+']').fill(v);
+  await page.locator('#vehicle-rights').check();
+  for(let i=0;i<4;i++){
+   await page.locator('[name=description'+i+']').fill('Testansicht '+i);
+   await page.locator('[name=image'+i+']').setInputFiles({name:'vehicle.png',mimeType:'image/png',buffer:testPhoto});
+  }
+  await page.locator('#vehicle-form button[type=submit]').click();
+  await result('vehicle-status',/Fahrzeugseite erstellt/);
+  const vehicle=page.frameLocator('#vehicle-preview');
+  await vehicle.getByRole('heading',{name:'Fahrzeug erleben'}).waitFor();
+  // Fail explicitly when the parent CSP blocks the generated inline stylesheet.
+  assert.equal(await vehicle.locator('.vehicle-panel-0').evaluate(el=>getComputedStyle(el).display),'grid');
+  assert.equal(await vehicle.locator('.vehicle-panel-3').evaluate(el=>getComputedStyle(el).display),'none');
+
+  await vehicle.locator('label[for="view-3"]').click();
+  await vehicle.locator('.vehicle-panel-3').waitFor({state:'visible'});
+  assert.equal(await vehicle.locator('#view-3').isChecked(),true);
+  assert.equal(await vehicle.locator('#view-0').isChecked(),false);
+  for(const i of [0,1,2])await vehicle.locator('.vehicle-panel-'+i).waitFor({state:'hidden',timeout:5000});
+  assert.equal(await vehicle.locator('.vehicle-panel-0').isVisible(),false);
+  assert.equal(await vehicle.locator('html').evaluate(el=>el.scrollWidth<=el.clientWidth),true);
+  const [vehicleFile]=await Promise.all([page.waitForEvent('download'),page.locator('#vehicle-project').click()]);
+  assert.equal(JSON.parse(await readFile(await vehicleFile.path(),'utf8')).vehicle.views.length,4);
+  await page.locator('[name=model]').fill('Neues Modell');
+  assert.equal(await page.locator('#vehicle-html').isDisabled(),true);
+  console.log('Automotive studio PASS',viewport.width,'px: media decode, view selection, export, invalidation.');
   assert.deepEqual(errors,[]);assert.deepEqual(unexpected,[]);
   console.log('V120 controlling browser PASS',viewport.width,'px: missing sources, combined metrics, actual CRM import, invalid import retention, report export, no external traffic.');
   console.log('V119 CRM browser PASS',viewport.width,'px: pipeline, search, due filter, edit, offer, backup, add/remove, no external traffic.');
