@@ -5,6 +5,7 @@ import {pathToFileURL} from 'node:url';
 import {randomUUID,createHmac,createHash} from 'node:crypto';
 import {makeNativeJarvisService} from './jarvis-native-service.mjs';
 import {makeV2Authority,makeV2StepRegistration} from './jarvis-v2-authority.mjs';
+import {checkCoreJournal} from './core-journal-ci-fixture.mjs';
 import {registerLocalExecution,makeWorkerRepository} from './worker-storage.mjs';
 import {runLocalExecution,transition} from './worker-control.mjs';
 import {makeWorkerService} from './worker-service.mjs';
@@ -242,6 +243,7 @@ try{
  await query('delete from auth.sessions where id=$1',[sidB]);
  assert.equal(await v2Authorize(userB)(step),null);
  console.log('V2 customer approval PostgreSQL PASS: real restricted role, exactly one concurrent registration, persistent immutable step, V1 and foreign denial, grant and session revocation.');
+ await checkCoreJournal({query});
  console.log('V97 capability grant PASS: no default pilot access, explicit current evidence, runtime cannot certify or edit grants, login disabled.');
  console.log('V95 native service PASS: restricted PostgreSQL, signed fixture transport, durable question and answer, restart, duplicate and foreign denial.');
  console.log('V94 private receipt schema PASS: durable round trip, duplicate denial, foreign approval denial and no existing worker access.');
