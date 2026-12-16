@@ -177,6 +177,20 @@ try{
   page.once('dialog',d=>d.accept());await page.locator('#factory-apply').click();
   await result('builder-status',/HTML-Entwurf erstellt/);
   assert.equal(await page.locator('#page-form [name=layout]').inputValue(),'cinematic-fashion');
+  assert.equal(await page.locator('#page-form [name=theme]').inputValue(),'light');
+  const fashionFrame=page.frameLocator('#preview');
+  await fashionFrame.locator('.fashion-collection').waitFor();
+  assert.equal(await fashionFrame.locator('.art-a g').count(),5);
+  assert.equal(await fashionFrame.locator('.art-b g').count(),5);
+  await fashionFrame.getByLabel('Ansicht B').check();
+  await fashionFrame.locator('.art-b').evaluate(el=>Promise.all(el.getAnimations().map(a=>a.finished.catch(()=>{}))));
+  assert.equal(await fashionFrame.locator('.art-b').evaluate(el=>getComputedStyle(el).opacity),'1');
+  assert.equal(await fashionFrame.locator('html').evaluate(el=>el.scrollWidth<=el.clientWidth),true);
+  await page.emulateMedia({reducedMotion:'reduce'});
+  assert.equal(await fashionFrame.locator('.art-b').evaluate(el=>getComputedStyle(el).transitionDuration),'0s');
+  await page.emulateMedia({reducedMotion:'no-preference'});
+  console.log('Fashion editorial browser PASS',viewport.width,'px: five-piece collection, palette switch, responsive and reduced motion.');
+
   await page.locator('#factory-form [name=brand]').fill('Geändertes Atelier');
   assert.equal(await page.locator('#factory-offer').isDisabled(),true);assert.equal(await page.locator('#factory-package').isDisabled(),true);
   page.once('dialog',d=>d.accept());await page.locator('#load-page-demo').click();
