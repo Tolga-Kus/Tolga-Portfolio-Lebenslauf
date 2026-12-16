@@ -32,6 +32,9 @@ await context.route('**/*',async route=>{
   const name=p.split('/').at(-1)||'index.html';
   return route.fulfill({contentType:name.endsWith('.html')?'text/html':name.endsWith('.css')?'text/css':'text/javascript',body:await readFile(new URL('./'+name,import.meta.url))});
  }
+ if(u.origin===origin&&m==='GET'&&/^\/programs\/(?:website-builder|cinematic-scenes|cinematic-media|cinematic-barber-master)\.mjs$/.test(p)){
+  return route.fulfill({contentType:'text/javascript',body:await readFile(new URL('../programs/'+p.split('/').at(-1),import.meta.url))});
+ }
  if(u.origin===gateway){
   if(p==='/account/config')return enabled?json({available:true,url:provider,key:'sb_publishable_fake_browser_fixture',workspace:true,files:true,comms:true,agentQueue:true,localWorker:true,nativeJarvis:true,model:false,capabilityCenter:true}):json({available:false},503);
   if(p==='/account/capabilities'){
@@ -63,7 +66,7 @@ await context.route('**/*',async route=>{
    assert.equal(v.approved,true);
    const slot=nativeExchanges.length+1;assert.ok(slot<=2);
    const common={tenantId:a,orderId:qaA,approvalId:id,requestId:slot===1?qaB:qaNew};
-   const outcome=slot===1?{...common,status:'needs_input',questions:[{field:'audience',text:'Wer ist Ihre Zielgruppe?'}]}:{...common,status:'draft_ready',reviewRequired:true,productionReady:false,payload:{payload_type:'landing_page_draft_v1',draft_status:'DRAFT_ONLY',offer_ref:null,claims_verified:false,legal:{order_on_page:false,imprint_url:null,privacy_url:null,withdrawal_url:null},topic_title:'Wareneingang A',hero:{headline:'QA native Landingpage A',subheadline:'Digitale Prüfung für Lagerleiter'}}};
+   const outcome=slot===1?{...common,status:'needs_input',questions:[{field:'audience',text:'Wer ist Ihre Zielgruppe?'}]}:{...common,status:'draft_ready',reviewRequired:true,productionReady:false,payload:{payload_type:'landing_page_draft_v1',draft_status:'DRAFT_ONLY',offer_ref:null,claims_verified:false,legal:{order_on_page:false,imprint_url:null,privacy_url:null,withdrawal_url:null},topic_title:'Wareneingang A',hero:{headline:'QA native Landingpage A',subheadline:'Digitale Prüfung für Lagerleiter'},problem:'Wartezeiten sind schwer sichtbar.',solution:'Lieferzeiten erfassen und vergleichen.',offer_text:'Pilot mit Testdaten.',benefits:['Zeiten vergleichen','Berichte erstellen','Abweichungen erkennen'],cta:{label:'Angebot ansehen'}}};
    assert.equal(v.input.topic,'Wareneingang A');if(slot===2)assert.equal(v.input.audience,'Lagerleiter');
    nativeExchanges.push({slot,input:v.input,outcome,status:outcome.status});
    return json({tenantId:a,orderId:qaA,outcome});
@@ -182,6 +185,17 @@ try{
  page.once('dialog',d=>d.accept());await sendNative.click();
  await native.getByText('QA native Landingpage A',{exact:true}).waitFor();
  assert.equal(await sendNative.isVisible(),false);assert.equal(nativeExchanges.length,2);
+ await native.getByLabel('Markenname',{exact:true}).fill('Musterbetrieb A');
+ await native.getByLabel('Layout',{exact:true}).selectOption('cinematic-barber');
+ const [websiteDownload]=await Promise.all([page.waitForEvent('download'),native.getByRole('button',{name:'HTML-Entwurf herunterladen',exact:true}).click()]);
+ const exportedHtml=await readFile(await websiteDownload.path(),'utf8');
+ assert.match(exportedHtml,/QA native Landingpage A/);assert.match(exportedHtml,/barber-master/);assert.doesNotMatch(exportedHtml,/<script|<form/);
+ const [projectDownload]=await Promise.all([page.waitForEvent('download'),native.getByRole('button',{name:'Builder-Projekt herunterladen',exact:true}).click()]);
+ const exportedProject=JSON.parse(await readFile(await projectDownload.path(),'utf8'));
+ assert.equal(exportedProject.version,1);assert.equal(exportedProject.page.brand,'Musterbetrieb A');assert.equal(exportedProject.page.layout,'cinematic-barber');
+ assert.equal(nativeExchanges.length,2);assert.ok(!JSON.stringify(exportedProject).includes(qaA));
+ console.log('V128 native website handoff PASS: confirmed fixture, actual HTML and project downloads, no extra native calls.');
+
  await native.getByRole('button',{name:'Jarvis-Verlauf abrufen'}).click();
  await native.getByText('QA native Landingpage A',{exact:true}).waitFor();
  await page.locator('#aq-goal').fill('Neuer QA-Entwurf');await page.locator('#aq-panel').getByRole('button',{name:'Beratungsauftrag dauerhaft speichern'}).click();await text('#aq-list','Neuer QA-Entwurf');
