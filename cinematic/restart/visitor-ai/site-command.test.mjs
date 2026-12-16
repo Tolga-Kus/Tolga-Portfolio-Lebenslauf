@@ -11,12 +11,12 @@ test('untrusted instructions cannot invoke effects, arbitrary paths or external 
 import {menuEntries,demoIds,runMenuDemo} from './site-command.mjs';
 import {calculate} from './customer-capabilities.mjs';
 test('unified menu covers tools, every industry and service, and preserves safe routing',()=>{
- assert.equal(menuEntries.length,60);
+ assert.equal(menuEntries.length,61);
  assert.equal(new Set(menuEntries.map(e=>e.id)).size,menuEntries.length);
  assert.equal(menuEntries.filter(e=>e.group==='Branchenvorlagen').length,12);
  assert.equal(menuEntries.filter(e=>e.group==='Leistungen').length,10);
  for(const entry of menuEntries){assert.ok(entry.description);assert.ok(entry.group);assert.ok(['lokal','demo','pilot','optional','gesperrt'].includes(entry.level));assert.ok(!/^(?:https?:|\/|javascript:)|\.\./i.test(entry.path))}
- for(const [command,path] of [['Erkläre mir CRM','programs/crm.html'],['Öffne den Webseiten-Builder','programs/website-builder.html'],['Präsentiere mir die Barbershop Vorlage','design/vorlage-barber.html'],['Zeige mir 3D-Unternehmen','design/spatial-studio.html'],['Öffne die Produktfabrik','customer/']])assert.equal(resolveSiteCommand(command)?.path,path,command);
+ for(const [command,path] of [['Erkläre mir CRM','programs/crm.html'],['Öffne den Webseiten-Builder','programs/website-builder.html'],['Präsentiere mir die Barbershop Vorlage','design/vorlage-barber.html'],['Zeige mir 3D-Unternehmen','design/spatial-studio.html'],['Öffne die Produktfabrik','customer/'],['Öffne das Command Center','design/visual-dashboards.html']])assert.equal(resolveSiteCommand(command)?.path,path,command);
  assert.equal(menuEntries.find(e=>e.id==='native').level,'gesperrt');
 });
 test('menu runs only three allowlisted calculations using the existing calculation core',async()=>{
