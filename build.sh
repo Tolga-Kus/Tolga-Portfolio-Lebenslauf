@@ -325,3 +325,9 @@ node --test cinematic/restart/programs/portfolio-design.test.mjs
 test -s public/design/index.html
 test -s public/design/vorlage-barber.html
 test -s public/design/leistung-logistik.html
+
+# V125: existing local Three.js vendor + original spatial explorer.
+node --check public/design/spatial-studio.mjs
+node --check public/design/spatial-catalog.mjs
+test -s public/design/spatial-studio.html
+test -s public/cinematic-assets/vendor/three.module.js
