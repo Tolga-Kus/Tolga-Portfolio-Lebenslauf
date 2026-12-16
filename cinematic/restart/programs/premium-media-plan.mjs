@@ -13,3 +13,27 @@ export function createMediaPlan(brief){
   review:{consistency:'pending',rights:'pending',visualQuality:'pending',productAccuracy:'pending'},notice:'Nur Medienauftragsentwurf. Keine Bilder erzeugt. Kosten, Anbieter und Rechte vor Ausführung prüfen.'};
 }
 export function exportMediaPlan(brief){return JSON.stringify(createMediaPlan(brief),null,2)}
+
+// Import only a reproducible draft; client claims of generation/approval carry no authority.
+function canonical(v){if(Array.isArray(v))return v.map(canonical);if(v&&typeof v==='object')return Object.fromEntries(Object.keys(v).sort().map(k=>[k,canonical(v[k])]));return v}
+export function importMediaPlan(raw,studio){
+ if(typeof raw!=='string'||raw.length>24000)throw Error('Auftragsdatei ungültig');
+ const p=JSON.parse(raw);
+ if(!p||p.studio!==studio)throw Error('Studio stimmt nicht');
+ const expected=createMediaPlan({studio:p.studio,subject:p.subject,style:p.style});
+ if(JSON.stringify(canonical(p))!==JSON.stringify(canonical(expected)))throw Error('Auftrag verändert');
+ return expected;
+}
+export function matchMediaFiles(plan,files){
+ const expected=importMediaPlan(JSON.stringify(plan),plan?.studio);
+ if(!Array.isArray(files)||files.length!==expected.assets.length)throw Error('Alle Bildslots genau einmal bereitstellen');
+ const map=new Map();
+ for(const f of files){
+  if(!f||typeof f.name!=='string'||!Number.isInteger(f.size)||f.size<12||f.size>2*1024*1024)throw Error('Datei ungültig');
+  const m=/^([a-z0-9-]+)\.(png|jpe?g|webp)$/i.exec(f.name);
+  const type=m&&({png:'image/png',jpg:'image/jpeg',jpeg:'image/jpeg',webp:'image/webp'})[m[2].toLowerCase()];
+  if(!m||f.type!==type||map.has(m[1].toLowerCase()))throw Error('Dateiname oder Typ ungültig');
+  map.set(m[1].toLowerCase(),f);
+ }
+ return expected.assets.map(a=>{const f=map.get(a.slot);if(!f)throw Error('Bildslot fehlt: '+a.slot);return f});
+}

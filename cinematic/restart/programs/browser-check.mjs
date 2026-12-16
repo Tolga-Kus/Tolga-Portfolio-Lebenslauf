@@ -366,7 +366,7 @@ try{
   await result('register-kpis',/Gesamte Wartezeit: 115 min/);
   console.log('V127 logistics experience browser PASS',viewport.width,'px: selectable docks, scenario, shared CSV handoff.');
   // Real browser test for local photo collection; no external image requests.
-  for(const name of ['fashion-editor.html','fashion-editor.mjs','fashion-collection.mjs'])await page.route(origin+'/design/'+name,async r=>r.fulfill({contentType:name.endsWith('.html')?'text/html':'text/javascript',body:await readFile(new URL('./'+name,import.meta.url))}));
+  for(const name of ['fashion-editor.html','fashion-editor.mjs','fashion-collection.mjs','premium-media-plan.mjs'])await page.route(origin+'/design/'+name,async r=>r.fulfill({contentType:name.endsWith('.html')?'text/html':'text/javascript',body:await readFile(new URL('./'+name,import.meta.url))}));
   await page.goto(origin+'/design/fashion-editor.html');
   for(const [k,v] of Object.entries({brand:'Test Atelier',headline:'Kollektion 01',intro:'Testentwurf',source:'Synthetische Testdateien'}))await page.locator('#collection-form [name='+k+']').fill(v);
   await page.locator('#collection-rights').check();
@@ -390,6 +390,25 @@ try{
   await page.locator('[name=headline]').fill('Neue Kollektion');
   assert.equal(await page.locator('#collection-html').isDisabled(),true);
   console.log('Fashion photo studio PASS',viewport.width,'px: local image decode, look selection, export, invalidation.');
+  const {createMediaPlan}=await import('./premium-media-plan.mjs');
+  const mediaPlan=createMediaPlan({studio:'fashion',subject:'Fiktive Kollektion',style:'Editorial'});
+  await page.locator('#fashion-plan').setInputFiles({name:'plan.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(mediaPlan))});
+  await result('fashion-plan-status',/Erwartete Dateinamen/);
+  const batchPhotos=mediaPlan.assets.map(a=>({name:a.slot+'.png',mimeType:'image/png',buffer:testPhoto})).reverse();
+  await page.locator('#fashion-batch').setInputFiles(batchPhotos);
+  await page.locator('#fashion-apply-batch').click();
+  await result('fashion-plan-status',/Fünf Bildslots lokal zugeordnet/);
+  assert.equal(await page.locator('#collection-rights').isChecked(),false);
+  assert.equal(await page.locator('[name=image0]').evaluate(el=>el.files[0].name),'hero-look.png');
+  assert.equal(await page.locator('[name=image4]').evaluate(el=>el.files[0].name),'look-05.png');
+  assert.equal(await page.locator('#collection-html').isDisabled(),true);
+  for(let i=3;i<5;i++){await page.locator('[name=name'+i+']').fill('Look '+(i+1));await page.locator('[name=description'+i+']').fill('Testbeschreibung '+(i+1))}
+  await page.locator('#collection-rights').check();
+  await page.locator('#collection-form button[type=submit]').click();
+  await result('collection-status',/Kollektion erstellt/);
+  assert.equal(await fashion.locator('.look-card').count(),5);
+  console.log('Media to fashion handoff PASS',viewport.width,'px: named slot batch, rights reset, five-look collection.');
+
   assert.deepEqual(errors,[]);assert.deepEqual(unexpected,[]);
   console.log('V120 controlling browser PASS',viewport.width,'px: missing sources, combined metrics, actual CRM import, invalid import retention, report export, no external traffic.');
   console.log('V119 CRM browser PASS',viewport.width,'px: pipeline, search, due filter, edit, offer, backup, add/remove, no external traffic.');
