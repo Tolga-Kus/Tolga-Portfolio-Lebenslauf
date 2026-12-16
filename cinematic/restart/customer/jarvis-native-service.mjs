@@ -2,6 +2,8 @@
 import {randomUUID} from 'node:crypto';
 import {makeWorkerAuthenticator} from './worker-auth.mjs';
 import {makeNativeJarvisClient} from './jarvis-native-client.mjs';
+import {makeV2Authority,makeV2StepRegistration} from './jarvis-v2-authority.mjs';
+import {makeJournalTransport} from './jarvis-v2-transport.mjs';
 const uuid=/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i;
 const validId=v=>typeof v==='string'&&uuid.test(v);
 const object=v=>v!==null&&typeof v==='object'&&!Array.isArray(v);
@@ -24,8 +26,12 @@ const live=" and m.active and (m.role='owner' or (m.role='member' and o.created_
 const where=" where o.tenant_id=$1 and o.id=$2 and m.user_id=$3 and s.id=$4"+live;
 const reply=(status,body)=>({status,body});
 const denied=()=>reply(403,{error:'Auftrag oder Berechtigung nicht bestätigt.'});
-export function makeNativeJarvisService({env,query,resolveCapability,upstream=fetch,now=Date.now,authenticate=makeWorkerAuthenticator({env:{...env,CUSTOMER_WORKER_LOCAL_ENABLED:env.CUSTOMER_JARVIS_NATIVE_ENABLED},upstream,now}),client=makeNativeJarvisClient({env,upstream,now}),makeId=randomUUID}){
- const available=env.CUSTOMER_JARVIS_NATIVE_ENABLED==='true'&&env.CUSTOMER_JARVIS_NATIVE_STORAGE_VERIFIED==='true'&&env.CUSTOMER_AGENT_QUEUE_RLS_VERIFIED==='true'&&typeof query==='function'&&typeof resolveCapability==='function'&&client.available===true;
+export function makeNativeJarvisService({env,query,resolveCapability,upstream=fetch,now=Date.now,authenticate=makeWorkerAuthenticator({env:{...env,CUSTOMER_WORKER_LOCAL_ENABLED:env.CUSTOMER_JARVIS_NATIVE_ENABLED},upstream,now}),client=makeNativeJarvisClient({env,upstream,now}),makeId=randomUUID,validateDraft}){
+ const v2=env.CUSTOMER_JARVIS_PROTOCOL_VERSION==='2',marked=env.CUSTOMER_JARVIS_V2_STORAGE_VERIFIED==='true';
+ const protocol=marked?' and a.protocol_version='+(v2?'2':'1'):'';
+ const knownProtocol=env.CUSTOMER_JARVIS_PROTOCOL_VERSION===undefined||['1','2'].includes(env.CUSTOMER_JARVIS_PROTOCOL_VERSION);
+ const available=knownProtocol&&env.CUSTOMER_JARVIS_NATIVE_ENABLED==='true'&&env.CUSTOMER_JARVIS_NATIVE_STORAGE_VERIFIED==='true'&&env.CUSTOMER_AGENT_QUEUE_RLS_VERIFIED==='true'&&typeof query==='function'&&typeof resolveCapability==='function'&&
+  (v2?marked&&env.CUSTOMER_JARVIS_CORE_DESTINATION_VERIFIED==='true'&&env.CUSTOMER_JARVIS_CORE_PROJECT_REF==='auhccyenplvtcxxjicjg'&&/^[a-f0-9]{64}$/.test(env.CUSTOMER_JARVIS_DRAFT_CHANNEL_SECRET||'')&&/^[a-f0-9]{40}$/.test(env.CUSTOMER_JARVIS_CORE_COMMIT||'')&&typeof validateDraft==='function':client.available===true);
  const disabled=()=>reply(503,{error:'Nativer Jarvis nicht freigeschaltet.'});
  async function identity(header,request){
   if(!object(request)||!validId(request.tenantId)||!validId(request.orderId))return null;
@@ -41,7 +47,7 @@ export function makeNativeJarvisService({env,query,resolveCapability,upstream=fe
    const i=await identity(header,request);if(!i)return denied();
    const p=params(request,i);
    const permitted=await query('select o.id'+join+where,p);if(permitted.rows.length!==1)return denied();
-   const r=await query('select a.slot,a.input,r.outcome from customer_private.jarvis_native_approvals a join public.customer_agent_orders o on o.id=a.order_id and o.tenant_id=a.tenant_id join public.customer_memberships m on m.tenant_id=o.tenant_id join auth.users u on u.id=m.user_id join auth.sessions s on s.user_id=u.id left join customer_private.jarvis_native_receipts r on r.approval_id=a.approval_id and r.tenant_id=a.tenant_id and r.order_id=a.order_id'+where+' order by a.slot desc limit 12',p);
+   const r=await query('select a.slot,a.input,r.outcome from customer_private.jarvis_native_approvals a join public.customer_agent_orders o on o.id=a.order_id and o.tenant_id=a.tenant_id join public.customer_memberships m on m.tenant_id=o.tenant_id join auth.users u on u.id=m.user_id join auth.sessions s on s.user_id=u.id left join customer_private.jarvis_native_receipts r on r.approval_id=a.approval_id and r.tenant_id=a.tenant_id and r.order_id=a.order_id'+where+protocol+' order by a.slot desc limit 12',p);
    return reply(200,{tenantId:request.tenantId,orderId:request.orderId,exchanges:r.rows.map(x=>({slot:x.slot,input:x.input,outcome:x.outcome??null,status:x.outcome?.status??'unconfirmed'}))});
   }catch{return reply(503,{error:'Auftragsverlauf nicht bestätigt.'})}
  }
@@ -50,6 +56,21 @@ export function makeNativeJarvisService({env,query,resolveCapability,upstream=fe
   if(!object(request)||Object.keys(request).some(k=>!['tenantId','orderId','approved','input'].includes(k))||request.approved!==true||!inputOk(request.input))return reply(400,{error:'Explizite Freigabe und gültige Angaben erforderlich.'});
   try{
    const i=await identity(header,request);if(!i)return denied();
+
+   if(v2){
+    const auth=()=>authenticate(header),register=makeV2StepRegistration({query,authenticate:auth,resolveCapability,coreCommit:env.CUSTOMER_JARVIS_CORE_COMMIT,makeId,now});
+    const saved=await register(request);if(!saved)return reply(409,{error:'Keine neue Freigabe. Status abrufen.'});
+    const authorize=makeV2Authority({query,authenticate:auth,resolveCapability,now});
+    const transport=makeJournalTransport({enabled:true,projectRef:env.CUSTOMER_JARVIS_CORE_PROJECT_REF,secret:env.CUSTOMER_JARVIS_DRAFT_CHANNEL_SECRET,upstream,authorize,validateDraft,now});
+    const verified=await transport.exchangeForUi(saved.stepId);
+    if(verified.kind!=='ready')return reply(409,{error:'V2-Austausch nicht bestätigt. Verlauf prüfen; keine Wiederholung.'});
+    const fresh=await authorize(saved.stepId);if(!fresh||fresh.order.tenantId!==request.tenantId||fresh.order.id!==request.orderId)throw Error('authority');
+    const outcome=verified.outcome;
+    const persist="insert into customer_private.jarvis_native_receipts(request_id,approval_id,tenant_id,order_id,status,outcome) select $5,a.approval_id,o.tenant_id,o.id,$6,$7::jsonb"+join+" join customer_private.jarvis_native_approvals a on a.tenant_id=o.tenant_id and a.order_id=o.id"+where+" and o.status='draft' and a.protocol_version=2 and a.approval_id=$5 and a.requester=m.user_id and a.session_id=s.id and a.goal=o.goal and a.expires_at>statement_timestamp() and to_timestamp($8::double precision/1000)>statement_timestamp() and exists(select 1 from customer_private.jarvis_native_capability_grants g where g.tenant_id=o.tenant_id and g.capability_id=a.capability_id and g.core_commit=$9 and g.evidence_hash=$10 and g.core_project_ref='auhccyenplvtcxxjicjg' and g.enabled and g.checked_at<=statement_timestamp() and g.checked_at>statement_timestamp()-interval '24 hours' and g.expires_at>statement_timestamp()) on conflict do nothing returning request_id";
+    const stored=await query(persist,[...params(request,i),saved.stepId,outcome.status,JSON.stringify(outcome),i.expiresAt,env.CUSTOMER_JARVIS_CORE_COMMIT,fresh.capability.evidenceHash]);
+    if(stored.rows.length!==1||stored.rows[0].request_id!==saved.stepId)throw Error('receipt');
+    return reply(200,{tenantId:request.tenantId,orderId:request.orderId,outcome});
+   }
    const p=params(request,i);
    const found=await query('select o.id,o.goal'+join+where+" and o.status='draft'",p);if(found.rows.length!==1)return denied();
    const order={id:request.orderId,tenantId:request.tenantId,goal:found.rows[0].goal,capabilityId,mode:'draft_only'};

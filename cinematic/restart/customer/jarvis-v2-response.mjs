@@ -61,3 +61,14 @@ export function verifyJournalReply({requestRaw,responseRaw,signature,secret,now,
  }
  return {kind:'ready',resultRef:result.resultRef,replayed:result.replayed,outcome};
 }
+
+// Server-only projection for the existing native customer UI. Verification must
+// finish first; request identity is read from the signed, correlated bytes,
+// never from a browser-supplied result or a separate caller scope.
+export function verifyJournalUiReply(options){
+ const result=verifyJournalReply(options);
+ if(result.kind!=='ready')return {kind:result.kind};
+ const request=JSON.parse(options.requestRaw);
+ return {kind:'ready',resultRef:result.resultRef,replayed:result.replayed,
+  outcome:{...result.outcome,requestId:request.requestId}};
+}

@@ -29,6 +29,19 @@ test('signed synthetic request and response with independent authority checks',a
  const t=setup();const r=await t.transport.exchange(requestId);
  assert.equal(r.kind,'ready');assert.equal(r.outcome.status,'needs_input');assert.deepEqual(t.counts(),[1,2]);
 });
+test('customer UI view binds request identity after both authority reads',async()=>{
+ const t=setup(),r=await t.transport.exchangeForUi(requestId);
+ assert.equal(r.outcome.requestId,requestId);
+ assert.equal(r.outcome.tenantId,tenantId);assert.equal(r.outcome.orderId,orderId);
+ assert.equal(r.outcome.approvalId,approvalId);assert.equal(r.resultRef,userId);
+ assert.deepEqual(t.counts(),[1,2]);
+});
+test('customer UI view never delivers a revoked approval or invalid signature',async()=>{
+ const revoked=setup({authorize:(_,n)=>n===2?null:structuredClone(fixture)});
+ await assert.rejects(revoked.transport.exchangeForUi(requestId));assert.deepEqual(revoked.counts(),[1,2]);
+ const forged=setup({modify:body=>new Response(body,{headers:{'content-type':'application/json','x-mos-customer-signature':'0'.repeat(64)}})});
+ await assert.rejects(forged.transport.exchangeForUi(requestId));assert.equal(forged.counts()[0],1);
+});
 test('revocation or changed authority after response blocks delivery',async()=>{
  for(const update of [x=>{x.approval.approved=false},x=>{x.order.goal='Changed';x.approval.goal='Changed'},x=>{x.approval.userId=requestId},x=>{x.capability.evidenceFresh=false}]){
   const t=setup({authorize:(_,n)=>{const x=structuredClone(fixture);if(n===2)update(x);return x}});
