@@ -1,0 +1,17 @@
+GSAP 3.13.0 and 3.12.5, including ScrollTrigger, Flip and SplitText where shipped.
+Copyright GreenSock. All rights reserved. Original copyright/license headers
+are retained in every distributed file.
+
+Source: https://github.com/greensock/GSAP
+Pinned official npm distributions: gsap@3.13.0 and gsap@3.12.5.
+License declared in both package manifests: Standard 'no charge' license.
+Official terms: https://gsap.com/standard-license/
+GSAP is not MIT licensed. The npm packages do not contain a separate LICENSE file.
+
+The official terms allow commercial website animation and AI-generated GSAP
+code. Visual animation builders competing with Webflow require prior written
+consent. Do not treat this notice as permission to build such a product.
+Terms checked 2026-12-16; effective 2025-04-30, last modified 2025-05-30.
+
+Adaptation: unmodified vendor distributions served locally; no CDN runtime
+dependency. Existing MASCHINE OS application code controls their use.

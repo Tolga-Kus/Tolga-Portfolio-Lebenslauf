@@ -1,0 +1,157 @@
+// Real built-site acceptance. Synthetic input; external requests are blocked.
+import assert from 'node:assert/strict';
+import {createServer} from 'node:http';
+import {readFile,mkdir,writeFile} from 'node:fs/promises';
+import {resolve,extname,sep} from 'node:path';
+import {pathToFileURL} from 'node:url';
+
+const {chromium}=await import(pathToFileURL(process.env.PLAYWRIGHT_MODULE).href);
+const root=resolve('public'),out=resolve(process.env.CHAIN_EVIDENCE_DIR||'chain-qa');
+await mkdir(out,{recursive:true});
+const types={'.html':'text/html','.js':'text/javascript','.mjs':'text/javascript','.css':'text/css','.json':'application/json','.svg':'image/svg+xml','.png':'image/png','.jpg':'image/jpeg','.woff2':'font/woff2'};
+const server=createServer(async(req,res)=>{
+ try{
+  const url=new URL(req.url,'http://localhost');
+  const file=resolve(root,'.'+decodeURIComponent(url.pathname)+(url.pathname.endsWith('/')?'index.html':''));
+  if(!file.startsWith(root+sep))throw Error('Outside public root');
+  const body=await readFile(file);res.writeHead(200,{'Content-Type':types[extname(file)]||'application/octet-stream'});res.end(body);
+ }catch{res.writeHead(404);res.end();}
+});
+await new Promise(r=>server.listen(0,'127.0.0.1',r));
+const base=`http://127.0.0.1:${server.address().port}`;
+let browser;
+const rows=[];
+try{
+ browser=await chromium.launch({headless:true,args:process.platform==='linux'?['--use-angle=swiftshader','--enable-unsafe-swiftshader']:[],...(process.env.CHROMIUM_EXECUTABLE_PATH?{executablePath:process.env.CHROMIUM_EXECUTABLE_PATH}:{})});
+ for(const width of [375,768,1440])for(const mode of ['normal','reduced-motion','no-webgl']){
+  const row={width,mode,checks:[],errors:[],externalRequests:[],threeRequests:[]};rows.push(row);
+  const context=await browser.newContext({viewport:{width,height:900},hasTouch:width===375,isMobile:width===375,reducedMotion:mode==='reduced-motion'?'reduce':'no-preference',acceptDownloads:true});
+  await context.route('**/*',route=>{
+   const url=route.request().url();
+   if(url.startsWith(base+'/'))return route.continue();
+   row.externalRequests.push(url);return route.abort();
+  });
+  if(mode==='no-webgl')await context.addInitScript(()=>{
+   const original=HTMLCanvasElement.prototype.getContext;
+   HTMLCanvasElement.prototype.getContext=function(type,...args){return /webgl/i.test(type)?null:original.call(this,type,...args);};
+  });
+  const page=await context.newPage();page.setDefaultTimeout(10000);
+  page.on('pageerror',error=>row.errors.push(error.message));
+  page.on('request',req=>{if(/three\.(module|core)\.js/.test(req.url()))row.threeRequests.push(req.url());});
+  async function fit(label){
+   const dimensions=await page.evaluate(()=>({viewport:innerWidth,document:document.documentElement.scrollWidth,body:document.body.scrollWidth}));
+   assert.ok(dimensions.document<=width&&dimensions.body<=width,`${label} overflow: ${JSON.stringify(dimensions)}`);
+   row.checks.push(label+' fits');
+  }
+  assert.equal((await page.goto(base+'/')).status(),200);
+  await page.waitForFunction(()=>document.documentElement.dataset.funnelReady==='true');
+  await page.waitForFunction(()=>{
+   const heading=document.querySelector('.hero h1');
+   if(!heading)return false;
+   return [heading,...heading.querySelectorAll('*'),document.querySelector('.hero-copy'),document.querySelector('header')].every(e=>e&&Number(getComputedStyle(e).opacity)>=.95);
+  });
+  row.checks.push('hero headline and navigation visible after entrance');
+  await fit('homepage');
+  await page.screenshot({path:out+`/home-${width}-${mode}.png`});
+  await page.locator('header a[href="#kontakt"]').first().click();
+  // The current homepage uses smooth scrolling without changing the URL hash.
+  await page.waitForFunction(()=>{
+   const rect=document.getElementById('kontakt').getBoundingClientRect();
+   return rect.top>=-1&&rect.top<innerHeight/2;
+  });
+  const form=page.locator('#home-contact-form');
+  // Never send: exercise the configured transport with an intercepted response.
+  const endpoint=await form.getAttribute('data-endpoint');
+  let submissions=0;
+  if(endpoint)await page.route(new URL(endpoint,base).href,route=>{submissions++;return route.fulfill({status:200,contentType:'application/json',body:'{"success":true}'});});
+  await form.locator('[name=email]').fill('invalid');
+  await form.locator('button[type=submit]').click();
+  assert.equal(submissions,0);
+  assert.equal(await form.locator('[name=email]').evaluate(e=>e.validity.valid),false);
+  await form.locator('[name=email]').fill('qa@example.invalid');
+  await form.locator('[name=name]').fill('Synthetische Browserprüfung');
+  await form.locator('[name=message]').fill('Wareneingang als Pilot prüfen.');
+  await form.locator('button[type=submit]').click();
+  if(endpoint){assert.equal(submissions,1);assert.match(await page.locator('#home-form-status').textContent(),/angenommen/);}
+  else{
+   await page.locator('#home-mail-draft').waitFor({state:'visible'});
+   const href=await page.locator('#home-mail-draft').getAttribute('href');
+   assert.match(href,/^mailto:kustolga46@gmail\.com\?/);
+   assert.ok(decodeURIComponent(href).includes('qa@example.invalid'));
+   assert.ok(decodeURIComponent(href).includes('Wareneingang als Pilot prüfen.'));
+   assert.match(await page.locator('#home-form-status').textContent(),/noch nichts übermittelt/);
+  }
+  row.checks.push('contact CTA, validation and draft/mock transport');
+  await fit('contact');
+  await page.screenshot({path:out+`/contact-${width}-${mode}.png`});
+  assert.equal((await page.goto(base+'/design/logistics-experience.html')).status(),200);
+  await page.waitForFunction(()=>document.getElementById('count').textContent==='3');
+  await fit('logistics');
+  assert.equal(row.threeRequests.filter(url=>url.startsWith(base+'/cinematic-assets/vendor/')).length,0,'The warehouse Three.js vendor must remain opt-in');
+  const open=page.locator('#open-3d');
+  if(process.env.CHAIN_EXPECT_HALL==='1')assert.equal(await open.count(),1,'Expected the warehouse opt-in on this branch');
+  if(await open.count()){
+   await open.click();
+   if(mode==='no-webgl'){
+    await page.waitForFunction(()=>document.getElementById('hall-status').textContent.includes('nicht verfügbar'));
+    assert.equal(await page.locator('#hall-3d').isVisible(),false);
+    row.checks.push('no-WebGL fallback');
+   }else{
+    await page.waitForFunction(()=>document.getElementById('hall-status').textContent.includes('geladen'));
+    assert.equal(await page.locator('#hall-3d').isVisible(),true);
+    assert.equal(await open.getAttribute('aria-expanded'),'true');
+    row.checks.push('opt-in WebGL renders');
+    const canvas=page.locator('#hall-3d');await canvas.scrollIntoViewIfNeeded();
+    const rect=await canvas.boundingBox(),picked=new Set();
+    for(let y=2;y<=8;y++)for(let x=1;x<=9;x++){
+     const px=rect.x+rect.width*x/10,py=rect.y+rect.height*y/10;
+     if(width===375)await page.touchscreen.tap(px,py);else await page.mouse.click(px,py);
+     picked.add(await page.locator('#delivery-id').textContent());
+    }
+    assert.deepEqual([...picked].sort(),['DEMO-001','DEMO-002','DEMO-003'],'All three trucks must select the same deliveries as the HTML controls');
+    await open.click();assert.equal(await canvas.isVisible(),false);
+    await open.click();assert.equal(await canvas.isVisible(),true);
+    row.checks.push('all three truck hit targets, close and reopen');
+   }
+  }else row.checks.push('2D logistics baseline');
+  await page.locator('[data-dock="1"]').focus();await page.keyboard.press('Enter');
+  assert.equal(await page.locator('#delivery-id').textContent(),'DEMO-002');
+  assert.equal(await page.locator('[data-dock="1"]').getAttribute('aria-pressed'),'true');
+  await page.locator('#target').focus();await page.keyboard.press('Home');
+  assert.match(await page.locator('#gain').textContent(),/\d+ Min\./);
+  const download=page.waitForEvent('download');await page.locator('#export').click();
+  const csv=await download;assert.equal(csv.suggestedFilename(),'rampencontrol-erlebnisdemo.csv');
+  assert.match(await readFile(await csv.path(),'utf8'),/DEMO-001/);
+  await page.locator('#leitstand').scrollIntoViewIfNeeded();
+  await page.screenshot({path:out+`/logistics-${width}-${mode}.png`});
+  await fit('logistics interaction');
+  if(await open.count()&&mode!=='no-webgl'){
+   await page.locator('#hall-3d').evaluate(canvas=>{
+    const gl=canvas.getContext('webgl2');
+    const extension=gl?.getExtension('WEBGL_lose_context');
+    if(!extension)throw Error('Context-loss fixture requires WEBGL_lose_context');
+    extension.loseContext();
+   });
+   await page.waitForFunction(()=>document.getElementById('hall-status').textContent.includes('unterbrochen'));
+   assert.equal(await page.locator('#hall-3d').isVisible(),false);
+   await page.locator('[data-dock="2"]').click();
+   assert.equal(await page.locator('#delivery-id').textContent(),'DEMO-003');
+   row.checks.push('real WebGL context loss retains HTML controls');
+  }
+  await page.getByRole('link',{name:'RampenControl öffnen',exact:true}).click();
+  await page.waitForURL(base+'/programs/ramp-register.html');
+  assert.equal(new URL(page.url()).pathname,'/programs/ramp-register.html');
+  assert.equal((await page.request.get(page.url())).status(),200);
+  await page.goto(base+'/design/logistics-experience.html');
+  await page.getByRole('link',{name:'Pilot anfragen',exact:true}).click();
+  await page.waitForURL(base+'/#kontakt');
+  assert.equal(new URL(page.url()).hash,'#kontakt');
+  await page.locator('#home-contact-form').waitFor({state:'visible'});
+  row.checks.push('keyboard selection, CSV export, RampenControl and contact navigation');
+  assert.deepEqual(row.errors,[]);
+  row.result='PASS';console.log(JSON.stringify(row));await context.close();
+ }
+}finally{
+ await writeFile(out+'/results.json',JSON.stringify(rows,null,2)+'\n');
+ await browser?.close();await new Promise(r=>server.close(r));
+}
