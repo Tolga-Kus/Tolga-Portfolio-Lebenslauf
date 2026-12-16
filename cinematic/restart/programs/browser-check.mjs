@@ -1,5 +1,6 @@
 // Real Chromium, isolated generated public program bundle, synthetic inputs only.
 import assert from 'node:assert/strict';
+import {createHash} from 'node:crypto';
 import {mkdtemp,readFile,rm} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
@@ -17,7 +18,7 @@ try{
   const errors=[],unexpected=[];
   page.on('pageerror',e=>errors.push(e.message));
   const origin='https://program-fixture.invalid';
-  const assets={'/programs/':'index.html','/programs/programs.css':'programs.css','/programs/programs.mjs':'programs.mjs','/programs/program-logic.mjs':'program-logic.mjs','/programs/ramp-register.html':'ramp-register.html','/programs/ramp-register.mjs':'ramp-register.mjs','/programs/ramp-register-ui.mjs':'ramp-register-ui.mjs','/programs/logistics-workbench.html':'logistics-workbench.html','/programs/logistics-workbench.mjs':'logistics-workbench.mjs','/programs/logistics-workbench-ui.mjs':'logistics-workbench-ui.mjs','/programs/website-builder.html':'website-builder.html','/programs/website-builder.mjs':'website-builder.mjs','/programs/website-builder-ui.mjs':'website-builder-ui.mjs','/programs/cinematic-scenes.mjs':'cinematic-scenes.mjs','/programs/cinematic-media.mjs':'cinematic-media.mjs','/programs/cinematic-barber-master.mjs':'cinematic-barber-master.mjs','/programs/automation-studio.html':'automation-studio.html','/programs/automation-studio.mjs':'automation-studio.mjs','/programs/automation-studio-ui.mjs':'automation-studio-ui.mjs','/programs/crm.html':'crm.html','/programs/crm.mjs':'crm.mjs','/programs/crm-ui.mjs':'crm-ui.mjs','/programs/controlling.html':'controlling.html','/programs/controlling.mjs':'controlling.mjs','/programs/controlling-ui.mjs':'controlling-ui.mjs'};
+  const assets={'/programs/':'index.html','/programs/programs.css':'programs.css','/programs/programs.mjs':'programs.mjs','/programs/program-logic.mjs':'program-logic.mjs','/programs/ramp-register.html':'ramp-register.html','/programs/ramp-register.mjs':'ramp-register.mjs','/programs/ramp-register-ui.mjs':'ramp-register-ui.mjs','/programs/logistics-workbench.html':'logistics-workbench.html','/programs/logistics-workbench.mjs':'logistics-workbench.mjs','/programs/logistics-workbench-ui.mjs':'logistics-workbench-ui.mjs','/programs/website-builder.html':'website-builder.html','/programs/website-builder.mjs':'website-builder.mjs','/programs/website-builder-ui.mjs':'website-builder-ui.mjs','/programs/website-offer-factory.mjs':'website-offer-factory.mjs','/programs/cinematic-scenes.mjs':'cinematic-scenes.mjs','/programs/cinematic-media.mjs':'cinematic-media.mjs','/programs/cinematic-barber-master.mjs':'cinematic-barber-master.mjs','/programs/automation-studio.html':'automation-studio.html','/programs/automation-studio.mjs':'automation-studio.mjs','/programs/automation-studio-ui.mjs':'automation-studio-ui.mjs','/programs/crm.html':'crm.html','/programs/crm.mjs':'crm.mjs','/programs/crm-ui.mjs':'crm-ui.mjs','/programs/controlling.html':'controlling.html','/programs/controlling.mjs':'controlling.mjs','/programs/controlling-ui.mjs':'controlling-ui.mjs'};
   for(const name of ['logistics-experience.html','logistics-experience.css','logistics-experience.mjs'])assets['/design/'+name]=name;
   await context.route('**/*',async route=>{
    const r=route.request(),u=new URL(r.url()),file=assets[u.pathname];
@@ -51,6 +52,16 @@ try{
   assert.equal(jarvisJson.page.brand,'Browsertest Betrieb');assert.equal(jarvisJson.page.layout,'cinematic-barber');
   await website.getByLabel('Überschrift',{exact:true}).fill('Neue Angaben');
   assert.equal(await website.getByRole('button',{name:'HTML herunterladen',exact:true}).isVisible(),false);
+  const jarvisFactory=website.getByRole('region',{name:'Jarvis Website und Angebot'});
+  await jarvisFactory.getByLabel('Zielgruppe für Angebot',{exact:true}).fill('Testkunden');
+  await jarvisFactory.getByLabel('Branche für Angebot',{exact:true}).selectOption('fashion');
+  await jarvisFactory.getByRole('button',{name:'Website-Paket und Angebot erstellen',exact:true}).click();
+  await jarvisFactory.getByText('Drei Designs und Angebotsentwurf erstellt.',{exact:false}).waitFor();
+  const [jarvisPackage]=await Promise.all([page.waitForEvent('download'),jarvisFactory.getByRole('button',{name:'Produktionspaket herunterladen',exact:true}).click()]);
+  const productionPackage=JSON.parse(await readFile(await jarvisPackage.path(),'utf8'));
+  assert.equal(productionPackage.artifacts.length,3);assert.equal(productionPackage.brief.brand,'Browsertest Betrieb');assert.equal(productionPackage.executionAuthorized,false);
+  await jarvisFactory.getByLabel('Zielgruppe für Angebot',{exact:true}).fill('Andere Testkunden');
+  assert.equal(await jarvisFactory.getByRole('button',{name:'Produktionspaket herunterladen',exact:true}).isDisabled(),true);
   await menu.selectOption('crm');
   const jarvisCrm=page.getByRole('region',{name:'Jarvis CRM und Angebotsproduktion'});
   await jarvisCrm.getByRole('button',{name:'Synthetische Beispiele laden',exact:true}).click();
@@ -150,6 +161,39 @@ try{
   page.once('dialog',d=>d.accept());await page.getByRole('button',{name:'Entfernen BROWSER-RET',exact:true}).click();
   await result('workbench-kpis',/Retouren: 2 Vorgänge/);
   page.once('dialog',d=>d.accept());await page.goto(origin+'/programs/website-builder.html');
+  await result('builder-status',/HTML-Entwurf erstellt/);
+  // Real browser acceptance for the one-brief factory on both viewports.
+  const brief={brand:'Test Atelier',audience:'Testkunden',service:'Individuelle Modeberatung',problem:'Auswahl ist aufwendig.',benefits:'Beratung vorbereiten\nVarianten vergleichen\nAuswahl eingrenzen',price:'1490'};
+  for(const [name,value] of Object.entries(brief))await page.locator('#factory-form [name='+name+']').fill(value);
+  await page.locator('#factory-sector').selectOption('fashion');
+  await page.locator('#factory-form button[type=submit]').click();
+  await result('factory-status',/Drei lokale Entwürfe/);
+  assert.equal(await page.locator('#factory-variant option').count(),3);
+  const [offerDownload]=await Promise.all([page.waitForEvent('download'),page.locator('#factory-offer').click()]);
+  assert.match(await readFile(await offerDownload.path(),'utf8'),/Test Atelier/);
+  const [packageDownload]=await Promise.all([page.waitForEvent('download'),page.locator('#factory-package').click()]);
+  const production=JSON.parse(await readFile(await packageDownload.path(),'utf8'));
+  assert.equal(production.artifacts.length,3);assert.equal(production.executionAuthorized,false);assert.equal(production.effects.sent,false);
+  await page.locator('#factory-variant').selectOption('cinematic');
+  page.once('dialog',d=>d.accept());await page.locator('#factory-apply').click();
+  await result('builder-status',/HTML-Entwurf erstellt/);
+  assert.equal(await page.locator('#page-form [name=layout]').inputValue(),'cinematic-fashion');
+  assert.equal(await page.locator('#page-form [name=theme]').inputValue(),'light');
+  const fashionFrame=page.frameLocator('#preview');
+  await fashionFrame.locator('.fashion-collection').waitFor();
+  assert.equal(await fashionFrame.locator('.art-a g').count(),5);
+  assert.equal(await fashionFrame.locator('.art-b g').count(),5);
+  await fashionFrame.getByLabel('Ansicht B').check();
+  await fashionFrame.locator('.art-b').evaluate(el=>Promise.all(el.getAnimations().map(a=>a.finished.catch(()=>{}))));
+  assert.equal(await fashionFrame.locator('.art-b').evaluate(el=>getComputedStyle(el).opacity),'1');
+  assert.equal(await fashionFrame.locator('html').evaluate(el=>el.scrollWidth<=el.clientWidth),true);
+  await page.emulateMedia({reducedMotion:'reduce'});
+  assert.equal(await fashionFrame.locator('.art-b').evaluate(el=>getComputedStyle(el).transitionDuration),'0s');
+  await page.emulateMedia({reducedMotion:'no-preference'});
+  console.log('Fashion editorial browser PASS',viewport.width,'px: five-piece collection, palette switch, responsive and reduced motion.');
+  await page.locator('#factory-form [name=brand]').fill('Geändertes Atelier');
+  assert.equal(await page.locator('#factory-offer').isDisabled(),true);assert.equal(await page.locator('#factory-package').isDisabled(),true);
+  page.once('dialog',d=>d.accept());await page.locator('#load-page-demo').click();
   await result('builder-status',/HTML-Entwurf erstellt/);
   const preview=page.frameLocator('#preview');
   await preview.getByRole('heading',{name:'Wartezeiten sichtbar machen.'}).waitFor();
@@ -335,6 +379,129 @@ try{
   await page.locator('#import-csv').setInputFiles({name:'dock.csv',mimeType:'text/csv',buffer:Buffer.from(dockCsv)});
   await result('register-kpis',/Gesamte Wartezeit: 115 min/);
   console.log('V127 logistics experience browser PASS',viewport.width,'px: selectable docks, scenario, shared CSV handoff.');
+  // Real browser test for local photo collection; no external image requests.
+  for(const name of ['fashion-editor.html','fashion-editor.mjs','fashion-collection.mjs','premium-media-plan.mjs'])await page.route(origin+'/design/'+name,async r=>r.fulfill({contentType:name.endsWith('.html')?'text/html':'text/javascript',body:await readFile(new URL('./'+name,import.meta.url))}));
+  await page.goto(origin+'/design/fashion-editor.html');
+  for(const [k,v] of Object.entries({brand:'Test Atelier',headline:'Kollektion 01',intro:'Testentwurf',source:'Synthetische Testdateien'}))await page.locator('#collection-form [name='+k+']').fill(v);
+  await page.locator('#collection-rights').check();
+  const testPhoto=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZkAAAAASUVORK5CYII=','base64');
+  for(let i=0;i<3;i++){
+   await page.locator('[name=name'+i+']').fill('Look '+(i+1));
+   await page.locator('[name=description'+i+']').fill('Testbeschreibung '+(i+1));
+   await page.locator('[name=image'+i+']').setInputFiles({name:'look.png',mimeType:'image/png',buffer:testPhoto});
+  }
+  await page.locator('#collection-form button[type=submit]').click();
+  await result('collection-status',/Kollektion erstellt/);
+  const fashion=page.frameLocator('#collection-preview');
+  await fashion.getByRole('heading',{name:'Kollektion 01'}).waitFor();
+  assert.equal(await fashion.locator('.look-card').count(),3);
+  await fashion.locator('label[for="look-2"]').click();
+  await fashion.locator('.detail-2').waitFor({state:'visible'});
+  assert.equal(await fashion.locator('.detail-0').isVisible(),false);
+  assert.equal(await fashion.locator('html').evaluate(el=>el.scrollWidth<=el.clientWidth),true);
+  const [fashionFile]=await Promise.all([page.waitForEvent('download'),page.locator('#collection-html').click()]);
+  assert.match(await readFile(await fashionFile.path(),'utf8'),/Test Atelier/);
+  await page.locator('[name=headline]').fill('Neue Kollektion');
+  assert.equal(await page.locator('#collection-html').isDisabled(),true);
+  console.log('Fashion photo studio PASS',viewport.width,'px: local image decode, look selection, export, invalidation.');
+  const {createMediaPlan}=await import('./premium-media-plan.mjs');
+  const mediaPlan=createMediaPlan({studio:'fashion',subject:'Fiktive Kollektion',style:'Editorial'});
+  await page.locator('#fashion-plan').setInputFiles({name:'plan.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(mediaPlan))});
+  await result('fashion-plan-status',/Erwartete Dateinamen/);
+  const batchPhotos=mediaPlan.assets.map(a=>({name:a.slot+'.png',mimeType:'image/png',buffer:testPhoto})).reverse();
+  await page.locator('#fashion-batch').setInputFiles(batchPhotos);
+  await page.locator('#fashion-apply-batch').click();
+  await result('fashion-plan-status',/Fünf Bildslots lokal zugeordnet/);
+  assert.equal(await page.locator('#collection-rights').isChecked(),false);
+  assert.equal(await page.locator('[name=image0]').evaluate(el=>el.files[0].name),'hero-look.png');
+  assert.equal(await page.locator('[name=image4]').evaluate(el=>el.files[0].name),'look-05.png');
+  assert.equal(await page.locator('#collection-html').isDisabled(),true);
+  for(let i=3;i<5;i++){await page.locator('[name=name'+i+']').fill('Look '+(i+1));await page.locator('[name=description'+i+']').fill('Testbeschreibung '+(i+1))}
+  await page.locator('#collection-rights').check();
+  await page.locator('#collection-form button[type=submit]').click();
+  await result('collection-status',/Kollektion erstellt/);
+  assert.equal(await fashion.locator('.look-card').count(),5);
+  console.log('Media to fashion handoff PASS',viewport.width,'px: named slot batch, rights reset, five-look collection.');
+
+  for(const name of ['automotive-editor.html','automotive-editor.mjs','automotive-scene.mjs'])await page.route(origin+'/design/'+name,async r=>r.fulfill({contentType:name.endsWith('.html')?'text/html':'text/javascript',body:await readFile(new URL('./'+name,import.meta.url))}));
+  await page.goto(origin+'/design/automotive-editor.html');
+  for(const [k,v] of Object.entries({brand:'Test Motors',model:'Design Concept',headline:'Fahrzeug erleben',intro:'Fiktives Projekt',source:'Synthetische Testdateien'}))await page.locator('#vehicle-form [name='+k+']').fill(v);
+  await page.locator('#vehicle-rights').check();
+  for(let i=0;i<4;i++){
+   await page.locator('[name=description'+i+']').fill('Testansicht '+i);
+   await page.locator('[name=image'+i+']').setInputFiles({name:'vehicle.png',mimeType:'image/png',buffer:testPhoto});
+  }
+  await page.locator('#vehicle-form button[type=submit]').click();
+  await result('vehicle-status',/Fahrzeugseite erstellt/);
+  const vehicle=page.frameLocator('#vehicle-preview');
+  await vehicle.getByRole('heading',{name:'Fahrzeug erleben'}).waitFor();
+  // Fail explicitly when the parent CSP blocks the generated inline stylesheet.
+  assert.equal(await vehicle.locator('.vehicle-panel-0').evaluate(el=>getComputedStyle(el).display),'grid');
+  assert.equal(await vehicle.locator('.vehicle-panel-3').evaluate(el=>getComputedStyle(el).display),'none');
+
+  await vehicle.locator('label[for="view-3"]').click();
+  await vehicle.locator('.vehicle-panel-3').waitFor({state:'visible'});
+  assert.equal(await vehicle.locator('#view-3').isChecked(),true);
+  assert.equal(await vehicle.locator('#view-0').isChecked(),false);
+  for(const i of [0,1,2])await vehicle.locator('.vehicle-panel-'+i).waitFor({state:'hidden',timeout:5000});
+  assert.equal(await vehicle.locator('.vehicle-panel-0').isVisible(),false);
+  assert.equal(await vehicle.locator('html').evaluate(el=>el.scrollWidth<=el.clientWidth),true);
+  const [vehicleFile]=await Promise.all([page.waitForEvent('download'),page.locator('#vehicle-project').click()]);
+  assert.equal(JSON.parse(await readFile(await vehicleFile.path(),'utf8')).vehicle.views.length,4);
+  await page.locator('[name=model]').fill('Neues Modell');
+  assert.equal(await page.locator('#vehicle-html').isDisabled(),true);
+  console.log('Automotive studio PASS',viewport.width,'px: media decode, view selection, export, invalidation.');
+  // Fixed, original premium master: no third-party network or customer code.
+  await page.route(origin+'/design/architecture-night-city.html',async r=>r.fulfill({contentType:'text/html',body:await readFile(new URL('./architecture-night-city.html',import.meta.url))}));
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await page.goto(origin+'/design/architecture-night-city.html');
+  await page.waitForFunction(()=>['webgl','canvas','fallback'].includes(document.documentElement.dataset.scene));
+  const cityMode=await page.locator('html').getAttribute('data-scene');
+  assert.equal(await page.locator('#motion').getAttribute('aria-pressed'),'true');
+  await page.locator('#light').click();await result('status',/TAG/);
+  await page.locator('[data-view="1"]').click();await result('status',/TOWER/);
+  assert.equal(await page.locator('[data-view="1"]').getAttribute('aria-pressed'),'true');
+  await page.locator('[data-view="2"]').click();await result('status',/QUARTIER/);
+  await page.locator('#light').click();await result('status',/NACHT/);
+  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+  console.log('AUREL master browser PASS',viewport.width,'px; renderer:',cityMode);
+  // Test the generated editor CSP and the actual opaque sandbox preview.
+  const sourceCity=await readFile(new URL('./architecture-night-city.html',import.meta.url),'utf8');
+  const sourceScript=sourceCity.match(/<script>([\s\S]*?)<\/script>/)[1];
+  const cityHash=createHash('sha256').update(sourceScript.replace(/\r\n?/g,'\n')).digest('base64');
+  const editorCity=(await readFile(new URL('./architecture-editor.html',import.meta.url),'utf8')).replace("script-src 'self'; style-src 'self';","script-src 'self' 'sha256-"+cityHash+"'; style-src 'self' 'unsafe-inline';");
+  // Playwright's serviceWorkers:'block' injects a Navigator getter shim that
+  // throws in an opaque sandbox. Use a separate context with explicit network
+  // denial and document CSP instead; keep the real application sandbox intact.
+  const editorContext=await browser.newContext({viewport,reducedMotion:'reduce',serviceWorkers:'allow'});
+  try{
+   const editorPage=await editorContext.newPage(),editorErrors=[],editorUnexpected=[];
+   editorPage.on('pageerror',e=>editorErrors.push(e.message));
+   await editorContext.route('**/*',async r=>{
+    if(r.request().url()===origin+'/programs/programs.css'&&r.request().method()==='GET')return r.fulfill({contentType:'text/css',body:await readFile(join(dir,'programs.css'))});
+    editorUnexpected.push(r.request().method()+' '+r.request().url());await r.abort();
+   });
+  await editorPage.route(origin+'/design/architecture-editor.html',r=>r.fulfill({contentType:'text/html',body:editorCity}));
+  await editorPage.route(origin+'/design/architecture-master-source.txt',r=>r.fulfill({contentType:'text/plain',body:sourceCity}));
+  for(const name of ['architecture-editor.mjs','architecture-personalize.mjs'])await editorPage.route(origin+'/design/'+name,async r=>r.fulfill({contentType:'text/javascript',body:await readFile(new URL('./'+name,import.meta.url))}));
+  await editorPage.goto(origin+'/design/architecture-editor.html');
+  await editorPage.locator('#city-brief [name=brand]').fill('Test Architektur');
+  await editorPage.locator('#city-brief button[type=submit]').click();
+  await editorPage.waitForFunction(()=>document.querySelector('#city-status')?.textContent.includes('Personalisierter Entwurf erstellt'));
+  const cityFrame=editorPage.frameLocator('#city-preview');
+  await cityFrame.getByText('Test Architektur',{exact:true}).waitFor();
+  await cityFrame.locator('html[data-scene]').waitFor();
+  await cityFrame.locator('#light').click();
+  await cityFrame.getByText(/TAG \/ PANORAMA/).waitFor();
+  assert.equal(await editorPage.locator('#city-preview').getAttribute('sandbox'),'allow-scripts');
+  const [cityDownload]=await Promise.all([editorPage.waitForEvent('download'),editorPage.locator('#city-download').click()]);
+  assert.match(await readFile(await cityDownload.path(),'utf8'),/<title>Test Architektur — Architektur-Entwurf<\/title>/);
+  await editorPage.locator('#city-brief [name=brand]').fill('Neuer Entwurf');
+  assert.equal(await editorPage.locator('#city-download').isDisabled(),true);
+  console.log('Architecture personalization PASS',viewport.width,'px: brand, sandbox, export and invalidation.');
+   assert.deepEqual(editorErrors,[]);assert.deepEqual(editorUnexpected,[]);
+   assert.equal(editorContext.serviceWorkers().length,0);
+  }finally{await editorContext.close();}
   assert.deepEqual(errors,[]);assert.deepEqual(unexpected,[]);
   console.log('V120 controlling browser PASS',viewport.width,'px: missing sources, combined metrics, actual CRM import, invalid import retention, report export, no external traffic.');
   console.log('V119 CRM browser PASS',viewport.width,'px: pipeline, search, due filter, edit, offer, backup, add/remove, no external traffic.');

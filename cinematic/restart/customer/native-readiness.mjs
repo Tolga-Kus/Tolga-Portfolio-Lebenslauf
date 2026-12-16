@@ -29,6 +29,16 @@ export async function inspectNativeReadiness({env=process.env,makeRuntime=makeNa
  finally{try{await runtime?.close()}catch{result.runtime='blocked';result.grant='not_checked';}}
  return result;
 }
+// V135: use the already constructed restricted gateway runtime; do not create or close another pool.
+// This report is emitted only to operator-side startup logs, never to an HTTP endpoint.
+export async function nativeStartupEvidence({env=process.env,runtime}={}){
+ const report=await inspectNativeReadiness({env,tenantId:env.PILOT_TENANT_ID||undefined,makeRuntime:async()=>({
+  available:runtime?.available===true,
+  resolveNativeCapability:async(tenantId,capabilityId)=>runtime?.resolveNativeCapability?.(tenantId,capabilityId),
+  close:async()=>{}
+ })});
+ return {event:'native_jarvis_startup_readiness',schemaVersion:1,...report};
+}
 if(process.argv[1]&&pathToFileURL(process.argv[1]).href===import.meta.url){
  // No parameters, credentials or identity values are printed. No Core calls or database writes.
  const report=await inspectNativeReadiness({tenantId:process.env.PILOT_TENANT_ID||undefined});

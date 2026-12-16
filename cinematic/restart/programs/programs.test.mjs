@@ -9,7 +9,7 @@ test('V110 generated public tools execute the exact shared calculation functions
  const dir=await mkdtemp(join(tmpdir(),'mos-programs-'));
  try{
   await buildPrograms(dir);
-  assert.deepEqual((await readdir(dir)).sort(),['automation-studio-ui.mjs','automation-studio.html','automation-studio.mjs','cinematic-barber-master.mjs','cinematic-media.mjs','cinematic-scenes.mjs','controlling-ui.mjs','controlling.html','controlling.mjs','crm-ui.mjs','crm.html','crm.mjs','index.html','logistics-workbench-ui.mjs','logistics-workbench.html','logistics-workbench.mjs','program-logic.mjs','programs.css','programs.mjs','ramp-register-ui.mjs','ramp-register.html','ramp-register.mjs','website-builder-ui.mjs','website-builder.html','website-builder.mjs']);
+  assert.deepEqual((await readdir(dir)).sort(),['automation-studio-ui.mjs','automation-studio.html','automation-studio.mjs','cinematic-barber-master.mjs','cinematic-media.mjs','cinematic-scenes.mjs','controlling-ui.mjs','controlling.html','controlling.mjs','crm-ui.mjs','crm.html','crm.mjs','index.html','logistics-workbench-ui.mjs','logistics-workbench.html','logistics-workbench.mjs','program-logic.mjs','programs.css','programs.mjs','ramp-register-ui.mjs','ramp-register.html','ramp-register.mjs','website-builder-ui.mjs','website-builder.html','website-builder.mjs','website-offer-factory.mjs']);
   const logic=await readFile(join(dir,'program-logic.mjs'),'utf8');
   assert.doesNotMatch(logic,/node:|process\.env|fetch\(|https?:\/\/|customer_private|createHash/);
   const html=await readFile(join(dir,'index.html'),'utf8');
@@ -158,4 +158,71 @@ test('V110 generated public tools execute the exact shared calculation functions
   assert.throws(()=>control.readSource('crm','{}'));assert.throws(()=>control.readSource('unknown','{}'));
   assert.throws(()=>control.calculateReport(control.demoSources(),'2026-02-30'));
  }finally{await rm(dir,{recursive:true,force:true})}
+});
+
+test('website factory creates three distinct local designs and a review-only offer',async()=>{
+ const {createWebsiteProposal}=await import('./website-offer-factory.mjs');
+ const brief={brand:'Test Studio',sector:'fashion',audience:'Testkunden',service:'Individuelle Modeberatung',problem:'Auswahl ist aufwendig.',benefits:['Beratung vorbereiten','Varianten vergleichen','Auswahl eingrenzen'],price:'1490'};
+ const result=createWebsiteProposal(brief);
+ assert.equal(result.variants.length,3);
+ assert.deepEqual(result.variants.map(x=>x.page.layout),['cinematic-fashion','service','funnel']);
+ assert.equal(new Set(result.variants.map(x=>x.html)).size,3);
+ assert.ok(result.variants.every(x=>x.html.includes('Test Studio')&&x.html.includes("form-action 'none'")&&JSON.parse(x.project).version===1));
+ assert.equal(result.offer.sendStatus,'DRAFT_ONLY');assert.equal(result.offer.reviewRequired,true);assert.match(result.offer.body,/1490 EUR/);
+ assert.match(createWebsiteProposal({...brief,price:''}).offer.body,/Preis: nach Abstimmung/);
+ for(const patch of [{sector:'constructor'},{price:'-5'},{brand:'<script>'},{benefits:['nur einer']},{publish:true}])assert.throws(()=>createWebsiteProposal({...brief,...patch}));
+});
+
+test('production package is versioned, reproducible and never an execution permit',async()=>{
+ const {exportProductionPackage}=await import('./website-offer-factory.mjs');
+ const brief={brand:'Test Studio',sector:'fashion',audience:'Testkunden',service:'Individuelle Modeberatung',problem:'Auswahl ist aufwendig.',benefits:['Beratung vorbereiten','Varianten vergleichen','Auswahl eingrenzen'],price:'1490'};
+ const raw=exportProductionPackage(brief,'cinematic'),p=JSON.parse(raw);
+ assert.equal(raw,exportProductionPackage(brief,'cinematic'));
+ assert.equal(p.schemaVersion,1);assert.equal(p.status,'DRAFT_ONLY');assert.equal(p.executionAuthorized,false);
+ assert.equal(p.artifacts.length,3);assert.equal(p.selectedVariant,'cinematic');
+ assert.ok(p.artifacts.every(x=>x.html.includes('Test Studio')&&x.project.version===1));
+ assert.equal(p.offer.reviewRequired,true);assert.ok(Object.values(p.review).every(x=>x==='pending'));
+ assert.deepEqual(p.effects,{published:false,sent:false,paymentReceived:false});
+ assert.throws(()=>exportProductionPackage(brief,'unknown'));
+});
+
+test('factory embeds local media only in cinematic artifact and keeps rights review pending',async()=>{
+ const {createWebsiteProposal,exportProductionPackage}=await import('./website-offer-factory.mjs');
+ const {importBuilderProject}=await import('./website-builder.mjs');
+ const brief={brand:'Test Studio',sector:'fashion',audience:'Testkunden',service:'Individuelle Modeberatung',problem:'Auswahl ist aufwendig.',benefits:['Beratung vorbereiten','Varianten vergleichen','Auswahl eingrenzen'],price:''};
+ const png='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZkAAAAASUVORK5CYII=';
+ const media={before:png,after:png},input={media,source:'Synthetische Testdatei',rightsDeclared:true};
+ const proposal=createWebsiteProposal(brief,input),pack=JSON.parse(exportProductionPackage(brief,'cinematic',input));
+ assert.match(proposal.variants[0].html,/data:image\/png;base64,/);
+ assert.deepEqual(importBuilderProject(proposal.variants[0].project).media,media);
+ assert.equal(pack.artifacts[0].project.version,2);
+ for(const a of pack.artifacts.slice(1)){assert.equal(a.project.version,1);assert.doesNotMatch(a.html,/data:image\/png;base64,/)}
+ assert.deepEqual(pack.media,{source:input.source,rightsDeclared:true,reviewRequired:true});
+ assert.equal(pack.review.mediaRights,'pending');assert.equal(pack.executionAuthorized,false);
+ assert.throws(()=>createWebsiteProposal(brief,{...input,rightsDeclared:false}));
+ assert.throws(()=>createWebsiteProposal(brief,{...input,source:''}));
+ assert.throws(()=>createWebsiteProposal(brief,{...input,media:{before:'https://example.invalid/a.png',after:png}}));
+ assert.throws(()=>createWebsiteProposal(brief,{...input,media:null}));
+});
+
+test('fashion concept has its own editorial composition, two original collections and safe export',async()=>{
+ const {cinematicExample,cinematicScene}=await import('./cinematic-scenes.mjs');
+ const {generatePage}=await import('./website-builder.mjs');
+ const {createWebsiteProposal}=await import('./website-offer-factory.mjs');
+ const p=cinematicExample('fashion'),html=generatePage(p);
+ assert.equal(p.theme,'light');
+ assert.match(html,/class="cine-scene fashion-collection"/);
+ assert.match(html,/Georgia,serif/);
+ assert.match(html,/id="scene-a" checked/);assert.match(html,/id="scene-b"/);
+ assert.equal((html.match(/translate\(48 83\)/g)||[]).length,2);
+ assert.equal((html.match(/translate\(396 83\)/g)||[]).length,2);
+ assert.match(html,/ILLUSTRATIVE DESIGNVORSCHAU/);
+ assert.match(html,/prefers-reduced-motion/);
+ assert.doesNotMatch(html,/<script\b|<form\b/i);
+ assert.match(cinematicScene('cinematic-fashion','forest').css,/#0c211b/);
+ const brief={brand:'Test Atelier',sector:'fashion',audience:'Testkunden',service:'Individuelle Modeberatung',problem:'Auswahl ist aufwendig.',benefits:['Beratung vorbereiten','Varianten vergleichen','Auswahl eingrenzen'],price:''};
+ const proposal=createWebsiteProposal(brief);
+ assert.equal(proposal.variants[0].page.theme,'light');
+ assert.match(proposal.variants[0].html,/fashion-collection/);
+ assert.equal(proposal.offer.sendStatus,'DRAFT_ONLY');
 });

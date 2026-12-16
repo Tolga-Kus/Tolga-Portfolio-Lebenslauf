@@ -10,6 +10,7 @@ import {handleCapabilityRequest} from './customer-capabilities.mjs';
 import {makeCustomerShopRead} from './customer-shopify-read.mjs';
 import {makeNativeJarvisService} from '../customer/jarvis-native-service.mjs';
 import {makeNativeRuntime} from '../customer/jarvis-native-runtime.mjs';
+import {nativeStartupEvidence} from '../customer/native-readiness.mjs';
 import {makeProductRegistry} from '../customer/product-registry.mjs';
 import {makeProductRuntime} from '../customer/product-runtime.mjs';
 const data=JSON.parse(readFileSync(new URL('./knowledge-data.json',import.meta.url),'utf8'));
@@ -168,4 +169,4 @@ export function makeGateway({env=process.env,upstream=fetch,now=()=>Date.now(),w
   }catch{return json(res,400,{error:'Ungültige oder zu lange Anfrage.'})}
  });
 }
-if(process.argv[1]&&pathToFileURL(process.argv[1]).href===import.meta.url){const [runtime,products]=await Promise.all([makeNativeRuntime(),makeProductRuntime()]);const server=makeGateway({nativeQuery:runtime.nativeQuery,resolveNativeCapability:runtime.resolveNativeCapability,productRegistryQuery:products.productRegistryQuery});server.requestTimeout=35000;server.headersTimeout=10000;server.once('close',()=>{Promise.allSettled([runtime.close(),products.close()]).catch(()=>{})});server.listen(Number(process.env.PORT)||8080,'0.0.0.0')}
+if(process.argv[1]&&pathToFileURL(process.argv[1]).href===import.meta.url){const [runtime,products]=await Promise.all([makeNativeRuntime(),makeProductRuntime()]);const server=makeGateway({nativeQuery:runtime.nativeQuery,resolveNativeCapability:runtime.resolveNativeCapability,productRegistryQuery:products.productRegistryQuery});server.requestTimeout=35000;server.headersTimeout=10000;server.once('close',()=>{Promise.allSettled([runtime.close(),products.close()]).catch(()=>{})});server.listen(Number(process.env.PORT)||8080,'0.0.0.0');void nativeStartupEvidence({runtime}).then(report=>console.info(JSON.stringify(report))).catch(()=>console.info(JSON.stringify({event:'native_jarvis_startup_readiness',schemaVersion:1,config:'unknown',runtime:'blocked',grant:'not_checked',liveOrderVerified:false,productionReady:false})))}

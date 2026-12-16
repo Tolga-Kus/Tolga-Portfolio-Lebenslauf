@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createWebsiteDraft} from './direct-website.mjs';
+import {createWebsiteDraft,createJarvisProduction} from './direct-website.mjs';
 import * as builder from '../programs/website-builder.mjs';
 import {cinematicPresets,cinematicExample} from '../programs/cinematic-scenes.mjs';
 const input=p=>{const {benefits,...rest}=p;return {...rest,benefit1:benefits[0],benefit2:benefits[1],benefit3:benefits[2]}};
@@ -28,4 +28,16 @@ test('rejects forged actions, invalid layouts and fields without replacing claim
  await assert.rejects(createWebsiteDraft({...p,brand:''}));
  const r=await createWebsiteDraft({...p,headline:'<script>alert(1)</script>'});
  assert.match(r.html,/&lt;script&gt;/);assert.doesNotMatch(r.html,/<script\b/i);
+});
+
+test('Jarvis delegates complete production to the exact shared factory',async()=>{
+ const {exportProductionPackage}=await import('../programs/website-offer-factory.mjs');
+ const brief={brand:'Test Atelier',sector:'fashion',audience:'Testkunden',service:'Individuelle Modeberatung',problem:'Auswahl ist aufwendig.',benefits:['Beratung vorbereiten','Varianten vergleichen','Auswahl eingrenzen'],price:'1490'};
+ const r=await createJarvisProduction(brief,'cinematic');
+ assert.equal(r.raw,exportProductionPackage(brief,'cinematic'));
+ assert.equal(r.package.artifacts.length,3);
+ assert.equal(r.package.executionAuthorized,false);
+ assert.equal(r.package.offer.sendStatus,'DRAFT_ONLY');
+ await assert.rejects(createJarvisProduction({...brief,send:true},'cinematic'));
+ await assert.rejects(createJarvisProduction(brief,'unknown'));
 });
