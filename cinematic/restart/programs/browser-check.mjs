@@ -409,7 +409,7 @@ try{
   await cityFrame.locator('#light').click();
   await cityFrame.getByText(/TAG \/ PANORAMA/).waitFor();
   assert.equal(await editorPage.locator('#city-preview').getAttribute('sandbox'),'allow-scripts');
-  const [cityDownload]=await Promise.all([editorPage.waitForEvent('download'),page.locator('#city-download').click()]);
+  const [cityDownload]=await Promise.all([editorPage.waitForEvent('download'),editorPage.locator('#city-download').click()]);
   assert.match(await readFile(await cityDownload.path(),'utf8'),/<title>Test Architektur — Architektur-Entwurf<\/title>/);
   await editorPage.locator('#city-brief [name=brand]').fill('Neuer Entwurf');
   assert.equal(await editorPage.locator('#city-download').isDisabled(),true);
