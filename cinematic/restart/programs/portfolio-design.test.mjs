@@ -16,7 +16,7 @@ test('V124 shared portfolio renderer preserves routes and generates 22 worlds',a
   for(const x of d){await put('business/'+x.id+'.html');await put('functions/fall-'+x.caseId+'.html');await put('cinematic-assets/solutions/'+x.id+'.svg','<svg/>');}
   for(const name of ['programs/index.html','saas/index.html','workspace/index.html','customer/index.html','programs/ramp-register.html','programs/crm.html','programs/website-builder.html','programs/automation-studio.html','programs/controlling.html'])await put(name);
   await buildPortfolioDesign(root,d);
-  assert.equal((await readdir(join(root,'design'))).length,31);
+  assert.equal((await readdir(join(root,'design'))).length,32);
   const gallery=await readFile(join(root,'design/index.html'),'utf8');
   assert.match(gallery,/10 Leistungswelten/);assert.match(gallery,/12 Branchenvorlagen/);
   for(const p of cinematicPresets){
@@ -32,6 +32,14 @@ test('V124 shared portfolio renderer preserves routes and generates 22 worlds',a
    assert.ok(html.includes('fall-'+x.caseId+'.html'));assert.match(html,/keine Live-Ausführung/);
   }
   assert.ok(gallery.includes('./spatial-studio.html'));
+  assert.ok(gallery.includes('./architecture-night-city.html'));
+  const city=await readFile(join(root,'design/architecture-night-city.html'),'utf8');
+  const original=await readFile(new URL('./architecture-night-city.html',import.meta.url),'utf8');
+  assert.equal(city.replace('<a href="./" style="align-self:center;font-size:12px">Designbibliothek</a>',''),original);
+  assert.match(city,/id="city"/);assert.match(city,/id="light"/);assert.match(city,/id="motion"/);
+  assert.equal((city.match(/data-view="/g)||[]).length,3);
+  assert.match(city,/default-src 'none'/);assert.match(city,/form-action 'none'/);
+  assert.doesNotMatch(city,/<script[^>]+src=|<iframe|<form\b/i);
   const spatial=await readFile(join(root,'design/spatial-studio.html'),'utf8');
   assert.match(spatial,/id="floor"/);assert.match(spatial,/id="room"/);assert.match(spatial,/id="light"/);
   assert.equal(spatialManifest.floors.length,3);assert.equal(spatialManifest.rooms.length,4);
@@ -58,7 +66,7 @@ test('V124 shared portfolio renderer preserves routes and generates 22 worlds',a
   assert.equal(roomAt('logistics').route,'../design/logistics-experience.html');
   assert.match(await readFile(join(root,'design/logistics-experience.mjs'),'utf8'),/from '..\/programs\/ramp-register\.mjs'/);
   const home=await readFile(join(root,'index.html'),'utf8');
-  assert.match(home,/id="design-factory"/);assert.match(home,/Original contact/);assert.match(home,/id="nachweise"/);
+  assert.match(home,/id="design-factory"/);assert.ok(home.includes('./design/architecture-night-city.html'));assert.match(home,/Original contact/);assert.match(home,/id="nachweise"/);
   for(const name of ['programs/index.html','saas/index.html','workspace/index.html','customer/index.html']){const html=await readFile(join(root,name),'utf8');assert.match(html,/existing-content/);assert.ok(html.includes('href="../design/"'));}
  }finally{await rm(root,{recursive:true,force:true});}
 });
