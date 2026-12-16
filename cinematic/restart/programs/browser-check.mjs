@@ -28,7 +28,7 @@ try{
   // Test the same menu module used inside the public Jarvis assistant, without a model or network.
   await page.route(origin+'/jarvis-fixture/',r=>r.fulfill({contentType:'text/html',body:'<!doctype html><html lang="de"><meta name="viewport" content="width=device-width,initial-scale=1"><body><div data-site-command></div><script type="module" src="/visitor-ai/menu-fixture.mjs"></script></body></html>'}));
   await page.route(origin+'/visitor-ai/menu-fixture.mjs',r=>r.fulfill({contentType:'text/javascript',body:"import {mountSiteCommands} from './site-command.mjs';mountSiteCommands(document,new URL('/',location.href));"}));
-  for(const name of ['site-command.mjs','direct-tools.mjs','direct-website.mjs','direct-crm.mjs'])await page.route(origin+'/visitor-ai/'+name,async r=>r.fulfill({contentType:'text/javascript',body:await readFile(new URL('../visitor-ai/'+name,import.meta.url))}));
+  for(const name of ['site-command.mjs','direct-tools.mjs','direct-website.mjs','direct-crm.mjs','direct-automation.mjs'])await page.route(origin+'/visitor-ai/'+name,async r=>r.fulfill({contentType:'text/javascript',body:await readFile(new URL('../visitor-ai/'+name,import.meta.url))}));
   await page.goto(origin+'/jarvis-fixture/');
   const menu=page.getByLabel('Jarvis Funktionsauswahl',{exact:true});
   await menu.selectOption('margin');
@@ -65,6 +65,24 @@ try{
   assert.equal(JSON.parse(await readFile(await jarvisCrmBackup.path(),'utf8')).records[0].stage,'won');
   await menu.selectOption('margin');await menu.selectOption('crm');
   await jarvisCrm.getByText('Vorgänge: 3 · Offen: 1',{exact:false}).waitFor();
+  await menu.selectOption('automation');
+  const jarvisFlow=page.getByRole('region',{name:'Jarvis Automatisierungssteuerung'});
+  await jarvisFlow.getByRole('button',{name:'Workflow prüfen und starten',exact:true}).click();
+  await jarvisFlow.getByText('Freigabe erforderlich. Nur lokale Ausführung.',{exact:true}).waitFor();
+  assert.equal(await jarvisFlow.getByRole('button',{name:'Ergebnisbericht herunterladen',exact:true}).isDisabled(),true);
+  page.once('dialog',d=>d.accept());
+  await jarvisFlow.getByRole('button',{name:'Offenen Schritt freigeben',exact:true}).click();
+  await jarvisFlow.getByText('Abgeschlossen. Nur lokale Ausführung.',{exact:true}).waitFor();
+  const [jarvisFlowReport]=await Promise.all([page.waitForEvent('download'),jarvisFlow.getByRole('button',{name:'Ergebnisbericht herunterladen',exact:true}).click()]);
+  const jarvisFlowProof=JSON.parse(await readFile(await jarvisFlowReport.path(),'utf8'));
+  assert.equal(jarvisFlowProof.status,'completed');assert.equal(jarvisFlowProof.results.at(-1).output.externalExecution,false);
+  const editor=jarvisFlow.getByLabel('Jarvis Workflow JSON',{exact:true});
+  const flowDraft=JSON.parse(await editor.inputValue());flowDraft.steps[1].input.value=31;
+  await editor.fill(JSON.stringify(flowDraft));
+  assert.equal(await jarvisFlow.getByRole('button',{name:'Ergebnisbericht herunterladen',exact:true}).isDisabled(),true);
+  await jarvisFlow.getByRole('button',{name:'Workflow prüfen und starten',exact:true}).click();
+  await jarvisFlow.getByText('Bedingung nicht erfüllt – gestoppt. Nur lokale Ausführung.',{exact:true}).waitFor();
+  assert.equal(await jarvisFlow.getByRole('button',{name:'Offenen Schritt freigeben',exact:true}).isVisible(),false);
   await menu.selectOption('native');
   assert.equal(await website.isVisible(),false);
   console.log('V132 Jarvis menu browser fixture PASS: custom calculator, real website/project downloads, invalidation and gated native selection.');
