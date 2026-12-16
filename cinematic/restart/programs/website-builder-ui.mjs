@@ -1,3 +1,4 @@
+import {cinematicPresets,cinematicExample} from './cinematic-scenes.mjs';
 import {generatePage,validatePage,example,exportProject,importProject} from './website-builder.mjs';
 const $=id=>document.getElementById(id),form=$('page-form');
 let current=null,html='',previewUrl=null;
@@ -34,4 +35,10 @@ $('load-page-demo').addEventListener('click',()=>{if(!confirm('Eingaben durch Be
 $('download-html').addEventListener('click',()=>{if(current)download('landingpage-entwurf.html',html,'text/html;charset=utf-8');});
 $('download-project').addEventListener('click',()=>{if(current)download('landingpage-projekt.json',exportProject(current),'application/json');});
 $('import-project').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{if(f.size>20000)throw Error();const v=importProject(await f.text());if(!confirm('Eingaben durch Projekt ersetzen?'))return;fill(v);render();}catch{status('Projektdatei ungültig. Eingaben unverändert.');}finally{e.target.value='';}});
+const presetSelect=$('cinematic-preset');
+for(const preset of cinematicPresets){
+ const option=document.createElement('option');option.value=preset.id;option.textContent=preset.label;presetSelect.append(option);
+ const layoutOption=document.createElement('option');layoutOption.value='cinematic-'+preset.id;layoutOption.textContent='Cinematic · '+preset.label;form.elements.namedItem('layout').append(layoutOption);
+}
+$('load-cinematic').addEventListener('click',()=>{if(!confirm('Eingaben durch Designvorlage ersetzen?'))return;fill(cinematicExample(presetSelect.value));render();});
 fill(example());render();
