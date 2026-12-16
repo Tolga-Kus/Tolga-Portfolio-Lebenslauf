@@ -17,7 +17,7 @@ try{
   const errors=[],unexpected=[];
   page.on('pageerror',e=>errors.push(e.message));
   const origin='https://program-fixture.invalid';
-  const assets={'/programs/':'index.html','/programs/programs.css':'programs.css','/programs/programs.mjs':'programs.mjs','/programs/program-logic.mjs':'program-logic.mjs','/programs/ramp-register.html':'ramp-register.html','/programs/ramp-register.mjs':'ramp-register.mjs','/programs/ramp-register-ui.mjs':'ramp-register-ui.mjs','/programs/logistics-workbench.html':'logistics-workbench.html','/programs/logistics-workbench.mjs':'logistics-workbench.mjs','/programs/logistics-workbench-ui.mjs':'logistics-workbench-ui.mjs','/programs/website-builder.html':'website-builder.html','/programs/website-builder.mjs':'website-builder.mjs','/programs/website-builder-ui.mjs':'website-builder-ui.mjs','/programs/automation-studio.html':'automation-studio.html','/programs/automation-studio.mjs':'automation-studio.mjs','/programs/automation-studio-ui.mjs':'automation-studio-ui.mjs','/programs/crm.html':'crm.html','/programs/crm.mjs':'crm.mjs','/programs/crm-ui.mjs':'crm-ui.mjs','/programs/controlling.html':'controlling.html','/programs/controlling.mjs':'controlling.mjs','/programs/controlling-ui.mjs':'controlling-ui.mjs'};
+  const assets={'/programs/':'index.html','/programs/programs.css':'programs.css','/programs/programs.mjs':'programs.mjs','/programs/program-logic.mjs':'program-logic.mjs','/programs/ramp-register.html':'ramp-register.html','/programs/ramp-register.mjs':'ramp-register.mjs','/programs/ramp-register-ui.mjs':'ramp-register-ui.mjs','/programs/logistics-workbench.html':'logistics-workbench.html','/programs/logistics-workbench.mjs':'logistics-workbench.mjs','/programs/logistics-workbench-ui.mjs':'logistics-workbench-ui.mjs','/programs/website-builder.html':'website-builder.html','/programs/website-builder.mjs':'website-builder.mjs','/programs/website-builder-ui.mjs':'website-builder-ui.mjs','/programs/cinematic-scenes.mjs':'cinematic-scenes.mjs','/programs/automation-studio.html':'automation-studio.html','/programs/automation-studio.mjs':'automation-studio.mjs','/programs/automation-studio-ui.mjs':'automation-studio-ui.mjs','/programs/crm.html':'crm.html','/programs/crm.mjs':'crm.mjs','/programs/crm-ui.mjs':'crm-ui.mjs','/programs/controlling.html':'controlling.html','/programs/controlling.mjs':'controlling.mjs','/programs/controlling-ui.mjs':'controlling-ui.mjs'};
   await context.route('**/*',async route=>{
    const r=route.request(),u=new URL(r.url()),file=assets[u.pathname];
    if(u.origin!==origin||r.method()!=='GET'||!file){unexpected.push(r.method()+' '+u.origin+u.pathname);return route.abort()}
@@ -207,6 +207,26 @@ try{
   assert.equal(controlProof.sourceCount,3);assert.equal(controlProof.crm.count,4);
   assert.equal(controlProof.verifiedRevenue,false);assert.equal(controlProof.externalExecution,false);
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+  await page.goto(origin+'/programs/website-builder.html');
+  assert.equal(await page.locator('#cinematic-preset option').count(),12);
+  await page.locator('#cinematic-preset').selectOption('renovation');
+  page.once('dialog',d=>d.accept());await page.locator('#load-cinematic').click();
+  await result('builder-status',/HTML-Entwurf erstellt/);
+  const sceneFrame=page.frameLocator('#preview');
+  await sceneFrame.getByRole('heading',{name:'Gleiche Adresse. Neue Möglichkeiten.'}).waitFor();
+  await sceneFrame.getByLabel('Ansicht B').check();
+  await sceneFrame.locator('.art-b').evaluate(el=>Promise.all(el.getAnimations().map(a=>a.finished.catch(()=>{}))));
+  assert.equal(await sceneFrame.locator('.art-b').evaluate(el=>getComputedStyle(el).opacity),'1');
+  await sceneFrame.getByLabel('Ansicht A').check();
+  assert.equal(await sceneFrame.getByLabel('Ansicht A').isChecked(),true);
+  assert.equal(await sceneFrame.locator('html').evaluate(el=>el.scrollWidth<=el.clientWidth),true);
+  await page.emulateMedia({reducedMotion:'reduce'});
+  assert.equal(await sceneFrame.locator('.art-a').evaluate(el=>getComputedStyle(el).transitionDuration),'0s');
+  await page.emulateMedia({reducedMotion:'no-preference'});
+  const [cinematicDownload]=await Promise.all([page.waitForEvent('download'),page.locator('#download-html').click()]);
+  assert.match(await readFile(await cinematicDownload.path(),'utf8'),/ILLUSTRATIVE DESIGNVORSCHAU/);
+  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+  console.log('V121 cinematic browser PASS',viewport.width,'px: presets, radio comparison, motion preferences, export and no external traffic.');
   assert.deepEqual(errors,[]);assert.deepEqual(unexpected,[]);
   console.log('V120 controlling browser PASS',viewport.width,'px: missing sources, combined metrics, actual CRM import, invalid import retention, report export, no external traffic.');
   console.log('V119 CRM browser PASS',viewport.width,'px: pipeline, search, due filter, edit, offer, backup, add/remove, no external traffic.');
