@@ -1,4 +1,6 @@
 // V96: customer-side native Jarvis draft exchange. No core secrets or direct provider access.
+import {prepareNativeWebsite} from './native-website-handoff.mjs';
+import {cinematicPresets} from '../programs/cinematic-scenes.mjs';
 const uuid=/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i;
 const fields=Object.freeze({
  topic:{label:'Leistung / Produkt',max:90},audience:{label:'Zielgruppe',max:120},
@@ -63,12 +65,36 @@ export function mountNativeOrder({row,client,session,tenant,item,current,lock}){
  const sync=()=>{refresh.disabled=busy;submit.disabled=busy||!verified||terminal;for(const e of Object.values(controls))e.disabled=busy||terminal};
  function fill(input){for(const [k,e] of Object.entries(controls))e.value=Array.isArray(input[k])?input[k].join('\n'):input[k]??''}
  function collect(){const v={};for(const [k,e] of Object.entries(controls)){const s=e.value.trim();if(s)v[k]=fields[k].list?s.split(/\r?\n/).map(x=>x.trim()).filter(Boolean):s}return v}
+ function mountWebsiteExport(article,outcome){
+  const area=mk('section'),title=mk('h5','Webseitenentwurf weiterbearbeiten'),note=mk('p','Nur lokaler Export. Im Webseiten-Builder importieren, Medien ergänzen und fachlich prüfen. Keine Veröffentlichung. Nur die vom Builder unterstützten Inhalte werden übernommen; Ablauf, FAQ und weitere Felder bleiben im Jarvis-Verlauf.');
+  const brandLabel=mk('label','Markenname'),brand=mk('input');brand.type='text';brand.setAttribute('aria-label','Markenname');brand.maxLength=70;brand.placeholder='Ihr Firmenname';brandLabel.append(brand);
+  const designLabel=mk('label','Layout'),design=mk('select');design.setAttribute('aria-label','Layout');
+  for(const [id,label] of [['service','Unternehmensseite'],['product','Produktseite'],['funnel','Funnel'],...cinematicPresets.map(p=>['cinematic-'+p.id,p.label])]){
+   const option=mk('option',label);option.value=id;design.append(option);
+  }
+  designLabel.append(design);
+  const themeLabel=mk('label','Farbstil'),theme=mk('select');theme.setAttribute('aria-label','Farbstil');
+  for(const [id,label] of [['midnight','Midnight'],['light','Light'],['forest','Forest']]){const opt=mk('option',label);opt.value=id;theme.append(opt)}
+  themeLabel.append(theme);
+  const feedback=mk('p');feedback.setAttribute('role','status');
+  const html=mk('button','HTML-Entwurf herunterladen'),project=mk('button','Builder-Projekt herunterladen');
+  html.type=project.type='button';
+  const save=(kind)=>{if(!active()||!verified||busy)return;try{
+   const prepared=prepareNativeWebsite(outcome,{tenantId:tenant,orderId:item.id,brand:brand.value,theme:theme.value,layout:design.value});
+   const isHtml=kind==='html',url=URL.createObjectURL(new Blob([isHtml?prepared.html:prepared.project],{type:isHtml?'text/html;charset=utf-8':'application/json;charset=utf-8'}));
+   const link=mk('a');link.href=url;link.download=isHtml?'jarvis-webseitenentwurf.html':'jarvis-webseitenprojekt.json';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+   feedback.textContent='Lokale Datei erstellt. Nicht veröffentlicht.';
+  }catch{feedback.textContent='Markenname und Textlängen prüfen. Der ursprüngliche Jarvis-Entwurf bleibt unverändert.'}};
+  html.onclick=()=>save('html');project.onclick=()=>save('project');
+  const builder=mk('a','Webseiten-Builder öffnen');builder.href='../programs/website-builder.html';
+  area.append(title,note,brandLabel,designLabel,themeLabel,html,project,feedback,builder);article.append(area);
+ }
  function render(history){
   log.replaceChildren();const newest=history[0];terminal=item.status!=='draft'||history.length>=12||history.some(x=>x.status==='draft_ready'||x.status==='unconfirmed');
   for(const entry of [...history].reverse()){
    const article=mk('article');article.append(mk('strong','Austausch '+entry.slot),mk('p',entry.status==='unconfirmed'?'Antwort nicht bestätigt. Keine Wiederholung.':entry.status==='needs_input'?'Jarvis fragt nach:':'Entwurf zur fachlichen Abnahme'));
    if(entry.status==='needs_input')for(const q of entry.outcome.questions)article.append(mk('p',q.text));
-   if(entry.status==='draft_ready'){const p=entry.outcome.payload;for(const [label,value] of [['Thema',p.topic_title],['Überschrift',p.hero?.headline],['Unterzeile',p.hero?.subheadline],['Problem',p.problem],['Lösung',p.solution],['Angebot',p.offer_text],['Vorteile',p.benefits],['Ablauf',p.how_it_works]])if(typeof value==='string'||Array.isArray(value)){article.append(mk('strong',label),mk('p',Array.isArray(value)?value.join(' · '):value))}article.append(mk('p','DRAFT_ONLY – keine geprüften Aussagen, kein Live-Angebot, nicht veröffentlicht.'))}
+   if(entry.status==='draft_ready'){const p=entry.outcome.payload;for(const [label,value] of [['Thema',p.topic_title],['Überschrift',p.hero?.headline],['Unterzeile',p.hero?.subheadline],['Problem',p.problem],['Lösung',p.solution],['Angebot',p.offer_text],['Vorteile',p.benefits],['Ablauf',p.how_it_works]])if(typeof value==='string'||Array.isArray(value)){article.append(mk('strong',label),mk('p',Array.isArray(value)?value.join(' · '):value))}article.append(mk('p','DRAFT_ONLY – keine geprüften Aussagen, kein Live-Angebot, nicht veröffentlicht.'));mountWebsiteExport(article,entry.outcome)}
    log.append(article);
   }
   if(newest)fill(newest.input);else fill({});
