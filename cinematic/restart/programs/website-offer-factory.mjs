@@ -26,3 +26,15 @@ export function createWebsiteProposal(brief){
  const body=['Guten Tag,','','für '+brand+' habe ich ein unveröffentlichtes Website-Konzept zum Thema „'+service+'“ vorbereitet. Zielgruppe: '+audience+'.','','Ausgangspunkt laut Briefing: '+problem,'','Vorgeschlagener Umfang:','- Eine responsive Website auf Basis der ausgewählten Designrichtung.','- Leistungsdarstellung, klarer Kundenweg und Angebotsbereich.','- Anpassung bereitgestellter, lizenzierter Medien sowie eine vereinbarte Abnahme.','- Kontakt, Hosting und rechtliche Inhalte erst nach gesonderter Abstimmung.','',priceText,'','Gerne besprechen wir die Entwürfe und den konkreten Bedarf in einem unverbindlichen Gespräch.','','Mit freundlichen Grüßen','MASCHINE OS / Tolga Kus'].join('\n');
  return {brand,sector:sector.id,variants,offer:{subject,body,reviewRequired:true,sendStatus:'DRAFT_ONLY',notice:'Nur Entwurf. Empfänger, Rechtsgrundlage, Preis, Fakten, Anlagen und Freigabe vor Versand prüfen.'}};
 }
+
+
+ // Portable production handoff, not an execution permit. Always rebuild from the brief.
+export function exportProductionPackage(brief,selectedId){
+ const result=createWebsiteProposal(brief);
+ if(!result.variants.some(v=>v.id===selectedId))deny();
+ return JSON.stringify({schemaVersion:1,kind:'website_offer_draft',status:'DRAFT_ONLY',selectedVariant:selectedId,
+  brief:{brand:brief.brand.trim(),sector:brief.sector,audience:brief.audience.trim(),service:brief.service.trim(),problem:brief.problem.trim(),benefits:brief.benefits.map(b=>b.trim()),price:brief.price},
+  artifacts:result.variants.map(v=>({id:v.id,label:v.label,html:v.html,project:JSON.parse(v.project)})),
+  offer:result.offer,review:{design:'pending',facts:'pending',mediaRights:'pending',browserAcceptance:'pending',commercial:'pending',recipient:'pending'},
+  effects:{published:false,sent:false,paymentReceived:false},executionAuthorized:false},null,2);
+}
