@@ -356,3 +356,12 @@ PYMEDIA
 node --check public/design/immersive-detail.mjs
 node --check public/design/immersive-detail-ui.mjs
 node cinematic/restart/immersive/details.test.mjs
+
+# Visual dashboard menu, built-in local programs remain separate from native owner data.
+node --check public/design/visual-dashboards.mjs
+test -s public/design/visual-dashboards.html
+python3 - <<'PYDASH'
+from pathlib import Path
+p=Path('public/index.html'); s=p.read_text(); a='<a class="side-contact"'; assert a in s
+s=s.replace(a,'<a href="./design/visual-dashboards.html">Visual Dashboards ↗</a>'+a,1);p.write_text(s)
+PYDASH
