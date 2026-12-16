@@ -14,7 +14,8 @@ export async function checkCoreJournal({query}){
  assert.equal((await query("select to_regnamespace('customer_draft_internal') as ns")).rows[0].ns,null);
  // Supabase supplies service_role; this vanilla PostgreSQL CI does not.
  // Fixture-only parity role, no LOGIN or privileges on any application table.
- await query("do $ begin if not exists(select 1 from pg_roles where rolname='service_role') then create role service_role nologin nosuperuser nocreatedb nocreaterole noinherit noreplication bypassrls; end if; end $;");
+ const role=await query("select 1 from pg_roles where rolname='service_role'");
+ if(role.rows.length===0)await query('create role service_role nologin nosuperuser nocreatedb nocreaterole noinherit noreplication bypassrls');
  await query(schema);
  await query(acceptance);
  const t=randomUUID(),o=randomUUID(),a=randomUUID(),r1=randomUUID(),r2=randomUUID(),token1=randomUUID(),token2=randomUUID(),result=randomUUID();
