@@ -4,6 +4,7 @@ import {readFile} from 'node:fs/promises';
 import {pathToFileURL} from 'node:url';
 import {randomUUID,createHmac,createHash} from 'node:crypto';
 import {makeNativeJarvisService} from './jarvis-native-service.mjs';
+import {makeV2Authority,makeV2StepRegistration} from './jarvis-v2-authority.mjs';
 import {registerLocalExecution,makeWorkerRepository} from './worker-storage.mjs';
 import {runLocalExecution,transition} from './worker-control.mjs';
 import {makeWorkerService} from './worker-service.mjs';
@@ -206,6 +207,41 @@ try{
  await assert.rejects(nativeQuery('delete from customer_private.jarvis_native_capability_grants'),e=>e.code==='42501');
  const {rows:[loginRole]}=await query("select rolcanlogin,rolsuper,rolbypassrls,rolinherit from pg_roles where rolname='customer_jarvis_login'");
  assert.deepEqual(loginRole,{rolcanlogin:false,rolsuper:false,rolbypassrls:false,rolinherit:false});
+
+ // V2 protocol proposal is applied ONLY to this disposable CI database,
+ // after the existing V1 scenarios have run. No hosted migration.
+ await query(await readFile(new URL('./jarvis-v2-protocol-schema-proposal.sql',import.meta.url),'utf8'));
+ await query('insert into auth.sessions(id,user_id) values($1,$2)',[sidB,userB]);
+ const v2Order=randomUUID();
+ await query("insert into public.customer_agent_orders(id,tenant_id,created_by,slot,domain,goal) values($1,$2,$3,90,'office','CI V2 Landingpage')",[v2Order,tenantB,userB]);
+ const v2Capability=async(t,c)=>{
+  const found=await nativeQuery("select evidence_hash from customer_private.jarvis_native_capability_grants where tenant_id=$1 and capability_id=$2 and core_commit=$3 and enabled and checked_at<=statement_timestamp() and checked_at>statement_timestamp()-interval '24 hours' and expires_at>statement_timestamp()",[t,c,coreCommit]);
+  return found.rows.length===1?{tenantId:t,capabilityId:c,tenantScoped:true,evidenceFresh:true,availability:'verfügbar',riskClass:'draft_only',evidenceHash:found.rows[0].evidence_hash}:null;
+ };
+ const v2Register=user=>makeV2StepRegistration({query:nativeQuery,authenticate:fixtureAuth(user),resolveCapability:v2Capability,coreCommit,makeId:randomUUID});
+ const v2Authorize=user=>makeV2Authority({query:nativeQuery,authenticate:fixtureAuth(user),resolveCapability:v2Capability});
+ const v2Request={tenantId:tenantB,orderId:v2Order,approved:true,input:{topic:'CI Warehouse'}};
+ assert.equal(await v2Register(userA)(v2Request),null);
+ assert.equal(await v2Register(userB)({...v2Request,approved:false}),null);
+ const v2Race=await Promise.all([v2Register(userB)(v2Request),v2Register(userB)(v2Request)]);
+ const v2Accepted=v2Race.filter(Boolean);
+ assert.equal(v2Accepted.length,1);
+ const step=v2Accepted[0].stepId;
+ const persistedV2=await nativeQuery('select approval_id,protocol_version,input from customer_private.jarvis_native_approvals where tenant_id=$1 and order_id=$2',[tenantB,v2Order]);
+ assert.deepEqual(persistedV2.rows,[{approval_id:step,protocol_version:2,input:v2Request.input}]);
+ assert.equal(await v2Register(userB)(v2Request),null);
+ const readV2=await v2Authorize(userB)(step);
+ assert.equal(readV2?.step.requestId,step);
+ assert.deepEqual(readV2.input,v2Request.input);
+ assert.equal(await v2Authorize(userA)(step),null);
+ assert.equal(await v2Authorize(userB)(nativeApproval),null);
+ await query("update customer_private.jarvis_native_capability_grants set enabled=false where tenant_id=$1",[tenantB]);
+ assert.equal(await v2Authorize(userB)(step),null);
+ await query("update customer_private.jarvis_native_capability_grants set enabled=true where tenant_id=$1",[tenantB]);
+ assert.ok(await v2Authorize(userB)(step));
+ await query('delete from auth.sessions where id=$1',[sidB]);
+ assert.equal(await v2Authorize(userB)(step),null);
+ console.log('V2 customer approval PostgreSQL PASS: real restricted role, exactly one concurrent registration, persistent immutable step, V1 and foreign denial, grant and session revocation.');
  console.log('V97 capability grant PASS: no default pilot access, explicit current evidence, runtime cannot certify or edit grants, login disabled.');
  console.log('V95 native service PASS: restricted PostgreSQL, signed fixture transport, durable question and answer, restart, duplicate and foreign denial.');
  console.log('V94 private receipt schema PASS: durable round trip, duplicate denial, foreign approval denial and no existing worker access.');
