@@ -84,7 +84,7 @@ test('automotive studio renders four local vehicle perspectives and rejects malf
  const html=generateVehicle(brief);
  assert.match(html,/Test &amp; Studio/);assert.match(html,/&lt;script&gt;Test&lt;\/script&gt;/);
  assert.equal((html.match(/class="view-radio"/g)||[]).length,4);
- assert.match(html,/#view-3:checked~\.stage \.slide-3/);
+ assert.match(html,/#view-3:checked~\.stage \.vehicle-panel-3/);
  assert.doesNotMatch(html,/<script\b|<form\b|https?:\/\//i);
  const p=JSON.parse(exportVehicle(brief));assert.equal(p.vehicle.views.length,4);assert.equal(p.published,false);assert.equal(p.reviewRequired,true);
  for(const patch of [{rightsDeclared:false},{views:brief.views.slice(0,3)},{views:[...brief.views].reverse()},{source:''},{views:brief.views.map(x=>({...x,image:'https://example.invalid/a.png'}))}])assert.throws(()=>generateVehicle({...brief,...patch}));
