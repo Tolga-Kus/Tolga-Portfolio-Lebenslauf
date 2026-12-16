@@ -23,3 +23,12 @@
 .mos-lumen .mission-launch .home-lead,.mos-lumen .mission-card p,.mos-lumen .mission-bridge p{color:#b9c9de}
 .mos-lumen .mission-card a:focus-visible,.mos-lumen .mission-bridge a:focus-visible{outline:2px solid var(--mos-accent);outline-offset:4px}
 .mos-lumen .mission-bridge .home-btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:12px 18px;border:1px solid #53677d;border-radius:8px;color:#f4f6fb;font-weight:700}
+
+:is(.mos-home,.mos-lumen) .mission-demo{display:grid;grid-template-columns:1fr 1fr;gap:24px;padding:24px;margin-top:24px;border:1px solid #53677d;border-radius:16px;background:#111e2c;color:#f4f6fb}
+.mission-demo label{display:block;font-size:13px;font-weight:700;margin:16px 0 6px}
+.mission-demo select,.mission-demo button{font:inherit;font-size:14px;min-height:44px;padding:10px 14px;border:1px solid #64748b;border-radius:8px;color:#f4f6fb;background:#17283b;max-width:100%}
+.mission-demo select{width:100%}.mission-demo-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.mission-demo button:first-child{background:var(--mos-accent);color:#142009;font-weight:700}.mission-demo button:disabled{opacity:.5;cursor:not-allowed}
+.mission-demo :is(button,select):focus-visible{outline:2px solid var(--mos-accent);outline-offset:3px}
+.mission-demo pre{white-space:pre-wrap;overflow-wrap:anywhere;min-width:0;margin:0;padding:16px;border:1px solid #3a4b60;border-radius:10px;background:#080f19;color:#dbe8f6;font:14px/1.7 system-ui,sans-serif}
+@media(max-width:760px){:is(.mos-home,.mos-lumen) .mission-demo{grid-template-columns:1fr;padding:18px}}
