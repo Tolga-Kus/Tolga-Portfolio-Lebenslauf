@@ -34,6 +34,15 @@ export function mountDirectWebsite(parent){
   const media=mk('a','Premium Media Studio – Bildaufträge vorbereiten ↗');
   media.href=new URL('../design/media-studio.html',import.meta.url).href;panel.append(media);
 
+  const master=mk('a','Premium-Master AUREL / Night City erleben ↗');
+  master.href=new URL('../design/architecture-night-city.html',import.meta.url).href;
+  const edit=mk('a','Architektur-Studio personalisieren ↗');
+  edit.href=new URL('../design/architecture-editor.html',import.meta.url).href;
+  panel.append(master,edit,mk('p','Interaktive 3D-Designstudie mit personalisierbaren Texten; Geometrie bleibt fiktiv.'));
+
+  const automotive=mk('a','Automotive Studio – Fahrzeugseite erstellen ↗');
+  automotive.href=new URL('../design/automotive-editor.html',import.meta.url).href;panel.append(automotive);
+
   const status=mk('p','Vorlagen werden geladen …');status.setAttribute('role','status');panel.append(status);
   let b,scenes;try{[b,scenes]=await Promise.all([loadBuilder(),loadScenes()])}catch{if(current===revision)status.textContent='Builder nicht verfügbar. Bitte direkt öffnen.';return}
   if(current!==revision)return;
