@@ -47,7 +47,7 @@ try{
   await page.waitForFunction(()=>document.documentElement.dataset.funnelReady==='true');
   await fit('homepage');
   await page.screenshot({path:out+`/home-${width}-${mode}.png`});
-  await page.locator('.home-top a[href="#kontakt"]').click();
+  await page.locator('header a[href="#kontakt"]').first().click();
   assert.equal(new URL(page.url()).hash,'#kontakt');
   const form=page.locator('#home-contact-form');
   // Never send: exercise the configured transport with an intercepted response.
@@ -95,7 +95,7 @@ try{
   await page.locator('[data-dock="1"]').focus();await page.keyboard.press('Enter');
   assert.equal(await page.locator('#delivery-id').textContent(),'DEMO-002');
   assert.equal(await page.locator('[data-dock="1"]').getAttribute('aria-pressed'),'true');
-  await page.locator('#target').fill('0');
+  await page.locator('#target').focus();await page.keyboard.press('Home');
   assert.match(await page.locator('#gain').textContent(),/\d+ Min\./);
   const download=page.waitForEvent('download');await page.locator('#export').click();
   const csv=await download;assert.equal(csv.suggestedFilename(),'rampencontrol-erlebnisdemo.csv');
