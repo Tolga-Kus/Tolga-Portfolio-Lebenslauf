@@ -16,7 +16,7 @@ test('V124 shared portfolio renderer preserves routes and generates 22 worlds',a
   for(const x of d){await put('business/'+x.id+'.html');await put('functions/fall-'+x.caseId+'.html');await put('cinematic-assets/solutions/'+x.id+'.svg','<svg/>');}
   for(const name of ['programs/index.html','saas/index.html','workspace/index.html','customer/index.html','programs/ramp-register.html','programs/crm.html','programs/website-builder.html','programs/automation-studio.html','programs/controlling.html'])await put(name);
   await buildPortfolioDesign(root,d);
-  assert.equal((await readdir(join(root,'design'))).length,34);
+  assert.equal((await readdir(join(root,'design'))).length,37);
   const gallery=await readFile(join(root,'design/index.html'),'utf8');
   assert.match(gallery,/10 Leistungswelten/);assert.match(gallery,/12 Branchenvorlagen/);
   for(const p of cinematicPresets){
@@ -31,7 +31,7 @@ test('V124 shared portfolio renderer preserves routes and generates 22 worlds',a
    assert.match(html,/id="story-before" checked/);assert.match(html,/id="story-after"/);
    assert.ok(html.includes('fall-'+x.caseId+'.html'));assert.match(html,/keine Live-Ausführung/);
   }
-  assert.ok(gallery.includes('./spatial-studio.html'));assert.ok(gallery.includes('./fashion-editor.html'));
+  assert.ok(gallery.includes('./spatial-studio.html'));assert.ok(gallery.includes('./fashion-editor.html'));assert.ok(gallery.includes('./media-studio.html'));
   assert.match(await readFile(join(root,'design/fashion-editor.html'),'utf8'),/id="collection-preview"/);
   const spatial=await readFile(join(root,'design/spatial-studio.html'),'utf8');
   assert.match(spatial,/id="floor"/);assert.match(spatial,/id="room"/);assert.match(spatial,/id="light"/);
@@ -75,4 +75,17 @@ test('fashion studio renders a three-photo collection with only local assets and
  assert.doesNotMatch(html,/<script\b|<form\b|https?:\/\//i);
  const p=JSON.parse(exportCollection(brief));assert.equal(p.collection.looks.length,3);assert.equal(p.published,false);assert.equal(p.reviewRequired,true);
  for(const patch of [{rightsDeclared:false},{looks:brief.looks.slice(0,2)},{source:''},{looks:[...brief.looks,{name:'Remote',description:'X',image:'https://example.invalid/a.png'}]}])assert.throws(()=>generateCollection({...brief,...patch}));
+});
+
+test('media plans are deterministic, scoped to studio slots and never authorize execution',async()=>{
+ const {createMediaPlan,exportMediaPlan}=await import('./premium-media-plan.mjs');
+ for(const [studio,count] of [['fashion',5],['automotive',4],['architecture',3]]){
+  const brief={studio,subject:'Fiktives Designprodukt',style:'Cinematic studio'};
+  const p=createMediaPlan(brief);
+  assert.equal(p.assets.length,count);assert.equal(new Set(p.assets.map(a=>a.slot)).size,count);
+  assert.ok(p.assets.every(a=>a.status==='not_generated'&&a.prompt.includes(brief.subject)));
+  assert.equal(p.status,'DRAFT_ONLY');assert.equal(p.executionAuthorized,false);assert.equal(p.provider,null);
+  assert.deepEqual(JSON.parse(exportMediaPlan(brief)),p);
+ }
+ for(const v of [{studio:'constructor',subject:'x',style:'y'},{studio:'fashion',subject:'',style:'y'},{studio:'fashion',subject:'x',style:'y',send:true}])assert.throws(()=>createMediaPlan(v));
 });
