@@ -363,8 +363,22 @@ try{
   await result('builder-status',/HTML-Entwurf erstellt/);
   await sceneFrame.locator('.media-photo.after').evaluate(img=>img.decode());
   console.log('V122 local media browser PASS',viewport.width,'px: raster decode, manual compare, versioned project roundtrip.');
+  // Simulate unavailable optional 3D module: no automatic load, no broken logistics flow.
+  let hallLoads=0;
+  await page.route(origin+'/cinematic-assets/vendor/three.module.js',async route=>{hallLoads++;await route.abort('failed');});
   await page.goto(origin+'/design/logistics-experience.html');
   await result('total-wait',/115 Min/);
+  assert.equal(hallLoads,0,'Three.js must remain opt-in');
+  assert.equal(await page.locator('#hall-3d').isVisible(),false);
+  assert.equal(await page.locator('#open-3d').getAttribute('aria-expanded'),'false');
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await page.locator('#open-3d').click();
+  await result('hall-status',/3D ist auf diesem Gerät nicht verfügbar/);
+  assert.equal(hallLoads,1);
+  assert.equal(await page.locator('#hall-3d').isVisible(),false);
+  assert.equal(await page.locator('#open-3d').isVisible(),false);
+  assert.equal(await page.locator('#open-3d').getAttribute('aria-expanded'),'false');
+  await page.emulateMedia({reducedMotion:'no-preference'});
   await result('total-gain',/40 Min/);
   await page.locator('[data-dock="2"]').click();
   await result('delivery-id',/DEMO-003/);await result('wait',/60 Min/);
