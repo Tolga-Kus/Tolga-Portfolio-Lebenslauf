@@ -1,7 +1,7 @@
 // V130: validate real generated destinations and return links; build-time only.
 import {access,readFile,writeFile,readdir} from 'node:fs/promises';
 import {resolve,join} from 'node:path';
-import {menuEntries} from './site-command.mjs';
+import {menuEntries,sharedMenuManifest} from './site-command.mjs';
 const root=resolve(process.argv[2]||'public'),base=new URL('https://menu.invalid/');
 for(const entry of menuEntries){
  const url=new URL(entry.path,base);
@@ -18,3 +18,5 @@ for(const folder of ['programs','design']){
  }
 }
 console.log('V130: '+menuEntries.length+' local menu routes verified, program/design return navigation installed.');
+
+await writeFile(join(root,'visitor-ai','menu-manifest.json'),JSON.stringify(sharedMenuManifest(),null,2)+'\n');
