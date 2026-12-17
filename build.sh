@@ -379,3 +379,7 @@ for name,size in files:
 PYNEON
 node --check public/design/original-worlds.mjs
 node cinematic/restart/immersive/original-worlds.test.mjs
+
+# #694 deployment attestation: the commit Render built (RENDER_GIT_COMMIT), or null outside Render. Auto-Ship
+# reports a platform merge as shipped only when this file and the API /health both name a commit containing it.
+node -e 'const c=process.env.RENDER_GIT_COMMIT||"";process.stdout.write(JSON.stringify({commit:/^[a-f0-9]{40}$/.test(c)?c:null})+"\n")' > public/version.json

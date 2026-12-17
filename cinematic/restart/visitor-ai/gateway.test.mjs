@@ -228,3 +228,9 @@ test('V107 native capability catalog honors tenant grant; generic tool run canno
 import '../customer/product-registry.test.mjs';
 
 import '../customer/product-runtime.test.mjs';
+test('#694 /health attests only a full Render commit SHA',async()=>{
+ const sha='27c5d6011769fd41e2857884bf4a72bbca4fc9bd';
+ const health=async env=>{let h;await withServer({env,upstream:()=>{throw Error('must not call')}},async base=>{h=await (await fetch(base+'/health')).json()});return h};
+ assert.equal((await health({RENDER_GIT_COMMIT:sha})).commit,sha);
+ for(const bad of [undefined,'','abc',sha.toUpperCase(),sha+'0','<script>']) assert.equal((await health(bad===undefined?{}:{RENDER_GIT_COMMIT:bad})).commit,null);
+});
