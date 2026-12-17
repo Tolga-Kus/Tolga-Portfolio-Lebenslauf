@@ -8,10 +8,11 @@ function rowOk(r,tenant,id){
  if(!r||!validId(id)||r.id!==id||r.tenantId!==tenant||!validId(r.orderId)||!validId(r.requester)||!validId(r.sessionId)||r.mode!=='local_plan'||!['queued','claimed','running','review_pending','failed','cancelled','uncertain'].includes(r.status)||!Number.isInteger(r.version)||r.version<0||r.version>4||!Array.isArray(r.events)||r.events.length!==r.version+1||!Number.isSafeInteger(r.approvalExpires))deny();
  return r;
 }
-const liveUser=" and (s.not_after is null or s.not_after>statement_timestamp()) and u.email_confirmed_at is not null and u.is_anonymous=false and u.deleted_at is null and (u.banned_until is null or u.banned_until<=statement_timestamp())";
-const join=" from public.customer_agent_orders o join public.customer_memberships m on m.tenant_id=o.tenant_id join auth.users u on u.id=m.user_id join auth.sessions s on s.user_id=u.id";
+const liveUser=" and (s.not_after is null or s.not_after>statement_timestamp()) and s.email_confirmed_at is not null and s.is_anonymous=false and s.deleted_at is null and (s.banned_until is null or s.banned_until<=statement_timestamp())";
+const scope=session=>" from public.customer_agent_orders o join public.customer_memberships m on m.tenant_id=o.tenant_id join lateral customer_private.runtime_session_identity(m.user_id,"+session+") s on true";
+const join=scope("$4::uuid");
 const access=" and o.status='draft' and m.active and (m.role='owner' or (m.role='member' and o.created_by=m.user_id))"+liveUser;
-const eligible="exists(select 1"+join+" where o.tenant_id=e.tenant_id and o.id=e.order_id and o.domain=e.snapshot->>'domain' and o.goal=e.snapshot->>'goal' and m.user_id=(e.snapshot->>'requester')::uuid and s.id=(e.snapshot->>'sessionId')::uuid"+access+" and (e.snapshot->>'approvalExpires')::bigint>extract(epoch from statement_timestamp())*1000)";
+const eligible="exists(select 1"+scope("(e.snapshot->>'sessionId')::uuid")+" where o.tenant_id=e.tenant_id and o.id=e.order_id and o.domain=e.snapshot->>'domain' and o.goal=e.snapshot->>'goal' and m.user_id=(e.snapshot->>'requester')::uuid and s.id=(e.snapshot->>'sessionId')::uuid"+access+" and (e.snapshot->>'approvalExpires')::bigint>extract(epoch from statement_timestamp())*1000)";
 export function makeWorkerRepository({query,tenantId}){
  if(typeof query!=='function'||!validId(tenantId))deny();
  return {

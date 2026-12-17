@@ -19,8 +19,8 @@ function inputOk(input){
  }
  return Buffer.byteLength(JSON.stringify(input))<=12000;
 }
-const join=" from public.customer_agent_orders o join public.customer_memberships m on m.tenant_id=o.tenant_id join auth.users u on u.id=m.user_id join auth.sessions s on s.user_id=u.id";
-const live=" and m.active and (m.role='owner' or (m.role='member' and o.created_by=m.user_id)) and (s.not_after is null or s.not_after>statement_timestamp()) and u.email_confirmed_at is not null and u.is_anonymous=false and u.deleted_at is null and (u.banned_until is null or u.banned_until<=statement_timestamp())";
+const join=" from public.customer_agent_orders o join public.customer_memberships m on m.tenant_id=o.tenant_id join lateral customer_private.runtime_session_identity(m.user_id,$4::uuid) s on true";
+const live=" and m.active and (m.role='owner' or (m.role='member' and o.created_by=m.user_id)) and (s.not_after is null or s.not_after>statement_timestamp()) and s.email_confirmed_at is not null and s.is_anonymous=false and s.deleted_at is null and (s.banned_until is null or s.banned_until<=statement_timestamp())";
 const where=" where o.tenant_id=$1 and o.id=$2 and m.user_id=$3 and s.id=$4"+live;
 const reply=(status,body)=>({status,body});
 const denied=()=>reply(403,{error:'Auftrag oder Berechtigung nicht bestätigt.'});
@@ -41,7 +41,7 @@ export function makeNativeJarvisService({env,query,resolveCapability,upstream=fe
    const i=await identity(header,request);if(!i)return denied();
    const p=params(request,i);
    const permitted=await query('select o.id'+join+where,p);if(permitted.rows.length!==1)return denied();
-   const r=await query('select a.slot,a.input,r.outcome from customer_private.jarvis_native_approvals a join public.customer_agent_orders o on o.id=a.order_id and o.tenant_id=a.tenant_id join public.customer_memberships m on m.tenant_id=o.tenant_id join auth.users u on u.id=m.user_id join auth.sessions s on s.user_id=u.id left join customer_private.jarvis_native_receipts r on r.approval_id=a.approval_id and r.tenant_id=a.tenant_id and r.order_id=a.order_id'+where+' order by a.slot desc limit 12',p);
+   const r=await query('select a.slot,a.input,r.outcome from customer_private.jarvis_native_approvals a join public.customer_agent_orders o on o.id=a.order_id and o.tenant_id=a.tenant_id join public.customer_memberships m on m.tenant_id=o.tenant_id join lateral customer_private.runtime_session_identity(m.user_id,$4::uuid) s on true left join customer_private.jarvis_native_receipts r on r.approval_id=a.approval_id and r.tenant_id=a.tenant_id and r.order_id=a.order_id'+where+' order by a.slot desc limit 12',p);
    return reply(200,{tenantId:request.tenantId,orderId:request.orderId,exchanges:r.rows.map(x=>({slot:x.slot,input:x.input,outcome:x.outcome??null,status:x.outcome?.status??'unconfirmed'}))});
   }catch{return reply(503,{error:'Auftragsverlauf nicht bestätigt.'})}
  }
