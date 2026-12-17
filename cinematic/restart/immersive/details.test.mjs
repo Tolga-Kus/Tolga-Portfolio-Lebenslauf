@@ -17,3 +17,15 @@ for(const s of ['javascript:alert(1)','../secret','https://foreign.example/','pr
 assert.deepEqual(stationItems(-1),[]);
 assert.deepEqual(summaryCards({count:3,openCount:2,proposalCount:1,wonCount:1,dueCount:0}).map(x=>x[1]),[3,2,1,1,0]);
 console.log('8 stations, 51 hotspots, route targets and metric projection verified');
+
+import {scenes,isOriginalStationImage} from '../../../public/design/original-worlds.mjs';
+const studioUrl='https://example.invalid/design/immersive-media.html';
+for(const [i,s] of scenes.entries()){
+ const url=new URL('../neon-assets/'+s.asset,studioUrl).href;
+ assert.equal(isOriginalStationImage(i,s.asset,url,studioUrl),true);
+ assert.equal(isOriginalStationImage(i,s.asset,'blob:https://example.invalid/local',studioUrl),false);
+ assert.equal(isOriginalStationImage(i,undefined,url,studioUrl),false);
+ assert.equal(isOriginalStationImage((i+1)%scenes.length,s.asset,url,studioUrl),false);
+}
+assert.equal(isOriginalStationImage(-1,'x','x',studioUrl),false);
+console.log('PASS: all eight original media identities; user uploads and wrong station assets rejected.');

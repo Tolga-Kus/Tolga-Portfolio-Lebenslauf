@@ -8,7 +8,7 @@ import {pathToFileURL} from 'node:url';
 const {chromium}=await import(pathToFileURL(process.env.PLAYWRIGHT_MODULE).href);
 const root=resolve('public'),out=resolve(process.env.CHAIN_EVIDENCE_DIR||'chain-qa');
 await mkdir(out,{recursive:true});
-const types={'.html':'text/html','.js':'text/javascript','.mjs':'text/javascript','.css':'text/css','.json':'application/json','.svg':'image/svg+xml','.png':'image/png','.jpg':'image/jpeg','.woff2':'font/woff2'};
+const types={'.html':'text/html','.js':'text/javascript','.mjs':'text/javascript','.css':'text/css','.json':'application/json','.svg':'image/svg+xml','.png':'image/png','.jpg':'image/jpeg','.webp':'image/webp','.woff2':'font/woff2'};
 const server=createServer(async(req,res)=>{
  try{
   const url=new URL(req.url,'http://localhost');
@@ -84,6 +84,38 @@ try{
   row.checks.push('contact CTA, validation and draft/mock transport');
   await fit('contact');
   await page.screenshot({path:out+`/contact-${width}-${mode}.png`});
+  // Original image journey: real shipped media, explicit motion control, safe hotspot binding.
+  if(mode==='reduced-motion'||(mode==='normal'&&width===1440)){
+   assert.equal((await page.goto(base+'/design/immersive-media.html')).status(),200);
+   await page.waitForFunction(()=>[...document.querySelectorAll('#space img[data-original-asset]')].length===8&&[...document.querySelectorAll('#space img')].every(i=>i.complete&&i.naturalWidth>0));
+   await page.locator('#reise').scrollIntoViewIfNeeded();
+   if(mode==='reduced-motion'){
+    assert.equal(await page.locator('#motion-toggle').isDisabled(),true);
+    assert.equal(await page.locator('#reise').getAttribute('data-motion'),'off');
+   }else{
+    await page.locator('#motion-toggle').click();
+    assert.equal(await page.locator('#reise').getAttribute('data-motion'),'off');
+    await page.locator('#motion-toggle').click();
+    assert.equal(await page.locator('#motion-toggle').getAttribute('aria-pressed'),'false');
+   }
+   await page.locator('#seek').evaluate(el=>{el.value='0';el.dispatchEvent(new Event('input',{bubbles:true}))});
+   await page.locator('#detail-open').click();
+   await page.locator('#detail-dialog').waitFor({state:'visible'});
+   assert.ok(await page.locator('#detail-visual .detail-dot').count()>0);
+   await page.locator('#detail-close').click();
+   await page.locator('#media').setInputFiles({name:'custom.png',mimeType:'image/png',buffer:Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aO5sAAAAASUVORK5CYII=','base64')});
+   assert.equal(await page.locator('#space img[data-original-asset]').count(),0);
+   await page.locator('#detail-open').click();
+   assert.equal(await page.locator('#detail-visual .detail-dot').count(),0);
+   assert.ok(await page.locator('#detail-links button').count()>0);
+   await page.locator('#detail-close').click();
+   await page.locator('#original-series').click();
+   await page.waitForFunction(()=>[...document.querySelectorAll('#space img[data-original-asset]')].length===8&&[...document.querySelectorAll('#space img')].every(i=>i.complete&&i.naturalWidth>0));
+   await page.locator('#detail-open').click();
+   assert.ok(await page.locator('#detail-visual .detail-dot').count()>0);
+   await page.locator('#detail-close').click();
+   row.checks.push('original image journey, motion preference, custom upload isolation, restore');
+  }
   assert.equal((await page.goto(base+'/design/logistics-experience.html')).status(),200);
   await page.waitForFunction(()=>document.getElementById('count').textContent==='3');
   await fit('logistics');

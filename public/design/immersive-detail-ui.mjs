@@ -1,9 +1,10 @@
 
 import {stationItems,resolveAction,summaryCards} from './immersive-detail.mjs';
+import {isOriginalStationImage} from './original-worlds.mjs';
 import {importBackup,metrics,demo} from '../programs/crm.mjs';
 const $=id=>document.getElementById(id);
 let station=0;
-const dialog=$('detail-dialog'),visual=$('detail-visual'),links=$('detail-links'),useMap=$('original-series'),results=$('crm-results');
+const dialog=$('detail-dialog'),visual=$('detail-visual'),links=$('detail-links'),results=$('crm-results');
 function action(item){
  const a=resolveAction(item[3]);if(!a)return;
  if(a.kind==='local'){
@@ -18,7 +19,7 @@ function button(item,label,cls){const b=document.createElement('button');b.type=
 function openDetail(){
  station=Number($('seek').value);const items=stationItems(station);$('detail-title').textContent=$('title').textContent;visual.replaceChildren();links.replaceChildren();
  const img=document.querySelectorAll('#space .scene')[station]?.querySelector('img');
- if(img&&img.complete&&img.naturalWidth){const copy=document.createElement('img');copy.src=img.src;copy.alt='KI-Konzeptbild: '+$('title').textContent;visual.append(copy);if(useMap.checked&&Math.abs(img.naturalWidth/img.naturalHeight-16/9)<0.04){const map=document.createElement('div');map.className='detail-map';items.forEach((v,i)=>{const b=button(v,String(i+1),'detail-dot');b.style.left=v[1]+'%';b.style.top=v[2]+'%';map.append(b)});visual.append(map)}}else{const p=document.createElement('p');p.textContent='Kein Standbild ausgewählt. Alle Funktionen können über die Liste geöffnet werden.';visual.append(p)}
+ if(img&&img.complete&&img.naturalWidth){const copy=document.createElement('img');copy.src=img.src;copy.alt='KI-Konzeptbild: '+$('title').textContent;visual.append(copy);if(isOriginalStationImage(station,img.dataset.originalAsset,img.src,location.href)&&Math.abs(img.naturalWidth/img.naturalHeight-16/9)<0.04){const map=document.createElement('div');map.className='detail-map';items.forEach((v,i)=>{const b=button(v,String(i+1),'detail-dot');b.style.left=v[1]+'%';b.style.top=v[2]+'%';map.append(b)});visual.append(map)}}else{const p=document.createElement('p');p.textContent='Kein Standbild ausgewählt. Alle Funktionen können über die Liste geöffnet werden.';visual.append(p)}
  for(const [i,item] of items.entries()){const b=button(item,(i+1)+' · '+item[0],'detail-action'),p=document.createElement('small');p.textContent=item[4];b.append(p);links.append(b)}
  dialog.showModal();
 }
