@@ -336,8 +336,11 @@ try{
   await page.locator('#cinematic-preset').selectOption('barber');
   page.once('dialog',d=>d.accept());await page.locator('#load-cinematic').click();
   await sceneFrame.locator('.barber-master').waitFor();
-  await sceneFrame.getByText('Illustrative Vorschau · Fotomedien noch nicht geladen',{exact:true}).waitFor();
+  await sceneFrame.getByText('Individueller Designentwurf · Fotos im Editor ergänzen',{exact:true}).waitFor();
+  await sceneFrame.locator('.bm-empty').getByText(/^Fotomedien noch nicht geladen\./).waitFor();
   await sceneFrame.getByRole('link',{name:'Look entdecken'}).click();
+  await sceneFrame.locator('#angebot[data-preview-active="true"]').waitFor();
+  await sceneFrame.getByRole('link',{name:'Studio entdecken'}).click();
   await sceneFrame.locator('#transformation[data-preview-active="true"]').waitFor();
   await sceneFrame.getByRole('link',{name:'Handwerk',exact:true}).click();
   await sceneFrame.locator('#loesung[data-preview-active="true"]').waitFor();
