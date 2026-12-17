@@ -63,7 +63,7 @@ export function makeGateway({env=process.env,upstream=fetch,now=()=>Date.now(),w
   res.setHeader('Vary','Origin');
   if(origin&&origins.has(origin)){res.setHeader('Access-Control-Allow-Origin',origin);res.setHeader('Access-Control-Allow-Methods','GET,POST,OPTIONS');res.setHeader('Access-Control-Allow-Headers','Content-Type,X-Jarvis-Beta,Authorization')}
   if(req.method==='OPTIONS'){res.writeHead(origins.has(origin)?204:403);return res.end()}
-  if(req.method==='GET'&&req.url==='/health')return json(res,200,{status:enabled&&cap>0?'beta_configured':'disabled',available:enabled&&cap>0&&used<cap,vision:visionEnabled&&cap>0&&used<cap,access:'invite_only',release:'V71'});
+  if(req.method==='GET'&&req.url==='/health')return json(res,200,{status:enabled&&cap>0?'beta_configured':'disabled',available:enabled&&cap>0&&used<cap,vision:visionEnabled&&cap>0&&used<cap,access:'invite_only',release:'V71',commit:/^[a-f0-9]{40}$/.test(env.RENDER_GIT_COMMIT||'')?env.RENDER_GIT_COMMIT:null});
   if(req.url.startsWith('/account/')){
    if(!origins.has(origin))return json(res,403,{error:'Herkunft nicht erlaubt'});
    if(!await inviteOnly())return json(res,503,{available:false,error:'Kundenanmeldung derzeit nicht verfügbar.'});
