@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' data: blob:; base-uri 'none'; form-action 'none'">
+<title>Kinosaal &amp; Event-Sitzwahl – 3D-Schablone | MASCHINE OS</title>
+<meta name="description" content="3D-Schablone für Events, Kinos und Veranstaltungsorte: Sitzplatz wählen, hinfliegen, Sicht prüfen. Demo ohne echte Buchung.">
+<link rel="stylesheet" href="../shared/tpl.css">
+<script type="module" src="./entry.mjs"></script>
+</head>
+<body class="tpl tpl--kinosaal">
+<header class="tpl-bar">
+  <a class="tpl-brand" href="../../../">MASCHINE OS</a>
+  <a class="tpl-hide-s" href="../">3D-Schablonen</a>
+  <a class="tpl-hide-s" href="../../">Designbibliothek</a>
+  <span class="tpl-spacer"></span>
+  <a data-tpl-switch href="?ansicht=2d">2D-Ansicht</a>
+  <a class="tpl-cta" href="../../../#kontakt"><span class="tpl-long">Projekt anfragen</span><span class="tpl-short">Anfragen</span></a>
+</header>
+<p class="tpl-status" data-tpl-status role="status" aria-live="polite"></p>
+
+<div class="tpl-stage">
+  <div class="loader" role="progressbar" aria-label="Kinosaal wird geladen">
+    <div class="loader__battery"><span class="loader__level"></span></div>
+    <span class="loader__percent">2%</span>
+  </div>
+  <div class="theater" role="img" aria-label="Ein 3D-Kinosaal. Wählen Sie einen Platz im Saal oder im Sitzplan, um dorthin zu fliegen und die Sicht zu prüfen."></div>
+  <aside class="panel" aria-label="Sitzplätze">
+    <div class="panel__card panel__head">
+      <div>
+        <h2 class="panel__title">Plätze wählen</h2>
+        <p class="panel__meta">MASCHINE OS Showreel · Demo-Vorstellung · Saal 1</p>
+      </div>
+      <button class="panel__close" type="button" aria-label="Sitzplan schließen">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+      </button>
+    </div>
+    <div class="preview">
+      <div class="preview__window"></div>
+      <p class="preview__empty">Zeigen Sie auf einen Platz, um seine Sicht zu sehen</p>
+      <p class="preview__caption" aria-live="polite"></p>
+    </div>
+    <div class="panel__card panel__map">
+      <div class="map"></div>
+      <ul class="legend">
+        <li class="legend__item legend__item--free">Frei</li>
+        <li class="legend__item legend__item--taken">Belegt</li>
+        <li class="legend__item legend__item--yours">Ihre</li>
+        <li class="legend__item legend__item--best">Beste Sicht</li>
+      </ul>
+    </div>
+    <div class="panel__card tickets">
+      <h3 class="tickets__title">Ihre Auswahl (Demo)</h3>
+      <ul class="tickets__list"></ul>
+      <p class="tickets__empty">Setzen Sie sich auf einen Platz und merken Sie ihn vor.</p>
+      <div class="tickets__footer">
+        <span class="tickets__total"></span>
+        <button class="tickets__book" type="button" disabled>Vormerken</button>
+      </div>
+      <p class="tpl-demo-note">Demo mit fiktiven Preisen und Belegung – keine echte Buchung, keine Zahlung. <a href="../../../#kontakt">Event-Projekt anfragen</a></p>
+    </div>
+  </aside>
+  <div class="seat-label" aria-hidden="true"><span class="seat-label__pill"></span></div>
+  <div class="dock">
+    <button class="dock__play" type="button" aria-label="Showreel abspielen">
+      <svg class="dock__icon dock__icon--play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" /></svg>
+      <svg class="dock__icon dock__icon--pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" /></svg>
+    </button>
+    <button class="dock__round dock__stop" type="button" aria-label="Showreel stoppen und Saallicht einschalten" hidden>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="1.5" /></svg>
+    </button>
+    <div class="dock__film">
+      <span class="dock__title">MASCHINE OS</span>
+      <span class="dock__meta">Showreel · eigene Animation</span>
+    </div>
+    <span class="dock__divider" aria-hidden="true"></span>
+    <span class="dock__status" aria-live="polite">Wählen Sie einen Platz, um seine Sicht zu sehen</span>
+    <button class="dock__button dock__add" type="button" hidden>Vormerken</button>
+    <button class="dock__button dock__stand" type="button" aria-label="Aufstehen" hidden>
+      <svg class="dock__stand-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 18.5V6M6.5 11.5L12 6l5.5 5.5" /></svg>
+      <span class="dock__stand-label">Aufstehen</span>
+    </button>
+    <span class="dock__divider" aria-hidden="true"></span>
+    <button class="dock__fx" type="button" aria-pressed="true" title="4D-Effekte: Nebel, Rauch, Funken, Blitze und Sitzbewegung">
+      <span class="dock__fx-label">4D</span><span class="dock__fx-dot" aria-hidden="true"></span>
+    </button>
+    <button class="dock__round dock__sound" type="button" aria-pressed="false" aria-label="Ton ausschalten">
+      <svg class="dock__glyph dock__glyph--on" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" /><path class="stroke" d="M15.5 9a4 4 0 010 6M18 6.5a7.5 7.5 0 010 11" /></svg>
+      <svg class="dock__glyph dock__glyph--off" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" /><path class="stroke" d="M16 9.5l5 5M21 9.5l-5 5" /></svg>
+    </button>
+    <button class="dock__round dock__tilt" type="button" aria-pressed="false" aria-label="Handy neigen, um sich umzusehen" hidden>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect class="stroke" x="7.5" y="3.5" width="9" height="17" rx="2" /><path class="stroke" d="M3 9.5a9 9 0 000 5M21 9.5a9 9 0 010 5" /></svg>
+    </button>
+    <button class="dock__round dock__seats" type="button" aria-label="Sitzplan">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h3v3H4zM10.5 7h3v3h-3zM17 7h3v3h-3zM4 14h3v3H4zM10.5 14h3v3h-3zM17 14h3v3h-3z" /></svg>
+    </button>
+  </div>
+  <p class="keys" aria-label="Steuerung"></p>
+  <div class="toast" role="status" aria-live="polite"></div>
+  <p class="no-3d__message">Diese Ansicht benötigt WebGPU oder WebGL 2.</p>
+  <div class="fade" aria-hidden="true"></div>
+</div>
+
+<main class="tpl-flat" id="inhalt">
+  <p class="tpl-eyebrow">3D-Schablone · Profil experience · Events &amp; Veranstaltungsorte</p>
+  <h1>Den besten Platz sehen, bevor man bucht.</h1>
+  <p class="tpl-lead">Ein begehbarer 3D-Saal: Besucher wählen einen Platz im Saal oder im Sitzplan, fliegen hin und prüfen die Sicht auf die Leinwand. Die Leinwand zeigt eine eigene MASCHINE-OS-Animation, die den Raum beleuchtet; optionale 4D-Effekte reagieren darauf.</p>
+  <div class="tpl-actions">
+    <a class="tpl-btn tpl-btn--primary" href="../../../#kontakt">Event-Projekt anfragen</a>
+    <a class="tpl-btn" data-tpl-switch-flat href="?ansicht=3d">3D-Saal öffnen</a>
+    <a class="tpl-btn" href="../">Alle 3D-Schablonen</a>
+  </div>
+  <section class="tpl-section" aria-labelledby="k-fn">
+    <p class="tpl-eyebrow">Funktionen</p>
+    <h2 id="k-fn">Was die Schablone kann.</h2>
+    <ul class="tpl-grid">
+      <li class="tpl-card"><div class="tpl-body"><h3>Sitzplan &amp; Sichtprüfung</h3><p>Reihe, Platz, Live-Vorschau der Sicht von jedem Platz. Tastatur: Tab in den Plan, Pfeiltasten, Enter.</p></div></li>
+      <li class="tpl-card"><div class="tpl-body"><h3>Auswahl vormerken</h3><p>Bis zu acht Plätze vormerken, Summe sehen. Demo mit fiktiven Preisen – keine Buchung, keine Zahlung.</p></div></li>
+      <li class="tpl-card"><div class="tpl-body"><h3>Leinwand beleuchtet den Saal</h3><p>Die eigene Showreel-Animation wirft ihr Licht in den Raum; 4D-Effekte lassen sich abschalten.</p></div></li>
+      <li class="tpl-card"><div class="tpl-body"><h3>Für Ihre Branche</h3><p>Kino, Theater, Konferenz, Stadion, Eventlocation: Saalgeometrie, Kategorien und Inhalte sind austauschbar.</p></div></li>
+    </ul>
+  </section>
+  <section class="tpl-section" aria-labelledby="k-next">
+    <p class="tpl-eyebrow">Nächster Schritt</p>
+    <h2 id="k-next">Ihr Saal, Ihre Plätze, Ihr Ablauf.</h2>
+    <p class="tpl-lead">Wir passen Saal, Kategorien und Inhalte an. Echte Buchung und Zahlung werden nur nach Ihrer Freigabe angebunden.</p>
+    <div class="tpl-actions"><a class="tpl-btn tpl-btn--primary" href="../../../#kontakt">Projekt anfragen</a><a class="tpl-btn" href="../../">Designbibliothek</a></div>
+  </section>
+  <footer>Grundlage: Open-Source-Demo „Cinema Seat Preview“ von Codrops (MIT), angepasst. Eigene Animation statt Originalfilm. <a href="./LICENSE-codrops.txt">Lizenz</a> · <a href="../THIRD_PARTY_NOTICES.txt">Drittanbieter-Hinweise</a></footer>
+</main>
+</body>
+</html>
