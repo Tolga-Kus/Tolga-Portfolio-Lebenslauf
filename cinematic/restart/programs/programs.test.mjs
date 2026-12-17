@@ -72,7 +72,7 @@ test('V110 generated public tools execute the exact shared calculation functions
   const funnel={...page,layout:'funnel',cta:'Starten'};
   const flow=web.generatePage(funnel);
   for(const id of ['problem','loesung','vorteile','angebot']){assert.equal(flow.split('id="'+id+'"').length,2);assert.ok(flow.includes('href="#'+id+'"'));}
-  assert.match(flow,/Schritt 4 von 4/);
+  assert.match(flow,/Schritt 4 von 4/);assert.equal((flow.match(/class="step-progress"/g)||[]).length,4);assert.match(flow,/class="funnel-overview"/);
   assert.match(flow,/href="#start"/);
   assert.deepEqual(web.importProject(web.exportProject(funnel)),funnel);
   assert.doesNotMatch(flow,/<script|<form|https?:\/\//i);
@@ -82,8 +82,8 @@ test('V110 generated public tools execute the exact shared calculation functions
   for(const p of cine.cinematicPresets){
    const design=cine.cinematicExample(p.id),result=web.generatePage(design);
    assert.deepEqual(web.importProject(web.exportProject(design)),design);
-   assert.match(result,/class="art art-a"/);assert.match(result,/class="art art-b"/);
-   assert.match(result,/id="scene-a" checked/);assert.match(result,/id="scene-b"/);
+   if(p.id==='barber'){assert.match(result,/class="barber-master"/);assert.doesNotMatch(result,/<svg/);assert.match(result,/Fotomedien noch nicht geladen/);}
+   else{assert.match(result,/class="art art-a"/);assert.match(result,/class="art art-b"/);assert.match(result,/id="scene-a" checked/);assert.match(result,/id="scene-b"/);}
    assert.match(result,/animation-timeline:view\(\)/);assert.match(result,/prefers-reduced-motion/);
    assert.doesNotMatch(result,/<script|<form|https?:\/\//i);
    assert.match(web.generatePage({...design,headline:'<img src=x onerror=alert(1)>'}),/&lt;img src=x onerror=alert\(1\)&gt;/);
@@ -112,6 +112,11 @@ test('V110 generated public tools execute the exact shared calculation functions
   assert.match(barberHtml,/href="#transformation"/);
   assert.match(barberHtml,/Präzision trifft Persönlichkeit/);
   assert.match(web.generatePage(master),/Fotomedien noch nicht geladen/);
+  const editorial=web.generatePage(master,null,{hero:png,detail:png});
+  assert.match(editorial,/bm-hero-photo/);assert.match(editorial,/bm-detail-photo/);assert.doesNotMatch(editorial,/<svg|<script|<form/);
+  assert.throws(()=>web.generatePage(master,null,{hero:'https://example.invalid/x',detail:png}));
+  assert.throws(()=>web.generatePage(page,null,{hero:png,detail:png}));
+  assert.throws(()=>web.generatePage(master,assets,{hero:png,detail:png}));
   assert.doesNotMatch(web.generatePage({...master,theme:'light'}),/class="barber-master"/);
   assert.equal((barberHtml.match(/id="start"/g)||[]).length,1);
   assert.match(web.generatePage({...master,brand:'<script>alert(1)</script>'},assets),/&lt;script&gt;alert\(1\)&lt;\/script&gt;/);

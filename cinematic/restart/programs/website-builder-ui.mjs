@@ -58,6 +58,12 @@ for(const preset of cinematicPresets){
  const layoutOption=document.createElement('option');layoutOption.value='cinematic-'+preset.id;layoutOption.textContent='Cinematic · '+preset.label;form.elements.namedItem('layout').append(layoutOption);
 }
 $('load-cinematic').addEventListener('click',()=>{if(!confirm('Eingaben durch Designvorlage ersetzen?'))return;fill(cinematicExample(presetSelect.value));render();});
+const devices={desktop:{width:'100%',label:'Desktop · verfügbare Breite'},tablet:{width:'768px',label:'Tablet · bis 768 px'},mobile:{width:'390px',label:'Mobil · bis 390 px'}};
+for(const button of document.querySelectorAll('[data-device]'))button.addEventListener('click',()=>{
+ const d=devices[button.dataset.device];if(!d)return;
+ $('preview-shell').style.width=d.width;$('device-size').textContent=d.label;
+ for(const b of document.querySelectorAll('[data-device]'))b.setAttribute('aria-pressed',String(b===button));
+});
 fill(example());render();
 
 
