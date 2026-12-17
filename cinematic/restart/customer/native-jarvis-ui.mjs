@@ -79,7 +79,10 @@ export function mountNativeOrder({row,client,session,tenant,item,current,lock}){
   const feedback=mk('p');feedback.setAttribute('role','status');
   const previewButton=mk('button','Lokale Vorschau anzeigen');
   const preview=mk('iframe');preview.title='Lokale Vorschau des Landingpage-Entwurfs';preview.setAttribute('sandbox','');preview.loading='lazy';preview.referrerPolicy='no-referrer';preview.hidden=true;
-  preview.style.cssText='display:block;width:100%;min-height:32rem;margin:14px 0;border:1px solid #39526d;border-radius:12px;background:#fff';
+  preview.style.cssText='width:100%;min-height:32rem;margin:14px 0;border:1px solid #39526d;border-radius:12px;background:#fff';
+  const clearPreview=()=>{preview.hidden=true;preview.removeAttribute('srcdoc')};
+  const invalidatePreview=()=>{if(preview.hidden)return;clearPreview();feedback.textContent='Angaben geändert. Vorschau erneut erstellen, um den aktuellen Entwurf zu sehen.'};
+  brand.addEventListener('input',invalidatePreview);design.addEventListener('change',invalidatePreview);theme.addEventListener('change',invalidatePreview);
   const html=mk('button','HTML-Entwurf herunterladen'),project=mk('button','Builder-Projekt herunterladen');
   previewButton.type=html.type=project.type='button';
   const save=(kind)=>{if(!active()||!verified||busy)return;try{
@@ -92,7 +95,7 @@ export function mountNativeOrder({row,client,session,tenant,item,current,lock}){
    const isHtml=kind==='html',url=URL.createObjectURL(new Blob([isHtml?prepared.html:prepared.project],{type:isHtml?'text/html;charset=utf-8':'application/json;charset=utf-8'}));
    const link=mk('a');link.href=url;link.download=isHtml?'jarvis-webseitenentwurf.html':'jarvis-webseitenprojekt.json';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
    feedback.textContent='Lokale Datei erstellt. Nicht veröffentlicht.';
-  }catch{feedback.textContent='Markenname und Textlängen prüfen. Der ursprüngliche Jarvis-Entwurf bleibt unverändert.'}};
+  }catch{clearPreview();feedback.textContent='Markenname und Textlängen prüfen. Der ursprüngliche Jarvis-Entwurf bleibt unverändert.'}};
   previewButton.onclick=()=>save('preview');html.onclick=()=>save('html');project.onclick=()=>save('project');
   const builder=mk('a','Webseiten-Builder öffnen');builder.href='../programs/website-builder.html';
   area.append(title,note,brandLabel,designLabel,themeLabel,previewButton,preview,html,project,feedback,builder);article.append(area);

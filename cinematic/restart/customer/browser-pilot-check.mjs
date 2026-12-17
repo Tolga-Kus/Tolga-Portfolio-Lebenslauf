@@ -189,15 +189,31 @@ try{
  page.once('dialog',d=>d.accept());await sendNative.click();
  await native.getByText('QA native Landingpage A',{exact:true}).waitFor();
  assert.equal(await sendNative.isVisible(),false);assert.equal(nativeExchanges.length,2);
+ const preview=native.locator('iframe[title="Lokale Vorschau des Landingpage-Entwurfs"]');
+ await preview.waitFor({state:'attached'});
+ assert.equal(await preview.isVisible(),false);assert.equal(await preview.getAttribute('srcdoc'),null);
  await native.getByLabel('Markenname',{exact:true}).fill('Musterbetrieb A');
  await native.getByLabel('Layout',{exact:true}).selectOption('cinematic-barber');
  await native.getByRole('button',{name:'Lokale Vorschau anzeigen',exact:true}).click();
- const preview=native.locator('iframe[title="Lokale Vorschau des Landingpage-Entwurfs"]');
  await preview.waitFor({state:'visible'});
  assert.equal(await preview.getAttribute('sandbox'),'');
  assert.doesNotMatch(await preview.getAttribute('srcdoc'),/<script|<form|https?:\/\//i);
  await preview.contentFrame().getByRole('heading',{name:'QA native Landingpage A'}).waitFor();
  await native.getByText('Lokale, isolierte Vorschau geladen.',{exact:false}).waitFor();
+ for(const [label,value,restore] of [['Markenname','Musterbetrieb B','Musterbetrieb A'],['Layout','service','cinematic-barber'],['Farbstil','light','midnight']]){
+  const control=native.getByLabel(label,{exact:true});
+  if(label==='Markenname')await control.fill(value);else await control.selectOption(value);
+  assert.equal(await preview.isVisible(),false);assert.equal(await preview.getAttribute('srcdoc'),null);
+  if(label==='Markenname')await control.fill(restore);else await control.selectOption(restore);
+  await native.getByRole('button',{name:'Lokale Vorschau anzeigen',exact:true}).click();
+  await preview.waitFor({state:'visible'});
+ }
+ await native.getByLabel('Markenname',{exact:true}).fill('');
+ await native.getByRole('button',{name:'Lokale Vorschau anzeigen',exact:true}).click();
+ assert.equal(await preview.isVisible(),false);assert.equal(await preview.getAttribute('srcdoc'),null);
+ await native.getByLabel('Markenname',{exact:true}).fill('Musterbetrieb A');
+ await native.getByRole('button',{name:'Lokale Vorschau anzeigen',exact:true}).click();
+ await preview.waitFor({state:'visible'});
  const [websiteDownload]=await Promise.all([page.waitForEvent('download'),native.getByRole('button',{name:'HTML-Entwurf herunterladen',exact:true}).click()]);
  const exportedHtml=await readFile(await websiteDownload.path(),'utf8');
  assert.match(exportedHtml,/QA native Landingpage A/);assert.match(exportedHtml,/barber-master/);assert.doesNotMatch(exportedHtml,/<script|<form/);
