@@ -2,7 +2,7 @@
 // Trusted server supplies verified step/authority, full validator, and transport.
 // The Core V2 endpoint is not deployed; never fall back to V1.
 import {prepareJournalRequest} from './jarvis-v2-request.mjs';
-import {verifyJournalReply} from './jarvis-v2-response.mjs';
+import {verifyJournalReply,verifyJournalUiReply} from './jarvis-v2-response.mjs';
 const core='auhccyenplvtcxxjicjg';
 const endpoint='https://'+core+'.supabase.co/functions/v1/customer-jarvis-draft-v2';
 const deny=()=>{throw Error('Native V2 transport not confirmed; no automatic retry')};
@@ -22,7 +22,7 @@ async function boundedBody(response){
 export function makeJournalTransport({enabled=false,projectRef,secret,upstream,authorize,validateDraft,now=Date.now}={}){
  const available=enabled===true&&projectRef===core&&typeof secret==='string'&&/^[a-f0-9]{64}$/.test(secret)&&
  typeof upstream==='function'&&typeof authorize==='function'&&typeof validateDraft==='function'&&typeof now==='function';
- return {available,async exchange(stepId){
+ async function exchange(stepId,customerView){
   if(!available||typeof stepId!=='string'||!/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(stepId))deny();
   try{
    const first=structuredClone(await authorize(stepId));
@@ -43,7 +43,9 @@ export function makeJournalTransport({enabled=false,projectRef,secret,upstream,a
    if(a.tenantId!==b.tenantId||a.orderId!==b.orderId||a.approvalId!==b.approvalId||
     first.step.inputHash!==last.step.inputHash||first.order.goal!==last.order.goal||
     first.approval.userId!==last.approval.userId||prepared.expiresAt!==rechecked.expiresAt)deny();
-   return verifyJournalReply({...prepared,responseRaw,signature,secret,now:now(),validateDraft});
+   const verify=customerView?verifyJournalUiReply:verifyJournalReply;
+   return verify({...prepared,responseRaw,signature,secret,now:now(),validateDraft});
   }catch{deny()}
- }};
+ }
+ return {available,exchange:stepId=>exchange(stepId,false),exchangeForUi:stepId=>exchange(stepId,true)};
 }
