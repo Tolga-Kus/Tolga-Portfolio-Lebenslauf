@@ -1,0 +1,40 @@
+name: PR chain built-site acceptance
+on:
+  pull_request:
+    paths:
+      - 'cinematic/restart/**'
+      - 'cinematic/upstream/**'
+      - 'build.sh'
+      - '.github/workflows/chain-qualification.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  responsive-fallback-contact:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      CHAIN_EXPECT_HALL: ${{ github.head_ref == 'feat/logistics-three-hall' && '1' || '0' }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: bash build.sh
+      - name: Install isolated browser tools
+        run: |
+          npm install --prefix "$RUNNER_TEMP/chain-browser" --no-save --ignore-scripts playwright@1.56.1
+          "$RUNNER_TEMP/chain-browser/node_modules/.bin/playwright" install --with-deps chromium
+      - name: Test 375, 768 and 1440 pixels with motion and WebGL fallbacks
+        run: |
+          export PLAYWRIGHT_MODULE="$RUNNER_TEMP/chain-browser/node_modules/playwright/index.mjs"
+          node cinematic/restart/programs/chain-browser-check.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: chain-browser-evidence
+          path: chain-qa/
+          if-no-files-found: warn
+          retention-days: 14
