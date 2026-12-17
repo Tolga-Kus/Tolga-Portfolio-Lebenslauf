@@ -17,12 +17,9 @@ create table customer_private.product_packages (
 );
 alter table customer_private.product_packages enable row level security;
 revoke all on customer_private.product_packages from public,anon,authenticated;
-grant usage on schema customer_private,public,auth to customer_product_runtime;
-grant select(id,email_confirmed_at,is_anonymous,deleted_at,banned_until) on auth.users to customer_product_runtime;
-grant select(id,user_id,not_after) on auth.sessions to customer_product_runtime;
+grant usage on schema customer_private,public to customer_product_runtime;
+grant execute on function customer_private.runtime_session_identity(uuid,uuid) to customer_product_runtime;
 grant select(tenant_id,user_id,role,active) on public.customer_memberships to customer_product_runtime;
-create policy product_runtime_user_read on auth.users for select to customer_product_runtime using (true);
-create policy product_runtime_session_read on auth.sessions for select to customer_product_runtime using (true);
 create policy product_runtime_membership_read on public.customer_memberships for select to customer_product_runtime using (true);
 grant select on customer_private.product_packages to customer_product_runtime;
 grant insert(tenant_id,product_id,version,channel,idempotency_key,archive_sha256,manifest_sha256,archive,created_by) on customer_private.product_packages to customer_product_runtime;

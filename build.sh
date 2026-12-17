@@ -338,3 +338,48 @@ test -s public/cinematic-assets/vendor/three.module.js
 
 # V130: unified Jarvis menu route validation after all generated pages exist.
 node cinematic/restart/visitor-ai/menu-build.mjs public
+
+
+# Immersive media studio: existing website and desktop entry, no replacement of current workspace.
+test -s public/design/immersive-media.html
+python3 - <<'PYMEDIA'
+from pathlib import Path
+for name,href in [('index.html','./design/immersive-media.html'),('workspace/index.html','../design/immersive-media.html'),('workspace/desktop.html','../design/immersive-media.html')]:
+    p=Path('public')/name
+    s=p.read_text()
+    assert '</body>' in s
+    if 'data-mos-immersive-media' not in s:
+        s=s.replace('</body>','<p data-mos-immersive-media style="position:relative;padding:16px;text-align:center"><a style="color:inherit" href="'+href+'">Erlebnisstudio: Scroll-Spirale und virtueller Laptop</a></p></body>',1)
+        p.write_text(s)
+PYMEDIA
+
+node --check public/design/immersive-detail.mjs
+node --check public/design/immersive-detail-ui.mjs
+node cinematic/restart/immersive/details.test.mjs
+
+# Visual dashboard menu, built-in local programs remain separate from native owner data.
+node --check public/design/visual-dashboards.mjs
+test -s public/design/visual-dashboards.html
+python3 - <<'PYDASH'
+from pathlib import Path
+p=Path('public/index.html'); s=p.read_text(); a='<a class="side-contact"'; assert a in s
+s=s.replace(a,'<a href="./design/visual-dashboards.html">Visual Dashboards ↗</a>'+a,1);p.write_text(s)
+PYDASH
+
+# Built-in original artwork: verify bytes, write public WebP files.
+python3 - <<'PYNEON'
+from pathlib import Path
+import base64
+files = [["01-kommandozentrum.webp",192910],["02-webseiten-fabrik.webp",248608],["03-funnel-fabrik.webp",188268],["04-jarvis.webp",209262],["05-plattform.webp",211492],["06-medien-fabrik.webp",258474],["07-3d-buero.webp",234300],["08-kundenreise.webp",200546]]
+out=Path('public/neon-assets');out.mkdir(exist_ok=True)
+for name,size in files:
+ data=base64.b64decode((Path('cinematic/restart/immersive/assets')/(name+'.b64')).read_text().strip(),validate=True)
+ assert len(data)==size and data[:4]==b'RIFF' and data[8:12]==b'WEBP', name
+ (out/name).write_bytes(data)
+PYNEON
+node --check public/design/original-worlds.mjs
+node cinematic/restart/immersive/original-worlds.test.mjs
+
+# #694 deployment attestation: the commit Render built (RENDER_GIT_COMMIT), or null outside Render. Auto-Ship
+# reports a platform merge as shipped only when this file and the API /health both name a commit containing it.
+node -e 'const c=process.env.RENDER_GIT_COMMIT||"";process.stdout.write(JSON.stringify({commit:/^[a-f0-9]{40}$/.test(c)?c:null})+"\n")' > public/version.json

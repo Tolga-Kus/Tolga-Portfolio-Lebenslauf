@@ -32,7 +32,7 @@ try{
  assert.equal(db.name,'customer_ci');
  assert.equal((await query("select to_regclass('customer_private.agent_executions') as t")).rows[0].t,null);
  await query("alter table auth.users add column email_confirmed_at timestamptz default now(), add column is_anonymous boolean default false, add column deleted_at timestamptz, add column banned_until timestamptz; create table auth.sessions(id uuid primary key default gen_random_uuid(),user_id uuid references auth.users,created_at timestamptz default now(),not_after timestamptz)");
- for(const file of ['pilot-session-capacity.sql','agent-queue-schema-proposal.sql','worker-storage-schema-proposal.sql','worker-role-schema-proposal.sql','jarvis-native-receipts-schema-proposal.sql','jarvis-native-role-schema-proposal.sql','jarvis-native-runtime-schema-proposal.sql'])await query(await readFile(new URL('./'+file,import.meta.url),'utf8'));
+ for(const file of ['pilot-session-capacity.sql','runtime-session-identity-proposal.sql','agent-queue-schema-proposal.sql','worker-storage-schema-proposal.sql','worker-role-schema-proposal.sql','jarvis-native-receipts-schema-proposal.sql','jarvis-native-role-schema-proposal.sql','jarvis-native-runtime-schema-proposal.sql'])await query(await readFile(new URL('./'+file,import.meta.url),'utf8'));
  const {rows:[role]}=await workerQuery("select current_user as name,rolsuper,rolbypassrls,rolcanlogin,rolcreaterole,rolcreatedb from pg_roles where rolname=current_user");
  assert.deepEqual(role,{name:'customer_worker_runtime',rolsuper:false,rolbypassrls:false,rolcanlogin:false,rolcreaterole:false,rolcreatedb:false});
  await assert.rejects(workerQuery('select * from public.customer_workspace_items'),e=>e.code==='42501');

@@ -1,13 +1,10 @@
 -- V91 proposal: dedicated backend privilege group, not a login.
 -- No password, service key, LOGIN, BYPASSRLS, administrative privileges or grant to clients.
--- Review provider-managed auth relations and defaults before hosted migration.
+-- No direct access to provider-managed auth relations (see runtime-session-identity-proposal.sql).
 create role customer_worker_runtime nologin nosuperuser nocreatedb nocreaterole noinherit noreplication nobypassrls;
-grant usage on schema customer_private,public,auth to customer_worker_runtime;
--- Only the identity/session fields needed by existing predicates, never email, passwords or tokens.
-grant select(id,email_confirmed_at,is_anonymous,deleted_at,banned_until) on auth.users to customer_worker_runtime;
-grant select(id,user_id,not_after) on auth.sessions to customer_worker_runtime;
-create policy worker_runtime_user_read on auth.users for select to customer_worker_runtime using (true);
-create policy worker_runtime_session_read on auth.sessions for select to customer_worker_runtime using (true);
+grant usage on schema customer_private,public to customer_worker_runtime;
+-- Identity/session state only through runtime-session-identity-proposal.sql, never email, passwords or tokens.
+grant execute on function customer_private.runtime_session_identity(uuid,uuid) to customer_worker_runtime;
 grant select(tenant_id,user_id,role,active) on public.customer_memberships to customer_worker_runtime;
 create policy worker_runtime_membership_read on public.customer_memberships for select to customer_worker_runtime using (true);
 grant select(id,tenant_id,created_by,status,domain,goal) on public.customer_agent_orders to customer_worker_runtime;

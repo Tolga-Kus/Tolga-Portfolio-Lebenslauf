@@ -6,6 +6,15 @@ import {mountDirectWebsite} from './direct-website.mjs';
 import {mountDirectCrm} from './direct-crm.mjs';
 import {mountDirectAutomation} from './direct-automation.mjs';
 const additional={
+ "visual-dashboards": {
+  "label": "Visual Dashboards",
+  "path": "design/visual-dashboards.html",
+  "group": "Erlebniswelten",
+  "level": "lokal",
+  "description": "Interaktive Monitore für vorhandene lokale Programme; geschütztes MASCHINE OS separat öffnen.",
+  "aliases": ["visual dashboards","visuelle dashboards","command center","produktionsleitstand"]
+ },
+
  "programs": {
   "label": "Programme",
   "path": "programs/",
