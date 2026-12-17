@@ -336,6 +336,22 @@ node --check public/design/spatial-catalog.mjs
 test -s public/design/spatial-studio.html
 test -s public/cinematic-assets/vendor/three.module.js
 
+# V140: free open-source 3D template library (MIT upstream pinned by commit + pinned npm vendors).
+# Lazy-loaded per template page under design/vorlagen/; nothing is added to the homepage bundle.
+tplnpm="$tmp/3d-templates"
+mkdir -p "$tplnpm"
+npm pack three@0.186.1 lenis@1.3.30 gsap@3.15.0 --ignore-scripts --silent --pack-destination "$tplnpm" >/dev/null
+for pkg in three-0.186.1 lenis-1.3.30 gsap-3.15.0; do
+ mkdir -p "$tplnpm/${pkg%%-*}" && tar -xzf "$tplnpm/$pkg.tgz" -C "$tplnpm/${pkg%%-*}"
+done
+node cinematic/restart/templates/build-templates.mjs public "$tplnpm"
+rm -rf "$tplnpm"
+node --test cinematic/restart/templates/templates.test.mjs
+for f in public/design/vorlagen/*/entry.mjs public/design/vorlagen/*/js/*.js public/design/vorlagen/shared/*.mjs; do node --check "$f"; done
+
+# Link every existing service and industry page to a matching optional 3D experience.
+node cinematic/restart/world-navigation/link-worlds.mjs public
+
 # V130: unified Jarvis menu route validation after all generated pages exist.
 node cinematic/restart/visitor-ai/menu-build.mjs public
 
