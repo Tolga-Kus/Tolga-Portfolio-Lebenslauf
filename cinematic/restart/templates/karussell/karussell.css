@@ -1,0 +1,15 @@
+/* Karussell brand layer over the upstream Codrops CSS (original code). */
+html.tpl-3d .tpl--karussell { font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; }
+html.tpl-3d .tpl--karussell .frame { display: none !important; }
+html.tpl-3d .tpl--karussell .scene:first-child { padding-top: var(--tpl-bar-h); }
+html.tpl-3d .tpl--karussell .preview { padding-top: calc(var(--tpl-bar-h) + var(--preview-padding)); grid-template-rows: auto 1fr auto; }
+html.tpl-3d .tpl--karussell .tpl-status { bottom: auto; top: calc(var(--tpl-bar-h) + 8px); }
+.tpl-preview-cta { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; padding-bottom: 8px; text-transform: none; }
+.tpl--karussell .tpl-btn { display: inline-block; padding: 12px 16px; border: 1px solid #e4ba83; color: #f1eee8; text-decoration: none; font: 650 14px/1.2 system-ui, sans-serif; text-transform: none; }
+.tpl--karussell .tpl-btn--primary { background: #e4ba83; color: #17120c; }
+.tpl--karussell .tpl-btn:focus-visible, .tpl--karussell .scene__title a:focus-visible, .tpl--karussell .preview__close:focus-visible { outline: 2px solid #e4ba83; outline-offset: 3px; }
+.tpl-end { min-height: 70svh; display: grid; place-content: center; text-align: center; padding: 10vh 1.5rem; text-transform: none; }
+.tpl-end h2 { font: 400 clamp(28px, 5vw, 60px)/1.05 Georgia, serif; margin: .3em 0; }
+.tpl-end p { max-width: 60ch; margin: 0 auto; color: #bbb8b1; font-family: system-ui, sans-serif; }
+.tpl-end .tpl-eyebrow { color: #e4ba83; letter-spacing: .18em; font-size: 12px; text-transform: uppercase; }
+.tpl-end .tpl-actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-top: 24px; }

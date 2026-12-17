@@ -160,6 +160,10 @@ try{
   await page.locator('#pilot-preview').waitFor({state:'visible'});
   assert.match(await page.locator('#pilot-preview').getAttribute('srcdoc'),/Browser Test Akademie/);
   assert.equal(await page.locator('#pilot-preview').getAttribute('sandbox'),'');
+  // srcdoc inherits the parent CSP. Check rendered CSS, not just generated markup.
+  const previewMain=page.frameLocator('#pilot-preview').locator('main');
+  await previewMain.waitFor({state:'visible'});
+  assert.equal(await previewMain.evaluate(e=>getComputedStyle(e).maxWidth),'1000px','Generated preview styling must actually render');
   const htmlDownload=page.waitForEvent('download');await page.locator('#pilot-download').click();
   const exported=await htmlDownload;assert.equal(exported.suggestedFilename(),'maschine-os-lernraum-entwurf.html');
   assert.match(await readFile(await exported.path(),'utf8'),/Browser Test Akademie/);
