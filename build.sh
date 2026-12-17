@@ -341,6 +341,14 @@ test -s public/cinematic-assets/vendor/three.module.js
 tplnpm="$tmp/3d-templates"
 mkdir -p "$tplnpm"
 npm pack three@0.186.1 lenis@1.3.30 gsap@3.15.0 --ignore-scripts --silent --pack-destination "$tplnpm" >/dev/null
+# Supply-chain pin (review #77): the tarballs must match the integrity recorded here, not only the version.
+node -e '
+const {createHash}=require("crypto"),{readFileSync}=require("fs"),dir=process.argv[1]
+const want={"three-0.186.1.tgz":"sha512-blFeqb49wRCSGUGj7gtpfnSGHy2lwDk94RhUmS1c/hTby70kvChbWpkJ4Pm1390LqzzvTmzgXKHPEafJwCb8jA==",
+ "lenis-1.3.30.tgz":"sha512-RrYCD1E2Nzyy5dk70yxDCz7DMTLvAixy/dk4XA4XNJD4rHrDzmNVM5xsMydDVUJb78dDCnKHOyX5fPBYZkMLMw==",
+ "gsap-3.15.0.tgz":"sha512-dMW4CWBTUK1AEEDeZc1g4xpPGIrSf9fJF960qbTZmN/QwZIWY5wgliS6JWl9/25fpTGJrMRtSjGtOmPnfjZB+A=="}
+for(const [f,w] of Object.entries(want)){const got="sha512-"+createHash("sha512").update(readFileSync(dir+"/"+f)).digest("base64");if(got!==w){console.error("integrity mismatch "+f);process.exit(1)}}
+' "$tplnpm"
 for pkg in three-0.186.1 lenis-1.3.30 gsap-3.15.0; do
  mkdir -p "$tplnpm/${pkg%%-*}" && tar -xzf "$tplnpm/$pkg.tgz" -C "$tplnpm/${pkg%%-*}"
 done
