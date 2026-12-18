@@ -1,0 +1,50 @@
+name: Web Studio section kit QA
+on:
+  pull_request:
+    branches: [portfolio-v21-explorable-universe]
+    paths:
+      - 'cinematic/restart/programs/sections-studio*'
+      - 'cinematic/restart/programs/THIRD_PARTY_NOTICES.txt'
+      - 'cinematic/restart/programs/daisyui-MIT.txt'
+      - 'cinematic/restart/programs/build.mjs'
+      - 'cinematic/restart/programs/programs.test.mjs'
+      - 'cinematic/restart/programs/website-builder.html'
+      - 'cinematic/restart/programs/index.html'
+      - '.github/workflows/sections-studio-qa.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  section-studio:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Run existing program suite including section-kit regression tests
+        run: node --test cinematic/restart/programs/programs.test.mjs
+      - name: Build the local Web Studio
+        run: node cinematic/restart/programs/build.mjs public
+      - name: Install browser and Lighthouse
+        run: |
+          npm install --no-save --no-audit --no-fund playwright@1.57.0 lighthouse@12.8.2
+          npx playwright install --with-deps chromium
+      - name: Browser QA and 390/1440 screenshots
+        run: |
+          python3 -m http.server 8080 --directory public/programs >/tmp/section-studio-http.log 2>&1 &
+          for i in $(seq 30); do curl -sf http://127.0.0.1:8080/sections-studio.html >/dev/null && break; sleep 1; done
+          node cinematic/restart/programs/sections-studio-qa.mjs
+      - name: Measure mobile Lighthouse and enforce performance budgets
+        run: |
+          CHROME_PATH="$(node -e 'process.stdout.write(require("playwright").chromium.executablePath())')"
+          npx lighthouse http://127.0.0.1:8080/sections-studio.html --chrome-path="$CHROME_PATH" --chrome-flags="--headless --no-sandbox" --only-categories=performance,accessibility --output=json --output-path=sections-studio-qa/lighthouse.json
+          node cinematic/restart/programs/sections-studio-lighthouse-check.mjs sections-studio-qa/lighthouse.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: web-studio-section-kit-qa
+          path: sections-studio-qa/
+          retention-days: 7
+          if-no-files-found: warn
