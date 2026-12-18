@@ -1,0 +1,9 @@
+{
+  "slug": "handwerk-gemischt",
+  "mode": "demo",
+  "lang": "en",
+  "business": { "name": "Beispiel Bau", "niche": "bau-handwerk" },
+  "goal": "lead",
+  "theme": { "accent": "#e07a1f" },
+  "sections": ["ashlar#opening", "ashlar#services", "onda#method", "sillage#clients", "ashlar#promise", "murmur#pricing", "ashlar#faq", "ashlar#contact"]
+}

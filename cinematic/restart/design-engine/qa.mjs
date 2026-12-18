@@ -4,6 +4,7 @@ import { chromium } from 'playwright';
 import { mkdirSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { demoBriefs } from './composer/compose.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const base = process.argv[2] || 'http://127.0.0.1:8080';
@@ -14,6 +15,7 @@ const pages = [
   ['frontend-studio', '/frontend-studio/'],
   ...registry.templates.map((t) => [t.id, `/design-engine/${t.path}`]),
   ...registry.effects.map((e) => [e.id, `/design-engine/${e.path}`]),
+  ...demoBriefs().map((b) => [`composed-${b.slug}`, `/design-engine/composed/${b.slug}/`]),
 ];
 const external = [];
 const errors = [];
@@ -31,6 +33,7 @@ try {
       const res = await page.goto(base + path, { waitUntil: 'networkidle' });
       if (!res?.ok()) throw Error(`${name}: HTTP ${res?.status()}`);
       if (name === 'frontend-studio') await checkStudio(page, width);
+      if (name.startsWith('composed-')) await checkComposed(page, name, width);
       await page.screenshot({ path: `${out}/${name}-${width}.png`, timeout: 60000 });
       await page.close();
     }
@@ -59,4 +62,22 @@ async function checkStudio(page, width) {
   if (!(scale > 0 && scale <= 1)) throw Error(`studio: frame scale ${scale} at ${width}`);
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
   if (overflow > 1) throw Error(`studio: horizontal overflow ${overflow}px at ${width}`);
+}
+
+// P1 composer drafts: no sideways overflow, no link to a missing section, every running animation has its keyframes.
+async function checkComposed(page, name, width) {
+  const r = await page.evaluate(() => {
+    const frames = new Set();
+    const walk = (rules) => { for (const rule of rules) { if (rule instanceof CSSKeyframesRule) frames.add(rule.name); if (rule.cssRules) walk(rule.cssRules); } };
+    for (const sheet of document.styleSheets) walk(sheet.cssRules);
+    const used = new Set([...document.querySelectorAll('*')].flatMap((el) => getComputedStyle(el).animationName.split(',').map((n) => n.trim())));
+    return {
+      overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      dead: [...document.querySelectorAll('a[href^="#"]')].map((a) => a.getAttribute('href').slice(1)).filter((id) => id && !document.getElementById(id)),
+      missing: [...used].filter((n) => n !== 'none' && !frames.has(n)),
+    };
+  });
+  if (r.overflow > 1) throw Error(`${name}: horizontal overflow ${r.overflow}px at ${width}`);
+  if (r.dead.length) throw Error(`${name}: links to missing sections ${r.dead.join(', ')}`);
+  if (r.missing.length) throw Error(`${name}: animations without keyframes ${r.missing.join(', ')}`);
 }
