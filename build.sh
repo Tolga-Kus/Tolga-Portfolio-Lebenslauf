@@ -413,6 +413,12 @@ PYNEON
 node --check public/design/original-worlds.mjs
 node cinematic/restart/immersive/original-worlds.test.mjs
 
+# Platform-only publish (owner 18.12.2026): this site is the MASCHINE OS business platform. The personal portfolio
+# (3D office, virtual desktop, studies, original portfolio, project worlds) is removed from the output with every link
+# to it; the step fails the build if any reference survives.
+node --test cinematic/restart/platform-only/strip.test.mjs
+node cinematic/restart/platform-only/strip.mjs public
+
 # #694 deployment attestation: the commit Render built (RENDER_GIT_COMMIT), or null outside Render. Auto-Ship
 # reports a platform merge as shipped only when this file and the API /health both name a commit containing it.
 node -e 'const c=process.env.RENDER_GIT_COMMIT||"";process.stdout.write(JSON.stringify({commit:/^[a-f0-9]{40}$/.test(c)?c:null})+"\n")' > public/version.json

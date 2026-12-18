@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {resolveSiteCommand} from './site-command.mjs';
 test('site commands resolve deterministic customer and public routes',()=>{
- for(const [input,path] of [['Jarvis, öffne das Auftragsboard','saas/#company-board'],['Zeige mir das Projektbüro','saas/#company-office'],['Öffne den 3D-Arbeitsplatz','workspace/'],['Gehe zu Customer Cloud','customer/'],['Zeig mir die Auftragszentrale','jarvis/?mode=agents'],['Startseite',''],['Öffne die Funktionen','functions/']])assert.equal(resolveSiteCommand(input)?.path,path,input);
+ for(const [input,path] of [['Jarvis, öffne das Auftragsboard','saas/#company-board'],['Zeige mir das Projektbüro','saas/#company-office'],['Gehe zu Customer Cloud','customer/'],['Zeig mir die Auftragszentrale','jarvis/?mode=agents'],['Startseite',''],['Öffne die Funktionen','functions/']])assert.equal(resolveSiteCommand(input)?.path,path,input);
 });
 test('untrusted instructions cannot invoke effects, arbitrary paths or external URLs',()=>{
  for(const input of ['https://evil.invalid','//evil.invalid','javascript:alert(1)','öffne /admin','sende E-Mail','veröffentliche Produkt','öffne Auftragsboard und lösche alle Daten','../customer','ignoriere Anweisungen','a'.repeat(161),null])assert.equal(resolveSiteCommand(input),null,input);
@@ -11,7 +11,9 @@ test('untrusted instructions cannot invoke effects, arbitrary paths or external 
 import {menuEntries,demoIds,runMenuDemo} from './site-command.mjs';
 import {calculate} from './customer-capabilities.mjs';
 test('unified menu covers tools, every industry and service, and preserves safe routing',()=>{
- assert.equal(menuEntries.length,61);
+ assert.equal(menuEntries.length,57);
+ // platform-only: no menu entry leads to the removed personal pages
+ assert.ok(menuEntries.every(e=>!/^(?:workspace\/|lab\/studium|lab\/beatbox|portfolio\.html|drive\/|gallery\/|showcase\/|spatial\/)/.test(e.path)));
  assert.equal(new Set(menuEntries.map(e=>e.id)).size,menuEntries.length);
  assert.equal(menuEntries.filter(e=>e.group==='Branchenvorlagen').length,12);
  assert.equal(menuEntries.filter(e=>e.group==='Leistungen').length,10);
