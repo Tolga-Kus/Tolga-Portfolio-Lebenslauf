@@ -31,3 +31,8 @@ test('vendored code makes no network or storage calls', () => {
     assert.ok(!src.includes(bad), bad);
   }
 });
+
+test('automated browsers skip the intro unless ?crew forces it', () => {
+  const init = readFileSync(new URL('./init.mjs', import.meta.url), 'utf8');
+  assert.match(init, /navigator\.webdriver && !forced/);
+});
