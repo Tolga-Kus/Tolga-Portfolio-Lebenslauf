@@ -26,7 +26,7 @@ jobs:
       - name: Run existing program suite including section-kit regression tests
         run: node --test cinematic/restart/programs/programs.test.mjs
       - name: Build the local Web Studio
-        run: node cinematic/restart/programs/build.mjs public
+        run: node cinematic/restart/programs/build.mjs public/programs
       - name: Install browser and Lighthouse
         run: |
           npm install --no-save --no-audit --no-fund playwright@1.57.0 lighthouse@12.8.2
@@ -34,7 +34,12 @@ jobs:
       - name: Browser QA and 390/1440 screenshots
         run: |
           python3 -m http.server 8080 --directory public/programs >/tmp/section-studio-http.log 2>&1 &
-          for i in $(seq 30); do curl -sf http://127.0.0.1:8080/sections-studio.html >/dev/null && break; sleep 1; done
+          ready=0
+          for i in $(seq 30); do
+            if curl -sf http://127.0.0.1:8080/sections-studio.html >/dev/null; then ready=1; break; fi
+            sleep 1
+          done
+          test "$ready" = 1
           node cinematic/restart/programs/sections-studio-qa.mjs
       - name: Measure mobile Lighthouse and enforce performance budgets
         run: |
