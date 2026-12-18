@@ -413,6 +413,11 @@ PYNEON
 node --check public/design/original-worlds.mjs
 node cinematic/restart/immersive/original-worlds.test.mjs
 
+# #745 P0 Design Engine: pinned, self-hosted templates/effects, Design-DNA registry and the Frontend-Studio showroom.
+node --test cinematic/restart/design-engine/design-engine.test.mjs
+node cinematic/restart/design-engine/registry.mjs --check
+node cinematic/restart/design-engine/install.mjs public
+
 # Platform-only publish (owner 18.12.2026): this site is the MASCHINE OS business platform. The personal portfolio
 # (3D office, virtual desktop, studies, original portfolio, project worlds) is removed from the output with every link
 # to it; the step fails the build if any reference survives.

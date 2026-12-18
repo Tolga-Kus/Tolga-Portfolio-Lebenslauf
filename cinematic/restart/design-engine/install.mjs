@@ -1,0 +1,108 @@
+// #745 P0: publishes the design engine into the built site.
+//   public/design-engine/   vendored templates, effects, fonts, registry.json, NOTICES.txt
+//   public/frontend-studio/ the Frontend-Studio showroom (TSROW layout, rendered from registry.json)
+// and links the studio from the homepage sidebar. Usage: node install.mjs [publicDir]
+import { cpSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const HERE = dirname(fileURLToPath(import.meta.url));
+const STUDIO = join(HERE, 'studio');
+
+export const ROLE_LABELS = {
+  hook: 'Einstieg', haltung: 'Haltung', leistungen: 'Leistungen', loesung: 'Lösung', beweis: 'Beweis',
+  ablauf: 'Ablauf', team: 'Team', standort: 'Standort', preise: 'Preise', 'risiko-umkehr': 'Versprechen',
+  faq: 'Fragen', inhalt: 'Inhalte', kontakt: 'Kontakt',
+};
+export const NICHE_LABELS = {
+  friseur: 'Friseur', 'bau-handwerk': 'Bau & Handwerk', kreativagentur: 'Kreativagentur',
+  designstudio: 'Designstudio', saas: 'SaaS', kanzlei: 'Kanzlei',
+};
+const HIDDEN_ROLES = new Set(['navigation', 'footer']);
+export const SIDEBAR_LINK = '<a href="./frontend-studio/">Frontend-Studio ↗</a>';
+
+export const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const label = (map, key) => {
+  if (!(key in map)) throw Error(`no German label for "${key}"`);
+  return map[key];
+};
+
+export function gallerySections(registry) {
+  return registry.templates.flatMap((t) =>
+    t.sections.filter((s) => !HIDDEN_ROLES.has(s.role)).map((s) => ({ template: t, section: s })),
+  );
+}
+
+export function renderStudio(templateHtml, registry) {
+  const tiles = gallerySections(registry);
+  const roles = Object.keys(ROLE_LABELS).filter((r) => tiles.some((x) => x.section.role === r));
+  const base = '../design-engine/';
+  const parts = {
+    PRELOADER: [...'STUDIO'].map((c) => `<span class="char">${c}</span>`).join(''),
+    MARQUEE: registry.templates.map((t) => esc(label(NICHE_LABELS, t.niche).toUpperCase())).join(' • ') + ' •',
+    STATS: [
+      [registry.templates.length, 'VORLAGEN'],
+      [tiles.length, 'ABSCHNITTE'],
+      [registry.effects.length, 'EFFEKTE'],
+    ].map(([n, l]) => `<div class="stat"><span class="stat-number" data-count="${n}">${n}</span><span class="stat-label">${l}</span></div>`).join(''),
+    TEMPLATE_RANGE: `01—${String(registry.templates.length).padStart(2, '0')}`,
+    CARDS: registry.templates.map((t) =>
+      `<a class="work-card" href="${base}${esc(t.path)}" target="_blank" rel="noopener" aria-label="${esc(t.name)} live öffnen (${esc(label(NICHE_LABELS, t.niche))})"><div class="work-card-window"><img src="${base}${esc(t.preview)}" alt="Vorschau ${esc(t.name)}" width="900" height="563" loading="lazy"></div><div class="work-card-info"><h3>${esc(t.name.toUpperCase())}</h3><span>${esc(label(NICHE_LABELS, t.niche).toUpperCase())} · ${t.sections.filter((s) => !HIDDEN_ROLES.has(s.role)).length} ABSCHNITTE</span></div></a>`).join(''),
+    EFFECTS: registry.effects.map((e) => `<a href="${base}${esc(e.path)}" target="_blank" rel="noopener">${esc(e.label)} ↗</a>`).join(' '),
+    SECTION_COUNT: String(tiles.length),
+    FILTERS: [`<button type="button" data-role="" aria-pressed="true">Alle</button>`]
+      .concat(roles.map((r) => `<button type="button" data-role="${r}" aria-pressed="false">${esc(ROLE_LABELS[r])}</button>`)).join(''),
+    TILES: tiles.map(({ template: t, section: s }) =>
+      `<li data-role="${s.role}"><button type="button" class="live-tile" data-src="${base}${esc(t.path)}#${esc(s.anchor ?? '')}" data-label="${esc(t.name)} · ${esc(ROLE_LABELS[s.role])}"><span class="live-role">${esc(ROLE_LABELS[s.role])}</span><span class="live-name">${esc(t.name)}</span><span class="live-headline">${esc(s.headline || s.id)}</span></button></li>`).join(''),
+    ROLES: roles.map((r) => {
+      const own = tiles.filter((x) => x.section.role === r);
+      return `<div class="service-category"><h3 class="category-title">${esc(ROLE_LABELS[r].toUpperCase())} · ${own.length}</h3><ul class="category-items">${[...new Set(own.map((x) => x.template.name))].map((n) => `<li>${esc(n)}</li>`).join('')}</ul></div>`;
+    }).join(''),
+    FIRST: esc(registry.templates[0].id),
+  };
+  const out = templateHtml.replace(/{{([A-Z_]+)}}/g, (_, k) => {
+    if (!(k in parts)) throw Error(`unknown placeholder {{${k}}}`);
+    return parts[k];
+  });
+  return out;
+}
+
+export function notices(lock) {
+  const lines = ['MASCHINE OS Design Engine — third-party sources (#745)', ''];
+  for (const s of lock.sources) {
+    lines.push(`${s.id}: https://github.com/${s.repo} @ ${s.commit}`, `  ${s.license} — ${s.copyright}`);
+    if (s.kind === 'template') lines.push(`  Photos: Unsplash License (see templates/${s.id}/CREDITS.md), self-hosted. Fonts: SIL OFL 1.1, self-hosted.`);
+    if (s.kind === 'effect') lines.push('  Adobe Typekit fonts replaced by free SIL OFL fonts; demo photos as shipped in the repository.');
+    lines.push('');
+  }
+  for (const p of lock.packages) lines.push(`${p.id}@${p.version}: ${p.license} (sha256 ${p.sha256})`, `  ${p.use}`, '');
+  return lines.join('\n');
+}
+
+export function addSidebarLink(html) {
+  if (html.includes(SIDEBAR_LINK)) return html;
+  const anchor = '<a class="side-contact"';
+  if (!html.includes(anchor)) throw Error('homepage sidebar anchor missing');
+  return html.replace(anchor, SIDEBAR_LINK + anchor);
+}
+
+export function install(publicDir) {
+  const index = join(publicDir, 'index.html');
+  if (!existsSync(join(publicDir, 'cinematic-assets/tsrow/app.js'))) throw Error('TSROW runtime missing: build-tsrow.sh must run first');
+  const registry = JSON.parse(readFileSync(join(HERE, 'registry.json'), 'utf8'));
+  const lock = JSON.parse(readFileSync(join(HERE, 'sources.lock.json'), 'utf8'));
+  const engine = join(publicDir, 'design-engine');
+  cpSync(join(HERE, 'vendor'), engine, { recursive: true });
+  cpSync(join(HERE, 'registry.json'), join(engine, 'registry.json'));
+  writeFileSync(join(engine, 'NOTICES.txt'), notices(lock));
+  const studio = join(publicDir, 'frontend-studio');
+  mkdirSync(studio, { recursive: true });
+  for (const f of ['fonts.css', 'studio.css', 'studio.mjs']) cpSync(join(STUDIO, f), join(studio, f));
+  writeFileSync(join(studio, 'index.html'), renderStudio(readFileSync(join(STUDIO, 'index.template.html'), 'utf8'), registry));
+  writeFileSync(index, addSidebarLink(readFileSync(index, 'utf8')));
+}
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  install(process.argv[2] || 'public');
+  console.log('design engine: templates, registry and Frontend-Studio installed');
+}

@@ -1,0 +1,93 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync, readdirSync, existsSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { aliasFaces, externalRequests, fontName, photoName, rewrite } from './import.mjs';
+import { askOwner, build, sections, serialize, tokens, REGISTRY_FILE } from './registry.mjs';
+
+const HERE = dirname(fileURLToPath(import.meta.url));
+const VENDOR = join(HERE, 'vendor');
+const lock = JSON.parse(readFileSync(join(HERE, 'sources.lock.json'), 'utf8'));
+
+test('every source is pinned to a full commit and a sha256', () => {
+  assert.equal(lock.sources.length, 9);
+  for (const s of lock.sources) {
+    assert.match(s.commit, /^[0-9a-f]{40}$/, s.id);
+    assert.match(s.sha256, /^[0-9a-f]{64}$/, s.id);
+    assert.equal(s.license, 'MIT', s.id);
+  }
+});
+
+test('photoName and fontName are stable and readable', () => {
+  const photo = 'https://images.unsplash.com/photo-1595966211451-135760c0e4b6?ixid=abc&amp;fit=crop&amp;w=570&amp;q=60';
+  assert.equal(photoName(photo), 'photo-1595966211451-135760c0e4b6-w570.webp');
+  assert.throws(() => photoName('https://images.unsplash.com/profile.png'));
+  const font = 'https://fonts.gstatic.com/s/geist/v5/gyByhwUxId8gMEwcGFU.woff2';
+  assert.match(fontName(font), /^geist-v5-[0-9a-f]{10}\.woff2$/);
+  assert.equal(fontName(font), fontName(font));
+});
+
+test('externalRequests finds loaded resources but ignores plain links', () => {
+  const html = '<a href="https://8b.com/">8B</a><img src="https://x.test/a.jpg"><link rel="preload" href="https://f.test/a.woff2"><style>a{background:url(https://x.test/b.png)}</style>';
+  assert.equal(externalRequests(html).length, 3);
+  assert.deepEqual(externalRequests('<a href="https://8b.com/">8B</a><img src="img/a.webp">'), []);
+});
+
+test('rewrite swaps every URL and drops the font preconnect hint', () => {
+  const html = '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n<img src="https://u.test/p?a=1&amp;w=2"><img src="https://u.test/p?a=1&amp;w=2">';
+  const out = rewrite(html, { 'https://u.test/p?a=1&amp;w=2': 'img/p.webp' });
+  assert.equal(out, '<img src="img/p.webp"><img src="img/p.webp">');
+});
+
+test('aliasFaces renames free fonts to the replaced Typekit families and fails on a missing family', () => {
+  const css = "@font-face { font-family: 'Host Grotesk'; src: url(../../fonts/h.woff2); }";
+  assert.equal(aliasFaces(css, { 'nimbus-sans': 'Host Grotesk' }), "@font-face { font-family: 'nimbus-sans'; src: url(../../fonts/h.woff2); }");
+  assert.throws(() => aliasFaces(css, { tenon: 'Instrument Sans' }), /no imported faces/);
+});
+
+test('sections, tokens and owner facts parse from 8b markup', () => {
+  const html = '<section id="top" data-8b-section="opening"><h1>Hi <em>there</em></h1><img src="img/a.webp" data-8b-motion="tear tint"></section><section data-8b-section="contact"><a data-8b-placeholder="phone"></a></section>';
+  assert.deepEqual(sections(html), [
+    { id: 'opening', anchor: 'top', role: 'hook', headline: 'Hi there', motions: ['tear', 'tint'], photos: 1, placeholders: [] },
+    { id: 'contact', anchor: null, role: 'kontakt', headline: '', motions: [], photos: 0, placeholders: ['phone'] },
+  ]);
+  assert.throws(() => sections('<div data-8b-section="mystery"></div>'), /no semantic role/);
+  const t = tokens('<style data-8b-part="tokens">:root{--color-1: #FFF;--color-2:#000;--color-3:#111;--color-4:#222;--font-1: "Geist", Arial;}</style>');
+  assert.deepEqual(t, { colors: { '--color-1': '#fff', '--color-2': '#000', '--color-3': '#111', '--color-4': '#222' }, fonts: [{ token: '--font-1', family: 'Geist' }] });
+  assert.deepEqual(askOwner('## Ask the owner for\nAll demo text:\n- Prices: £68 (cut, prices).\n- Team: four people\n## Known limits\n- x'), [
+    { topic: 'Prices', scope: ['cut', 'prices'] },
+    { topic: 'Team', scope: [] },
+  ]);
+  assert.throws(() => askOwner('# no list'), /Ask the owner/);
+});
+
+test('registry.json matches the vendored templates', () => {
+  assert.equal(readFileSync(REGISTRY_FILE, 'utf8'), serialize(build()));
+  const r = build();
+  assert.equal(r.templates.length, 6);
+  assert.ok(r.templates.every((t) => t.sections.length >= 10 && t.facts.length >= 5));
+  for (const role of ['hook', 'leistungen', 'beweis', 'ablauf', 'preise', 'faq', 'kontakt']) assert.ok(r.roles[role]?.length, role);
+});
+
+test('vendored pages make no third-party request and keep their licence duties', () => {
+  for (const t of lock.sources.filter((s) => s.kind === 'template')) {
+    const dir = join(VENDOR, 'templates', t.id);
+    const html = readFileSync(join(dir, 'index.html'), 'utf8');
+    assert.deepEqual(externalRequests(html), [], t.id);
+    assert.match(html, /Copyright \(c\) 2026 8B/, t.id);
+    assert.match(html, /<meta name="generator"/, t.id);
+    assert.match(html, /Design: 8B|>8B</, t.id);
+    for (const f of ['LICENSE', 'CREDITS.md', 'AGENTS.md', 'preview.jpg']) assert.ok(existsSync(join(dir, f)), `${t.id}/${f}`);
+    for (const m of html.matchAll(/(?:src|href)="((?:img|\.\.\/\.\.\/fonts)\/[^"]+)"/g)) assert.ok(existsSync(join(dir, m[1])), m[1]);
+  }
+  for (const e of ['grid-preview', 'column-scroll']) {
+    const dir = join(VENDOR, 'effects', e);
+    const html = readFileSync(join(dir, 'index.html'), 'utf8');
+    assert.deepEqual(externalRequests(html), [], e);
+    assert.doesNotMatch(html, /typekit/, e);
+    const css = readdirSync(dir).filter((f) => f.endsWith('.css')).map((f) => readFileSync(join(dir, f), 'utf8')).join('');
+    assert.doesNotMatch(css, /url\(["']?https?:/, e);
+    for (const m of css.matchAll(/url\(["']?(\.\.\/\.\.\/fonts\/[^"')]+)/g)) assert.ok(existsSync(join(dir, m[1])), m[1]);
+  }
+});
