@@ -14,7 +14,7 @@ export function mountWorkspace(root,base,onMode){
  const $=s=>root.querySelector(s),box=$('#workspace-overview'),grid=$('#workspace-tools');
  const mk=(tag,text='')=>{const el=document.createElement(tag);el.textContent=text;return el};
  for(const t of tools){const button=mk('button');button.type='button';button.className='workspace-tool';button.dataset.tool=t.id;button.append(mk('small',t.category+' / '+t.label),mk('strong',t.title),mk('p',t.description),mk('span','Öffnen ↗'));button.onclick=()=>onMode(t.id);grid.append(button)}
- for(const [title,path,description] of [['Unternehmensarbeitsplatz','saas/','Zehn lokale Werkzeuge und fünf Prozessketten'],['Virtuelles 3D-Büro','workspace/','Interaktive Arbeitswelt'],['Computer','workspace/desktop.html','Ordner, Aufgaben, Entwürfe und Spiele'],['Learning Campus','lab/studium.html','Lernen, üben und Wissensfragen']]){
+ for(const [title,path,description] of [['Unternehmensarbeitsplatz','saas/','Zehn lokale Werkzeuge und fünf Prozessketten'],['Kundenportal','customer/','Eigene Projekte, Dateien und Freigaben'],['Programme','programs/','Website-Studio und Werkzeuge ausprobieren']]){
   const a=mk('a');a.className='workspace-destination';a.href=new URL(path,base).href;a.append(mk('strong',title+' ↗'),mk('small',description));$('#workspace-destinations').append(a);
  }
  box.dataset.ready='true';

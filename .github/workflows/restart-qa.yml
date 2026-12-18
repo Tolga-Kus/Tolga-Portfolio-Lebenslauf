@@ -1,4 +1,4 @@
-name: Source-first portfolio browser QA
+name: Platform browser QA
 on:
   push:
     branches: [portfolio-v21-explorable-universe, portfolio-v80-company-world]
@@ -10,7 +10,7 @@ permissions:
   contents: read
 jobs:
   visual:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 18
     steps:
       - uses: actions/checkout@v4
@@ -23,7 +23,7 @@ jobs:
         run: |
           npm install --no-save --no-audit --no-fund playwright
           npx playwright install --with-deps chromium webkit
-      - name: Test studio, gallery and workspace
+      - name: Test platform pages
         run: |
           python3 -m http.server 8080 --directory public >/tmp/mos-http.log 2>&1 &
           node cinematic/restart/restart-qa.mjs

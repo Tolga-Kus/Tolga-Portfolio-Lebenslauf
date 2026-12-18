@@ -180,41 +180,9 @@ const additional={
    "rampenwelt"
   ]
  },
- "desktop": {
-  "label": "Virtueller Computer",
-  "path": "workspace/desktop.html",
-  "group": "Erlebniswelten",
-  "level": "lokal",
-  "description": "Lokale Arbeitsplatz-Anwendungen, Dateien, Aufgaben, Entwürfe und Spiele öffnen.",
-  "aliases": [
-   "computer",
-   "virtueller computer",
-   "desktop"
-  ]
- },
- "study": {
-  "label": "Learning Campus",
-  "path": "lab/studium.html",
-  "group": "Erlebniswelten",
-  "level": "demo",
-  "description": "Vorhandene Lernwelt und Übungsinhalte öffnen.",
-  "aliases": [
-   "studium",
-   "lernen",
-   "learning campus"
-  ]
- },
- "beatbox": {
-  "label": "Beatbox-Labor",
-  "path": "lab/beatbox.html",
-  "group": "Erlebniswelten",
-  "level": "demo",
-  "description": "Beatbox-Projekt und vorhandene Laborfunktionen erkunden.",
-  "aliases": [
-   "beatbox",
-   "beatbox-labor"
-  ]
- },
+
+
+
  "advisor": {
   "label": "Unternehmensberatung",
   "path": "jarvis/?mode=advisor",
@@ -554,13 +522,12 @@ const additional={
 };
 const routes=Object.freeze({
  ...additional,
- home:{label:'Startseite',path:'',aliases:['startseite','hauptseite','portfolio','home']},
+ home:{label:'Startseite',path:'',aliases:['startseite','hauptseite','plattform','home']},
  services:{label:'Leistungen und Lösungen',path:'business/',aliases:['leistungen','lösungen','geschäftslösungen','business']},
  functions:{label:'Funktionsübersicht',path:'functions/',aliases:['funktionen','funktionsübersicht','fähigkeiten']},
  saas:{label:'Unternehmenswelt',path:'saas/',aliases:['unternehmenswelt','unternehmensplattform','plattform','saas','unternehmen']},
  board:{label:'Auftragsboard',path:'saas/#company-board',aliases:['aufträge','auftragsboard','auftragsmanagement','kanban']},
  office:{label:'Projektbüro',path:'saas/#company-office',aliases:['projektbüro','projektverwaltung','projekte','unternehmensdateien demo']},
- workspace:{label:'3D-Arbeitsplatz',path:'workspace/',aliases:['3d arbeitsplatz','3d-arbeitsplatz','virtueller arbeitsplatz','arbeitsplatz']},
  customer:{label:'Customer Cloud – geschützter Zugang',path:'customer/',aliases:['customer cloud','kundenbereich','kundenkonto','unternehmenszugang']},
  jarvis:{label:'JARVIS KI-Arbeitsplatz',path:'jarvis/',aliases:['jarvis','ki arbeitsplatz','ki-arbeitsplatz']},
  agents:{label:'JARVIS Auftragszentrale (lokale Demo)',path:'jarvis/?mode=agents',aliases:['agenten','auftragszentrale','agentenzentrale','agentur']},

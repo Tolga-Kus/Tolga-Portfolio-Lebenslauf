@@ -132,7 +132,7 @@ function renderFloor(){
   room.append(open,run,mk('span',linked.name));map.append(room);
  }
  floor.append(map);
- const links=mk('div');links.className='actions';links.append(navLink('JARVIS KI öffnen','../jarvis/'),navLink('3D-Arbeitsplatz öffnen','../workspace/'),navLink('Kundenzugang','../customer/'));floor.append(links);
+ const links=mk('div');links.className='actions';links.append(navLink('JARVIS KI öffnen','../jarvis/'),navLink('Kundenzugang','../customer/'));floor.append(links);
 }
 function renderTeam(){
  if(!active)return;
@@ -201,7 +201,7 @@ function showPilot(){
  pilotPanel.replaceChildren(mk('h3','Aus der Demo ein Pilotprojekt machen'),mk('p','Erstellen Sie einen unverbindlichen Projektbrief auf Basis des abgeschlossenen Beispielprozesses und Ihrer Rechnerannahmen.'));
  const pre=mk('pre',pilotText()),buttons=mk('div');buttons.className='actions';
  const download=mk('button','Pilotbrief herunterladen');download.type='button';download.onclick=()=>dl('maschine-pilotbrief.txt',pilotText(),'text/plain;charset=utf-8');
- buttons.append(download,navLink('Projekt besprechen ↗','../#kontakt'),navLink('JARVIS öffnen ↗','../jarvis/'),navLink('3D-Arbeitsplatz ↗','../workspace/'),navLink('Customer Cloud ↗','../customer/'));
+ buttons.append(download,navLink('Projekt besprechen ↗','../#kontakt'),navLink('JARVIS öffnen ↗','../jarvis/'),navLink('Customer Cloud ↗','../customer/'));
  pilotPanel.append(pre,buttons,mk('p','Die Links öffnen die jeweiligen Bereiche; der Brief wird nicht automatisch übertragen. Bitte nur Beispieldaten verwenden.'));
 }
 

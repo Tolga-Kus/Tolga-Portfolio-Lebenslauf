@@ -1,9 +1,9 @@
 // Fixed same-origin application URLs. Owner data remains on the native authenticated origin.
 const monitors=[
- {id:'office',label:'Command Center',detail:'Aufgaben und lokale Projektübersicht',local:'../workspace/desktop.html',view:'living_office',monitor:'office',note:'Der eingebettete Desktop ist lokal. Echte Agenten, Jobs und Freigaben nur nach Anmeldung im nativen MASCHINE OS.'},
+ {id:'office',label:'Command Center',detail:'Aufgaben und lokale Projektübersicht',local:'../customer/',view:'living_office',monitor:'office',note:'Das Kundenportal zeigt eigene Projekte. Echte Agenten, Jobs und Freigaben nur nach Anmeldung im nativen MASCHINE OS.'},
  {id:'website',label:'Webseiten-Fabrik',detail:'Webseiten und Layouts bearbeiten',local:'../programs/website-builder.html',view:'landing_page_draft',monitor:'website',note:'Der lokale Builder erzeugt bearbeitbare Entwürfe. Native Jarvis-Landingpages und Veröffentlichungen bleiben im geschützten System.'},
  {id:'funnel',label:'Funnel-Fabrik',detail:'Verkaufswege entwerfen',local:'../programs/website-builder.html',view:'funnel_draft',monitor:'funnel',note:'Wähle im lokalen Builder den Funnel-Modus. Kein Live-Tracking oder Zahlung in diesem lokalen Programm.'},
- {id:'media',label:'Medien-Fabrik',detail:'Bilder und Videos in Szenen einsetzen',local:'./immersive-media.html',view:'image_job_draft',monitor:'image',note:'Lokale Medienauswahl und Scroll-Animation. Die native Bild- und Videoauftragsverwaltung erfordert Anmeldung; kein KI-Generator im Browser.'},
+ {id:'media',label:'Medien-Fabrik',detail:'Bilder und Videos in Szenen einsetzen',local:'./media-studio.html',view:'image_job_draft',monitor:'image',note:'Lokale Medienauswahl und Scroll-Animation. Die native Bild- und Videoauftragsverwaltung erfordert Anmeldung; kein KI-Generator im Browser.'},
  {id:'business',label:'Kunden & Vertrieb',detail:'Kunden und Angebote bearbeiten',local:'../programs/crm.html',view:'inquiries',monitor:'inquiries',note:'Lokales CRM, keine Synchronisierung mit echten Kunden. Native Anfragen und Angebote bleiben geschützt.'}
 ];
 const $=id=>document.getElementById(id);
