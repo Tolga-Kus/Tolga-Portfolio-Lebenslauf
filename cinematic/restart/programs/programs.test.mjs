@@ -9,7 +9,7 @@ test('V110 generated public tools execute the exact shared calculation functions
  const dir=await mkdtemp(join(tmpdir(),'mos-programs-'));
  try{
   await buildPrograms(dir);
-  assert.deepEqual((await readdir(dir)).sort(),['automation-studio-ui.mjs','automation-studio.html','automation-studio.mjs','cinematic-barber-master.mjs','cinematic-media.mjs','cinematic-scenes.mjs','controlling-ui.mjs','controlling.html','controlling.mjs','crm-ui.mjs','crm.html','crm.mjs','index.html','logistics-workbench-ui.mjs','logistics-workbench.html','logistics-workbench.mjs','program-logic.mjs','programs.css','programs.mjs','ramp-register-ui.mjs','ramp-register.html','ramp-register.mjs','website-builder-ui.mjs','website-builder.html','website-builder.mjs','website-offer-factory.mjs']);
+  assert.deepEqual((await readdir(dir)).sort(),['THIRD_PARTY_NOTICES.txt','automation-studio-ui.mjs','automation-studio.html','automation-studio.mjs','cinematic-barber-master.mjs','cinematic-media.mjs','cinematic-scenes.mjs','controlling-ui.mjs','controlling.html','controlling.mjs','crm-ui.mjs','crm.html','crm.mjs','daisyui-MIT.txt','index.html','logistics-workbench-ui.mjs','logistics-workbench.html','logistics-workbench.mjs','program-logic.mjs','programs.css','programs.mjs','ramp-register-ui.mjs','ramp-register.html','ramp-register.mjs','sections-studio-ui.mjs','sections-studio.html','sections-studio.mjs','website-builder-ui.mjs','website-builder.html','website-builder.mjs','website-offer-factory.mjs']);
   const logic=await readFile(join(dir,'program-logic.mjs'),'utf8');
   assert.doesNotMatch(logic,/node:|process\.env|fetch\(|https?:\/\/|customer_private|createHash/);
   const html=await readFile(join(dir,'index.html'),'utf8');
@@ -230,4 +230,23 @@ test('fashion concept has its own editorial composition, two original collection
  assert.equal(proposal.variants[0].page.theme,'light');
  assert.match(proposal.variants[0].html,/fashion-collection/);
  assert.equal(proposal.offer.sendStatus,'DRAFT_ONLY');
+});
+
+test("Web Studio section kit has 30+ licensed local sections and safe editable exports",async()=>{
+ const {SECTION_CATALOG,SECTION_TEMPLATES,renderSite}=await import("./sections-studio.mjs");
+ assert.equal(SECTION_CATALOG.length,31);
+ assert.equal(new Set(SECTION_CATALOG.map(x=>x.id)).size,31);
+ assert.ok(SECTION_CATALOG.every(x=>x.source&&x.sourceUrl.includes("6b542047b900ec4c5a864c8397afc7486883b8be")));
+ assert.deepEqual(Object.keys(SECTION_TEMPLATES),["barber","practice","craft"]);
+ assert.equal(SECTION_TEMPLATES.barber.label,"Barber");
+ assert.ok(SECTION_TEMPLATES.practice.sections.length>=8&&SECTION_TEMPLATES.craft.sections.length>=8);
+ const html=renderSite([{id:"hero-editorial",title:"<script>alert(1)</script>",body:"Beispiel",detail:"Platzhalter",cta:"Los"}],"#123456");
+ assert.match(html,/&lt;script&gt;alert\(1\)&lt;\/script&gt;/);
+ assert.match(html,/form-action 'none'/);
+ assert.match(html,/prefers-reduced-motion/);
+ assert.match(html,/6b542047b900ec4c5a864c8397afc7486883b8be/);
+ assert.doesNotMatch(html,/<script\b|<form\b|https?:\/\/(?!github\.com)/i);
+ assert.throws(()=>renderSite([{id:"unknown"}]));
+ assert.throws(()=>renderSite([{id:"hero-editorial"}],"url(https://evil.invalid)"));
+ assert.match(renderSite([{id:"hero-editorial",title:"A",body:"B",detail:"C",cta:"D"}],"#ffffff"),/\.block:first-child\{background:#ffffff;color:#14231f/);
 });

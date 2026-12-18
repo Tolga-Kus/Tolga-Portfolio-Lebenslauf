@@ -1,0 +1,47 @@
+import {SECTION_CATALOG,SECTION_TEMPLATES,createSection,renderSite} from "./sections-studio.mjs";
+const $=id=>document.getElementById(id);
+const list=[],library=$("ss-library"),listNode=$("ss-list"),editor=$("ss-editor"),frame=$("ss-frame");
+let selected=-1,frameUrl=null;
+function status(message){$("ss-status").textContent=message;}
+function preview(){const markup=renderSite(list,$("ss-color").value);if(frameUrl)URL.revokeObjectURL(frameUrl);frameUrl=URL.createObjectURL(new Blob([markup],{type:"text/html;charset=utf-8"}));frame.src=frameUrl;}
+function renderList(){
+ listNode.replaceChildren();
+ list.forEach((section,index)=>{
+  const row=document.createElement("div");row.className="ss-item";row.setAttribute("aria-current",String(selected===index));
+  const choose=document.createElement("button");choose.type="button";choose.className="ss-item-title";choose.textContent=section.title;choose.addEventListener("click",()=>select(index));
+  const source=SECTION_CATALOG.find(x=>x.id===section.id);
+  const label=document.createElement("small");label.textContent=source?.label+" · MIT-Muster: "+source?.source;
+  const text=document.createElement("div");text.append(choose,label);
+  const actions=document.createElement("div");actions.className="ss-actions";
+  for(const [name,fn,disabled] of [["↑",()=>move(index,-1),index===0],["↓",()=>move(index,1),index===list.length-1],["Entfernen",()=>remove(index),false]]){
+   const b=document.createElement("button");b.type="button";b.textContent=name;b.setAttribute("aria-label",name==="Entfernen"?"Abschnitt entfernen":name==="↑"?"Abschnitt nach oben":"Abschnitt nach unten");b.disabled=disabled;b.addEventListener("click",fn);actions.append(b);
+  }
+  row.append(text,actions);listNode.append(row);
+ });
+ if(selected>=list.length)selected=list.length-1;
+ editor.hidden=selected<0;
+ if(selected>=0){$("ss-title").value=list[selected].title;$("ss-body").value=list[selected].body;$("ss-detail").value=list[selected].detail;$("ss-cta").value=list[selected].cta;}
+ preview();
+}
+function select(index){selected=index;renderList();}
+function move(index,direction){const target=index+direction;if(target<0||target>=list.length)return;[list[index],list[target]]=[list[target],list[index]];selected=target;renderList();status("Reihenfolge geändert.");}
+function remove(index){if(list.length<=1){status("Mindestens ein Abschnitt muss bleiben.");return;}list.splice(index,1);selected=-1;renderList();status("Abschnitt entfernt.");}
+function add(id){if(list.length>=60){status("Maximal 60 Abschnitte.");return;}list.push(createSection(id));selected=list.length-1;renderList();status("Abschnitt eingefügt.");}
+for(const section of SECTION_CATALOG){const b=document.createElement("button");b.type="button";b.textContent=section.label;b.title="MIT-Muster: "+section.source+" · daisyUI commit 6b542047";b.addEventListener("click",()=>add(section.id));library.append(b);}
+$("ss-load-template").addEventListener("click",()=>{
+ const template=SECTION_TEMPLATES[$("ss-template").value];if(!template)return;
+ list.splice(0,list.length,...template.sections.map(id=>createSection(id)));selected=0;renderList();status(template.label+"-Vorlage geladen. Beispieltexte bitte ersetzen.");
+});
+for(const id of ["ss-title","ss-body","ss-detail","ss-cta"]){$(id).addEventListener("input",()=>{
+ if(selected<0)return;const field={"ss-title":"title","ss-body":"body","ss-detail":"detail","ss-cta":"cta"}[id];list[selected][field]=$(id).value;const row=listNode.children[selected]?.querySelector(".ss-item-title");if(row)row.textContent=list[selected].title;preview();status("Lokaler Entwurf aktualisiert.");
+});}
+$("ss-color").addEventListener("input",()=>{preview();status("Akzentfarbe aktualisiert.");});
+for(const button of document.querySelectorAll("[data-width]"))button.addEventListener("click",()=>{
+ const width=button.dataset.width;frame.style.width="min("+width+"px, 100%)";for(const other of document.querySelectorAll("[data-width]"))other.setAttribute("aria-pressed",String(other===button));
+});
+$("ss-export").addEventListener("click",()=>{
+ try{const source=renderSite(list,$("ss-color").value),blob=new Blob([source],{type:"text/html;charset=utf-8"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="website-entwurf.html";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);status("HTML-Entwurf exportiert. Inhalte, Rechte und Pflichtangaben vor Veröffentlichung prüfen.");}
+ catch{status("Mindestens einen gültigen Abschnitt einfügen.");}
+});
+list.splice(0,list.length,...SECTION_TEMPLATES.barber.sections.map(id=>createSection(id)));selected=0;renderList();status("Barber-Beispiel geladen. Texte und Angaben sind Platzhalter.");
+window.addEventListener("pagehide",()=>{if(frameUrl)URL.revokeObjectURL(frameUrl);});
