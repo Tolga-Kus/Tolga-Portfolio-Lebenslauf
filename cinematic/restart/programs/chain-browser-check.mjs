@@ -148,6 +148,30 @@ try{
   assert.equal(new URL(page.url()).hash,'#kontakt');
   await page.locator('#home-contact-form').waitFor({state:'visible'});
   row.checks.push('keyboard selection, CSV export, RampenControl and contact navigation');
+  assert.equal((await page.goto(base+'/lab/learning-pilot.html')).status(),200);
+  await fit('learning pilot');
+  await page.locator('[data-station="formats"]').focus();await page.keyboard.press('Enter');
+  assert.match(await page.locator('#station-title').textContent(),/passenden Format/);
+  await page.locator('[data-station="consultation"]').click();
+  assert.equal(await page.locator('#journey-progress').getAttribute('max'),'3');
+  assert.equal(await page.locator('#journey-progress').evaluate(e=>e.value),3);
+  await page.locator('#pilot-brand').fill('Browser Test Akademie');
+  await page.locator('#pilot-form button[type=submit]').click();
+  await page.locator('#pilot-preview').waitFor({state:'visible'});
+  assert.match(await page.locator('#pilot-preview').getAttribute('srcdoc'),/Browser Test Akademie/);
+  assert.equal(await page.locator('#pilot-preview').getAttribute('sandbox'),'');
+  // srcdoc inherits the parent CSP. Check rendered CSS, not just generated markup.
+  const previewMain=page.frameLocator('#pilot-preview').locator('main');
+  await previewMain.waitFor({state:'visible'});
+  assert.equal(await previewMain.evaluate(e=>getComputedStyle(e).maxWidth),'1000px','Generated preview styling must actually render');
+  const htmlDownload=page.waitForEvent('download');await page.locator('#pilot-download').click();
+  const exported=await htmlDownload;assert.equal(exported.suggestedFilename(),'maschine-os-lernraum-entwurf.html');
+  assert.match(await readFile(await exported.path(),'utf8'),/Browser Test Akademie/);
+  await page.locator('#pilot-brand').fill('Andere Akademie');
+  assert.equal(await page.locator('#pilot-download').isDisabled(),true);
+  assert.equal(await page.locator('#pilot-preview').isVisible(),false);
+  await fit('learning pilot interaction');await page.screenshot({path:out+`/learning-pilot-${width}-${mode}.png`});
+  row.checks.push('learning stations, local generator, isolated preview, HTML export, invalidation');
   assert.deepEqual(row.errors,[]);
   row.result='PASS';console.log(JSON.stringify(row));await context.close();
  }
