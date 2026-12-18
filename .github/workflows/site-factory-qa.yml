@@ -1,0 +1,37 @@
+name: Site factory QA
+on:
+  pull_request:
+    paths:
+      - 'cinematic/restart/site-factory/**'
+      - 'build.sh'
+      - '.github/workflows/site-factory-qa.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  site-factory:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Build the site including the site factory
+        run: bash build.sh
+      - name: Install browser test dependencies
+        run: |
+          npm install --no-save --no-audit --no-fund playwright@1.57.0
+          npx playwright install --with-deps chromium
+      - name: Browser check (390/768/1440, offline, intake, reduced motion, keyboard)
+        run: |
+          python3 -m http.server 8080 --directory public >/tmp/sf-http.log 2>&1 &
+          for i in $(seq 30); do curl -sf http://127.0.0.1:8080/ >/dev/null && break; sleep 1; done
+          PLAYWRIGHT_MODULE="$PWD/node_modules/playwright/index.mjs" node cinematic/restart/site-factory/browser-check.mjs http://127.0.0.1:8080 site-factory-shots
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: site-factory-screenshots
+          path: site-factory-shots/
+          retention-days: 7
+          if-no-files-found: warn

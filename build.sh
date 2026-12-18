@@ -381,6 +381,15 @@ node --check public/design/immersive-detail.mjs
 node --check public/design/immersive-detail-ui.mjs
 node cinematic/restart/immersive/details.test.mjs
 
+# Site factory (#694): branch DESIGN.md + tokens -> quality-gated example sites, linked from the homepage.
+node cinematic/restart/site-factory/build.mjs public/site-factory
+node --test cinematic/restart/site-factory/site-factory.test.mjs
+python3 - <<'PYSF'
+from pathlib import Path
+p=Path('public/index.html'); s=p.read_text(); a='<a class="side-contact"'; assert a in s
+s=s.replace(a,'<a href="./site-factory/">Website-Fabrik ↗</a>'+a,1);p.write_text(s)
+PYSF
+
 # Visual dashboard menu, built-in local programs remain separate from native owner data.
 node --check public/design/visual-dashboards.mjs
 test -s public/design/visual-dashboards.html
