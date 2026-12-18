@@ -4,7 +4,9 @@
 // `?crew` forces it, `?crew=0` or `?nocrew` turns it off; automated browsers skip it unless forced.
 import { crew, rollOnce, optionsFromUrl } from './vendor/index.js';
 
-const AGENTS = ['Jarvis', 'Research', 'Creative', 'Distribution', 'SEO', 'Analytics', 'Leads', 'Nurture'];
+// The 20 MASCHINE OS marketing roles from the Marketing-Karte (#740), one per cursor.
+const AGENTS = ['Jarvis', 'Trend', 'Audience', 'Keyword', 'Post', 'Video', 'Grafik', 'Voiceover', 'Editor', 'Freigabe',
+  'Scheduler', 'Community', 'Newsletter', 'Sequenzen', 'Leads', 'Booking', 'SEO', 'Page Update', 'Analytics', 'Revenue'];
 const COLORS = ['#92e8d8', '#7aa7ff', '#ff8fb1', '#ffd27a', '#b69cff', '#7de38f', '#ff9f6e', '#6fd3ff'];
 
 const params = new URLSearchParams(location.search);
@@ -21,7 +23,10 @@ if (!optedOut && rollOnce('mos-home', { chance: 1, desktopOnly: true, minWidth: 
     colors: COLORS,
     boxColor: '#92e8d8',
     guideColor: '#ff8fb1',
+    minCursors: 20,
     maxCursors: 20,
+    perCursor: 1,
+    speed: 0.8,
     buildOnScroll: true,
     ...optionsFromUrl(),
   });
