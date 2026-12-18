@@ -418,6 +418,8 @@ node cinematic/restart/immersive/original-worlds.test.mjs
 # to it; the step fails the build if any reference survives.
 node --test cinematic/restart/platform-only/strip.test.mjs
 node cinematic/restart/platform-only/strip.mjs public
+node --test cinematic/restart/crew/install.test.mjs
+node cinematic/restart/crew/install.mjs public
 
 # #694 deployment attestation: the commit Render built (RENDER_GIT_COMMIT), or null outside Render. Auto-Ship
 # reports a platform merge as shipped only when this file and the API /health both name a commit containing it.
