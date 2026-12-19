@@ -151,7 +151,7 @@ function fillSection(tpl, anchor, ctx) {
   const key = `${tpl.id}#${anchor}`;
   let markup = tpl.sections.get(anchor).markup;
   markup = pruneLinks(markup, ctx.pageAnchors);
-  markup = contacts(markup, ctx.brief, ctx.problems, key);
+  markup = contacts(markup, ctx.brief, ctx.problems, key, ctx);
   markup = ownPhotos(markup, ctx.brief.media?.[key] ?? {}, ctx.photos, key);
   const brand = ctx.registry.templates.find((t) => t.id === tpl.id).name;
   const own = ctx.brief.texts?.[key] ?? {};
@@ -225,7 +225,10 @@ function ownPhotos(markup, media, photos, key) {
 
 // data-8b-placeholder phone / email / social / form -> the brief's contact data. Missing data stays demo in demo
 // mode and becomes an open item (which blocks a live page). contact.intake wires the forms to MASCHINE OS.
-function contacts(markup, brief, problems, key) {
+const INTAKE_ANCHOR = 'mos-anfrage';
+// the first intake form of a page (sections are wired one by one) carries the anchor the contact links point to
+const anchored = new WeakSet();
+function contacts(markup, brief, problems, key, page = {}) {
   const contact = brief.contact ?? {};
   const offerHint = contact.intake?.offerHint ?? `${brief.mode === 'angebot' ? 'angebot' : 'site'}:${brief.slug}`.slice(0, 80);
   const need = (what) => problems.includes(`${key}: ${what} missing`) || problems.push(`${key}: ${what} missing`);
@@ -235,8 +238,15 @@ function contacts(markup, brief, problems, key) {
     return re.test(tag) ? tag.replace(re, () => ` ${attr}="${safe}"`) : tag.replace(/^<(\w+)/, (open) => `${open} ${attr}="${safe}"`);
   };
   let social = 0;
+  // An intake page without own phone / e-mail never keeps a template's demo contact: those links lead to the form.
+  const formId = contact.intake ? INTAKE_ANCHOR : null;
   let out = markup.replace(/<(a|form)\b[^>]*data-8b-placeholder="(phone|email|social|form)"[^>]*>/g, (tag, el, kind) => {
-    if (kind === 'form' && contact.intake) return markForm(tag, contact.intake, offerHint);
+    if (kind === 'form' && contact.intake) {
+      const marked = markForm(tag, contact.intake, offerHint);
+      if (anchored.has(page) || /\sid="/.test(marked)) return marked;
+      anchored.add(page);
+      return setAttr(marked, 'id', INTAKE_ANCHOR);
+    }
     if (kind === 'form') return contact.formAction ? setAttr(tag, 'action', contact.formAction) : (need('contact.formAction'), tag);
     if (kind === 'social') {
       if (!contact.social?.length) return need('contact.social'), tag;
@@ -244,10 +254,18 @@ function contacts(markup, brief, problems, key) {
       return s ? setAttr(setAttr(tag, 'href', s.url), 'data-label', s.label) : tag.replace('<a', '<a data-drop');
     }
     const value = contact[kind];
+    if (!value && formId) return setAttr(setAttr(tag, 'href', `#${formId}`), 'data-value', copyFor(brief.lang).ask);
     if (!value) return need(`contact.${kind}`), tag;
     const href = kind === 'phone' ? `tel:${value.replace(/[^\d+]/g, '')}` : `mailto:${value}`;
     return setAttr(setAttr(tag, 'href', href), 'data-value', value);
   });
+  if (formId) {
+    // the templates' own demo tel: / mailto: links (not placeholders) — never left on an intake page
+    const own = new Set([contact.phone && `tel:${contact.phone.replace(/[^\d+]/g, '')}`, contact.email && `mailto:${contact.email}`].filter(Boolean));
+    const ask = esc(copyFor(brief.lang).ask);
+    out = out.replace(/<a\b[^>]*\shref="((?:tel|mailto):[^"]*)"[^>]*>/g, (tag, href) => (own.has(href) ? tag : setAttr(tag, 'href', `#${formId}`)));
+    out = out.replace(new RegExp(`(<a\\b[^>]*\\shref="#${formId}"[^>]*>)([\\s\\S]*?)(</a>)`, 'g'), (m, open, inner, close) => (/[\d@]/.test(inner.replace(/<[^>]*>/g, '')) ? `${open}${ask}${close}` : m));
+  }
   out = out.replace(/(<a\b[^>]*data-value="([^"]*)"[^>]*>)[^<]*(<\/a>)/g, '$1$2$3');
   out = out.replace(/(<a\b[^>]*data-label="([^"]*)"[^>]*>)[^<]+(<\/a>)/g, '$1$2$3');
   for (let at; (at = out.indexOf('<a data-drop')) >= 0; ) out = out.slice(0, at) + out.slice(closeOf(out, at, 'a'));

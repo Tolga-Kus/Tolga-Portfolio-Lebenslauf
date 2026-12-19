@@ -40,3 +40,15 @@ test('never overwrites an existing offer', () => {
   const b = offerBrief(draft(), registry, templates, opts, NOW);
   assert.throws(() => writeOfferBrief('/nonexistent', b, () => true), /schon ein Angebot/);
 });
+
+test('an offer page never keeps a template demo phone / e-mail: every such link leads to the form', () => {
+  for (const topic of ['Friseursalon', 'Restaurant', 'Nagelstudio', 'Fahrschule', 'Logopädie', 'Kreativagentur']) {
+    const b = offerBrief(draft(topic), registry, templates, opts, NOW);
+    const { html } = render(b, registry, templates);
+    const text = html.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/g, '').replace(/<[^>]+>/g, ' ');
+    assert.doesNotMatch(html, /href="(?:tel|mailto):/, topic);
+    assert.doesNotMatch(text, /\.example|\d{3,}[ ]\d{3}[ ]\d{3,}/, topic);
+    assert.equal((html.match(/id="mos-anfrage"/g) ?? []).length, 1, topic);
+    assert.match(html, /<form[^>]*id="mos-anfrage"/, topic);
+  }
+});

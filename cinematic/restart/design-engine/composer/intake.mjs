@@ -20,6 +20,7 @@ const COPY = {
     failed: 'Das hat gerade nicht geklappt – bitte später noch einmal senden.',
     offline: 'Keine Verbindung – bitte später noch einmal senden.',
     fallback: 'Anfrage über die Website',
+    ask: 'Anfrage senden',
   },
   en: {
     email: 'Email',
@@ -31,6 +32,7 @@ const COPY = {
     failed: 'That did not work – please try again later.',
     offline: 'No connection – please try again later.',
     fallback: 'Request from the website',
+    ask: 'Send an enquiry',
   },
 };
 
