@@ -70,9 +70,9 @@ test('business decoration adds photo, on-page index and keeps content', () => {
   assert.equal(slug('Was wir verbessern.'), 'was-wir-verbessern')
 })
 
-test('customer portfolio stays honest: labelled kinds, no testimonials, Grok project included', () => {
+test('customer portfolio stays honest: labelled kinds, no testimonials, no grok.me link (its host injects a builder palette)', () => {
   const html = portfolioBody({ prefix: '../' })
-  assert.ok(html.includes('https://lunar-zephyr-wolf-blade.grok.me/'))
+  assert.ok(!html.includes('grok.me'))
   assert.ok(html.includes('keine unabhängigen Kundenerfolgsberichte'))
   assert.ok(!/Kundenstimme|Testimonial|\d+\s*% (mehr|weniger)/i.test(html))
   assert.ok(PROJECTS.every((p) => ['Eigenes Projekt', 'Beispiel-Webseite', 'Vorlage', 'Plattform-Werkzeug', 'Fallbeispiel'].includes(p.kind)))

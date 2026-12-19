@@ -7,27 +7,6 @@
 /** @type {readonly Project[]} */
 export const PROJECTS = Object.freeze([
   {
-    id: 'grok-plattform',
-    title: 'MASCHINE OS – Plattform-Frontend „Arbeit vereinfachen. Wirkung messen.“',
-    kind: 'Eigenes Projekt',
-    line: 'Eigene Plattformseite, mit Grok gebaut: sieben Frontends, eine Werkbank mit Rechnungen und ein Register aller Leistungen.',
-    points: [
-      'Start mit drei lokal prüfbaren Abläufen: Wareneingang, Kunden-E-Mail, Shop-Preis',
-      'Werkbank: Rampe, Deckungsbeitrag, Automatisierung – ausdrücklich nur Beispiele',
-      'Register: 10 Leistungen, 22 Fälle, 70 Aufträge, 192 Phasen an einem Ort',
-      'Nischen-Frontends: Friseur, Bau / Handwerk, Kreativagentur, Designstudio, Software / SaaS, Kanzlei',
-    ],
-    href: 'https://lunar-zephyr-wolf-blade.grok.me/',
-    external: true,
-    shot: 'grok-home',
-    gallery: [['grok-atelier', 'Atelier-Frontend'], ['grok-werkbank', 'Werkbank: drei Rechnungen']],
-    extra: [
-      { href: 'https://lunar-zephyr-wolf-blade.grok.me/frontend/atelier', label: 'Atelier-Frontend' },
-      { href: 'https://lunar-zephyr-wolf-blade.grok.me/frontend/nische/friseur', label: 'Nische Friseur' },
-      { href: 'https://lunar-zephyr-wolf-blade.grok.me/werkbank', label: 'Werkbank' },
-    ],
-  },
-  {
     id: 'dachkraft',
     title: 'DachKraft – Anfrage, Kundenportal, Angebot',
     kind: 'Fallbeispiel',

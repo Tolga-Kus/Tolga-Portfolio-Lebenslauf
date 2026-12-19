@@ -96,8 +96,6 @@ tool-rechner: Desktop with laptop and calculator (Unsplash).jpg
 
 SEITENVORSCHAUEN (assets/shots)
 Bildschirmfotos eigener MASCHINE-OS-Seiten dieser Website (Stand der jeweiligen Aufnahme).
-grok-*.jpg: Bildschirmfotos des eigenen Projekts https://lunar-zephyr-wolf-blade.grok.me/ (vom Betreiber mit Grok erstellt);
-  lokal gespeichert, damit beim Seitenaufruf keine Anfrage an fremde Server erfolgt. Neu aufnehmen: capture.mjs.
 
 SCHRIFTEN (assets/fonts)
 Space Grotesk und Syncopate, SIL Open Font License 1.1 (https://openfontlicense.org), über Google Fonts bezogen;

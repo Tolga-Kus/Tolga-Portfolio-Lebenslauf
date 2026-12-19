@@ -10,7 +10,6 @@ import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const OUT = join(fileURLToPath(new URL('.', import.meta.url)), 'assets', 'shots')
-const GROK = 'https://lunar-zephyr-wolf-blade.grok.me/'
 
 /** name → [path or absolute URL, optional selector to scroll into view, optional extra wait in ms] */
 export const SHOTS = Object.freeze({
@@ -21,7 +20,6 @@ export const SHOTS = Object.freeze({
   design: ['design/', null], dashboards: ['design/visual-dashboards.html', null],
   'frontend-studio': ['frontend-studio/', '#galerie, [id*=galerie], section:nth-of-type(2)', 6000], 'fall-dachkraft': ['functions/fall-dachkraft.html', null],
   'sf-barber': ['site-factory/barber.html', null], 'composed-friseur': ['design-engine/composed/friseur-funnel/', null],
-  'grok-home': [GROK, null], 'grok-atelier': [`${GROK}frontend/atelier`, null], 'grok-werkbank': [`${GROK}werkbank`, null],
 })
 
 /** hide floating helpers (assistant button, bottom bar, menu button) so the preview shows the page itself */

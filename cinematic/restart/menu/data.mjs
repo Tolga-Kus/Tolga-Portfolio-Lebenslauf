@@ -34,7 +34,7 @@ export const ENTRIES = Object.freeze({
     steps: ['Vier Schritte der kontrollierten Aktion ansehen', 'Freigabepunkte erkennen', 'Nachweis nachvollziehen'],
   },
   'uebersicht.html': { title: 'Alles auf einen Blick', line: 'Jeder Menüpunkt mit Bild, Kurzbeschreibung und Direktlink.', img: 'hero-overview' },
-  'business/kundenprojekte.html': { title: 'Kundenportfolio', line: 'Mit MASCHINE OS gebaute Webseiten, Vorlagen und Werkzeuge mit Vorschau.', img: 'shot:grok-home' },
+  'business/kundenprojekte.html': { title: 'Kundenportfolio', line: 'Mit MASCHINE OS gebaute Webseiten, Vorlagen und Werkzeuge mit Vorschau.', img: 'shot:fall-dachkraft' },
   'overview.html': { title: 'Suchbare Gesamtübersicht', line: 'Das vollständige Archiv aller Seiten mit Suche.', img: 'shot:overview' },
 })
 
