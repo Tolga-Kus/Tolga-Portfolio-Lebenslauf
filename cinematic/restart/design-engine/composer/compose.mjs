@@ -5,6 +5,7 @@
 import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { expiredPage, isExpired } from './offer.mjs';
 import { render } from './render.mjs';
 import { parseTemplate } from './template.mjs';
 
@@ -21,9 +22,17 @@ export function loadEngine(engineDir = ENGINE) {
 export const demoBriefs = (dir = BRIEFS) =>
   readdirSync(dir).filter((f) => f.endsWith('.json')).sort().map((f) => JSON.parse(readFileSync(join(dir, f), 'utf8')));
 
-export function compose(brief, outDir, { engine = loadEngine(), assetBase } = {}) {
-  const { html, report } = render(brief, engine.registry, engine.templates, { assetBase });
+// Where a brief is served: offers under /angebot/<slug>/ (outside the studio, never listed), the rest as studio drafts.
+export const servedAt = (brief) => (brief.mode === 'angebot' ? { dir: ['angebot', brief.slug], assetBase: '../../design-engine/' } : { dir: ['design-engine', 'composed', brief.slug], assetBase: '../../' });
+
+export function compose(brief, outDir, { engine = loadEngine(), assetBase, now = Date.now() } = {}) {
   mkdirSync(outDir, { recursive: true });
+  if (brief.mode === 'angebot' && isExpired(brief, now)) {
+    // an offer past its date keeps no draft content on the server, also no questionnaire
+    writeFileSync(join(outDir, 'index.html'), expiredPage(brief));
+    return { slug: brief.slug, mode: brief.mode, offer: brief.offer, expired: true };
+  }
+  const { html, report } = render(brief, engine.registry, engine.templates, { assetBase });
   writeFileSync(join(outDir, 'index.html'), html);
   writeFileSync(join(outDir, 'fragebogen.json'), JSON.stringify(report, null, 2) + '\n');
   return report;

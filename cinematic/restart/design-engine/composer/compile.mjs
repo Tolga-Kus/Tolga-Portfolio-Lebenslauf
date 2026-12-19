@@ -1,6 +1,9 @@
 // #745 P1 funnel compiler: brief JSON -> ordered section plan. The base template brings navigation, footer, fonts and
 // runtime; every other section is chosen by its semantic role and ordered along the sales path. Roles the base
 // template lacks are borrowed from the other templates, held together by the shared theme.
+import { intakeProblem } from './intake.mjs';
+import { offerProblem } from './offer.mjs';
+
 export const FUNNEL = ['hook', 'haltung', 'leistungen', 'loesung', 'ablauf', 'beweis', 'team', 'standort', 'preise', 'risiko-umkehr', 'faq', 'inhalt', 'kontakt'];
 export const BORROW = new Set(['beweis', 'ablauf', 'preise', 'risiko-umkehr', 'faq']);
 const PER_ROLE = { leistungen: 2 };
@@ -23,7 +26,7 @@ export const AFFINITY = {
   autopflege: ['fahrschule', 'bau-handwerk', 'restaurant'],
 };
 const FRAME = new Set(['navigation', 'footer']);
-const MODES = new Set(['demo', 'live']);
+const MODES = new Set(['demo', 'live', 'angebot']);
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 const fail = (msg) => {
@@ -33,7 +36,7 @@ const fail = (msg) => {
 export function validateBrief(brief, registry) {
   if (!brief || typeof brief !== 'object') fail('must be an object');
   if (!SLUG.test(brief.slug ?? '')) fail('slug must be kebab-case');
-  if (!MODES.has(brief.mode)) fail('mode must be "demo" or "live"');
+  if (!MODES.has(brief.mode)) fail('mode must be "demo", "live" or "angebot"');
   if (typeof brief.business?.name !== 'string' || !brief.business.name.trim()) fail('business.name is required');
   const ids = registry.templates.map((t) => t.id);
   if (brief.base !== undefined && !ids.includes(brief.base)) fail(`unknown base "${brief.base}" (${ids.join(', ')})`);
@@ -43,6 +46,10 @@ export function validateBrief(brief, registry) {
   if (brief.sections !== undefined && (!Array.isArray(brief.sections) || !brief.sections.every((s) => typeof s === 'string'))) fail('sections must be a list of "template#anchor"');
   for (const [k, v] of Object.entries(brief.material ?? {})) if (!(k in MATERIAL) || typeof v !== 'boolean') fail(`material.${k} must be one of ${Object.keys(MATERIAL).join(', ')} with true/false`);
   validateContent(brief);
+  if (brief.mode === 'angebot') {
+    const problem = offerProblem(brief);
+    if (problem) fail(problem);
+  } else if (brief.offer !== undefined) fail('offer belongs to mode "angebot"');
   return brief;
 }
 
@@ -54,6 +61,8 @@ const PHONE = /^\+?[\d ()/-]{5,24}$/;
 const EMAIL = /^[^\s@"'<>]+@[^\s@"'<>]+\.[a-z]{2,}$/i;
 const LANG = /^[a-z]{2,3}(?:-[A-Za-z]{2,4})?$/;
 const THEME_KEYS = new Set(['paper', 'ink', 'accent']);
+// own pictures are served by the site itself (no third-party request): a site path to a common image format
+const MEDIA_PATH = /^\/[\w./-]+\.(?:avif|webp|jpe?g|png)$/i;
 
 // Brief values end up in HTML attributes, links and the form target: only safe schemes and shapes pass.
 function validateContent(brief) {
@@ -75,13 +84,25 @@ function validateContent(brief) {
       for (const [slot, v] of Object.entries(slots)) if (!/^[ta]\d+$/.test(slot) || !text(v)) fail(`texts.${key}.${slot} must be a non-empty text for slot tN or aN`);
     }
   }
+  if (brief.media !== undefined) {
+    if (!isObject(brief.media)) fail('media must be an object of sections');
+    for (const [key, slots] of Object.entries(brief.media)) {
+      if (!isObject(slots)) fail(`media.${key} must map slots iN to picture paths`);
+      for (const [slot, v] of Object.entries(slots)) if (!/^i\d+$/.test(slot) || !MEDIA_PATH.test(v ?? '') || v.includes('..')) fail(`media.${key}.${slot} must be a site path to an .avif/.webp/.jpg/.png picture`);
+    }
+  }
   const c = brief.contact;
   if (c === undefined) return;
   if (!isObject(c)) fail('contact must be an object');
-  for (const k of Object.keys(c)) if (!['phone', 'email', 'social', 'formAction'].includes(k)) fail(`contact.${k} is unknown`);
+  for (const k of Object.keys(c)) if (!['phone', 'email', 'social', 'formAction', 'intake'].includes(k)) fail(`contact.${k} is unknown`);
   if (c.phone !== undefined && !PHONE.test(c.phone)) fail('contact.phone must contain only digits, spaces, + ( ) / -');
   if (c.email !== undefined && !EMAIL.test(c.email)) fail('contact.email is not an e-mail address');
   if (c.formAction !== undefined && !FORM_ACTION.test(c.formAction)) fail('contact.formAction must be an https URL or a site path');
+  if (c.intake !== undefined) {
+    if (c.formAction !== undefined) fail('contact: formAction or intake, not both');
+    const problem = intakeProblem(c.intake);
+    if (problem) fail(problem);
+  }
   if (c.social !== undefined && (!Array.isArray(c.social) || !c.social.every((s) => isObject(s) && text(s.label) && HTTPS.test(s.url ?? '')))) fail('contact.social must be [{ label, url: https://… }]');
 }
 
