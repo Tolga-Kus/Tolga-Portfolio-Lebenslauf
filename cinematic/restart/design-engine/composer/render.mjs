@@ -150,7 +150,8 @@ function fillSection(tpl, anchor, ctx) {
     const demo = decode(raw);
     const named = demo.toLowerCase() === brand.toLowerCase() ? ctx.brief.business.name : undefined;
     const given = own[slot] !== undefined && decode(own[slot]) !== demo ? own[slot] : named;
-    ctx.slots.push({ key, slot, demo: given === undefined, text: demo });
+    // demoTexts: the brief's texts are translated demo copy, so the slot stays demo (questionnaire, live gate)
+    ctx.slots.push({ key, slot, demo: given === undefined || (ctx.brief.demoTexts === true && given !== named), text: demo });
     return given;
   };
   const nodes = textNodes(markup);
