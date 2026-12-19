@@ -29,3 +29,19 @@ test('all twelve choices render the actual licensed template and shared funnel s
    assert.doesNotMatch(html,/<form\b|href="(?:tel:|mailto:)/i,t.id);
  }
 });
+
+test('edits update only the requested display field, preserve original data, and reject unsafe instructions', async () => {
+  const { editPreview } = await import('./jarvis-design-selection.mjs');
+  const before = JSON.stringify(base);
+  const edit = text => editPreview(base, text, registry, 'murmur');
+  assert.equal(edit('Ändere die Überschrift auf „Zeit für Neues“').draft.hero.headline, 'Zeit für Neues');
+  assert.equal(edit('Unterzeile: Aus Celle').draft.hero.subheadline, 'Aus Celle');
+  assert.equal(edit('Button: Jetzt anfragen').draft.cta, 'Jetzt anfragen');
+  assert.equal(edit('Vorteil 1: Vor Ort').draft.benefits[0], 'Vor Ort');
+  assert.equal(edit('Wechsle das Design zu Undertone').preferred, 'undertone');
+  assert.equal(edit('Vorlage: automatisch').preferred, 'auto');
+  for (const bad of ['Vorteil 6: Lücke', 'Veröffentlichen', 'Design: https://example.com', 'Titel: <img>', 'Button: ' + 'x'.repeat(41)]) {
+    assert.throws(() => edit(bad));
+  }
+  assert.equal(JSON.stringify(base), before);
+});

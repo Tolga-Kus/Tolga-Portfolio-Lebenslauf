@@ -102,3 +102,30 @@ export function mixedBrief(input,registry,templates,preferred='auto'){
 export function mixedPreview(input,registry,templates,preferred='auto',assetBase='/design-engine/'){
   return sanitizePreview(render(mixedBrief(input,registry,templates,preferred),registry,templates,{assetBase}));
 }
+
+// A small, explicit edit vocabulary. Instructions never become HTML or external actions.
+export function editPreview(draft, command, registry, preferred = 'auto') {
+  validateDraft(draft);
+  const match = /^(?:(?:ändere|setze|ersetze|wechsle)\s+(?:(?:die|den|das)\s+)?)?(überschrift|titel|unterzeile|untertitel|buttontext|button|cta|design|vorlage|vorteil\s+[1-6])(?:\s*:\s*|\s+(?:auf|zu|durch|in)\s+)(.+)$/iu.exec(command.trim());
+  if (!match) throw Error('Bitte Überschrift, Unterzeile, Button, Vorteil oder Design angeben.');
+  const field = match[1].toLowerCase();
+  const value = match[2].trim().replace(/^[„“"«](.+)[“”"»]$/u, '$1').trim();
+  if (field === 'design' || field === 'vorlage') {
+    const name = value.toLowerCase();
+    const id = /^(auto|automatisch)$/.test(name) ? 'auto' :
+      registry.templates.find(t => [t.id, t.name, t.niche].some(v => v?.toLowerCase() === name))?.id;
+    if (!id) throw Error('Wähle eine installierte Vorlage aus der Liste.');
+    matchDesign(draft, registry, id);
+    return { draft, preferred: id };
+  }
+  const next = { ...draft, hero: { ...draft.hero }, benefits: [...draft.benefits] };
+  if (field.startsWith('vorteil')) {
+    const i = Number(field.at(-1)) - 1;
+    if (i > next.benefits.length) throw Error('Bitte zuerst die vorherigen Vorteile ergänzen.');
+    next.benefits[i] = value;
+  } else if (field === 'überschrift' || field === 'titel') next.hero.headline = value;
+  else if (field.startsWith('unter')) next.hero.subheadline = value;
+  else next.cta = value;
+  try { return { draft: validateDraft(next), preferred }; }
+  catch { throw Error('Text prüfen. Höchstens 90 Zeichen im Titel, 220 in der Unterzeile, 180 je Vorteil und 40 im Button. Kein HTML.'); }
+}

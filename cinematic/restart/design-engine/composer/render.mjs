@@ -184,6 +184,7 @@ function fillSection(tpl, anchor, ctx) {
   markup = out.join('');
   const intake = ctx.brief.contact?.intake;
   if (intake) markup = wireForms(markup, { copy: copyFor(ctx.brief.lang), privacyUrl: intake.privacyUrl, problems: ctx.problems, key });
+  if (ctx.brief.mode === 'angebot' && ctx.brief.lang === 'de' && intake) markup = germanOfferSection(markup, key, ctx.brief);
   for (const slot of Object.keys(own)) if (!ctx.slots.some((s) => s.key === key && s.slot === slot)) throw Error(`brief: ${key} has no slot ${slot}`);
   const photos = (markup.match(/<img\b[^>]*\ssrc="img\//g) ?? []).length;
   if (photos) ctx.problems.push(`${key}: ${photos} template photos (own pictures needed)`);
@@ -286,3 +287,34 @@ export function questionnaire(plan, registry, groups, slots, problems) {
 }
 
 export { decode };
+
+// Only after assigning the licensed template's slots. Keep author-supplied values, consent,
+// intake endpoint and credit intact. Never fill gaps with invented contact or timing claims.
+function germanOfferSection(markup, key, brief) {
+  let out = markup;
+  if (!brief.contact.social?.length) {
+    out = out.replace(/<a\b[^>]*(?:data-8b-placeholder="social"|href="https:\/\/(?:www\.)?(?:instagram|tiktok)\.com\/?")[^>]*>[\s\S]*?<\/a>/gi, '');
+  }
+  if (key === 'murmur#contact') {
+    out = out.replace(/<div><dt>(?:Adresse|Zeiten)<\/dt><dd>Noch offen<\/dd><\/div>/g, '')
+      .replace(/<label\b[^>]*>[^<]*<input\b[^>]*name="shop"[^>]*><\/label>/g, '')
+      .replace('>Your name<input', '>Name<input').replace('>Email<input', '>E-Mail<input')
+      .replace('>Message<textarea', '>Nachricht<textarea').replace('>Send it</button>', '>Anfrage senden</button>')
+      .replace(/(class="m-text contact__done"[^>]*>)[^<]*/, '$1')
+      .replace(/(class="m-text-3 contact__error"[^>]*>)[^<]*/, '$1Bitte Name und E-Mail prüfen.');
+  }
+  if (key === 'murmur#faq') {
+    out = out.replace(/<details class="faq__item">[\s\S]*?<\/details>/g, item =>
+      item.includes('>Weitere Frage offen<') && item.includes('>Noch offen<') ? '' : item)
+      .replace(/>Offene Fragen klären (<a [^>]+>Anfrage senden<\/a>) vor der Freigabe\.</, '>Noch Fragen? $1<');
+  }
+  if (key === 'murmur#sources') {
+    out = out.replace('>Ihre Vorteile</h2>', '>Vorteile</h2>')
+      .replace(/<li class="sources__col"[^>]*>[\s\S]*?<\/li>/g, item =>
+        item.includes('sources__text">Noch offen<') ? '' : item.replace(/<p class="m-text-3 sources__heard">Entwurf<\/p>/, ''));
+  }
+  if (key === 'onda#method') {
+    out = out.replace(/<li class="step">[\s\S]*?<\/li>/g, item => item.includes('step__text">Noch offen<') ? '' : item);
+  }
+  return out;
+}

@@ -52,3 +52,27 @@ test('an offer page never keeps a template demo phone / e-mail: every such link 
     assert.match(html, /<form[^>]*id="mos-anfrage"/, topic);
   }
 });
+
+test('all twelve German business offers keep the approved content and have one usable, localised form', () => {
+  const cases = ['Friseursalon', 'Bauunternehmen', 'Kreativagentur', 'Designstudio', 'Software', 'Kanzlei',
+    'Restaurant', 'Nagelstudio', 'Logopädie', 'Podologie', 'Fahrschule', 'Autopflege'];
+  const bases = new Set();
+  for (const topic of cases) {
+    const b = offerBrief(draft(topic), registry, templates, opts, NOW);
+    bases.add(b.base);
+    const { html } = render(b, registry, templates);
+    const form = html.match(/<form\b[^>]*data-mos-intake=[\s\S]*?<\/form>/g);
+    assert.equal(form?.length, 1, topic);
+    assert.match(form[0], /Name<input/);
+    assert.match(form[0], /E-Mail<input/);
+    assert.match(form[0], /Nachricht<textarea/);
+    assert.match(form[0], /type="submit">Anfrage senden</);
+    assert.match(form[0], /name="notice_ack" required/);
+    assert.doesNotMatch(form[0], /name="shop"|Your name|Send it|next Monday/);
+    assert.doesNotMatch(html, /href="https:\/\/(?:www\.)?(?:instagram|tiktok)\.com\/?"/i);
+    assert.doesNotMatch(html, /<dd>Noch offen<|>Weitere Frage offen<|>Ihre Vorteile</);
+    assert.ok(html.includes('Was kostet es?') && html.includes('Nach Absprache.'));
+    assert.ok(html.includes('data-8b-credit') && html.includes('noindex'));
+  }
+  assert.equal(bases.size, 12);
+});
