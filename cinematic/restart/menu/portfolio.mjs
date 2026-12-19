@@ -2,7 +2,7 @@
 // example, template or platform tool. No customer names, results or testimonials are claimed.
 
 /** @typedef {'Eigenes Projekt'|'Beispiel-Webseite'|'Vorlage'|'Plattform-Werkzeug'|'Fallbeispiel'} Kind */
-/** @typedef {{id:string, title:string, kind:Kind, line:string, points:readonly string[], href:string, external?:boolean, shot:string, extra?:readonly {href:string,label:string}[]}} Project */
+/** @typedef {{id:string, title:string, kind:Kind, line:string, points:readonly string[], href:string, external?:boolean, shot:string, gallery?:readonly [string,string][], extra?:readonly {href:string,label:string}[]}} Project */
 
 /** @type {readonly Project[]} */
 export const PROJECTS = Object.freeze([
@@ -20,6 +20,7 @@ export const PROJECTS = Object.freeze([
     href: 'https://lunar-zephyr-wolf-blade.grok.me/',
     external: true,
     shot: 'grok-home',
+    gallery: [['grok-atelier', 'Atelier-Frontend'], ['grok-werkbank', 'Werkbank: drei Rechnungen']],
     extra: [
       { href: 'https://lunar-zephyr-wolf-blade.grok.me/frontend/atelier', label: 'Atelier-Frontend' },
       { href: 'https://lunar-zephyr-wolf-blade.grok.me/frontend/nische/friseur', label: 'Nische Friseur' },

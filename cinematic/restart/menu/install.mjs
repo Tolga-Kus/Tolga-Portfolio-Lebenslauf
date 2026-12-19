@@ -40,7 +40,7 @@ export function requiredPictures(groups) {
   for (const v of Object.values(ENTRIES)) { keys.add(v.img); if (v.shot) keys.add(`shot:${v.shot}`) }
   for (const v of Object.values(EXTRAS)) keys.add(v.img)
   for (const g of groups) { keys.add(g.img); for (const s of g.items) if (s.img) keys.add(s.img) }
-  for (const p of PROJECTS) keys.add(`shot:${p.shot}`)
+  for (const p of PROJECTS) { keys.add(`shot:${p.shot}`); for (const [g] of p.gallery ?? []) keys.add(`shot:${g}`) }
   return [...keys]
 }
 
