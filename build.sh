@@ -418,6 +418,14 @@ node --test cinematic/restart/design-engine/design-engine.test.mjs cinematic/res
 node cinematic/restart/design-engine/registry.mjs --check
 node cinematic/restart/design-engine/install.mjs public
 
+# Menu redesign (owner 19.12.2026): visual menu with pictures and one-line "what you get" per entry, overview page,
+# customer portfolio and photo/how-to upgrades on business sub-pages. Self-hosted assets only; runs before the
+# platform-only strip so that step still verifies no personal page is linked.
+node --test cinematic/restart/menu/menu.test.mjs
+node cinematic/restart/menu/install.mjs public
+test -s public/uebersicht.html
+test -s public/business/kundenprojekte.html
+
 # Platform-only publish (owner 18.12.2026): this site is the MASCHINE OS business platform. The personal portfolio
 # (3D office, virtual desktop, studies, original portfolio, project worlds) is removed from the output with every link
 # to it; the step fails the build if any reference survives.
