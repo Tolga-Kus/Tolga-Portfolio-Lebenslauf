@@ -1,0 +1,9 @@
+{
+  "slug": "kanzlei-markenfarben",
+  "mode": "demo",
+  "lang": "en",
+  "business": { "name": "Beispiel Kanzlei", "niche": "kanzlei" },
+  "goal": "lead",
+  "theme": { "accent": "#1f5f8b", "paper": "#f4f1ea", "ink": "#14171a" },
+  "material": { "references": false }
+}

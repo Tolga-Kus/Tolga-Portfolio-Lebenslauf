@@ -1,10 +1,12 @@
-// #745 P0: publishes the design engine into the built site.
+// #745 P0/P1: publishes the design engine into the built site.
 //   public/design-engine/   vendored templates, effects, fonts, registry.json, NOTICES.txt
+//   public/design-engine/composed/<slug>/  P1 composer drafts rendered from composer/briefs/*.json (noindex)
 //   public/frontend-studio/ the Frontend-Studio showroom (TSROW layout, rendered from registry.json)
 // and links the studio from the homepage sidebar. Usage: node install.mjs [publicDir]
 import { cpSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { compose, demoBriefs, loadEngine } from './composer/compose.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const STUDIO = join(HERE, 'studio');
@@ -33,7 +35,7 @@ export function gallerySections(registry) {
   );
 }
 
-export function renderStudio(templateHtml, registry) {
+export function renderStudio(templateHtml, registry, composed = []) {
   const tiles = gallerySections(registry);
   const roles = Object.keys(ROLE_LABELS).filter((r) => tiles.some((x) => x.section.role === r));
   const base = '../design-engine/';
@@ -49,6 +51,7 @@ export function renderStudio(templateHtml, registry) {
     CARDS: registry.templates.map((t) =>
       `<a class="work-card" href="${base}${esc(t.path)}" target="_blank" rel="noopener" aria-label="${esc(t.name)} live öffnen (${esc(label(NICHE_LABELS, t.niche))})"><div class="work-card-window"><img src="${base}${esc(t.preview)}" alt="Vorschau ${esc(t.name)}" width="900" height="563" loading="lazy"></div><div class="work-card-info"><h3>${esc(t.name.toUpperCase())}</h3><span>${esc(label(NICHE_LABELS, t.niche).toUpperCase())} · ${t.sections.filter((s) => !HIDDEN_ROLES.has(s.role)).length} ABSCHNITTE</span></div></a>`).join(''),
     EFFECTS: registry.effects.map((e) => `<a href="${base}${esc(e.path)}" target="_blank" rel="noopener">${esc(e.label)} ↗</a>`).join(' '),
+    COMPOSED: composed.map((c) => `<a href="${base}composed/${esc(c.slug)}/" target="_blank" rel="noopener">${esc(c.label)} ↗</a>`).join(' '),
     SECTION_COUNT: String(tiles.length),
     FILTERS: [`<button type="button" data-role="" aria-pressed="true">Alle</button>`]
       .concat(roles.map((r) => `<button type="button" data-role="${r}" aria-pressed="false">${esc(ROLE_LABELS[r])}</button>`)).join(''),
@@ -95,14 +98,20 @@ export function install(publicDir) {
   cpSync(join(HERE, 'vendor'), engine, { recursive: true });
   cpSync(join(HERE, 'registry.json'), join(engine, 'registry.json'));
   writeFileSync(join(engine, 'NOTICES.txt'), notices(lock));
+  const engineData = loadEngine();
+  const composed = demoBriefs().map((brief) => {
+    const report = compose(brief, join(engine, 'composed', brief.slug), { engine: engineData });
+    const mix = new Set(report.sections.map((s) => s.key.split('#')[0])).size;
+    return { slug: brief.slug, label: `${brief.business.name} · ${mix} Vorlagen` };
+  });
   const studio = join(publicDir, 'frontend-studio');
   mkdirSync(studio, { recursive: true });
   for (const f of ['fonts.css', 'studio.css', 'studio.mjs']) cpSync(join(STUDIO, f), join(studio, f));
-  writeFileSync(join(studio, 'index.html'), renderStudio(readFileSync(join(STUDIO, 'index.template.html'), 'utf8'), registry));
+  writeFileSync(join(studio, 'index.html'), renderStudio(readFileSync(join(STUDIO, 'index.template.html'), 'utf8'), registry, composed));
   writeFileSync(index, addSidebarLink(readFileSync(index, 'utf8')));
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   install(process.argv[2] || 'public');
-  console.log('design engine: templates, registry and Frontend-Studio installed');
+  console.log('design engine: templates, registry, composer drafts and Frontend-Studio installed');
 }

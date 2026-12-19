@@ -1,0 +1,8 @@
+{
+  "slug": "friseur-funnel",
+  "mode": "demo",
+  "lang": "en",
+  "business": { "name": "Beispiel Salon", "niche": "friseur" },
+  "goal": "buchung",
+  "material": { "team": true }
+}

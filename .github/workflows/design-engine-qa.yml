@@ -20,7 +20,7 @@ jobs:
           node-version: '24'
       - name: Registry, importer and licence tests
         run: |
-          node --test cinematic/restart/design-engine/design-engine.test.mjs
+          node --test cinematic/restart/design-engine/design-engine.test.mjs cinematic/restart/design-engine/composer/composer.test.mjs
           node cinematic/restart/design-engine/registry.mjs --check
       - name: Full site build
         run: bash build.sh
