@@ -1,12 +1,13 @@
 // #745 P0/P1: publishes the design engine into the built site.
 //   public/design-engine/   vendored templates, effects, fonts, registry.json, NOTICES.txt
 //   public/design-engine/composed/<slug>/  P1 composer drafts rendered from composer/briefs/*.json (noindex)
+//   public/angebot/<slug>/  P2 offers (briefs with mode "angebot": noindex, dated, not listed anywhere)
 //   public/frontend-studio/ the Frontend-Studio showroom (TSROW layout, rendered from registry.json)
 // and links the studio from the homepage sidebar. Usage: node install.mjs [publicDir]
 import { cpSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { compose, demoBriefs, loadEngine } from './composer/compose.mjs';
+import { compose, demoBriefs, loadEngine, servedAt } from './composer/compose.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const STUDIO = join(HERE, 'studio');
@@ -101,11 +102,14 @@ export function install(publicDir) {
   cpSync(join(HERE, 'registry.json'), join(engine, 'registry.json'));
   writeFileSync(join(engine, 'NOTICES.txt'), notices(lock));
   const engineData = loadEngine();
-  const composed = demoBriefs().map((brief) => {
-    const report = compose(brief, join(engine, 'composed', brief.slug), { engine: engineData });
+  const composed = [];
+  for (const brief of demoBriefs()) {
+    const at = servedAt(brief);
+    const report = compose(brief, join(publicDir, ...at.dir), { engine: engineData, assetBase: at.assetBase });
+    if (brief.mode === 'angebot') continue; // offers are private links, never listed in the studio
     const mix = new Set(report.sections.map((s) => s.key.split('#')[0])).size;
-    return { slug: brief.slug, label: `${brief.business.name} · ${mix} Vorlagen` };
-  });
+    composed.push({ slug: brief.slug, label: `${brief.business.name} · ${mix} Vorlagen` });
+  }
   const studio = join(publicDir, 'frontend-studio');
   mkdirSync(studio, { recursive: true });
   for (const f of ['fonts.css', 'studio.css', 'studio.mjs']) cpSync(join(STUDIO, f), join(studio, f));

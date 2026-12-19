@@ -3,6 +3,8 @@
 // scoped with @scope to their subtree, and take the shared theme and the base template's fonts.
 import { compile } from './compile.mjs';
 import { closeOf, decode, esc, keyframeNames, renameKeyframes, scopeLayers, takeKeyframes, textNodes } from './template.mjs';
+import { INTAKE_CSS, copyFor, intakeScript, markForm, wireForms } from './intake.mjs';
+import { offerParts } from './offer.mjs';
 import { contrast, recolor, themeOf, validateTheme } from './theme.mjs';
 
 const MOTION_MEDIA = ' media="(prefers-reduced-motion: no-preference) and (scripting: enabled)"';
@@ -17,24 +19,31 @@ export function render(brief, registry, templates, { assetBase = '../../' } = {}
   const foreign = [...groups.keys()].filter((id) => id !== base.id);
   const pageAnchors = new Set(['main', ...[...groups.values()].flat()]);
   const slots = [];
+  const photos = [];
   const problems = [];
-  const fill = (tpl, anchor) => fillSection(tpl, anchor, { brief, registry, slots, problems, pageAnchors, assetBase });
+  const fill = (tpl, anchor) => fillSection(tpl, anchor, { brief, registry, slots, photos, problems, pageAnchors, assetBase });
   const css = [
     ...baseCss(base, groups.get(base.id), foreign.flatMap((id) => groups.get(id)), theme),
     ...foreign.flatMap((id) => foreignCss(templates.get(id), groups.get(id), base, theme, assetBase)),
   ];
+  const nav = fill(base, frame.nav);
   const main = plan.sections.map((s) => fill(templates.get(s.template), s.anchor)).join('\n');
+  const footer = fill(base, frame.footer);
+  const intake = [nav, main, footer].some((m) => m.includes('data-mos-intake='));
   const html = [
     head(base, brief, theme, foreign.map((id) => templates.get(id).notice)),
     css.join('\n'),
+    intake ? INTAKE_CSS : '',
     '</head>',
     base.body,
-    fill(base, frame.nav),
+    nav,
     `<main id="main">\n${main}\n</main>`,
-    fill(base, frame.footer),
+    footer,
     base.runtime,
+    intake ? intakeScript(copyFor(brief.lang)) : '',
+    brief.mode === 'angebot' ? offerParts(brief) : '',
     '</body>\n</html>\n',
-  ].join('\n').replaceAll('../../fonts/', `${assetBase}fonts/`);
+  ].filter(Boolean).join('\n').replaceAll('../../fonts/', `${assetBase}fonts/`);
   const demo = slots.filter((s) => s.demo);
   if (brief.mode === 'live' && (demo.length || problems.length)) {
     throw Error(`live page not ready: ${demo.length} demo texts left${problems.length ? '; ' + problems.join('; ') : ''}`);
@@ -47,10 +56,12 @@ export function render(brief, registry, templates, { assetBase = '../../' } = {}
       base: base.id,
       theme,
       sections: plan.sections.map((s) => ({ key: s.key, role: s.role })),
+      ...(brief.mode === 'angebot' ? { offer: brief.offer } : {}),
+      form: intake ? 'inquiry-intake' : brief.contact?.formAction ? 'action' : 'demo',
       texts: { total: slots.length, demo: demo.length },
       open: problems,
       warnings: contrast(theme.accent, theme.paper) < 3 ? [`accent on paper has contrast ${contrast(theme.accent, theme.paper).toFixed(2)} (< 3): use it for shapes, not for text`] : [],
-      questionnaire: questionnaire(plan, registry, groups, slots, problems),
+      questionnaire: { ...questionnaire(plan, registry, groups, slots, problems), photos },
     },
   };
 }
@@ -125,7 +136,7 @@ function head(base, brief, theme, notices) {
     .replace(/(<meta property="og:title" content=")[^"]*"/, (_, open) => `${open}${title}"`)
     .replace(/<meta [^>]*data-8b-placeholder="og-image"[^>]*>\n?/, '')
     .replace(/(<link rel="icon" href=")[^"]*(" data-8b-placeholder="favicon">)/, (_, open, close) => open + favicon(brief.business.name, theme) + close);
-  if (brief.mode === 'demo') h = h.replace('<meta charset="utf-8">', '<meta charset="utf-8">\n<meta name="robots" content="noindex, nofollow">');
+  if (brief.mode !== 'live') h = h.replace('<meta charset="utf-8">', '<meta charset="utf-8">\n<meta name="robots" content="noindex, nofollow">');
   if (notices.length) h = h.replace(base.notice, literal([base.notice, ...notices.map((n) => n.replace('<!--', '<!-- Sections also from:'))].join('\n')));
   return h;
 }
@@ -140,7 +151,8 @@ function fillSection(tpl, anchor, ctx) {
   const key = `${tpl.id}#${anchor}`;
   let markup = tpl.sections.get(anchor).markup;
   markup = pruneLinks(markup, ctx.pageAnchors);
-  markup = contacts(markup, ctx.brief.contact ?? {}, ctx.problems, key);
+  markup = contacts(markup, ctx.brief, ctx.problems, key);
+  markup = ownPhotos(markup, ctx.brief.media?.[key] ?? {}, ctx.photos, key);
   const brand = ctx.registry.templates.find((t) => t.id === tpl.id).name;
   const own = ctx.brief.texts?.[key] ?? {};
   const counters = { t: 0, a: 0 };
@@ -170,6 +182,8 @@ function fillSection(tpl, anchor, ctx) {
     out[i - 1] = out[i - 1].replace(/--len:\s*\d+/, `--len:${[...given].length}`);
   });
   markup = out.join('');
+  const intake = ctx.brief.contact?.intake;
+  if (intake) markup = wireForms(markup, { copy: copyFor(ctx.brief.lang), privacyUrl: intake.privacyUrl, problems: ctx.problems, key });
   for (const slot of Object.keys(own)) if (!ctx.slots.some((s) => s.key === key && s.slot === slot)) throw Error(`brief: ${key} has no slot ${slot}`);
   const photos = (markup.match(/<img\b[^>]*\ssrc="img\//g) ?? []).length;
   if (photos) ctx.problems.push(`${key}: ${photos} template photos (own pictures needed)`);
@@ -196,9 +210,24 @@ function pruneLinks(markup, anchors) {
   });
 }
 
+// Template photos (<img src="img/…">) are slots iN in source order; brief.media puts the business's own pictures in.
+// Every slot is listed in the questionnaire (for picture briefings); one still showing a template photo blocks live.
+function ownPhotos(markup, media, photos, key) {
+  let n = 0;
+  const out = markup.replace(/<img\b[^>]*\ssrc="(img\/[^"]+)"[^>]*>/g, (tag, src) => {
+    const slot = `i${++n}`;
+    photos.push({ section: key, slot, demo: src, own: media[slot] ?? null });
+    return media[slot] ? tag.replace(/\ssrc="[^"]*"/, () => ` src="${esc(media[slot])}"`).replace(/\ssrcset="[^"]*"/, '') : tag;
+  });
+  for (const slot of Object.keys(media)) if (!photos.some((p) => p.section === key && p.slot === slot)) throw Error(`brief: ${key} has no photo slot ${slot}`);
+  return out;
+}
+
 // data-8b-placeholder phone / email / social / form -> the brief's contact data. Missing data stays demo in demo
-// mode and becomes an open item (which blocks a live page).
-function contacts(markup, contact, problems, key) {
+// mode and becomes an open item (which blocks a live page). contact.intake wires the forms to MASCHINE OS.
+function contacts(markup, brief, problems, key) {
+  const contact = brief.contact ?? {};
+  const offerHint = contact.intake?.offerHint ?? `${brief.mode === 'angebot' ? 'angebot' : 'site'}:${brief.slug}`.slice(0, 80);
   const need = (what) => problems.includes(`${key}: ${what} missing`) || problems.push(`${key}: ${what} missing`);
   const setAttr = (tag, attr, value) => {
     const safe = esc(value);
@@ -207,6 +236,7 @@ function contacts(markup, contact, problems, key) {
   };
   let social = 0;
   let out = markup.replace(/<(a|form)\b[^>]*data-8b-placeholder="(phone|email|social|form)"[^>]*>/g, (tag, el, kind) => {
+    if (kind === 'form' && contact.intake) return markForm(tag, contact.intake, offerHint);
     if (kind === 'form') return contact.formAction ? setAttr(tag, 'action', contact.formAction) : (need('contact.formAction'), tag);
     if (kind === 'social') {
       if (!contact.social?.length) return need('contact.social'), tag;
