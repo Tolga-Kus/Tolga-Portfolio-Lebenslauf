@@ -51,6 +51,8 @@ const THEME_KEYS = new Set(['paper', 'ink', 'accent']);
 
 // Brief values end up in HTML attributes, links and the form target: only safe schemes and shapes pass.
 function validateContent(brief) {
+  if (brief.demoTexts !== undefined && typeof brief.demoTexts !== 'boolean') fail('demoTexts must be true or false');
+  if (brief.demoTexts && brief.mode === 'live') fail('demoTexts (translated demo copy) can never go live');
   if (brief.lang !== undefined && !LANG.test(brief.lang)) fail('lang must be a language tag like "de" or "en-GB"');
   if (brief.theme !== undefined) {
     if (!isObject(brief.theme)) fail('theme must be an object');

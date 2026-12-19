@@ -158,6 +158,7 @@ test('brief values cannot inject markup, scripts or replacement patterns', () =>
     { theme: { accent: '#ff0000', glow: '#fff' } },
     { texts: { 'undertone#opening': { t1: '' } } },
     { meta: { title: 42 } },
+    { mode: 'live', demoTexts: true },
   ]) assert.throws(() => compile(brief(bad), registry), /brief:/, JSON.stringify(bad));
   const { html } = render(brief({ meta: { title: "A $' $1 <b>", description: '$& "x"' } }), registry, templates);
   assert.match(html, /<title>A \$&#39; \$1 &lt;b&gt;<\/title>/);
@@ -170,4 +171,12 @@ test('questionnaire lists only facts for sections on the page', () => {
   const onPage = new Set(['opening', 'contact', 'navigation', 'footer', 'nav']);
   for (const f of report.questionnaire.facts) assert.ok(!f.sections.length || f.sections.some((s) => onPage.has(s)), f.topic);
   assert.ok(report.questionnaire.facts.length < tpl.facts.length);
+});
+
+test('translated demo copy renders but stays demo in the report', () => {
+  const texts = { 'undertone#opening': { t1: 'Übersetzt' } };
+  const { html, report } = render(brief({ lang: 'de', demoTexts: true, texts }), registry, templates);
+  assert.match(html, /<html lang="de">/);
+  assert.match(html, />Übersetzt</);
+  assert.ok(report.questionnaire.texts.some((t) => t.section === 'undertone#opening' && t.slot === 't1'));
 });
