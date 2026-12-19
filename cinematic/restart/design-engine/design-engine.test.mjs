@@ -11,7 +11,7 @@ const VENDOR = join(HERE, 'vendor');
 const lock = JSON.parse(readFileSync(join(HERE, 'sources.lock.json'), 'utf8'));
 
 test('every source is pinned to a full commit and a sha256', () => {
-  assert.equal(lock.sources.length, 9);
+  assert.equal(lock.sources.length, 15);
   for (const s of lock.sources) {
     assert.match(s.commit, /^[0-9a-f]{40}$/, s.id);
     assert.match(s.sha256, /^[0-9a-f]{64}$/, s.id);
@@ -65,7 +65,7 @@ test('sections, tokens and owner facts parse from 8b markup', () => {
 test('registry.json matches the vendored templates', () => {
   assert.equal(readFileSync(REGISTRY_FILE, 'utf8'), serialize(build()));
   const r = build();
-  assert.equal(r.templates.length, 6);
+  assert.equal(r.templates.length, 12);
   assert.ok(r.templates.every((t) => t.sections.length >= 10 && t.facts.length >= 5));
   for (const role of ['hook', 'leistungen', 'beweis', 'ablauf', 'preise', 'faq', 'kontakt']) assert.ok(r.roles[role]?.length, role);
 });
