@@ -15,6 +15,12 @@ export const AFFINITY = {
   kreativagentur: ['designstudio', 'friseur', 'saas'],
   designstudio: ['kreativagentur', 'saas', 'friseur'],
   saas: ['designstudio', 'kanzlei', 'kreativagentur'],
+  restaurant: ['friseur', 'nagelstudio', 'kreativagentur'],
+  nagelstudio: ['friseur', 'podologie', 'designstudio'],
+  logopaedie: ['podologie', 'fahrschule', 'kanzlei'],
+  podologie: ['logopaedie', 'nagelstudio', 'kanzlei'],
+  fahrschule: ['autopflege', 'logopaedie', 'bau-handwerk'],
+  autopflege: ['fahrschule', 'bau-handwerk', 'restaurant'],
 };
 const FRAME = new Set(['navigation', 'footer']);
 const MODES = new Set(['demo', 'live']);

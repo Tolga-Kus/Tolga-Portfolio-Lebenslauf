@@ -30,7 +30,22 @@ export const ROLES = {
   prices: 'preise', pricing: 'preise', fees: 'preise', survey: 'preise',
   promise: 'risiko-umkehr', principles: 'risiko-umkehr',
   journal: 'inhalt', field: 'inhalt', care: 'inhalt',
+  // #745 P4 niches
+  booking: 'kontakt', visit: 'kontakt', table: 'ablauf',
+  interiors: 'leistungen', protection: 'leistungen', included: 'leistungen', fleet: 'leistungen', grill: 'leistungen',
+  banchan: 'leistungen', finishes: 'leistungen', conditions: 'leistungen', 'gait-lab': 'leistungen', orthotics: 'leistungen',
+  help: 'leistungen',
+  membership: 'preise', sets: 'preise', club: 'preise',
+  instructors: 'team', artists: 'team', team: 'team',
+  areas: 'standort', rooms: 'standort', 'home-visits': 'standort', places: 'standort',
+  nervous: 'risiko-umkehr',
+  passed: 'beweis', stories: 'beweis',
+  night: 'haltung', journey: 'haltung', play: 'haltung',
+  layers: 'ablauf',
+  file: 'inhalt', home: 'inhalt',
 };
+// A section id can mean different things in different templates: "<template>#<id>" wins over the plain id.
+export const ROLE_OVERRIDES = { 'pipit#visit': 'ablauf' };
 
 // Named motion patterns. Every pattern has a reduced-motion fallback: the 8b kit only runs inside
 // prefers-reduced-motion: no-preference, so the fallback is the finished static layout.
@@ -41,11 +56,11 @@ export const EFFECTS = [
 
 const textOf = (html) => html.replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim();
 
-export function sections(html) {
+export function sections(html, templateId = '') {
   const marks = [...html.matchAll(/data-8b-section="([^"]+)"/g)].map((m) => ({ id: m[1], at: m.index }));
   return marks.map((m, i) => {
     const chunk = html.slice(m.at, marks[i + 1]?.at ?? html.length);
-    const role = ROLES[m.id];
+    const role = ROLE_OVERRIDES[`${templateId}#${m.id}`] ?? ROLES[m.id];
     if (!role) throw Error(`section "${m.id}" has no semantic role in ROLES`);
     const motions = [...chunk.matchAll(/data-8b-motion="([^"]+)"/g)].flatMap((x) => x[1].split(/\s+/));
     const headline = textOf(/<h[12][^>]*>([\s\S]*?)<\/h[12]>/.exec(chunk)?.[1] ?? '');
@@ -95,7 +110,7 @@ export function template(lock, html, agentsMd) {
     path: `templates/${lock.id}/`,
     preview: `templates/${lock.id}/preview.jpg`,
     tokens: tokens(html),
-    sections: sections(html),
+    sections: sections(html, lock.id),
     facts: askOwner(agentsMd),
     source: { repo: lock.repo, commit: lock.commit, license: lock.license, copyright: lock.copyright },
     rights: { photos: 'Unsplash License (CREDITS.md), self-hosted', fonts: 'SIL OFL (Google Fonts), self-hosted' },

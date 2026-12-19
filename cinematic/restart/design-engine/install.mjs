@@ -19,6 +19,8 @@ export const ROLE_LABELS = {
 export const NICHE_LABELS = {
   friseur: 'Friseur', 'bau-handwerk': 'Bau & Handwerk', kreativagentur: 'Kreativagentur',
   designstudio: 'Designstudio', saas: 'SaaS', kanzlei: 'Kanzlei',
+  restaurant: 'Restaurant', nagelstudio: 'Nagelstudio', logopaedie: 'Logopädie', podologie: 'Podologie',
+  fahrschule: 'Fahrschule', autopflege: 'Autopflege',
 };
 const HIDDEN_ROLES = new Set(['navigation', 'footer']);
 export const SIDEBAR_LINK = '<a href="./frontend-studio/">Frontend-Studio ↗</a>';
