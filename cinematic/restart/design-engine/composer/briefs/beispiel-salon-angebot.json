@@ -25,7 +25,7 @@
     "email": "hallo@beispiel-salon.example",
     "intake": {
       "endpoint": "https://auhccyenplvtcxxjicjg.supabase.co/functions/v1/inquiry-intake",
-      "privacyUrl": "/datenschutz/"
+      "privacyUrl": "https://tolgakus-rechtliches.vercel.app/datenschutz/"
     }
   },
   "texts": {
