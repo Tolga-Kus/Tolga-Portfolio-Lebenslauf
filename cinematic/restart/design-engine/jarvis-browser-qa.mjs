@@ -31,6 +31,19 @@ try{
   assert.equal(await popup.locator('#preview').getAttribute('sandbox'),'allow-scripts');
   await popup.getByRole('button',{name:'Mobil'}).click();
   assert.equal(await popup.locator('#preview').getAttribute('class'),'mobile');
+  // Use the built registry and actual preview selector, not mocked template rendering.
+  const actualRegistry=await (await fetch('http://127.0.0.1:8080/design-engine/registry.json')).json();
+  assert.equal(actualRegistry.templates.length,12);
+  for(const t of actualRegistry.templates){
+    await popup.locator('#template').selectOption(t.id);
+    await popup.waitForFunction(id=>document.querySelector('#preview').dataset.template===id&&!document.querySelector('#preview').hidden,t.id,{timeout:20000});
+    const frame=popup.frameLocator('#preview');
+    assert.equal(await frame.locator('title').textContent(),draft.hero.headline);
+    const hook=t.sections.find(s=>s.role==='hook'&&s.anchor);
+    assert.equal(await frame.locator('main > section').first().getAttribute('id'),hook.anchor,t.id);
+    assert.equal(await frame.locator('form').count(),0);
+    assert.equal(await frame.locator('a[data-8b-credit]').getAttribute('href'),'https://8b.com/');
+  }
   assert.deepEqual(foreign,[]);
   console.log('Jarvis -> installed Composer: source text, sandbox, no forms or foreign requests, mobile preview and acknowledgement verified.');
 }finally{await browser.close()}
