@@ -414,7 +414,7 @@ node --check public/design/original-worlds.mjs
 node cinematic/restart/immersive/original-worlds.test.mjs
 
 # #745 P0 Design Engine: pinned, self-hosted templates/effects, Design-DNA registry and the Frontend-Studio showroom.
-node --test cinematic/restart/design-engine/design-engine.test.mjs cinematic/restart/design-engine/composer/composer.test.mjs
+node --test cinematic/restart/design-engine/design-engine.test.mjs cinematic/restart/design-engine/composer/composer.test.mjs cinematic/restart/design-engine/composer/p2.test.mjs
 node cinematic/restart/design-engine/registry.mjs --check
 node cinematic/restart/design-engine/install.mjs public
 
