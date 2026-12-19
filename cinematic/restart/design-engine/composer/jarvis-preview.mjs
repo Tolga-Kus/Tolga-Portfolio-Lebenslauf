@@ -55,7 +55,7 @@ export function makePreview(input, registry, templates, assetBase='/design-engin
   const html=result.html.replace('<head>','<head>'+csp)
     .replace(/<form\b[\s\S]*?<\/form>/gi,'<p>Kontaktformular in dieser Vorschau deaktiviert.</p>')
     .replace(/<a\b[^>]*data-8b-placeholder="(?:email|phone|social)"[^>]*>[\s\S]*?<\/a>/gi,'<span>Kontaktdaten offen</span>')
-    .replace(/(<a\b[^>]*?)\shref="(?!#)[^"]*"/gi,'$1');
+    .replace(/(<a\b[^>]*?)\shref="(?!#)([^"]*)"([^>]*>)/gi,(all,pre,url,after)=>url==='https://8b.com/'&&(pre+after).includes('data-8b-credit')?pre+' href="https://8b.com/" target="_blank" rel="noopener noreferrer"'+after:pre+after);
   return {...result,html};
 }
 export function receiveDraft(win, importDraft) {

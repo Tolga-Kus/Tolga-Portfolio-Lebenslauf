@@ -21,7 +21,8 @@ test('projects only bounded content into the existing SaaS composer and no ficti
  assert.match(out.html,/noindex, nofollow/);
  assert.match(out.html,/8B/);
  assert.doesNotMatch(out.html,/41 shop visits|small bowls sold|>98%<|€58|Stockholm/);
- assert.doesNotMatch(out.html,/<form\b|href="(?:tel:|mailto:|https?:)/i);
+ assert.doesNotMatch(out.html,/<form\b|href="(?:tel:|mailto:)|href="https?:\/\/(?!8b\.com\/")/i);
+ assert.match(out.html,/href="https:\/\/8b\.com\/" target="_blank" rel="noopener noreferrer"/);
  assert.match(out.html,/connect-src 'none'/);
 });
 test('rejects unknown keys, invalid content and oversized content',()=>{
