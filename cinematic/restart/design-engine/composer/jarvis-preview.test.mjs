@@ -1,0 +1,43 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { parseTemplate } from './template.mjs';
+import { render } from './render.mjs';
+import { projectBrief, receiveDraft, makePreview } from './jarvis-preview.mjs';
+const registry = JSON.parse(readFileSync(new URL('../registry.json', import.meta.url), 'utf8'));
+const template = parseTemplate('murmur', readFileSync(new URL('../vendor/templates/murmur/index.html', import.meta.url), 'utf8'));
+const templates = new Map([['murmur', template]]);
+const draft = {topic_title:'MASCHINE OS',hero:{headline:'Automatisierung für Unternehmen',subheadline:'Ihre Abläufe klar organisieren'},problem:'Viele manuelle Schritte',solution:'Abläufe zentral planen',benefits:['Zeit sparen','Übersicht behalten'],how_it_works:['Prozesse erfassen','Entwurf prüfen'],faq:[{question:'Für wen?',answer:'Für Unternehmen.'}],cta:'Projekt besprechen'};
+test('projects only bounded content into the existing SaaS composer and no fictional sales figures',()=>{
+ const brief=projectBrief(draft,registry,templates);
+ assert.equal(brief.base,'murmur'); assert.equal(brief.mode,'demo');
+ assert.equal(brief.contact,undefined);
+ const out=makePreview(draft,registry,templates);
+ assert.match(out.html,/Automatisierung für Unternehmen/);
+ assert.match(out.html,/Abläufe zentral planen/);
+ assert.match(out.html,/Für wen\?/);
+ assert.match(out.html,/Zeit sparen/);
+ assert.match(out.html,/Prozesse erfassen/);
+ assert.match(out.html,/noindex, nofollow/);
+ assert.match(out.html,/8B/);
+ assert.doesNotMatch(out.html,/41 shop visits|small bowls sold|>98%<|€58|Stockholm/);
+ assert.doesNotMatch(out.html,/<form\b|href="(?:tel:|mailto:|https?:)/i);
+ assert.match(out.html,/connect-src 'none'/);
+});
+test('rejects unknown keys, invalid content and oversized content',()=>{
+ for(const bad of [{...draft,token:'secret'},{...draft,hero:{headline:'<script>',subheadline:'test'}},{...draft,topic_title:'x'.repeat(200)},{...draft,benefits:[1]}]) assert.throws(()=>projectBrief(bad,registry,templates));
+});
+test('requires a fixed origin and exact opener, imports once, acknowledges only actual rendering',async()=>{
+ const opener={messages:[],postMessage(m,o){this.messages.push([m,o])}};
+ let listener;const win={opener,addEventListener(_,fn){listener=fn},removeEventListener(){listener=null}};
+ let renders=0;
+ receiveDraft(win, async (brief)=>{renders++; assert.equal(brief.topic_title,'MASCHINE OS')});
+ const send=(origin,source)=>listener?.({origin,source,data:{type:'mos.design.import.v1',brief:draft}});
+ assert.equal(opener.messages[0][0].type,'mos.design.ready.v1');
+ send('https://evil.example',opener);
+ send('https://maschine-ui-pro.vercel.app',{});
+ assert.equal(renders,0);
+ send('https://maschine-ui-pro.vercel.app',opener);send('https://maschine-ui-pro.vercel.app',opener);
+ await new Promise(r=>setImmediate(r));
+ assert.equal(renders,1); assert.deepEqual(opener.messages.at(-1),[{type:'mos.design.result.v1',ok:true},'https://maschine-ui-pro.vercel.app']);
+});

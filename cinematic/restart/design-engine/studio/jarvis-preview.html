@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+<title>Jarvis-Entwurf · Frontend-Studio</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#10141b;color:#eff4fa;font:15px system-ui,sans-serif}
+header{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:16px 24px;border-bottom:1px solid #293445}
+a{color:#8ce4ed}h1{font-size:18px;margin:0}p{margin:0;line-height:1.55}.hint{color:#a6b5c8;font-size:13px}
+#status{padding:18px 24px}button{font:inherit;background:#182736;color:#fff;border:1px solid #3c6171;border-radius:6px;padding:8px 13px;cursor:pointer}
+button[aria-pressed=true]{background:#367480}main{padding:0 12px 20px;display:grid;justify-items:center}
+iframe{width:100%;height:calc(100vh - 160px);min-height:480px;max-width:100%;border:1px solid #334455;background:white;border-radius:10px}
+iframe.mobile{width:390px} [hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header><a href="../" target="_blank" rel="noopener">Frontend-Studio</a><h1>Jarvis · Website-Entwurf</h1><p class="hint">Murmur / SaaS · animierte Beispielgestaltung. Keine Veröffentlichung, keine Anfragen.</p>
+<div id="controls" hidden><button type="button" id="desktop" aria-pressed="true">Desktop</button> <button type="button" id="mobile" aria-pressed="false">Mobil</button></div></header>
+<p id="status" role="status">Warte auf den ausgewählten Jarvis-Entwurf …</p>
+<main><iframe id="preview" title="Website-Entwurf aus Jarvis" sandbox="allow-scripts" referrerpolicy="no-referrer" hidden></iframe></main>
+<script type="module" src="./jarvis-preview-ui.mjs"></script>
+</body></html>

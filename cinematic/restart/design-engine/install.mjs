@@ -113,6 +113,12 @@ export function install(publicDir) {
   const studio = join(publicDir, 'frontend-studio');
   mkdirSync(studio, { recursive: true });
   for (const f of ['fonts.css', 'studio.css', 'studio.mjs']) cpSync(join(STUDIO, f), join(studio, f));
+  // Jarvis preview uses the same composer and vendor assets, without a public draft upload.
+  const jarvis = join(studio, 'jarvis');
+  mkdirSync(jarvis, { recursive: true });
+  for (const f of ['render.mjs', 'compile.mjs', 'template.mjs', 'theme.mjs', 'intake.mjs', 'offer.mjs', 'jarvis-preview.mjs']) cpSync(join(HERE, 'composer', f), join(jarvis, f));
+  cpSync(join(STUDIO, 'jarvis-preview.html'), join(jarvis, 'index.html'));
+  cpSync(join(STUDIO, 'jarvis-preview-ui.mjs'), join(jarvis, 'jarvis-preview-ui.mjs'));
   writeFileSync(join(studio, 'index.html'), renderStudio(readFileSync(join(STUDIO, 'index.template.html'), 'utf8'), registry, composed));
   writeFileSync(index, addSidebarLink(readFileSync(index, 'utf8')));
 }
