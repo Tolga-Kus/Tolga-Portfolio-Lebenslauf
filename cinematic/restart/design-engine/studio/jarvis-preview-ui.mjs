@@ -1,14 +1,28 @@
 import { parseTemplate } from './template.mjs';
-import { makePreview, receiveDraft } from './jarvis-preview.mjs';
-const status=document.querySelector('#status'), frame=document.querySelector('#preview');
+import { receiveDraft } from './jarvis-preview.mjs';
+import { matchDesign, mixedPreview } from './jarvis-design-selection.mjs';
+const status=document.querySelector('#status'), frame=document.querySelector('#preview'), select=document.querySelector('#template');
 const root=new URL('../../design-engine/',location.href);
+const niches={friseur:'Friseur', 'bau-handwerk':'Bau & Handwerk',kreativagentur:'Kreativagentur',designstudio:'Designstudio',saas:'SaaS & KI',kanzlei:'Kanzlei',restaurant:'Gastronomie',nagelstudio:'Nagelstudio',logopaedie:'Logopädie',podologie:'Podologie',fahrschule:'Fahrschule',autopflege:'Autopflege'};
+let draft,registry,busy=false;
+const cache=new Map();
 async function get(path){const res=await fetch(new URL(path,root),{credentials:'omit',cache:'no-store'});if(!res.ok)throw Error('Design-Engine nicht erreichbar');return res}
-async function importDraft(draft){
+async function load(id){
+  if(!cache.has(id)){
+    const pending=get('templates/'+id+'/index.html').then(r=>r.text()).then(s=>parseTemplate(id,s));
+    cache.set(id,pending);pending.catch(()=>cache.delete(id));
+  }
+  return cache.get(id);
+}
+async function renderPreview(preferred){
+  if(busy)return;
+  busy=true;select.disabled=true;frame.hidden=true;
   status.textContent='Gestaltung wird aus der bestehenden Design-Engine aufgebaut …';
   try {
-    const [registry,markup]=await Promise.all([get('registry.json').then(r=>r.json()),get('templates/murmur/index.html').then(r=>r.text())]);
-    const templates=new Map([['murmur',parseTemplate('murmur',markup)]]);
-    let {html}=makePreview(draft,registry,templates,root.href);
+    const match=matchDesign(draft,registry,preferred);
+    const ids=[...new Set([match.id,'murmur',...(match.id==='murmur'?[]:['onda'])])];
+    const templates=new Map(await Promise.all(ids.map(async id=>[id,await load(id)])));
+    let {html}=mixedPreview(draft,registry,templates,match.id,root.href);
     // Embed same-site fonts, since an opaque-origin sandbox may not load them by CORS.
     const fonts=[...new Set(html.match(/https:\/\/maschine-os-portfolio-preview\.onrender\.com\/design-engine\/fonts\/[\w.-]+\.woff2/g)||[])];
     for(const url of fonts){
@@ -23,10 +37,22 @@ async function importDraft(draft){
       frame.srcdoc=html;
       frame.hidden=false;
     });
-    status.textContent='Entwurf übernommen · Bilder sind Beispielmotive, Kontaktdaten und Freigabe offen.';
-    document.querySelector('#controls').hidden=false;
-  }catch(e){frame.hidden=true;status.textContent='Vorschau konnte nicht erzeugt werden. Bitte erneut aus MASCHINE OS öffnen.';throw e}
+    frame.dataset.template=match.id;
+    const t=registry.templates.find(v=>v.id===match.id);
+    status.textContent='Entwurf übernommen · '+t.name+' ('+match.reason+') · Beispielmotive, Kontaktdaten und Freigabe offen.';
+  }catch(e){frame.hidden=true;delete frame.dataset.template;status.textContent='Vorschau konnte nicht erzeugt werden. Bitte eine Vorlage wählen oder erneut aus MASCHINE OS öffnen.';throw e}
+  finally{busy=false;select.disabled=false}
 }
+async function importDraft(input){
+  draft=input;
+  registry=await get('registry.json').then(r=>r.json());
+  for(const t of registry.templates){
+    const option=document.createElement('option');option.value=t.id;option.textContent=t.name+' · '+(niches[t.niche]||t.niche);select.append(option);
+  }
+  document.querySelector('#controls').hidden=false;
+  await renderPreview('auto');
+}
+select.addEventListener('change',()=>{if(draft&&registry)void renderPreview(select.value).catch(()=>{})});
 const desktop=document.querySelector('#desktop'),mobile=document.querySelector('#mobile');
 function size(isMobile){frame.classList.toggle('mobile',isMobile);desktop.setAttribute('aria-pressed',String(!isMobile));mobile.setAttribute('aria-pressed',String(isMobile))}
 desktop.addEventListener('click',()=>size(false));mobile.addEventListener('click',()=>size(true));

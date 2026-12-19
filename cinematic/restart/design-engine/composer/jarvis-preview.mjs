@@ -48,7 +48,9 @@ export function projectBrief(input, registry, templates) {
 }
 export function makePreview(input, registry, templates, assetBase='/design-engine/') {
   const brief=projectBrief(input,registry,templates);
-  const result=render(brief,registry,templates,{assetBase});
+  return sanitizePreview(render(brief,registry,templates,{assetBase}));
+}
+export function sanitizePreview(result) {
   // Preserve trusted licensed animation runtime; remove form UI and outbound link targets.
   // Sandbox plus CSP are independent fail-closed boundaries for the preview.
   const csp=`<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src https://maschine-os-portfolio-preview.onrender.com data:; font-src https://maschine-os-portfolio-preview.onrender.com data:; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">`;
@@ -72,3 +74,4 @@ export function receiveDraft(win, importDraft) {
   opener.postMessage({type:'mos.design.ready.v1'},CORE_ORIGIN);
   return true;
 }
+
