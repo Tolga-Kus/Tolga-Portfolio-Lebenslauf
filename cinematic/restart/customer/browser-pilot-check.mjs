@@ -19,7 +19,11 @@ const badHandoff={...validProduct.handoff,bytes:badBytes.length,archiveSha256:ha
 badHandoff.idempotencyKey=hash(JSON.stringify([badHandoff.productId,badHandoff.version,badHandoff.channel,badHandoff.archiveSha256]));
 const corrupt={handoff:badHandoff,archiveBase64:badBytes.toString('base64')};
 const browser=await chromium.launch({headless:true});
-const context=await browser.newContext({viewport:{width:390,height:844},serviceWorkers:'block'});
+// Every request is explicitly intercepted and unknown hosts abort below.
+// The opaque, scriptless srcdoc preview triggers an error in Playwright's
+// serviceWorkers:'block' Navigator shim, so keep service workers allowed but
+// assert none are registered and preserve the route-level network denial.
+const context=await browser.newContext({viewport:{width:390,height:844},serviceWorkers:'allow'});
 const page=await context.newPage();page.setDefaultTimeout(10000);
 const errors=[],unexpected=[];let limited=false, sent=0, enabled=false,revoked=false,logout=0,holdMe=false,releaseMe,meSeen;
 page.on('pageerror',e=>errors.push(e.message));
@@ -185,8 +189,31 @@ try{
  page.once('dialog',d=>d.accept());await sendNative.click();
  await native.getByText('QA native Landingpage A',{exact:true}).waitFor();
  assert.equal(await sendNative.isVisible(),false);assert.equal(nativeExchanges.length,2);
+ const preview=native.locator('iframe[title="Lokale Vorschau des Landingpage-Entwurfs"]');
+ await preview.waitFor({state:'attached'});
+ assert.equal(await preview.isVisible(),false);assert.equal(await preview.getAttribute('srcdoc'),null);
  await native.getByLabel('Markenname',{exact:true}).fill('Musterbetrieb A');
  await native.getByLabel('Layout',{exact:true}).selectOption('cinematic-barber');
+ await native.getByRole('button',{name:'Lokale Vorschau anzeigen',exact:true}).click();
+ await preview.waitFor({state:'visible'});
+ assert.equal(await preview.getAttribute('sandbox'),'');
+ assert.doesNotMatch(await preview.getAttribute('srcdoc'),/<script|<form|https?:\/\//i);
+ await preview.contentFrame().getByRole('heading',{name:'QA native Landingpage A'}).waitFor();
+ await native.getByText('Lokale, isolierte Vorschau geladen.',{exact:false}).waitFor();
+ for(const [label,value,restore] of [['Markenname','Musterbetrieb B','Musterbetrieb A'],['Layout','service','cinematic-barber'],['Farbstil','light','midnight']]){
+  const control=native.getByLabel(label,{exact:true});
+  if(label==='Markenname')await control.fill(value);else await control.selectOption(value);
+  assert.equal(await preview.isVisible(),false);assert.equal(await preview.getAttribute('srcdoc'),null);
+  if(label==='Markenname')await control.fill(restore);else await control.selectOption(restore);
+  await native.getByRole('button',{name:'Lokale Vorschau anzeigen',exact:true}).click();
+  await preview.waitFor({state:'visible'});
+ }
+ await native.getByLabel('Markenname',{exact:true}).fill('');
+ await native.getByRole('button',{name:'Lokale Vorschau anzeigen',exact:true}).click();
+ assert.equal(await preview.isVisible(),false);assert.equal(await preview.getAttribute('srcdoc'),null);
+ await native.getByLabel('Markenname',{exact:true}).fill('Musterbetrieb A');
+ await native.getByRole('button',{name:'Lokale Vorschau anzeigen',exact:true}).click();
+ await preview.waitFor({state:'visible'});
  const [websiteDownload]=await Promise.all([page.waitForEvent('download'),native.getByRole('button',{name:'HTML-Entwurf herunterladen',exact:true}).click()]);
  const exportedHtml=await readFile(await websiteDownload.path(),'utf8');
  assert.match(exportedHtml,/QA native Landingpage A/);assert.match(exportedHtml,/barber-master/);assert.doesNotMatch(exportedHtml,/<script|<form/);
@@ -194,7 +221,7 @@ try{
  const exportedProject=JSON.parse(await readFile(await projectDownload.path(),'utf8'));
  assert.equal(exportedProject.version,1);assert.equal(exportedProject.page.brand,'Musterbetrieb A');assert.equal(exportedProject.page.layout,'cinematic-barber');
  assert.equal(nativeExchanges.length,2);assert.ok(!JSON.stringify(exportedProject).includes(qaA));
- console.log('V128 native website handoff PASS: confirmed fixture, actual HTML and project downloads, no extra native calls.');
+ console.log('V128 native website handoff PASS: confirmed receipt rendered in a sandboxed local preview, actual HTML and project downloads, no extra native calls.');
 
  await native.getByRole('button',{name:'Jarvis-Verlauf abrufen'}).click();
  await native.getByText('QA native Landingpage A',{exact:true}).waitFor();
@@ -225,6 +252,6 @@ try{
  assert.equal(await page.locator('#dashboard').isVisible(),false);
  assert.equal(await page.locator('#tenant').textContent(),'');
  assert.equal(logout,4);
- assert.deepEqual(errors,[]);assert.deepEqual(unexpected,[]);
+ assert.deepEqual(errors,[]);assert.deepEqual(unexpected,[]);assert.equal(context.serviceWorkers().length,0);
  console.log('BROWSER PILOT PASS: invite-only login, modules, local Jarvis, durable draft creation/cancellation/removal, tenant switch, logout, revocation, stale login, no persisted tokens; mock network only.');
 }finally{await browser.close()}
