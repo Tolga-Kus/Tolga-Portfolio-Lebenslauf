@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createHash,createHmac} from 'node:crypto';
-import {verifyJournalReply} from './jarvis-v2-response.mjs';
+import {verifyJournalReply,verifyJournalUiReply} from './jarvis-v2-response.mjs';
 const secret='a'.repeat(64),now=100000;
 const request={version:2,requestId:'44444444-4444-4444-8444-444444444444',issuedAt:now-100,
  tenantId:'11111111-1111-4111-8111-111111111111',orderId:'22222222-2222-4222-8222-222222222222',
@@ -15,6 +15,21 @@ function verify(e=envelope,overrides={}){
  const responseRaw=JSON.stringify(e),signature=createHmac('sha256',Buffer.from(secret,'hex')).update('mos-customer-draft-v2:response\n'+responseRaw).digest('hex');
  return verifyJournalReply({requestRaw:raw,responseRaw,signature,secret,now,expiresAt:now+1000,...overrides});
 }
+function uiReply(e=envelope,overrides={}){
+ const responseRaw=JSON.stringify(e),signature=createHmac('sha256',Buffer.from(secret,'hex')).update('mos-customer-draft-v2:response\n'+responseRaw).digest('hex');
+ return verifyJournalUiReply({requestRaw:raw,responseRaw,signature,secret,now,expiresAt:now+1000,...overrides});
+}
+test('UI projection supplies the exact verified V2 request identity and preserves questions/replay',()=>{
+ const result=uiReply();
+ assert.deepEqual(result.outcome,{...ready.outcome,requestId:request.requestId});
+ assert.equal(result.resultRef,ready.resultRef);
+ assert.equal(uiReply({...envelope,result:{...ready,replayed:true}}).replayed,true);
+});
+test('UI projection cannot expose forged, foreign or nonready results',()=>{
+ assert.throws(()=>uiReply(envelope,{signature:'0'.repeat(64)}));
+ assert.throws(()=>uiReply({...envelope,result:{...ready,outcome:{...ready.outcome,tenantId:ready.resultRef}}}));
+ for(const kind of ['blocked','in_progress','unavailable'])assert.deepEqual(uiReply({...envelope,result:{kind}}),{kind});
+});
 test('signed question and replay preserve only bound result',()=>{
  assert.deepEqual(verify(),ready);
  assert.equal(verify({...envelope,result:{...ready,replayed:true}}).replayed,true);

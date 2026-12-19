@@ -40,14 +40,14 @@ export function betaAllowed(header,expected){
  const hash=value=>createHash('sha256').update(value).digest();
  return timingSafeEqual(hash(header),hash(expected));
 }
-export function makeGateway({env=process.env,upstream=fetch,now=()=>Date.now(),workerQuery=null,nativeQuery=null,resolveNativeCapability=null,productRegistryQuery=null}={}){
+export function makeGateway({env=process.env,upstream=fetch,now=()=>Date.now(),workerQuery=null,nativeQuery=null,resolveNativeCapability=null,productRegistryQuery=null,nativeValidateDraft}={}){
  const inviteOnly=makeInviteCheck({env,upstream,now});
  const readAccount=makeAccountReader({env,upstream});
  const shopRead=makeCustomerShopRead({env,upstream,now});
  const customerModel=makeCustomerModel({env,upstream,readAccount,now});
  const worker=makeWorkerService({env,upstream,now,query:workerQuery});
  const registry=makeProductRegistry({env,upstream,now,query:productRegistryQuery});
- const native=makeNativeJarvisService({env,upstream,now,query:nativeQuery,resolveCapability:resolveNativeCapability});
+ const native=makeNativeJarvisService({env,upstream,now,query:nativeQuery,resolveCapability:resolveNativeCapability,validateDraft:nativeValidateDraft});
  const keyConfigured=!!env.JARVIS_PROVIDER_KEY;
  const modelConfigured=typeof env.JARVIS_MODEL==='string'&&/^[a-zA-Z0-9._:-]{1,100}$/.test(env.JARVIS_MODEL);
  const betaConfigured=typeof env.JARVIS_BETA_CODE==='string'&&env.JARVIS_BETA_CODE.length>=32&&env.JARVIS_BETA_CODE.length<=256;

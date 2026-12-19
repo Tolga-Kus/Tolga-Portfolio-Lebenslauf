@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {makeGateway,messagesFrom,lookup} from './gateway.mjs';
+import '../customer/jarvis-v2-service.test.mjs';
 const beta='test-beta-code-not-a-real-secret-123456';
 const origin='https://maschine-os-portfolio-preview.onrender.com';
 test('validates roles, input size and public retrieval',()=>{
