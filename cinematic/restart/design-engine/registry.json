@@ -1,0 +1,3296 @@
+{
+  "version": 1,
+  "generatedFrom": "sources.lock.json + vendor/",
+  "templates": [
+    {
+      "id": "undertone",
+      "kind": "template",
+      "niche": "friseur",
+      "name": "Undertone",
+      "path": "templates/undertone/",
+      "preview": "templates/undertone/preview.jpg",
+      "tokens": {
+        "colors": {
+          "--color-1": "#f6f6f4",
+          "--color-2": "#0e0e0e",
+          "--color-3": "#d3261e",
+          "--color-4": "#dcdcd8",
+          "--color-5": "#36c6cb",
+          "--color-6": "#ffffff",
+          "--color-7": "#555553",
+          "--color-8": "#a3a39f"
+        },
+        "fonts": [
+          {
+            "token": "--font-1",
+            "family": "Bricolage Grotesque"
+          },
+          {
+            "token": "--font-2",
+            "family": "Geist"
+          }
+        ]
+      },
+      "sections": [
+        {
+          "id": "navigation",
+          "anchor": "nav",
+          "role": "navigation",
+          "headline": "",
+          "motions": [
+            "mark"
+          ],
+          "photos": 0,
+          "placeholders": [
+            "email",
+            "phone"
+          ]
+        },
+        {
+          "id": "opening",
+          "anchor": "opening",
+          "role": "hook",
+          "headline": "We start with the grey",
+          "motions": [],
+          "photos": 1,
+          "placeholders": []
+        },
+        {
+          "id": "shades",
+          "anchor": "shades",
+          "role": "leistungen",
+          "headline": "Six shades we're known for",
+          "motions": [],
+          "photos": 6,
+          "placeholders": []
+        },
+        {
+          "id": "cut",
+          "anchor": "cut",
+          "role": "leistungen",
+          "headline": "Cut dry. Cut once.",
+          "motions": [],
+          "photos": 2,
+          "placeholders": []
+        },
+        {
+          "id": "consult",
+          "anchor": "consult",
+          "role": "ablauf",
+          "headline": "Fifteen minutes at the window",
+          "motions": [
+            "stamp",
+            "tear"
+          ],
+          "photos": 1,
+          "placeholders": []
+        },
+        {
+          "id": "late",
+          "anchor": "late",
+          "role": "leistungen",
+          "headline": "Late",
+          "motions": [],
+          "photos": 1,
+          "placeholders": []
+        },
+        {
+          "id": "chairs",
+          "anchor": "chairs",
+          "role": "team",
+          "headline": "Four chairs",
+          "motions": [
+            "stamp",
+            "tear",
+            "tint"
+          ],
+          "photos": 4,
+          "placeholders": []
+        },
+        {
+          "id": "transform",
+          "anchor": "transform",
+          "role": "leistungen",
+          "headline": "Transformation days",
+          "motions": [],
+          "photos": 1,
+          "placeholders": []
+        },
+        {
+          "id": "prices",
+          "anchor": "prices",
+          "role": "preise",
+          "headline": "Prices",
+          "motions": [
+            "tint"
+          ],
+          "photos": 1,
+          "placeholders": []
+        },
+        {
+          "id": "care",
+          "anchor": "care",
+          "role": "inhalt",
+          "headline": "Keep it loud",
+          "motions": [
+            "mark"
+          ],
+          "photos": 1,
+          "placeholders": []
+        },
+        {
+          "id": "contact",
+          "anchor": "contact",
+          "role": "kontakt",
+          "headline": "Book a chair",
+          "motions": [
+            "stamp",
+            "tear"
+          ],
+          "photos": 1,
+          "placeholders": [
+            "email",
+            "form",
+            "phone"
+          ]
+        },
+        {
+          "id": "footer",
+          "anchor": "footer",
+          "role": "footer",
+          "headline": "",
+          "motions": [
+            "tint"
+          ],
+          "photos": 1,
+          "placeholders": [
+            "email",
+            "phone",
+            "social"
+          ]
+        }
+      ],
+      "facts": [
+        {
+          "topic": "Prices",
+          "scope": [
+            "shades",
+            "cut",
+            "prices",
+            "transform",
+            "contact"
+          ]
+        },
+        {
+          "topic": "Price rules",
+          "scope": [
+            "prices",
+            "cut",
+            "transform"
+          ]
+        },
+        {
+          "topic": "Opening hours",
+          "scope": [
+            "contact",
+            "late"
+          ]
+        },
+        {
+          "topic": "Team",
+          "scope": [
+            "chairs"
+          ]
+        },
+        {
+          "topic": "Location",
+          "scope": [
+            "chairs"
+          ]
+        },
+        {
+          "topic": "Company",
+          "scope": [
+            "footer"
+          ]
+        },
+        {
+          "topic": "Consultation promises",
+          "scope": [
+            "consult"
+          ]
+        },
+        {
+          "topic": "Booking terms",
+          "scope": [
+            "contact"
+          ]
+        },
+        {
+          "topic": "Transformation day",
+          "scope": [
+            "transform"
+          ]
+        },
+        {
+          "topic": "Late evening",
+          "scope": [
+            "late"
+          ]
+        },
+        {
+          "topic": "Aftercare rules",
+          "scope": [
+            "care"
+          ]
+        },
+        {
+          "topic": "In-house claims",
+          "scope": [
+            "shades",
+            "cut",
+            "chairs"
+          ]
+        }
+      ],
+      "source": {
+        "repo": "8bsite/hair-salon-website-template",
+        "commit": "b823a3444fb8754d0d63205e3376811d2878de2a",
+        "license": "MIT",
+        "copyright": "Copyright (c) 2026 8B (https://8b.com/)"
+      },
+      "rights": {
+        "photos": "Unsplash License (CREDITS.md), self-hosted",
+        "fonts": "SIL OFL (Google Fonts), self-hosted"
+      },
+      "obligations": [
+        "8B-Kopfkommentar und <meta name=\"generator\"> behalten",
+        "Footer-Link „Design: 8B“ nur mit Owner-Ja entfernen",
+        "Demo-Texte nie als echte Fakten ausgeben"
+      ]
+    },
+    {
+      "id": "ashlar",
+      "kind": "template",
+      "niche": "bau-handwerk",
+      "name": "Ashlar Build",
+      "path": "templates/ashlar/",
+      "preview": "templates/ashlar/preview.jpg",
+      "tokens": {
+        "colors": {
+          "--color-1": "#ffffff",
+          "--color-2": "#0c0c0c",
+          "--color-3": "#f2f2f2",
+          "--color-4": "#dcdcdc",
+          "--color-5": "#444444",
+          "--color-6": "#2a2a2a",
+          "--color-7": "#d4351c",
+          "--color-8": "#6b6b6b"
+        },
+        "fonts": [
+          {
+            "token": "--font-1",
+            "family": "Host Grotesk"
+          },
+          {
+            "token": "--font-2",
+            "family": "TikTok Sans"
+          }
+        ]
+      },
+      "sections": [
+        {
+          "id": "navigation",
+          "anchor": "nav",
+          "role": "navigation",
+          "headline": "",
+          "motions": [],
+          "photos": 0,
+          "placeholders": [
+            "phone"
+          ]
+        },
+        {
+          "id": "opening",
+          "anchor": "opening",
+          "role": "hook",
+          "headline": "Homes rebuilt in the right order.",
+          "motions": [],
+          "photos": 1,
+          "placeholders": []
+        },
+        {
+          "id": "services",
+          "anchor": "services",
+          "role": "leistungen",
+          "headline": "Five kinds of job, one way of working",
+          "motions": [
+            "rise"
+          ],
+          "photos": 5,
+          "placeholders": []
+        },
+        {
+          "id": "survey",
+          "anchor": "survey",
+          "role": "preise",
+          "headline": "A fixed price, from a measured survey.",
+          "motions": [
+            "frame",
+            "measure",
+            "rise"
+          ],
+          "photos": 1,
+          "placeholders": []
+        },
+        {
+          "id": "work",
+          "anchor": "work",
+          "role": "beweis",
+          "headline": "Rooms we handed back",
+          "motions": [
+            "rise"
+          ],
+          "photos": 12,
+          "placeholders": []
+        },
+        {
+          "id": "materials",
+          "anchor": "materials",
+          "role": "leistungen",
+          "headline": "Five materials we keep coming back to",
+          "motions": [
+            "rise"
+          ],
+          "photos": 5,
+          "placeholders": []
+        },
+        {
+          "id": "process",
+          "anchor": "process",
+          "role": "ablauf",
+          "headline": "Built in the order a house is built",
+          "motions": [
+            "rise"
+          ],
+          "photos": 0,
+          "placeholders": []
+        },
+        {
+          "id": "promise",
+          "anchor": "promise",
+          "role": "risiko-umkehr",
+          "headline": "Fixed",
+          "motions": [],
+          "photos": 0,
+          "placeholders": []
+        },
+        {
+          "id": "crew",
+          "anchor": "crew",
+          "role": "team",
+          "headline": "The people who quote are the people on site",
+          "motions": [
+            "frame",
+            "rise"
+          ],
+          "photos": 5,
+          "placeholders": []
+        },
+        {
+          "id": "reviews",
+          "anchor": "reviews",
+          "role": "beweis",
+          "headline": "What people say after handover",
+          "motions": [
+            "rise"
+          ],
+          "photos": 0,
+          "placeholders": []
+        },
+        {
+          "id": "faq",
+          "anchor": "faq",
+          "role": "faq",
+          "headline": "Before you call",
+          "motions": [
+            "rise"
+          ],
+          "photos": 0,
+          "placeholders": []
+        },
+        {
+          "id": "contact",
+          "anchor": "contact",
+          "role": "kontakt",
+          "headline": "Book a site visit",
+          "motions": [
+            "frame",
+            "measure"
+          ],
+          "photos": 1,
+          "placeholders": [
+            "email",
+            "form",
+            "phone"
+          ]
+        },
+        {
+          "id": "footer",
+          "anchor": "footer",
+          "role": "footer",
+          "headline": "",
+          "motions": [
+            "rise"
+          ],
+          "photos": 0,
+          "placeholders": [
+            "email",
+            "phone",
+            "social"
+          ]
+        }
+      ],
+      "facts": [
+        {
+          "topic": "Company history and size",
+          "scope": [
+            "services"
+          ]
+        },
+        {
+          "topic": "Licence and insurance",
+          "scope": [
+            "footer; the licence number was replaced with zeros"
+          ]
+        },
+        {
+          "topic": "Place",
+          "scope": [
+            "FAQ \"Where do you work?\""
+          ]
+        },
+        {
+          "topic": "Phone (718) 000-0000 and email hello@ashlarbuild.example (index overlay, contact, footer; replaced) and office hours \"Monday to Friday, 7",
+          "scope": [
+            "contact"
+          ]
+        },
+        {
+          "topic": "Durations and prices per service",
+          "scope": [
+            "opening"
+          ]
+        },
+        {
+          "topic": "Survey terms",
+          "scope": [
+            "survey"
+          ]
+        },
+        {
+          "topic": "Finished work",
+          "scope": []
+        },
+        {
+          "topic": "Schedule",
+          "scope": [
+            "FAQ"
+          ]
+        },
+        {
+          "topic": "Guarantees",
+          "scope": [
+            "promise"
+          ]
+        },
+        {
+          "topic": "Payment",
+          "scope": [
+            "services"
+          ]
+        },
+        {
+          "topic": "People",
+          "scope": []
+        },
+        {
+          "topic": "Reviews",
+          "scope": []
+        },
+        {
+          "topic": "Response time",
+          "scope": [
+            "contact text and the #contact-ok message"
+          ]
+        },
+        {
+          "topic": "\"© 2026 Ashlar Build LLC\" (footer).",
+          "scope": []
+        }
+      ],
+      "source": {
+        "repo": "8bsite/construction-company-website-template",
+        "commit": "509c692314bde4836c3729a9c343def7a0b5ff8a",
+        "license": "MIT",
+        "copyright": "Copyright (c) 2026 8B (https://8b.com/)"
+      },
+      "rights": {
+        "photos": "Unsplash License (CREDITS.md), self-hosted",
+        "fonts": "SIL OFL (Google Fonts), self-hosted"
+      },
+      "obligations": [
+        "8B-Kopfkommentar und <meta name=\"generator\"> behalten",
+        "Footer-Link „Design: 8B“ nur mit Owner-Ja entfernen",
+        "Demo-Texte nie als echte Fakten ausgeben"
+      ]
+    },
+    {
+      "id": "sillage",
+      "kind": "template",
+      "niche": "kreativagentur",
+      "name": "Sillage",
+      "path": "templates/sillage/",
+      "preview": "templates/sillage/preview.jpg",
+      "tokens": {
+        "colors": {
+          "--color-1": "#ffffff",
+          "--color-2": "#0b0b0b",
+          "--color-3": "#676767",
+          "--color-4": "#9b9b9b",
+          "--color-5": "#cfcfcf",
+          "--color-6": "#2f2f2f"
+        },
+        "fonts": [
+          {
+            "token": "--font-1",
+            "family": "Mozilla Headline"
+          },
+          {
+            "token": "--font-2",
+            "family": "Instrument Sans"
+          }
+        ]
+      },
+      "sections": [
+        {
+          "id": "navigation",
+          "anchor": "navigation",
+          "role": "navigation",
+          "headline": "",
+          "motions": [
+            "mark"
+          ],
+          "photos": 0,
+          "placeholders": [
+            "email",
+            "phone"
+          ]
+        },
+        {
+          "id": "hero",
+          "anchor": "hero",
+          "role": "hook",
+          "headline": "Sillage — creative agency and production house S I L L A G E",
+          "motions": [],
+          "photos": 1,
+          "placeholders": []
+        },
+        {
+          "id": "manifesto",
+          "anchor": "manifesto",
+          "role": "haltung",
+          "headline": "Not what a brand says. What stays in the room.",
+          "motions": [
+            "rise"
+          ],
+          "photos": 0,
+          "placeholders": []
+        },
+        {
+          "id": "works",
+          "anchor": "works",
+          "role": "beweis",
+          "headline": "Selected work",
+          "motions": [
+            "trail"
+          ],
+          "photos": 8,
+          "placeholders": [
+            "email"
+          ]
+        },
+        {
+          "id": "feature",
+          "anchor": "feature",
+          "role": "beweis",
+          "headline": "The Amber Hour",
+          "motions": [],
+          "photos": 1,
+          "placeholders": [
+            "email"
+          ]
+        },
+        {
+          "id": "clients",
+          "anchor": "clients",
+          "role": "beweis",
+          "headline": "Houses we keep company with",
+          "motions": [
+            "trail"
+          ],
+          "photos": 0,
+          "placeholders": []
+        },
+        {
+          "id": "expertise",
+          "anchor": "expertise",
+          "role": "leistungen",
+          "headline": "Five rooms. One roof.",
+          "motions": [
+            "rise",
+            "trail"
+          ],
+          "photos": 1,
+          "placeholders": []
+        },
+        {
+          "id": "method",
+          "anchor": "method",
+          "role": "ablauf",
+          "headline": "From first line to last frame",
+          "motions": [
+            "trail"
+          ],
+          "photos": 4,
+          "placeholders": []
+        },
+        {
+          "id": "studio",
+          "anchor": "studio",
+          "role": "standort",
+          "headline": "Studio Sillage, Montreuil",
+          "motions": [
+            "cut",
+            "rise",
+            "rule",
+            "trail"
+          ],
+          "photos": 1,
+          "placeholders": [
+            "email"
+          ]
+        },
+        {
+          "id": "crew",
+          "anchor": "crew",
+          "role": "team",
+          "headline": "The people in the room",
+          "motions": [
+            "trail"
+          ],
+          "photos": 6,
+          "placeholders": [
+            "email"
+          ]
+        },
+        {
+          "id": "contact",
+          "anchor": "contact",
+          "role": "kontakt",
+          "headline": "Tell us what should stay",
+          "motions": [
+            "rise",
+            "rule",
+            "trail"
+          ],
+          "photos": 0,
+          "placeholders": [
+            "email",
+            "phone"
+          ]
+        },
+        {
+          "id": "footer",
+          "anchor": "footer",
+          "role": "footer",
+          "headline": "",
+          "motions": [],
+          "photos": 0,
+          "placeholders": [
+            "social"
+          ]
+        }
+      ],
+      "facts": [
+        {
+          "topic": "Client and project names in works (Ondine Parfums, Night Bloom, Halcyon Eyewear, White Noise, Maison Orrel, Hard Line looks, Atelier Vauque, Volume Studies, Northe Joaillerie, Ten Rings, Lumen & Ash, Gilt, Casa Albar, Copper Line, Kestrel, Hands On), the hero caption \"Halcyon, Red Season, campaign film\", the featured project \"The Amber Hour\" for Ondine Parfums (feature) and the ten names in clients (also Brunner Genève, Vellum)",
+          "scope": []
+        },
+        {
+          "topic": "\"Eight stories from the last two seasons\" (works note) and \"some for one launch, most for years\" (clients note).",
+          "scope": []
+        },
+        {
+          "topic": "Feature credits",
+          "scope": [
+            "feature"
+          ]
+        },
+        {
+          "topic": "Services and in-house claims",
+          "scope": [
+            "manifesto",
+            "expertise",
+            "method"
+          ]
+        },
+        {
+          "topic": "The studio and its specs",
+          "scope": [
+            "studio",
+            "expertise"
+          ]
+        },
+        {
+          "topic": "Team",
+          "scope": [
+            "crew"
+          ]
+        },
+        {
+          "topic": "Contacts",
+          "scope": [
+            "contact",
+            "navigation overlay",
+            "works and feature buttons",
+            "studio button",
+            "crew"
+          ]
+        },
+        {
+          "topic": "Addresses",
+          "scope": [
+            "contact"
+          ]
+        },
+        {
+          "topic": "Location",
+          "scope": [
+            "footer"
+          ]
+        }
+      ],
+      "source": {
+        "repo": "8bsite/creative-agency-website-template",
+        "commit": "87a71f0886b10cd090e8caf43d8f53c9a1d3c2dd",
+        "license": "MIT",
+        "copyright": "Copyright (c) 2026 8B (https://8b.com/)"
+      },
+      "rights": {
+        "photos": "Unsplash License (CREDITS.md), self-hosted",
+        "fonts": "SIL OFL (Google Fonts), self-hosted"
+      },
+      "obligations": [
+        "8B-Kopfkommentar und <meta name=\"generator\"> behalten",
+        "Footer-Link „Design: 8B“ nur mit Owner-Ja entfernen",
+        "Demo-Texte nie als echte Fakten ausgeben"
+      ]
+    },
+    {
+      "id": "onda",
+      "kind": "template",
+      "niche": "designstudio",
+      "name": "Onda",
+      "path": "templates/onda/",
+      "preview": "templates/onda/preview.jpg",
+      "tokens": {
+        "colors": {
+          "--color-1": "#0d0c11",
+          "--color-2": "#ffffff",
+          "--color-3": "#6c3cff",
+          "--color-4": "#efeef4",
+          "--color-5": "#aaa7b4",
+          "--color-6": "#5d5a67",
+          "--color-7": "#1f1d26"
+        },
+        "fonts": [
+          {
+            "token": "--font-1",
+            "family": "Gabarito"
+          },
+          {
+            "token": "--font-2",
+            "family": "Onest"
+          }
+        ]
+      },
+      "sections": [
+        {
+          "id": "navigation",
+          "anchor": "navigation",
+          "role": "navigation",
+          "headline": "",
+          "motions": [],
+          "photos": 0,
+          "placeholders": []
+        },
+        {
+          "id": "hero",
+          "anchor": "hero",
+          "role": "hook",
+          "headline": "Hello",
+          "motions": [],
+          "photos": 1,
+          "placeholders": []
+        },
+        {
+          "id": "statement",
+          "anchor": "statement",
+          "role": "haltung",
+          "headline": "We make the things people come back to",
+          "motions": [
+            "arrive",
+            "ink"
+          ],
+          "photos": 0,
+          "placeholders": []
+        },
+        {
+          "id": "work",
+          "anchor": "work",
+          "role": "beweis",
+          "headline": "Selected work",
+          "motions": [],
+          "photos": 5,
+          "placeholders": []
+        },
+        {
+          "id": "again",
+          "anchor": "again",
+          "role": "beweis",
+          "headline": "Never a one-off",
+          "motions": [],
+          "photos": 6,
+          "placeholders": []
+        },
+        {
+          "id": "capabilities",
+          "anchor": "capabilities",
+          "role": "leistungen",
+          "headline": "What we do",
+          "motions": [
+            "iris",
+            "rise"
+          ],
+          "photos": 5,
+          "placeholders": []
+        },
+        {
+          "id": "method",
+          "anchor": "method",
+          "role": "ablauf",
+          "headline": "How we work",
+          "motions": [
+            "ink",
+            "rise"
+          ],
+          "photos": 0,
+          "placeholders": []
+        },
+        {
+          "id": "studio",
+          "anchor": "studio",
+          "role": "standort",
+          "headline": "Inside the studio",
+          "motions": [
+            "ink",
+            "rise"
+          ],
+          "photos": 5,
+          "placeholders": [
+            "email"
+          ]
+        },
+        {
+          "id": "journal",
+          "anchor": "journal",
+          "role": "inhalt",
+          "headline": "Ideas and news",
+          "motions": [
+            "rise"
+          ],
+          "photos": 4,
+          "placeholders": []
+        },
+        {
+          "id": "faq",
+          "anchor": "faq",
+          "role": "faq",
+          "headline": "Fair questions",
+          "motions": [
+            "rise"
+          ],
+          "photos": 0,
+          "placeholders": []
+        },
+        {
+          "id": "contact",
+          "anchor": "contact",
+          "role": "kontakt",
+          "headline": "Let's talk",
+          "motions": [],
+          "photos": 0,
+          "placeholders": [
+            "email",
+            "form",
+            "phone"
+          ]
+        },
+        {
+          "id": "footer",
+          "anchor": "footer",
+          "role": "footer",
+          "headline": "",
+          "motions": [],
+          "photos": 1,
+          "placeholders": [
+            "email",
+            "form",
+            "phone",
+            "social"
+          ]
+        }
+      ],
+      "facts": [
+        {
+          "topic": "Offices and cities",
+          "scope": []
+        },
+        {
+          "topic": "Clients and results in work",
+          "scope": []
+        },
+        {
+          "topic": "Long-term clients in again",
+          "scope": []
+        },
+        {
+          "topic": "Team",
+          "scope": [
+            "studio",
+            "footer"
+          ]
+        },
+        {
+          "topic": "Process and terms",
+          "scope": [
+            "FAQ"
+          ]
+        },
+        {
+          "topic": "Journal",
+          "scope": [
+            "journal"
+          ]
+        },
+        {
+          "topic": "Service promises",
+          "scope": [
+            "footer"
+          ]
+        },
+        {
+          "topic": "\"© 2026 Onda Studio\" (footer).",
+          "scope": []
+        }
+      ],
+      "source": {
+        "repo": "8bsite/design-studio-website-template",
+        "commit": "9ab7c430bccbbc3db721a62497d13d2de91d4320",
+        "license": "MIT",
+        "copyright": "Copyright (c) 2026 8B (https://8b.com/)"
+      },
+      "rights": {
+        "photos": "Unsplash License (CREDITS.md), self-hosted",
+        "fonts": "SIL OFL (Google Fonts), self-hosted"
+      },
+      "obligations": [
+        "8B-Kopfkommentar und <meta name=\"generator\"> behalten",
+        "Footer-Link „Design: 8B“ nur mit Owner-Ja entfernen",
+        "Demo-Texte nie als echte Fakten ausgeben"
+      ]
+    },
+    {
+      "id": "murmur",
+      "kind": "template",
+      "niche": "saas",
+      "name": "murmur",
+      "path": "templates/murmur/",
+      "preview": "templates/murmur/preview.jpg",
+      "tokens": {
+        "colors": {
+          "--color-1": "#6e1c1a",
+          "--color-2": "#fee7a6",
+          "--color-3": "#3d2217",
+          "--color-4": "#8c4f25",
+          "--color-5": "#bb9657",
+          "--color-6": "#171616"
+        },
+        "fonts": [
+          {
+            "token": "--font-1",
+            "family": "Gabarito"
+          },
+          {
+            "token": "--font-2",
+            "family": "Rethink Sans"
+          }
+        ]
+      },
+      "sections": [
+        {
+          "id": "navigation",
+          "anchor": "navigation",
+          "role": "navigation",
+          "headline": "",
+          "motions": [],
+          "photos": 0,
+          "placeholders": []
+        },
+        {
+          "id": "noise",
+          "anchor": "noise",
+          "role": "hook",
+          "headline": "Forty signals a week. One sentence on Monday.",
+          "motions": [],
+          "photos": 0,
+          "placeholders": []
+        },
+        {
+          "id": "sources",
+          "anchor": "sources",
+          "role": "leistungen",
+          "headline": "Five things it listens to.",
+          "motions": [],
+          "photos": 0,
+          "placeholders": []
+        },
+        {
+          "id": "note",
+          "anchor": "note",
+          "role": "loesung",
+          "headline": "One sentence. Three reasons. One tap.",
+          "motions": [
+            "mark",
+            "wave"
+          ],
+          "photos": 0,
+          "placeholders": []
+        },
+        {
+          "id": "makers",
+          "anchor": "makers",
+          "role": "beweis",
+          "headline": "Kept by forty-one small studios.",
+          "motions": [
+            "wave"
+          ],
+          "photos": 5,
+          "placeholders": []
+        },
+        {
+          "id": "field",
+          "anchor": "field",
+          "role": "inhalt",
+          "headline": "Field notes.",
+          "motions": [],
+          "photos": 5,
+          "placeholders": []
+        },
+        {
+          "id": "manifesto",
+          "anchor": "manifesto",
+          "role": "haltung",
+          "headline": "No dashboards. No streaks. No charts at midnight. One sentence on Monday.",
+          "motions": [],
+          "photos": 0,
+          "placeholders": []
+        },
+        {
+          "id": "surfaces",
+          "anchor": "surfaces",
+          "role": "leistungen",
+          "headline": "Wherever Monday finds you.",
+          "motions": [
+            "arch",
+            "wave"
+          ],
+          "photos": 0,
+          "placeholders": []
+        },
+        {
+          "id": "pricing",
+          "anchor": "pricing",
+          "role": "preise",
+          "headline": "Four Mondays free. Then one small price.",
+          "motions": [],
+          "photos": 0,
+          "placeholders": []
+        },
+        {
+          "id": "faq",
+          "anchor": "faq",
+          "role": "faq",
+          "headline": "Questions, answered plainly.",
+          "motions": [
+            "arch",
+            "wave"
+          ],
+          "photos": 1,
+          "placeholders": [
+            "email"
+          ]
+        },
+        {
+          "id": "contact",
+          "anchor": "contact",
+          "role": "kontakt",
+          "headline": "Say something. We answer by the next Monday.",
+          "motions": [],
+          "photos": 0,
+          "placeholders": [
+            "email",
+            "form",
+            "phone"
+          ]
+        },
+        {
+          "id": "footer",
+          "anchor": "footer",
+          "role": "footer",
+          "headline": "",
+          "motions": [],
+          "photos": 0,
+          "placeholders": []
+        }
+      ],
+      "facts": [
+        {
+          "topic": "Prices",
+          "scope": [
+            "pricing",
+            "FAQ"
+          ]
+        },
+        {
+          "topic": "Customer count and customers",
+          "scope": [
+            "makers",
+            "field notes"
+          ]
+        },
+        {
+          "topic": "What the product connects to and does",
+          "scope": [
+            "sources",
+            "note",
+            "FAQ"
+          ]
+        },
+        {
+          "topic": "Delivery",
+          "scope": [
+            "note",
+            "surfaces",
+            "pricing"
+          ]
+        },
+        {
+          "topic": "Privacy promises",
+          "scope": [
+            "manifesto",
+            "FAQ"
+          ]
+        },
+        {
+          "topic": "Pause and cancel terms",
+          "scope": [
+            "FAQ",
+            "pricing"
+          ]
+        },
+        {
+          "topic": "Plan limits",
+          "scope": [
+            "pricing",
+            "FAQ",
+            "contact"
+          ]
+        },
+        {
+          "topic": "Sample signals and figures",
+          "scope": [
+            "first screen",
+            "sources"
+          ]
+        },
+        {
+          "topic": "Company",
+          "scope": [
+            "contact",
+            "footer",
+            "FAQ"
+          ]
+        },
+        {
+          "topic": "Languages and time zones",
+          "scope": [
+            "note"
+          ]
+        },
+        {
+          "topic": "The note's date \"Monday, 13 October\" and \"Week 42\" (note, surfaces).",
+          "scope": []
+        },
+        {
+          "topic": "\"Posted weekly on Collective\" and the Collective plan features (surfaces, pricing).",
+          "scope": []
+        }
+      ],
+      "source": {
+        "repo": "8bsite/saas-landing-page-template",
+        "commit": "ec640989e74e46b0e06dba13e61e5758466090fe",
+        "license": "MIT",
+        "copyright": "Copyright (c) 2026 8B (https://8b.com/)"
+      },
+      "rights": {
+        "photos": "Unsplash License (CREDITS.md), self-hosted",
+        "fonts": "SIL OFL (Google Fonts), self-hosted"
+      },
+      "obligations": [
+        "8B-Kopfkommentar und <meta name=\"generator\"> behalten",
+        "Footer-Link „Design: 8B“ nur mit Owner-Ja entfernen",
+        "Demo-Texte nie als echte Fakten ausgeben"
+      ]
+    },
+    {
+      "id": "fellgate",
+      "kind": "template",
+      "niche": "kanzlei",
+      "name": "Fellgate",
+      "path": "templates/fellgate/",
+      "preview": "templates/fellgate/preview.jpg",
+      "tokens": {
+        "colors": {
+          "--color-1": "#ffffff",
+          "--color-2": "#262626",
+          "--color-3": "#d5d5d5",
+          "--color-4": "#d3271d",
+          "--color-5": "#5c5c5c",
+          "--color-6": "#dcdcdc",
+          "--color-7": "#f1f1f1"
+        },
+        "fonts": [
+          {
+            "token": "--font-1",
+            "family": "Host Grotesk"
+          },
+          {
+            "token": "--font-2",
+            "family": "Source Serif 4"
+          }
+        ]
+      },
+      "sections": [
+        {
+          "id": "navigation",
+          "anchor": "nav",
+          "role": "navigation",
+          "headline": "",
+          "motions": [],
+          "photos": 0,
+          "placeholders": []
+        },
+        {
+          "id": "opening",
+          "anchor": "opening",
+          "role": "hook",
+          "headline": "Hold your ground.",
+          "motions": [],
+          "photos": 1,
+          "placeholders": []
+        },
+        {
+          "id": "practice areas",
+          "anchor": "practice",
+          "role": "leistungen",
+          "headline": "Four practices, one standard: advice you can act on the same day.",
+          "motions": [
+            "mark"
+          ],
+          "photos": 4,
+          "placeholders": []
+        },
+        {
+          "id": "principles",
+          "anchor": "principles",
+          "role": "risiko-umkehr",
+          "headline": "Five promises, written into every engagement letter.",
+          "motions": [],
+          "photos": 0,
+          "placeholders": []
+        },
+        {
+          "id": "selected matters",
+          "anchor": "matters",
+          "role": "beweis",
+          "headline": "Recent matters, told plainly.",
+          "motions": [
+            "rule"
+          ],
+          "photos": 0,
+          "placeholders": []
+        },
+        {
+          "id": "offices",
+          "anchor": "offices",
+          "role": "standort",
+          "headline": "Three offices, and partner firms in twelve more countries.",
+          "motions": [
+            "rule"
+          ],
+          "photos": 10,
+          "placeholders": [
+            "phone"
+          ]
+        },
+        {
+          "id": "partners",
+          "anchor": "people",
+          "role": "team",
+          "headline": "Seventy lawyers. Six partners sign the letters.",
+          "motions": [],
+          "photos": 6,
+          "placeholders": [
+            "phone"
+          ]
+        },
+        {
+          "id": "pro bono",
+          "anchor": "probono",
+          "role": "haltung",
+          "headline": "One working day in ten belongs to people who could never pay for it.",
+          "motions": [
+            "drift",
+            "ink"
+          ],
+          "photos": 1,
+          "placeholders": []
+        },
+        {
+          "id": "fees",
+          "anchor": "fees",
+          "role": "preise",
+          "headline": "Fees agreed before the work, in writing.",
+          "motions": [],
+          "photos": 0,
+          "placeholders": []
+        },
+        {
+          "id": "questions",
+          "anchor": "faq",
+          "role": "faq",
+          "headline": "Questions clients ask before the first call.",
+          "motions": [
+            "rule"
+          ],
+          "photos": 0,
+          "placeholders": []
+        },
+        {
+          "id": "contact",
+          "anchor": "contact",
+          "role": "kontakt",
+          "headline": "Tell us where you need to stand. A partner will call you back within one working day.",
+          "motions": [
+            "ink"
+          ],
+          "photos": 4,
+          "placeholders": [
+            "email",
+            "form",
+            "phone",
+            "social"
+          ]
+        },
+        {
+          "id": "footer",
+          "anchor": "footer",
+          "role": "footer",
+          "headline": "",
+          "motions": [],
+          "photos": 0,
+          "placeholders": []
+        }
+      ],
+      "facts": [
+        {
+          "topic": "Size and places",
+          "scope": [
+            "practice terms"
+          ]
+        },
+        {
+          "topic": "History",
+          "scope": [
+            "principles"
+          ]
+        },
+        {
+          "topic": "Service promises",
+          "scope": [
+            "FAQ"
+          ]
+        },
+        {
+          "topic": "The five promises are said to be written into every engagement letter, with the guarantee \"If we break one, the next month of work on your matter is on us\" (principles).",
+          "scope": []
+        },
+        {
+          "topic": "Practice terms",
+          "scope": [
+            "practice areas"
+          ]
+        },
+        {
+          "topic": "People",
+          "scope": [
+            "partners"
+          ]
+        },
+        {
+          "topic": "Matters",
+          "scope": []
+        },
+        {
+          "topic": "Network",
+          "scope": [
+            "offices",
+            "FAQ"
+          ]
+        },
+        {
+          "topic": "Offices",
+          "scope": [
+            "offices",
+            "contact"
+          ]
+        },
+        {
+          "topic": "Pro bono",
+          "scope": [
+            "pro bono"
+          ]
+        },
+        {
+          "topic": "Fees",
+          "scope": []
+        },
+        {
+          "topic": "Scope",
+          "scope": [
+            "FAQ"
+          ]
+        },
+        {
+          "topic": "Legal status and regulators",
+          "scope": []
+        },
+        {
+          "topic": "Contact lines",
+          "scope": [
+            "contact"
+          ]
+        }
+      ],
+      "source": {
+        "repo": "8bsite/law-firm-website-template",
+        "commit": "a1ff1195a02367841fbf4b08e3258bc75fd10fe9",
+        "license": "MIT",
+        "copyright": "Copyright (c) 2026 8B (https://8b.com/)"
+      },
+      "rights": {
+        "photos": "Unsplash License (CREDITS.md), self-hosted",
+        "fonts": "SIL OFL (Google Fonts), self-hosted"
+      },
+      "obligations": [
+        "8B-Kopfkommentar und <meta name=\"generator\"> behalten",
+        "Footer-Link „Design: 8B“ nur mit Owner-Ja entfernen",
+        "Demo-Texte nie als echte Fakten ausgeben"
+      ]
+    },
+    {
+      "id": "hwaro",
+      "kind": "template",
+      "niche": "restaurant",
+      "name": "Hwaro",
+      "path": "templates/hwaro/",
+      "preview": "templates/hwaro/preview.jpg",
+      "tokens": {
+        "colors": {
+          "--color-1": "#ffffff",
+          "--color-2": "#0b0b0b",
+          "--color-3": "#f1f1f1",
+          "--color-4": "#1a1a1a",
+          "--color-5": "#f2364b",
+          "--color-6": "#626262",
+          "--color-7": "#9c9c9c"
+        },
+        "fonts": [
+          {
+            "token": "--font-1",
+            "family": "Asta Sans"
+          },
+          {
+            "token": "--font-2",
+            "family": "Playwrite US Trad"
+          }
+        ]
+      },
+      "sections": [
+        {
+          "id": "navigation",
+          "anchor": "nav",
+          "role": "navigation",
+          "headline": "",
+          "motions": [],
+          "photos": 0,
+          "placeholders": [
+            "phone"
+          ]
+        },
+        {
+          "id": "opening",
+          "anchor": "opening",
+          "role": "hook",
+          "headline": "We are a charcoal house in Ancoats: one grill sunk into every table, cuts aged behind the counter, and nobody rushing you off the coals.",
+          "motions": [
+            "rise"
+          ],
+          "photos": 2,
+          "placeholders": []
+        },
+        {
+          "id": "grill",
+          "anchor": "grill",
+          "role": "leistungen",
+          "headline": "What we fire 불판",
+          "motions": [
+            "mark"
+          ],
+          "photos": 8,
+          "placeholders": []
+        },
+        {
+          "id": "rooms",
+          "anchor": "rooms",
+          "role": "standort",
+          "headline": "The rooms.",
+          "motions": [
+            "drift"
+          ],
+          "photos": 8,
+          "placeholders": []
+        },
+        {
+          "id": "night",
+          "anchor": "night",
+          "role": "haltung",
+          "headline": "One night 하룻밤",
+          "motions": [],
+          "photos": 9,
+          "placeholders": []
+        },
+        {
+          "id": "table",
+          "anchor": "table",
+          "role": "ablauf",
+          "headline": "Raw to ready 굽는 법",
+          "motions": [
+            "mark"
+          ],
+          "photos": 0,
+          "placeholders": []
+        },
+        {
+          "id": "stories",
+          "anchor": "stories",
+          "role": "beweis",
+          "headline": "Table talk 손님 이야기",
+          "motions": [
+            "ember"
+          ],
+          "photos": 3,
+          "placeholders": []
+        },
+        {
+          "id": "banchan",
+          "anchor": "banchan",
+          "role": "leistungen",
+          "headline": "Eight small plates 반찬",
+          "motions": [
+            "drift",
+            "ember",
+            "rise"
+          ],
+          "photos": 2,
+          "placeholders": []
+        },
+        {
+          "id": "journey",
+          "anchor": "journey",
+          "role": "haltung",
+          "headline": "Where the fire came from 걸어온 길",
+          "motions": [],
+          "photos": 4,
+          "placeholders": []
+        },
+        {
+          "id": "sets",
+          "anchor": "sets",
+          "role": "preise",
+          "headline": "Set menus 세트",
+          "motions": [
+            "drift"
+          ],
+          "photos": 0,
+          "placeholders": []
+        },
+        {
+          "id": "faq",
+          "anchor": "faq",
+          "role": "faq",
+          "headline": "Good to know 안내",
+          "motions": [
+            "drift"
+          ],
+          "photos": 0,
+          "placeholders": [
+            "phone"
+          ]
+        },
+        {
+          "id": "contact",
+          "anchor": "contact",
+          "role": "kontakt",
+          "headline": "Book a grill.",
+          "motions": [],
+          "photos": 0,
+          "placeholders": [
+            "email",
+            "form",
+            "phone"
+          ]
+        },
+        {
+          "id": "footer",
+          "anchor": "footer",
+          "role": "footer",
+          "headline": "",
+          "motions": [],
+          "photos": 0,
+          "placeholders": [
+            "email",
+            "phone"
+          ]
+        }
+      ],
+      "facts": [
+        {
+          "topic": "Size",
+          "scope": [
+            "rooms",
+            "journey"
+          ]
+        },
+        {
+          "topic": "Place",
+          "scope": [
+            "journey line and the 2018 title"
+          ]
+        },
+        {
+          "topic": "History",
+          "scope": [
+            "journey"
+          ]
+        },
+        {
+          "topic": "Hours, which disagree in the demo",
+          "scope": []
+        },
+        {
+          "topic": "Prices",
+          "scope": [
+            "rooms",
+            "FAQ"
+          ]
+        },
+        {
+          "topic": "Menu",
+          "scope": [
+            "sets note",
+            "FAQ"
+          ]
+        },
+        {
+          "topic": "Kitchen claims",
+          "scope": [
+            "rooms",
+            "FAQ"
+          ]
+        },
+        {
+          "topic": "Allergens",
+          "scope": []
+        },
+        {
+          "topic": "Staff",
+          "scope": [
+            "table quote"
+          ]
+        },
+        {
+          "topic": "Reviews",
+          "scope": []
+        },
+        {
+          "topic": "Booking rules",
+          "scope": [
+            "contact",
+            "thank-you line"
+          ]
+        },
+        {
+          "topic": "\"Next free table · tonight 21",
+          "scope": []
+        },
+        {
+          "topic": "Footer",
+          "scope": []
+        }
+      ],
+      "source": {
+        "repo": "8bsite/korean-restaurant-website-template",
+        "commit": "f7aa00fd8ac36a9f4a66dba1d047ff90e5be99c1",
+        "license": "MIT",
+        "copyright": "Copyright (c) 2026 8B (https://8b.com/)"
+      },
+      "rights": {
+        "photos": "Unsplash License (CREDITS.md), self-hosted",
+        "fonts": "SIL OFL (Google Fonts), self-hosted"
+      },
+      "obligations": [
+        "8B-Kopfkommentar und <meta name=\"generator\"> behalten",
+        "Footer-Link „Design: 8B“ nur mit Owner-Ja entfernen",
+        "Demo-Texte nie als echte Fakten ausgeben"
+      ]
+    },
+    {
+      "id": "glaze",
+      "kind": "template",
+      "niche": "nagelstudio",
+      "name": "Glaze",
+      "path": "templates/glaze/",
+      "preview": "templates/glaze/preview.jpg",
+      "tokens": {
+        "colors": {
+          "--color-1": "#a6968f",
+          "--color-2": "#62504c",
+          "--color-3": "#fbf5f0",
+          "--color-4": "#23171a",
+          "--color-5": "#f2671f",
+          "--color-6": "#ffc49b",
+          "--color-7": "#98320c",
+          "--color-8": "#bcb0a9"
+        },
+        "fonts": [
+          {
+            "token": "--font-1",
+            "family": "Gabarito"
+          },
+          {
+            "token": "--font-2",
+            "family": "Onest"
+          }
+        ]
+      },
+      "sections": [
+        {
+          "id": "navigation",
+          "anchor": "nav",
+          "role": "navigation",
+          "headline": "",
+          "motions": [
+            "mark"
+          ],
+          "photos": 0,
+          "placeholders": [
+            "phone"
+          ]
+        },
+        {
+          "id": "opening",
+          "anchor": "opening",
+          "role": "hook",
+          "headline": "Layers, not coats",
+          "motions": [],
+          "photos": 1,
+          "placeholders": []
+        },
+        {
+          "id": "finishes",
+          "anchor": "finishes",
+          "role": "leistungen",
+          "headline": "Six finishes, one gloss",
+          "motions": [
+            "rise"
+          ],
+          "photos": 6,
+          "placeholders": []
+        },
+        {
+          "id": "layers",
+          "anchor": "layers",
+          "role": "ablauf",
+          "headline": "Built in four layers",
+          "motions": [
+            "rise"
+          ],
+          "photos": 1,
+          "placeholders": []
+        },
+        {
+          "id": "studio",
+          "anchor": "studio",
+          "role": "standort",
+          "headline": "The room on Example Street",
+          "motions": [
+            "rise"
+          ],
+          "photos": 1,
+          "placeholders": []
+        },
+        {
+          "id": "artists",
+          "anchor": "artists",
+          "role": "team",
+          "headline": "Four people, six tables",
+          "motions": [
+            "drift",
+            "glint",
+            "rise"
+          ],
+          "photos": 4,
+          "placeholders": []
+        },
+        {
+          "id": "file",
+          "anchor": "file",
+          "role": "inhalt",
+          "headline": "Your file is yours",
+          "motions": [
+            "rise"
+          ],
+          "photos": 1,
+          "placeholders": []
+        },
+        {
+          "id": "prices",
+          "anchor": "prices",
+          "role": "preise",
+          "headline": "Prices",
+          "motions": [
+            "drift",
+            "glint",
+            "rise"
+          ],
+          "photos": 0,
+          "placeholders": []
+        },
+        {
+          "id": "club",
+          "anchor": "club",
+          "role": "preise",
+          "headline": "The three-week club",
+          "motions": [
+            "rise"
+          ],
+          "photos": 0,
+          "placeholders": []
+        },
+        {
+          "id": "faq",
+          "anchor": "faq",
+          "role": "faq",
+          "headline": "Before you come",
+          "motions": [
+            "drift",
+            "rise"
+          ],
+          "photos": 0,
+          "placeholders": []
+        },
+        {
+          "id": "visit",
+          "anchor": "visit",
+          "role": "kontakt",
+          "headline": "Book a chair",
+          "motions": [
+            "rise"
+          ],
+          "photos": 0,
+          "placeholders": [
+            "email",
+            "form",
+            "phone"
+          ]
+        },
+        {
+          "id": "footer",
+          "anchor": "footer",
+          "role": "footer",
+          "headline": "",
+          "motions": [
+            "rise"
+          ],
+          "photos": 0,
+          "placeholders": [
+            "email",
+            "phone",
+            "social"
+          ]
+        }
+      ],
+      "facts": [
+        {
+          "topic": "Location and contacts",
+          "scope": [
+            "studio heading",
+            "Visit",
+            "menu",
+            "footer",
+            "title and meta description"
+          ]
+        },
+        {
+          "topic": "Prices",
+          "scope": [
+            "finishes",
+            "prices"
+          ]
+        },
+        {
+          "topic": "Club",
+          "scope": [
+            "club"
+          ]
+        },
+        {
+          "topic": "Hours",
+          "scope": []
+        },
+        {
+          "topic": "Team",
+          "scope": [
+            "artists",
+            "studio",
+            "faq"
+          ]
+        },
+        {
+          "topic": "Process claims",
+          "scope": [
+            "opening",
+            "layers",
+            "faq"
+          ]
+        },
+        {
+          "topic": "Studio details",
+          "scope": [
+            "studio",
+            "in the meta description"
+          ]
+        },
+        {
+          "topic": "Promises",
+          "scope": [
+            "file",
+            "faq",
+            "prices",
+            "visit"
+          ]
+        },
+        {
+          "topic": "Walk-ins and booking",
+          "scope": [
+            "faq",
+            "visit"
+          ]
+        },
+        {
+          "topic": "Care advice",
+          "scope": [
+            "file",
+            "faq"
+          ]
+        },
+        {
+          "topic": "Photos and their alt texts",
+          "scope": [
+            "opening",
+            "finishes",
+            "layers",
+            "studio",
+            "artists",
+            "file"
+          ]
+        }
+      ],
+      "source": {
+        "repo": "8bsite/nail-salon-website-template",
+        "commit": "df1730836319acf7961437e39232134ae8c9516e",
+        "license": "MIT",
+        "copyright": "Copyright (c) 2026 8B (https://8b.com/)"
+      },
+      "rights": {
+        "photos": "Unsplash License (CREDITS.md), self-hosted",
+        "fonts": "SIL OFL (Google Fonts), self-hosted"
+      },
+      "obligations": [
+        "8B-Kopfkommentar und <meta name=\"generator\"> behalten",
+        "Footer-Link „Design: 8B“ nur mit Owner-Ja entfernen",
+        "Demo-Texte nie als echte Fakten ausgeben"
+      ]
+    },
+    {
+      "id": "pipit",
+      "kind": "template",
+      "niche": "logopaedie",
+      "name": "Pipit",
+      "path": "templates/pipit/",
+      "preview": "templates/pipit/preview.jpg",
+      "tokens": {
+        "colors": {
+          "--color-1": "#ffffff",
+          "--color-2": "#1d1b5e",
+          "--color-3": "#2f29a6",
+          "--color-4": "#c9dcf2",
+          "--color-5": "#e6f0fb",
+          "--color-6": "#f2e8e0",
+          "--color-7": "#eef1f8",
+          "--color-8": "#47457c"
+        },
+        "fonts": [
+          {
+            "token": "--font-1",
+            "family": "Platypi"
+          },
+          {
+            "token": "--font-2",
+            "family": "Miranda Sans"
+          }
+        ]
+      },
+      "sections": [
+        {
+          "id": "navigation",
+          "anchor": "nav",
+          "role": "navigation",
+          "headline": "",
+          "motions": [],
+          "photos": 0,
+          "placeholders": [
+            "phone"
+          ]
+        },
+        {
+          "id": "opening",
+          "anchor": "opening",
+          "role": "hook",
+          "headline": "Your child has so much to say. We help the words find their way out — together.",
+          "motions": [],
+          "photos": 0,
+          "placeholders": []
+        },
+        {
+          "id": "help",
+          "anchor": "help",
+          "role": "leistungen",
+          "headline": "What we help with",
+          "motions": [
+            "rise"
+          ],
+          "photos": 2,
+          "placeholders": []
+        },
+        {
+          "id": "visit",
+          "anchor": "visit",
+          "role": "ablauf",
+          "headline": "We talk , play , plan and practise .",
+          "motions": [],
+          "photos": 4,
+          "placeholders": []
+        },
+        {
+          "id": "play",
+          "anchor": "play",
+          "role": "haltung",
+          "headline": "Play is the method, not the reward.",
+          "motions": [
+            "frame",
+            "rise"
+          ],
+          "photos": 4,
+          "placeholders": []
+        },
+        {
+          "id": "home",
+          "anchor": "home",
+          "role": "inhalt",
+          "headline": "Ten minutes a day, and someone to ask.",
+          "motions": [],
+          "photos": 0,
+          "placeholders": []
+        },
+        {
+          "id": "team",
+          "anchor": "team",
+          "role": "team",
+          "headline": "Who you'll see — every time",
+          "motions": [
+            "chip",
+            "frame",
+            "rise"
+          ],
+          "photos": 4,
+          "placeholders": []
+        },
+        {
+          "id": "places",
+          "anchor": "places",
+          "role": "standort",
+          "headline": "Where we meet",
+          "motions": [],
+          "photos": 4,
+          "placeholders": []
+        },
+        {
+          "id": "stories",
+          "anchor": "stories",
+          "role": "beweis",
+          "headline": "Families, in their own words",
+          "motions": [
+            "rise"
+          ],
+          "photos": 3,
+          "placeholders": []
+        },
+        {
+          "id": "fees",
+          "anchor": "fees",
+          "role": "preise",
+          "headline": "Fees, plainly",
+          "motions": [
+            "rise"
+          ],
+          "photos": 0,
+          "placeholders": []
+        },
+        {
+          "id": "contact",
+          "anchor": "contact",
+          "role": "kontakt",
+          "headline": "Book a free call",
+          "motions": [],
+          "photos": 0,
+          "placeholders": [
+            "email",
+            "form",
+            "phone"
+          ]
+        },
+        {
+          "id": "footer",
+          "anchor": "footer",
+          "role": "footer",
+          "headline": "Visit",
+          "motions": [
+            "rise"
+          ],
+          "photos": 0,
+          "placeholders": [
+            "email",
+            "phone"
+          ]
+        }
+      ],
+      "facts": [
+        {
+          "topic": "Professional registrations",
+          "scope": [
+            "team",
+            "footer"
+          ]
+        },
+        {
+          "topic": "Therapist names, roles, working days, training and languages spoken (team)",
+          "scope": []
+        },
+        {
+          "topic": "Fees",
+          "scope": [
+            "fees"
+          ]
+        },
+        {
+          "topic": "Ages served for each area of help (help)",
+          "scope": []
+        },
+        {
+          "topic": "Step timings",
+          "scope": [
+            "visit",
+            "fees"
+          ]
+        },
+        {
+          "topic": "Referral and insurance claims (fees)",
+          "scope": []
+        },
+        {
+          "topic": "Service areas",
+          "scope": [
+            "team",
+            "places"
+          ]
+        },
+        {
+          "topic": "Clinic details",
+          "scope": [
+            "places",
+            "footer"
+          ]
+        },
+        {
+          "topic": "Family quotes, names, children's ages and kinds of help (stories, home)",
+          "scope": []
+        },
+        {
+          "topic": "The response promise",
+          "scope": [
+            "home",
+            "contact"
+          ]
+        },
+        {
+          "topic": "Opening hours and Saturday arrangements (contact, footer)",
+          "scope": []
+        },
+        {
+          "topic": "Address, phone and email (contact, footer)",
+          "scope": []
+        }
+      ],
+      "source": {
+        "repo": "8bsite/speech-therapist-website-template",
+        "commit": "95de8e309be3e1c1b4d66bd645db5dc169635df3",
+        "license": "MIT",
+        "copyright": "Copyright (c) 2026 8B (https://8b.com/)"
+      },
+      "rights": {
+        "photos": "Unsplash License (CREDITS.md), self-hosted",
+        "fonts": "SIL OFL (Google Fonts), self-hosted"
+      },
+      "obligations": [
+        "8B-Kopfkommentar und <meta name=\"generator\"> behalten",
+        "Footer-Link „Design: 8B“ nur mit Owner-Ja entfernen",
+        "Demo-Texte nie als echte Fakten ausgeben"
+      ]
+    },
+    {
+      "id": "footnote",
+      "kind": "template",
+      "niche": "podologie",
+      "name": "Footnote Podiatry · Foot and heel pain treated properly, Nottingham",
+      "path": "templates/footnote/",
+      "preview": "templates/footnote/preview.jpg",
+      "tokens": {
+        "colors": {
+          "--color-1": "#eef68e",
+          "--color-2": "#0e3a1e",
+          "--color-3": "#b8ec80",
+          "--color-4": "#f2f8e8",
+          "--color-5": "#23c45f",
+          "--color-6": "#157a3d"
+        },
+        "fonts": [
+          {
+            "token": "--font-1",
+            "family": "Roboto Serif"
+          },
+          {
+            "token": "--font-2",
+            "family": "Asta Sans"
+          }
+        ]
+      },
+      "sections": [
+        {
+          "id": "navigation",
+          "anchor": "nav",
+          "role": "navigation",
+          "headline": "",
+          "motions": [],
+          "photos": 0,
+          "placeholders": []
+        },
+        {
+          "id": "opening",
+          "anchor": "opening",
+          "role": "hook",
+          "headline": "Since 2011, three podiatrists in Nottingham have looked after more than 11,000 pairs of feet: toddlers’ first shoes, marathon training blocks, ninety-year-old gardeners and everyone in between.",
+          "motions": [],
+          "photos": 2,
+          "placeholders": []
+        },
+        {
+          "id": "process",
+          "anchor": "visit",
+          "role": "ablauf",
+          "headline": "Your first visit, step by step",
+          "motions": [],
+          "photos": 3,
+          "placeholders": []
+        },
+        {
+          "id": "conditions",
+          "anchor": "conditions",
+          "role": "leistungen",
+          "headline": "Where does it hurt?",
+          "motions": [],
+          "photos": 6,
+          "placeholders": []
+        },
+        {
+          "id": "gait-lab",
+          "anchor": "gait",
+          "role": "leistungen",
+          "headline": "We watch you walk",
+          "motions": [
+            "stride"
+          ],
+          "photos": 2,
+          "placeholders": []
+        },
+        {
+          "id": "orthotics",
+          "anchor": "orthotics",
+          "role": "leistungen",
+          "headline": "Insoles made from your own feet",
+          "motions": [
+            "stride"
+          ],
+          "photos": 4,
+          "placeholders": []
+        },
+        {
+          "id": "stories",
+          "anchor": "stories",
+          "role": "beweis",
+          "headline": "Back on their feet",
+          "motions": [
+            "press"
+          ],
+          "photos": 3,
+          "placeholders": []
+        },
+        {
+          "id": "team",
+          "anchor": "team",
+          "role": "team",
+          "headline": "Three podiatrists, one standard",
+          "motions": [
+            "stride"
+          ],
+          "photos": 3,
+          "placeholders": []
+        },
+        {
+          "id": "home-visits",
+          "anchor": "home",
+          "role": "standort",
+          "headline": "We come to you",
+          "motions": [],
+          "photos": 1,
+          "placeholders": []
+        },
+        {
+          "id": "prices",
+          "anchor": "prices",
+          "role": "preise",
+          "headline": "Prices, plainly",
+          "motions": [
+            "stride"
+          ],
+          "photos": 0,
+          "placeholders": []
+        },
+        {
+          "id": "faq",
+          "anchor": "faq",
+          "role": "faq",
+          "headline": "Questions we hear at the door",
+          "motions": [],
+          "photos": 0,
+          "placeholders": [
+            "phone"
+          ]
+        },
+        {
+          "id": "contact",
+          "anchor": "contact",
+          "role": "kontakt",
+          "headline": "Book an assessment",
+          "motions": [
+            "stride"
+          ],
+          "photos": 0,
+          "placeholders": [
+            "email",
+            "form",
+            "phone"
+          ]
+        },
+        {
+          "id": "footer",
+          "anchor": "footer",
+          "role": "footer",
+          "headline": "Clinic",
+          "motions": [
+            "stride"
+          ],
+          "photos": 0,
+          "placeholders": [
+            "phone"
+          ]
+        }
+      ],
+      "facts": [
+        {
+          "topic": "Clinic identity",
+          "scope": [
+            "opening",
+            "team"
+          ]
+        },
+        {
+          "topic": "Place and contact",
+          "scope": []
+        },
+        {
+          "topic": "Hours",
+          "scope": [
+            "opening",
+            "contact"
+          ]
+        },
+        {
+          "topic": "Registration and insurers",
+          "scope": []
+        },
+        {
+          "topic": "Prices and times",
+          "scope": [
+            "home visits"
+          ]
+        },
+        {
+          "topic": "Clinical claims",
+          "scope": [
+            "conditions",
+            "gait",
+            "orthotics",
+            "process"
+          ]
+        },
+        {
+          "topic": "Insole policy",
+          "scope": [
+            "FAQ"
+          ]
+        },
+        {
+          "topic": "Staff",
+          "scope": [
+            "team"
+          ]
+        },
+        {
+          "topic": "Patient stories",
+          "scope": [
+            "stories"
+          ]
+        },
+        {
+          "topic": "Policies",
+          "scope": [
+            "FAQ"
+          ]
+        },
+        {
+          "topic": "Process claims",
+          "scope": [
+            "process"
+          ]
+        },
+        {
+          "topic": "Footer",
+          "scope": []
+        }
+      ],
+      "source": {
+        "repo": "8bsite/podiatrist-website-template",
+        "commit": "860f7be4ff41a27f5943840cde2262a99450bc47",
+        "license": "MIT",
+        "copyright": "Copyright (c) 2026 8B (https://8b.com/)"
+      },
+      "rights": {
+        "photos": "Unsplash License (CREDITS.md), self-hosted",
+        "fonts": "SIL OFL (Google Fonts), self-hosted"
+      },
+      "obligations": [
+        "8B-Kopfkommentar und <meta name=\"generator\"> behalten",
+        "Footer-Link „Design: 8B“ nur mit Owner-Ja entfernen",
+        "Demo-Texte nie als echte Fakten ausgeben"
+      ]
+    },
+    {
+      "id": "merge",
+      "kind": "template",
+      "niche": "fahrschule",
+      "name": "merge.",
+      "path": "templates/merge/",
+      "preview": "templates/merge/preview.jpg",
+      "tokens": {
+        "colors": {
+          "--color-1": "#eef0f3",
+          "--color-2": "#0e0e10",
+          "--color-3": "#ffffff",
+          "--color-4": "#ffb300",
+          "--color-5": "#ff5b37",
+          "--color-6": "#ec3b41",
+          "--color-7": "#22c35d",
+          "--color-8": "#3d84f7",
+          "--color-9": "#a15cf6",
+          "--color-10": "#cdb4fa",
+          "--color-11": "#575a62"
+        },
+        "fonts": [
+          {
+            "token": "--font-1",
+            "family": "Pliant"
+          },
+          {
+            "token": "--font-2",
+            "family": "Host Grotesk"
+          }
+        ]
+      },
+      "sections": [
+        {
+          "id": "navigation",
+          "anchor": "navigation",
+          "role": "navigation",
+          "headline": "",
+          "motions": [],
+          "photos": 0,
+          "placeholders": [
+            "phone"
+          ]
+        },
+        {
+          "id": "opening",
+          "anchor": "opening",
+          "role": "hook",
+          "headline": "Five lanes to a licence.",
+          "motions": [],
+          "photos": 0,
+          "placeholders": []
+        },
+        {
+          "id": "included",
+          "anchor": "included",
+          "role": "leistungen",
+          "headline": "One price. Everything in the car.",
+          "motions": [],
+          "photos": 1,
+          "placeholders": []
+        },
+        {
+          "id": "fleet",
+          "anchor": "fleet",
+          "role": "leistungen",
+          "headline": "Dual controls in every car.",
+          "motions": [],
+          "photos": 4,
+          "placeholders": []
+        },
+        {
+          "id": "instructors",
+          "anchor": "instructors",
+          "role": "team",
+          "headline": "The calm voice in the passenger seat.",
+          "motions": [
+            "cell",
+            "lanes"
+          ],
+          "photos": 4,
+          "placeholders": []
+        },
+        {
+          "id": "areas",
+          "anchor": "areas",
+          "role": "standort",
+          "headline": "We come to you.",
+          "motions": [],
+          "photos": 0,
+          "placeholders": []
+        },
+        {
+          "id": "nervous",
+          "anchor": "nervous",
+          "role": "risiko-umkehr",
+          "headline": "Nervous?",
+          "motions": [],
+          "photos": 0,
+          "placeholders": []
+        },
+        {
+          "id": "method",
+          "anchor": "method",
+          "role": "ablauf",
+          "headline": "We speak human.",
+          "motions": [],
+          "photos": 0,
+          "placeholders": []
+        },
+        {
+          "id": "passed",
+          "anchor": "passed",
+          "role": "beweis",
+          "headline": "Passed. Recently.",
+          "motions": [
+            "cell",
+            "lanes"
+          ],
+          "photos": 8,
+          "placeholders": []
+        },
+        {
+          "id": "prices",
+          "anchor": "prices",
+          "role": "preise",
+          "headline": "Pay for the driving, nothing else.",
+          "motions": [
+            "lanes"
+          ],
+          "photos": 0,
+          "placeholders": []
+        },
+        {
+          "id": "contact",
+          "anchor": "contact",
+          "role": "kontakt",
+          "headline": "Book your first lesson.",
+          "motions": [
+            "cell",
+            "lanes"
+          ],
+          "photos": 0,
+          "placeholders": [
+            "email",
+            "form",
+            "phone"
+          ]
+        },
+        {
+          "id": "footer",
+          "anchor": "footer",
+          "role": "footer",
+          "headline": "",
+          "motions": [],
+          "photos": 0,
+          "placeholders": [
+            "email"
+          ]
+        }
+      ],
+      "facts": [
+        {
+          "topic": "Prices",
+          "scope": [
+            "prices"
+          ]
+        },
+        {
+          "topic": "What the price covers",
+          "scope": [
+            "included",
+            "prices"
+          ]
+        },
+        {
+          "topic": "Lesson stages and typical hours",
+          "scope": [
+            "opening"
+          ]
+        },
+        {
+          "topic": "Fleet",
+          "scope": [
+            "fleet"
+          ]
+        },
+        {
+          "topic": "Instructors",
+          "scope": []
+        },
+        {
+          "topic": "Pass figures",
+          "scope": [
+            "passed"
+          ]
+        },
+        {
+          "topic": "Area",
+          "scope": [
+            "areas"
+          ]
+        },
+        {
+          "topic": "Hours",
+          "scope": [
+            "contact"
+          ]
+        },
+        {
+          "topic": "Intensive terms",
+          "scope": [
+            "prices"
+          ]
+        },
+        {
+          "topic": "Pick-up",
+          "scope": [
+            "included"
+          ]
+        },
+        {
+          "topic": "Promise",
+          "scope": [
+            "contact",
+            "form thank-you line"
+          ]
+        },
+        {
+          "topic": "Company",
+          "scope": [
+            "footer",
+            "contact",
+            "nav"
+          ]
+        }
+      ],
+      "source": {
+        "repo": "8bsite/driving-school-website-template",
+        "commit": "63378d449d52266354d79cfac26fbd02c3705a25",
+        "license": "MIT",
+        "copyright": "Copyright (c) 2026 8B (https://8b.com/)"
+      },
+      "rights": {
+        "photos": "Unsplash License (CREDITS.md), self-hosted",
+        "fonts": "SIL OFL (Google Fonts), self-hosted"
+      },
+      "obligations": [
+        "8B-Kopfkommentar und <meta name=\"generator\"> behalten",
+        "Footer-Link „Design: 8B“ nur mit Owner-Ja entfernen",
+        "Demo-Texte nie als echte Fakten ausgeben"
+      ]
+    },
+    {
+      "id": "two-buckets",
+      "kind": "template",
+      "niche": "autopflege",
+      "name": "Two Buckets",
+      "path": "templates/two-buckets/",
+      "preview": "templates/two-buckets/preview.jpg",
+      "tokens": {
+        "colors": {
+          "--color-1": "#3b20f0",
+          "--color-2": "#fdf7e3",
+          "--color-3": "#160c50",
+          "--color-4": "#ffc83d",
+          "--color-5": "#d6d0ff",
+          "--color-6": "#5a3ffd",
+          "--color-7": "#4b4386"
+        },
+        "fonts": [
+          {
+            "token": "--font-1",
+            "family": "Instrument Sans"
+          },
+          {
+            "token": "--font-2",
+            "family": "Rethink Sans"
+          }
+        ]
+      },
+      "sections": [
+        {
+          "id": "navigation",
+          "anchor": "top",
+          "role": "navigation",
+          "headline": "",
+          "motions": [],
+          "photos": 0,
+          "placeholders": [
+            "phone"
+          ]
+        },
+        {
+          "id": "opening",
+          "anchor": "wash",
+          "role": "hook",
+          "headline": "Two buckets. Zero swirls.",
+          "motions": [],
+          "photos": 1,
+          "placeholders": []
+        },
+        {
+          "id": "method",
+          "anchor": "method",
+          "role": "ablauf",
+          "headline": "How a wash goes",
+          "motions": [
+            "mark"
+          ],
+          "photos": 5,
+          "placeholders": []
+        },
+        {
+          "id": "prices",
+          "anchor": "prices",
+          "role": "preise",
+          "headline": "The wash menu",
+          "motions": [
+            "lather"
+          ],
+          "photos": 0,
+          "placeholders": []
+        },
+        {
+          "id": "interiors",
+          "anchor": "inside",
+          "role": "leistungen",
+          "headline": "Inside, too",
+          "motions": [],
+          "photos": 5,
+          "placeholders": []
+        },
+        {
+          "id": "protection",
+          "anchor": "protect",
+          "role": "leistungen",
+          "headline": "Gloss that lasts the winter",
+          "motions": [
+            "sheen"
+          ],
+          "photos": 2,
+          "placeholders": []
+        },
+        {
+          "id": "crew",
+          "anchor": "crew",
+          "role": "team",
+          "headline": "The people with the mitts",
+          "motions": [
+            "lather",
+            "sheen"
+          ],
+          "photos": 4,
+          "placeholders": []
+        },
+        {
+          "id": "reviews",
+          "anchor": "reviews",
+          "role": "beweis",
+          "headline": "What Sheffield says",
+          "motions": [],
+          "photos": 0,
+          "placeholders": []
+        },
+        {
+          "id": "membership",
+          "anchor": "club",
+          "role": "preise",
+          "headline": "The Wash Club",
+          "motions": [],
+          "photos": 0,
+          "placeholders": []
+        },
+        {
+          "id": "faq",
+          "anchor": "faq",
+          "role": "faq",
+          "headline": "Before you come",
+          "motions": [
+            "lather"
+          ],
+          "photos": 0,
+          "placeholders": [
+            "phone"
+          ]
+        },
+        {
+          "id": "booking",
+          "anchor": "book",
+          "role": "kontakt",
+          "headline": "Book a wash",
+          "motions": [],
+          "photos": 0,
+          "placeholders": [
+            "email",
+            "form",
+            "phone"
+          ]
+        },
+        {
+          "id": "footer",
+          "anchor": "footer",
+          "role": "footer",
+          "headline": "",
+          "motions": [
+            "lather"
+          ],
+          "photos": 0,
+          "placeholders": [
+            "phone",
+            "social"
+          ]
+        }
+      ],
+      "facts": [
+        {
+          "topic": "Place and contact",
+          "scope": []
+        },
+        {
+          "topic": "Opening hours",
+          "scope": [
+            "menu overlay",
+            "prices",
+            "booking",
+            "FAQ"
+          ]
+        },
+        {
+          "topic": "Prices",
+          "scope": [
+            "prices",
+            "protection"
+          ]
+        },
+        {
+          "topic": "Durations",
+          "scope": [
+            "opening",
+            "method",
+            "prices"
+          ]
+        },
+        {
+          "topic": "Wash Club",
+          "scope": [
+            "membership"
+          ]
+        },
+        {
+          "topic": "Ratings",
+          "scope": [
+            "reviews"
+          ]
+        },
+        {
+          "topic": "Staff",
+          "scope": []
+        },
+        {
+          "topic": "Guarantees and policies",
+          "scope": [
+            "FAQ",
+            "prices"
+          ]
+        },
+        {
+          "topic": "Protection claims",
+          "scope": [
+            "protection"
+          ]
+        },
+        {
+          "topic": "Method claims",
+          "scope": [
+            "opening",
+            "method",
+            "FAQ"
+          ]
+        },
+        {
+          "topic": "History and place",
+          "scope": [
+            "head",
+            "reviews"
+          ]
+        },
+        {
+          "topic": "Footer",
+          "scope": []
+        }
+      ],
+      "source": {
+        "repo": "8bsite/car-wash-website-template",
+        "commit": "2c7ea9eb3ae5f1d8fcf5a2955515631dbf496f4c",
+        "license": "MIT",
+        "copyright": "Copyright (c) 2026 8B (https://8b.com/)"
+      },
+      "rights": {
+        "photos": "Unsplash License (CREDITS.md), self-hosted",
+        "fonts": "SIL OFL (Google Fonts), self-hosted"
+      },
+      "obligations": [
+        "8B-Kopfkommentar und <meta name=\"generator\"> behalten",
+        "Footer-Link „Design: 8B“ nur mit Owner-Ja entfernen",
+        "Demo-Texte nie als echte Fakten ausgeben"
+      ]
+    }
+  ],
+  "effects": [
+    {
+      "id": "3d-grid-preview",
+      "source": {
+        "repo": "codrops/3DGridContentPreview",
+        "commit": "f16ca5d074526037393065fb621edb0e93fff52b",
+        "license": "MIT",
+        "copyright": "Copyright (c) 2009 - 2020 Codrops"
+      },
+      "path": "effects/grid-preview/",
+      "label": "Raster → 3D-Detailansicht",
+      "fallback": "Raster ohne 3D-Übergang"
+    },
+    {
+      "id": "column-scroll",
+      "source": {
+        "repo": "codrops/ColumnScroll",
+        "commit": "f9211e8bcb5b0a55f08e0cfff3f71da450cef4e6",
+        "license": "MIT",
+        "copyright": "Copyright (c) 2009 - 2021 Codrops"
+      },
+      "path": "effects/column-scroll/",
+      "label": "Gegenläufige Spalten",
+      "fallback": "Spalten scrollen normal"
+    }
+  ],
+  "roles": {
+    "navigation": [
+      "undertone#navigation",
+      "ashlar#navigation",
+      "sillage#navigation",
+      "onda#navigation",
+      "murmur#navigation",
+      "fellgate#navigation",
+      "hwaro#navigation",
+      "glaze#navigation",
+      "pipit#navigation",
+      "footnote#navigation",
+      "merge#navigation",
+      "two-buckets#navigation"
+    ],
+    "hook": [
+      "undertone#opening",
+      "ashlar#opening",
+      "sillage#hero",
+      "onda#hero",
+      "murmur#noise",
+      "fellgate#opening",
+      "hwaro#opening",
+      "glaze#opening",
+      "pipit#opening",
+      "footnote#opening",
+      "merge#opening",
+      "two-buckets#opening"
+    ],
+    "leistungen": [
+      "undertone#shades",
+      "undertone#cut",
+      "undertone#late",
+      "undertone#transform",
+      "ashlar#services",
+      "ashlar#materials",
+      "sillage#expertise",
+      "onda#capabilities",
+      "murmur#sources",
+      "murmur#surfaces",
+      "fellgate#practice areas",
+      "hwaro#grill",
+      "hwaro#banchan",
+      "glaze#finishes",
+      "pipit#help",
+      "footnote#conditions",
+      "footnote#gait-lab",
+      "footnote#orthotics",
+      "merge#included",
+      "merge#fleet",
+      "two-buckets#interiors",
+      "two-buckets#protection"
+    ],
+    "ablauf": [
+      "undertone#consult",
+      "ashlar#process",
+      "sillage#method",
+      "onda#method",
+      "hwaro#table",
+      "glaze#layers",
+      "pipit#visit",
+      "footnote#process",
+      "merge#method",
+      "two-buckets#method"
+    ],
+    "team": [
+      "undertone#chairs",
+      "ashlar#crew",
+      "sillage#crew",
+      "fellgate#partners",
+      "glaze#artists",
+      "pipit#team",
+      "footnote#team",
+      "merge#instructors",
+      "two-buckets#crew"
+    ],
+    "preise": [
+      "undertone#prices",
+      "ashlar#survey",
+      "murmur#pricing",
+      "fellgate#fees",
+      "hwaro#sets",
+      "glaze#prices",
+      "glaze#club",
+      "pipit#fees",
+      "footnote#prices",
+      "merge#prices",
+      "two-buckets#prices",
+      "two-buckets#membership"
+    ],
+    "inhalt": [
+      "undertone#care",
+      "onda#journal",
+      "murmur#field",
+      "glaze#file",
+      "pipit#home"
+    ],
+    "kontakt": [
+      "undertone#contact",
+      "ashlar#contact",
+      "sillage#contact",
+      "onda#contact",
+      "murmur#contact",
+      "fellgate#contact",
+      "hwaro#contact",
+      "glaze#visit",
+      "pipit#contact",
+      "footnote#contact",
+      "merge#contact",
+      "two-buckets#booking"
+    ],
+    "footer": [
+      "undertone#footer",
+      "ashlar#footer",
+      "sillage#footer",
+      "onda#footer",
+      "murmur#footer",
+      "fellgate#footer",
+      "hwaro#footer",
+      "glaze#footer",
+      "pipit#footer",
+      "footnote#footer",
+      "merge#footer",
+      "two-buckets#footer"
+    ],
+    "beweis": [
+      "ashlar#work",
+      "ashlar#reviews",
+      "sillage#works",
+      "sillage#feature",
+      "sillage#clients",
+      "onda#work",
+      "onda#again",
+      "murmur#makers",
+      "fellgate#selected matters",
+      "hwaro#stories",
+      "pipit#stories",
+      "footnote#stories",
+      "merge#passed",
+      "two-buckets#reviews"
+    ],
+    "risiko-umkehr": [
+      "ashlar#promise",
+      "fellgate#principles",
+      "merge#nervous"
+    ],
+    "faq": [
+      "ashlar#faq",
+      "onda#faq",
+      "murmur#faq",
+      "fellgate#questions",
+      "hwaro#faq",
+      "glaze#faq",
+      "footnote#faq",
+      "two-buckets#faq"
+    ],
+    "haltung": [
+      "sillage#manifesto",
+      "onda#statement",
+      "murmur#manifesto",
+      "fellgate#pro bono",
+      "hwaro#night",
+      "hwaro#journey",
+      "pipit#play"
+    ],
+    "standort": [
+      "sillage#studio",
+      "onda#studio",
+      "fellgate#offices",
+      "hwaro#rooms",
+      "glaze#studio",
+      "pipit#places",
+      "footnote#home-visits",
+      "merge#areas"
+    ],
+    "loesung": [
+      "murmur#note"
+    ]
+  }
+}

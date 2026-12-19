@@ -1,0 +1,89 @@
+import {createWebsiteProposal,exportProductionPackage} from './website-offer-factory.mjs';
+import {cinematicPresets,cinematicExample} from './cinematic-scenes.mjs';
+import {readRaster} from './cinematic-media.mjs';
+import {generatePage,validatePage,example,exportProject,exportMediaProject,importBuilderProject} from './website-builder.mjs';
+const $=id=>document.getElementById(id),form=$('page-form');
+let current=null,html='',previewUrl=null,media=null,mediaGeneration=0;
+async function checkMediaDimensions(assets){if(!assets)return;for(const src of [assets.before,assets.after]){const img=new Image();img.src=src;await img.decode();if(!img.naturalWidth||!img.naturalHeight||img.naturalWidth*img.naturalHeight>16000000)throw Error('Auflösung ungültig.');}}
+function mediaStatus(text){$('media-status').textContent=text;}
+function setMedia(next){mediaGeneration++;media=next;$('media-before-file').value='';$('media-after-file').value='';mediaStatus(media?'Zwei lokale Bilder bereit.':'Keine eigenen Bilder geladen.');invalidate();}
+const status=t=>{$('builder-status').textContent=t};
+function invalidate(){current=null;html='';$('preview').removeAttribute('src');if(previewUrl){URL.revokeObjectURL(previewUrl);previewUrl=null;}$('download-html').disabled=$('download-project').disabled=true;}
+// Only our escaped, CSP-restricted generated document is rendered. The iframe has
+// allow-same-origin solely so the trusted parent can handle internal anchors;
+// allow-scripts, allow-forms, popups and top navigation remain absent.
+$('preview').addEventListener('load',()=>{
+ const frame=$('preview');
+ if(!current||!previewUrl||frame.src!==previewUrl)return;
+ const doc=frame.contentDocument;
+ if(!doc||doc.URL!==previewUrl)return;
+ const allowed=new Set(['start','problem','loesung','vorteile','angebot','transformation']);
+ doc.addEventListener('click',event=>{
+  const link=event.target.closest?.('a[href]');
+  if(!link)return;
+  event.preventDefault();
+  const href=link.getAttribute('href');
+  if(!href?.startsWith('#')||!allowed.has(href.slice(1)))return;
+  const target=doc.getElementById(href.slice(1));
+  if(!target)return;
+  for(const old of doc.querySelectorAll('[data-preview-active]'))old.removeAttribute('data-preview-active');
+  target.setAttribute('data-preview-active','true');
+  target.scrollIntoView({block:'start',behavior:'instant'});
+ });
+});
+function collect(){const data=Object.fromEntries(new FormData(form));data.benefits=data.benefits.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);return validatePage(data);}
+function fill(v,assets=null){setMedia(assets);for(const [k,val] of Object.entries(v))form.elements.namedItem(k).value=Array.isArray(val)?val.join('\n'):val;invalidate();}
+function render(){try{const next=collect(),markup=generatePage(next,media);invalidate();current=next;html=markup;previewUrl=URL.createObjectURL(new Blob([markup],{type:'text/html;charset=utf-8'}));$('preview').src=previewUrl;$('download-html').disabled=$('download-project').disabled=false;status('HTML-Entwurf erstellt. Vorschau und Dateien verfügbar. Nicht veröffentlicht.');}catch{invalidate();status('Eingaben prüfen: Textgrenzen und drei bis fünf Vorteile beachten.');}}
+function download(name,data,type){const url=URL.createObjectURL(new Blob([data],{type}));const a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
+form.addEventListener('submit',e=>{e.preventDefault();render();});form.addEventListener('input',()=>{invalidate();status('Eingaben geändert. Bitte neu erzeugen.');});
+$('load-page-demo').addEventListener('click',()=>{if(!confirm('Eingaben durch Beispiel ersetzen?'))return;fill(example());render();});
+$('download-html').addEventListener('click',()=>{if(current)download('landingpage-entwurf.html',html,'text/html;charset=utf-8');});
+$('download-project').addEventListener('click',()=>{if(current)download('landingpage-projekt.json',media?exportMediaProject(current,media):exportProject(current),'application/json');});
+$('import-project').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{if(f.size>6*1024*1024)throw Error();const v=importBuilderProject(await f.text());await checkMediaDimensions(v.media);if(!confirm('Eingaben durch Projekt ersetzen?'))return;fill(v.page,v.media);render();}catch{status('Projektdatei ungültig. Eingaben unverändert.');}finally{e.target.value='';}});
+$('load-media').addEventListener('click',async()=>{
+ const ticket=++mediaGeneration;
+ const before=$('media-before-file').files[0],after=$('media-after-file').files[0];
+ try{
+  const [a,b]=await Promise.all([readRaster(before),readRaster(after)]);
+  // Verify that the browser can decode both images and cap dimensions.
+  await checkMediaDimensions({before:a,after:b});
+  if(ticket!==mediaGeneration)return;
+  setMedia({before:a,after:b});status('Bilder übernommen. Cinematic-Layout auswählen und HTML erzeugen.');
+ }catch{if(ticket===mediaGeneration)mediaStatus('Bilder nicht übernommen. Zwei gültige Bilder bis 2 MiB wählen.');}
+});
+$('clear-media').addEventListener('click',()=>{setMedia(null);status('Bilder entfernt. Bitte neu erzeugen.');});
+const presetSelect=$('cinematic-preset');
+for(const preset of cinematicPresets){
+ const option=document.createElement('option');option.value=preset.id;option.textContent=preset.label;presetSelect.append(option);
+ const layoutOption=document.createElement('option');layoutOption.value='cinematic-'+preset.id;layoutOption.textContent='Cinematic · '+preset.label;form.elements.namedItem('layout').append(layoutOption);
+}
+$('load-cinematic').addEventListener('click',()=>{if(!confirm('Eingaben durch Designvorlage ersetzen?'))return;fill(cinematicExample(presetSelect.value));render();});
+const devices={desktop:{width:'100%',label:'Desktop · verfügbare Breite'},tablet:{width:'768px',label:'Tablet · bis 768 px'},mobile:{width:'390px',label:'Mobil · bis 390 px'}};
+for(const button of document.querySelectorAll('[data-device]'))button.addEventListener('click',()=>{
+ const d=devices[button.dataset.device];if(!d)return;
+ $('preview-shell').style.width=d.width;$('device-size').textContent=d.label;
+ for(const b of document.querySelectorAll('[data-device]'))b.setAttribute('aria-pressed',String(b===button));
+});
+fill(example());render();
+
+
+const factoryForm=$('factory-form'),factoryVariant=$('factory-variant'),factoryApply=$('factory-apply'),factoryOffer=$('factory-offer');
+const factoryPackage=$('factory-package');
+let factoryResult=null,factoryBrief=null,factoryMedia=null;
+for(const preset of cinematicPresets){const o=document.createElement('option');o.value=preset.id;o.textContent=preset.label;$('factory-sector').append(o)}
+function clearFactory(){factoryResult=null;factoryBrief=null;factoryMedia=null;factoryPackage.disabled=true;factoryVariant.replaceChildren();factoryVariant.disabled=factoryApply.disabled=factoryOffer.disabled=true;$('factory-offer-preview').textContent='';}
+factoryForm.addEventListener('input',()=>{clearFactory();$('factory-status').textContent='Briefing geändert – neu erzeugen.'});
+factoryForm.addEventListener('submit',e=>{e.preventDefault();clearFactory();try{
+ const brief=Object.fromEntries(new FormData(factoryForm));brief.benefits=brief.benefits.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
+ const mediaBrief=$('factory-use-media').checked?{media:structuredClone(media),source:$('factory-media-source').value,rightsDeclared:$('factory-media-rights').checked}:null;
+ factoryResult=createWebsiteProposal(brief,mediaBrief);factoryBrief=structuredClone(brief);factoryMedia=mediaBrief;
+ for(const v of factoryResult.variants){const o=document.createElement('option');o.value=v.id;o.textContent=v.label;factoryVariant.append(o)}
+ factoryVariant.disabled=factoryApply.disabled=factoryOffer.disabled=factoryPackage.disabled=false;
+ $('factory-offer-preview').textContent=factoryResult.offer.subject+'\n\n'+factoryResult.offer.body+'\n\n'+factoryResult.offer.notice;
+ $('factory-status').textContent='Drei lokale Entwürfe und ein Angebot erstellt. Nicht veröffentlicht oder versendet.';
+ }catch{$('factory-status').textContent='Briefing prüfen: drei bis fünf Vorteile; bei Bildnutzung zwei übernommene Bilder, Herkunft und Rechtebestätigung erforderlich.'}
+});
+factoryApply.addEventListener('click',()=>{const v=factoryResult?.variants.find(x=>x.id===factoryVariant.value);if(v&&confirm('Editor durch dieses Konzept ersetzen?')){fill(v.page,v.id==='cinematic'?factoryMedia?.media??null:null);render();}});
+factoryOffer.addEventListener('click',()=>{if(factoryResult)download('website-angebotsentwurf.txt',factoryResult.offer.subject+'\n\n'+factoryResult.offer.body+'\n\n'+factoryResult.offer.notice,'text/plain;charset=utf-8')});
+
+factoryPackage.addEventListener('click',()=>{if(factoryResult&&factoryBrief)download('website-produktionspaket.json',exportProductionPackage(factoryBrief,factoryVariant.value,factoryMedia),'application/json')});

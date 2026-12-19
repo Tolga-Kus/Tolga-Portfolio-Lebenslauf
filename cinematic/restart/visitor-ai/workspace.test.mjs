@@ -1,0 +1,2 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {tools,initialMode} from './workspace.mjs';
+test('eight unique tool modes, safe default',()=>{assert.equal(tools.length,8);assert.equal(new Set(tools.map(t=>t.id)).size,8);for(const t of tools)assert.equal(initialMode(t.id),t.id);for(const value of [null,'','private','https://example.org','__proto__'])assert.equal(initialMode(value),'overview')});

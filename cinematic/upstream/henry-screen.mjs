@@ -1,0 +1,4 @@
+// Screen grain shader by Henry Heffernan, MIT; original fragment retained.
+export const fragmentShader="#ifdef GL_ES\nprecision mediump float;\n#endif\n\nconst float PHI = 1.61803398874989484820459; // Φ = Golden Ratio\nuniform float u_time;\n\n// float gold_noise(vec2 xy, float seed) {\n//   return fract(tan(distance(xy * PHI, xy) * seed) * xy.x);\n// }\n\nfloat noise(vec2 xy, float seed) {\n  return fract(tan(distance(xy * PHI, xy) * seed) * xy.x);\n}\n\nvoid main() {\n  gl_FragColor = vec4(noise(gl_FragCoord.xy, fract(u_time) + 1.0),\n                      noise(gl_FragCoord.xy, fract(u_time) + 2.0),\n                      noise(gl_FragCoord.xy, fract(u_time) + 3.0), 0.01);\n}";
+// Adapt vertex projection to the actual 3D laptop display instead of full-screen clip space.
+export const vertexShader="varying vec2 vUv;\n\nvoid main() {\n  vUv = uv;\n  gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);\n}";

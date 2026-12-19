@@ -1,0 +1,418 @@
+[
+  {
+    "title": "Was ist MASCHINE OS?",
+    "path": "/",
+    "kind": "Übersicht",
+    "tags": "maschine os jarvis software plattform portfolio was ist wer seid ihr what is",
+    "description": "MASCHINE OS verbindet Softwareentwicklung, KI-gestützte Prozessplanung, Automatisierung und Unternehmenslösungen. Die öffentliche Website enthält Leistungsbeispiele, interaktive Arbeitswelten und lokal nutzbare Prozessdemos. Individuelle Pilotprojekte können angefragt werden.",
+    "limit": "Öffentliche Demos sind keine produktive Kundeninstanz. Kundenkonten und individuelle Systemintegration werden separat entwickelt."
+  },
+  {
+    "title": "Jarvis Unternehmensarbeitsplatz",
+    "path": "/saas/",
+    "kind": "Lokale Demo",
+    "tags": "jarvis saas arbeitsplatz workflow prozess demo ausprobieren testen",
+    "description": "Zehn Werkzeuge und fünf mehrstufige Beispielprozesse für Wareneingang, E-Mail, Angebot, Deckungsbeitrag, Workflow, Marketing, Web, Code-Review, Storyboard und Freigabe. Arbeitsmappen und Entwürfe können lokal gespeichert und exportiert werden.",
+    "limit": "Keine echten E-Mails, Buchungen oder externen Jobs durch die öffentliche Demo."
+  },
+  {
+    "title": "Interaktiver 3D-Arbeitsplatz",
+    "path": "/workspace/",
+    "kind": "Lokale Demo",
+    "tags": "3d büro computer desktop ordner dateien spiel arbeitsplatz",
+    "description": "Virtuelle Arbeitswelt mit interaktivem Computer und lokalen Beispielanwendungen.",
+    "limit": "Keine produktive Unternehmensintegration."
+  },
+  {
+    "title": "Learning Campus",
+    "path": "/lab/studium.html",
+    "kind": "Lernwelt",
+    "tags": "lernen studium campus quiz kurs softwareentwicklung",
+    "description": "Interaktive Lernprojekte und Wissensübungen.",
+    "limit": "Keine akkreditierte Bildungseinrichtung oder produktive LMS-Anbindung."
+  },
+  {
+    "title": "Pilotprojekt vorbereiten",
+    "path": "/business/pilot.html",
+    "kind": "Projektanfrage",
+    "tags": "preis kosten angebot kontakt buchen pilot zusammenarbeit anfrage beauftragen",
+    "description": "Ein unverbindlicher Projektbrief erfasst Branche, Prozess, Ausgangsproblem und gewünschtes Ergebnis. Anschließend kann eine individuelle Zusammenarbeit angefragt werden.",
+    "limit": "Kein verbindlicher Preis ohne Leistungsumfang; keine automatische Übermittlung."
+  },
+  {
+    "title": "Funktionen und Nachweise",
+    "path": "/functions/",
+    "kind": "Dokumentation",
+    "tags": "funktion fähigkeit nachweis belege live status beweise referenzen",
+    "description": "Der öffentliche Funktionskatalog unterscheidet Entwürfe, lokale Tests, historische Einzelaktionen und dokumentierte Nachweise.",
+    "limit": "Historische Nachweise sind keine aktuelle Betriebszusage."
+  },
+  {
+    "title": "Logistik & Warenfluss",
+    "path": "/business/logistik.html",
+    "kind": "Leistungsbereich",
+    "tags": "logistik Abweichungen erkennen, bevor sie Nacharbeit verursachen. Wareneingang: Lieferavis, Scan und Bestellposition abgleichen Bestand: Soll-/Ist-Abweichungen in einer Prüfliste zusammenführen Versand: Freigabe und Zeitfenster vor der Übergabe kontrollieren",
+    "description": "Avis, Lieferschein und Bestand vergleichen; Klärfälle und Übergaben strukturieren. Beispiele: Wareneingang: Lieferavis, Scan und Bestellposition abgleichen; Bestand: Soll-/Ist-Abweichungen in einer Prüfliste zusammenführen; Versand: Freigabe und Zeitfenster vor der Übergabe kontrollieren. Messgrößen: Minuten je Wareneingang; ungeklärte Abweichungen; Nachbuchungen",
+    "limit": "Pilot: Eine Warengruppe, anonymisierte Lieferdaten, 30–50 Testvorgänge; Buchungen bleiben zunächst im Testsystem. Portfolio-Nachweis: Pilot; keine garantierte Wirkung."
+  },
+  {
+    "title": "Büro & Kommunikation",
+    "path": "/business/office.html",
+    "kind": "Leistungsbereich",
+    "tags": "office Weniger Zeit im Postfach und bei Terminübertragungen. Anfrage klassifizieren und zuständigem Team zuordnen Antwortentwurf aus freigegebenen Informationen erstellen Frist, Rückfrage und Übergabestatus dokumentieren",
+    "description": "Anfragen strukturieren, Antwortentwürfe vorbereiten und Termine kontrolliert erfassen. Beispiele: Anfrage klassifizieren und zuständigem Team zuordnen; Antwortentwurf aus freigegebenen Informationen erstellen; Frist, Rückfrage und Übergabestatus dokumentieren. Messgrößen: Bearbeitungszeit pro Nachricht; Rückfragen; offene Vorgänge",
+    "limit": "Pilot: Ein Funktionspostfach, anonymisierte Nachrichten, Entwürfe ohne automatische Aussendung. Portfolio-Nachweis: Einzelnachweis; keine garantierte Wirkung."
+  },
+  {
+    "title": "Vertrieb & Akquise",
+    "path": "/business/sales.html",
+    "kind": "Leistungsbereich",
+    "tags": "sales Vom Kundenbedarf zum nachvollziehbaren Angebot. Unternehmen und konkreten Bedarf recherchieren Individuelle Lösungsskizze und Angebot vorbereiten Kontaktfreigabe, Rückmeldung und nächste Schritte erfassen",
+    "description": "Unternehmen recherchieren, Bedarf erfassen, Angebotsentwurf und Kundenportal verbinden. Beispiele: Unternehmen und konkreten Bedarf recherchieren; Individuelle Lösungsskizze und Angebot vorbereiten; Kontaktfreigabe, Rückmeldung und nächste Schritte erfassen. Messgrößen: Zeit bis Angebotsentwurf; qualifizierte Gespräche; Angebotsquote",
+    "limit": "Pilot: Zehn ausgewählte Unternehmen, nachweisbare Bedarfshypothesen, zulässige Kontaktwege und manuelle Freigabe. Portfolio-Nachweis: Lokal getestet; keine garantierte Wirkung."
+  },
+  {
+    "title": "E-Commerce",
+    "path": "/business/shop.html",
+    "kind": "Leistungsbereich",
+    "tags": "shop Produkte und Preise kontrollierter verwalten. Produktdaten und Preisentwurf vorbereiten Deckungsbeitrag mit tatsächlichen Kosten berechnen Digitale Auslieferung nach bestätigtem Zahlungsereignis prüfen",
+    "description": "Artikelpflege, Preisprüfung, Zahlungslink und digitale Auslieferung vorbereiten. Beispiele: Produktdaten und Preisentwurf vorbereiten; Deckungsbeitrag mit tatsächlichen Kosten berechnen; Digitale Auslieferung nach bestätigtem Zahlungsereignis prüfen. Messgrößen: Zeit je Produkt; Fehlerquote im Katalog; realisierter Deckungsbeitrag",
+    "limit": "Pilot: Ein Testshop, fünf Produkte, kontrollierte Test- und Live-Daten sowie Freigabe vor Veröffentlichung. Portfolio-Nachweis: Development-Shop; keine garantierte Wirkung."
+  },
+  {
+    "title": "Social Media",
+    "path": "/business/social.html",
+    "kind": "Leistungsbereich",
+    "tags": "social Inhalte vorbereiten statt dieselben Aufgaben wiederholen. Redaktionsbriefing in plattformspezifische Entwürfe umsetzen Medien und Texte vor Veröffentlichung auf Qualität prüfen Kampagnenkennzahlen aus belegten Quellen vergleichen",
+    "description": "Kampagnenbriefings, Content-Entwürfe und kontrollierte Medienübergaben. Beispiele: Redaktionsbriefing in plattformspezifische Entwürfe umsetzen; Medien und Texte vor Veröffentlichung auf Qualität prüfen; Kampagnenkennzahlen aus belegten Quellen vergleichen. Messgrößen: Zeit je Content-Stück; Freigabequote; qualifizierte Interaktionen",
+    "limit": "Pilot: Eine Themenserie, zwei Kanäle, menschliche Qualitäts- und Veröffentlichungsfreigabe. Portfolio-Nachweis: Einzelnachweis; keine garantierte Wirkung."
+  },
+  {
+    "title": "Webseiten & Funnel",
+    "path": "/business/web.html",
+    "kind": "Leistungsbereich",
+    "tags": "web Aus einem Angebot einen klaren Kundenweg entwickeln. Landingpage passend zu einem klaren Angebot entwickeln Interaktive Projekt-Demo mit verständlicher Kontaktstrecke verbinden Kundenwege und Formulare anhand realer Tests optimieren",
+    "description": "Interaktive Landingpages, Angebotsversionen und erreichbare Kontaktwege gestalten. Beispiele: Landingpage passend zu einem klaren Angebot entwickeln; Interaktive Projekt-Demo mit verständlicher Kontaktstrecke verbinden; Kundenwege und Formulare anhand realer Tests optimieren. Messgrößen: Ladezeit; Kontaktabschlüsse; qualifizierte Anfragen",
+    "limit": "Pilot: Eine Zielgruppe, ein Angebot, eine Seite mit überprüfbarem Kontaktweg; keine garantierte Conversion. Portfolio-Nachweis: Einzelnachweis; keine garantierte Wirkung."
+  },
+  {
+    "title": "KI-Coding",
+    "path": "/business/dev.html",
+    "kind": "Leistungsbereich",
+    "tags": "dev Softwareänderungen nachvollziehbar entwickeln. Codebestand und technische Anforderungen strukturiert prüfen Änderungsvorschlag mit Diff und Sicherheitsprüfung erstellen Tests, Review und Freigabe vor Übernahme dokumentieren",
+    "description": "Code analysieren, Änderungen prüfen und Ergebnisse mit Versionsbezug dokumentieren. Beispiele: Codebestand und technische Anforderungen strukturiert prüfen; Änderungsvorschlag mit Diff und Sicherheitsprüfung erstellen; Tests, Review und Freigabe vor Übernahme dokumentieren. Messgrößen: Durchlaufzeit bis Review; Regressionen; Nacharbeitsquote",
+    "limit": "Pilot: Ein begrenzter Analyse- oder Patch-Auftrag in einer separaten Entwicklungsumgebung. Portfolio-Nachweis: Dokumentierter Test; keine garantierte Wirkung."
+  },
+  {
+    "title": "Workflow-Automatisierung",
+    "path": "/business/automation.html",
+    "kind": "Leistungsbereich",
+    "tags": "automation Manuelle Übergaben reduzieren und Fehler sichtbar machen. Daten aus zwei autorisierten Quellen zusammenführen Regelbasierte Prüfung und Freigabe in einen Ablauf einbauen Fehlerfälle und Wiederholungen nachvollziehbar behandeln",
+    "description": "Datenflüsse, Trigger, Freigaben und definierte Schnittstellen verbinden. Beispiele: Daten aus zwei autorisierten Quellen zusammenführen; Regelbasierte Prüfung und Freigabe in einen Ablauf einbauen; Fehlerfälle und Wiederholungen nachvollziehbar behandeln. Messgrößen: Manuelle Übergaben; Ausnahmefälle; erfolgreiche Testläufe",
+    "limit": "Pilot: Ein definierter Workflow mit Testdaten, Dublettenprüfung, Abbruchregeln und Protokollierung. Portfolio-Nachweis: Einzelnachweis; keine garantierte Wirkung."
+  },
+  {
+    "title": "Medienproduktion",
+    "path": "/business/production.html",
+    "kind": "Leistungsbereich",
+    "tags": "production Aus einem Briefing mehrere verwertbare Medien entwickeln. Briefing und Storyboard strukturieren Vorhandene freigegebene Medien wiederverwenden Varianten, Nutzungsrechte und Kosten vor Ausgabe prüfen",
+    "description": "Dokumente, Storyboards, Videos, Mockups und Karussells strukturiert vorbereiten. Beispiele: Briefing und Storyboard strukturieren; Vorhandene freigegebene Medien wiederverwenden; Varianten, Nutzungsrechte und Kosten vor Ausgabe prüfen. Messgrößen: Zeit je Variante; Wiederverwendung; Produktionskosten",
+    "limit": "Pilot: Ein Produkt, drei Medienvarianten mit eigenen oder lizenzierten Assets; Anbieter und Kosten vorab klären. Portfolio-Nachweis: Lokal getestet; keine garantierte Wirkung."
+  },
+  {
+    "title": "Unternehmenssteuerung",
+    "path": "/business/control.html",
+    "kind": "Leistungsbereich",
+    "tags": "control Aufgaben, Freigaben und Ergebnisse an einem Ort nachvollziehen. Auftrag mit Ziel, Verantwortlichkeit und Umfang erfassen Entwurf und tatsächliche Ausführung klar unterscheiden Ergebnisbelege, offene Entscheidungen und Folgeschritte zusammenführen",
+    "description": "Jarvis, Auftragsstruktur, Prüfprozesse und Ergebnisprotokolle verbinden. Beispiele: Auftrag mit Ziel, Verantwortlichkeit und Umfang erfassen; Entwurf und tatsächliche Ausführung klar unterscheiden; Ergebnisbelege, offene Entscheidungen und Folgeschritte zusammenführen. Messgrößen: Offene Freigaben; Zeit bis Entscheidung; belegte Ergebnisse",
+    "limit": "Pilot: Ein Team und drei wiederkehrende Aufträge; Rollen, Eskalation und Freigabe vor jeder externen Aktion festlegen. Portfolio-Nachweis: Dokumentierter Test; keine garantierte Wirkung."
+  },
+  {
+    "title": "Industrie & Logistik",
+    "path": "/business/branche-industrie.html",
+    "kind": "Branchenpilot",
+    "tags": "logistik automation control industrie",
+    "description": "Warenbewegungen, Abweichungen und Übergaben nachvollziehbar machen. Beispiele: Lieferavis und Wareneingang abgleichen; Bestandsdifferenzen strukturiert prüfen; Freigabe vor ERP-Buchung. Messgrößen: Durchlaufzeit je Lieferung, offene Abweichungen, Nacharbeit",
+    "limit": "Eine Warengruppe und 30–50 anonymisierte Testvorgänge; kein produktiver Schreibzugriff ohne Abnahme."
+  },
+  {
+    "title": "Handel & Online-Shops",
+    "path": "/business/branche-handel.html",
+    "kind": "Branchenpilot",
+    "tags": "shop production automation handel",
+    "description": "Produktdaten, Kosten und Auslieferung in einem kontrollierten Ablauf verbinden. Beispiele: Produktbeschreibung und Preis prüfen; Shop- und Zahlungsereignisse abgleichen; Digitale Auslieferung im Testshop überprüfen. Messgrößen: Zeit pro Produkt, Katalogfehler, tatsächlicher Deckungsbeitrag",
+    "limit": "Fünf Testprodukte, dokumentierte Preisfreigabe und getrennte Test-/Live-Daten."
+  },
+  {
+    "title": "Dienstleister & Verwaltung",
+    "path": "/business/branche-dienstleistung.html",
+    "kind": "Branchenpilot",
+    "tags": "office sales control dienstleistung",
+    "description": "Wiederkehrende Anfragen schneller in geprüfte Arbeitsschritte überführen. Beispiele: Anfragen nach Anliegen und Frist sortieren; Antwort oder Angebot vorbereiten; Offene Aufgaben und Zuständigkeiten sichtbar halten. Messgrößen: Zeit je Anfrage, Rückfragen, offene Vorgänge",
+    "limit": "Ein Funktionspostfach und anonymisierte Beispiele; keine automatische Aussendung."
+  },
+  {
+    "title": "Handwerk & Bau",
+    "path": "/business/branche-handwerk.html",
+    "kind": "Branchenpilot",
+    "tags": "sales web office handwerk",
+    "description": "Vom ersten Kundenkontakt zur nachvollziehbaren Projektanfrage. Beispiele: Bedarf und Leistungsumfang einer Anfrage erfassen; Passende Angebotsseite und Kontaktstrecke vorbereiten; Rückmeldungen und Freigaben dokumentieren. Messgrößen: Qualifizierte Anfragen, Zeit bis Entwurf, Übergabefehler",
+    "limit": "Ein abgegrenztes Angebot und eine Landingpage; zunächst manuelle Angebotsfreigabe."
+  },
+  {
+    "title": "Agenturen & Marketing",
+    "path": "/business/branche-agenturen.html",
+    "kind": "Branchenpilot",
+    "tags": "social production web agenturen",
+    "description": "Medien und Kampagnenvarianten aus einem strukturierten Briefing entwickeln. Beispiele: Content-Varianten für zwei Kanäle vorbereiten; Medienrechte und Qualität prüfen; Landingpage und Kontaktweg testen. Messgrößen: Produktionszeit, Freigabequote, qualifizierte Anfragen",
+    "limit": "Eine Themenserie, drei Varianten und messbare Testziele; Veröffentlichung nach Freigabe."
+  },
+  {
+    "title": "Softwareteams & IT",
+    "path": "/business/branche-software.html",
+    "kind": "Branchenpilot",
+    "tags": "dev automation control software",
+    "description": "KI-gestützte Entwicklungsprozesse prüfbar organisieren. Beispiele: Codebestand commit-gebunden untersuchen; Patch-Vorschlag und Prüfbelege erstellen; Review, Test und Übergabe nachvollziehen. Messgrößen: Review-Durchlaufzeit, Regressionen, Nacharbeit",
+    "limit": "Ein begrenzter Analyse- oder Patch-Auftrag im Testrepository; produktive Ausführung separat abnehmen."
+  },
+  {
+    "title": "E-Mail: Antwort kontrolliert versenden",
+    "path": "/functions/fall-mail.html",
+    "kind": "Dokumentierter Fall · historisch",
+    "tags": "office KI-Texte können falsche Empfänger oder unbelegte Aussagen enthalten.",
+    "description": "Ausgewählte Nachricht → Antwortentwurf → Inhalts- und Zielfreigabe → Gmail-Versand → Provider-Rückmeldung. Nutzen: Weniger Schreibarbeit; die verantwortliche Person behält die Entscheidung. Nachweis: Einzelne reale Gmail-Antwort am 01.10.2026; unzulässige Ziel- und Inhaltsfälle abgewiesen.",
+    "limit": "Kein Nachweis für Massenversand; heutige OAuth-Rechte und Antwortqualität erneut prüfen."
+  },
+  {
+    "title": "Kalender: Termin verbindlich eintragen",
+    "path": "/functions/fall-calendar.html",
+    "kind": "Dokumentierter Fall · historisch",
+    "tags": "office Terminvorschläge werden manuell übertragen; Zeitzonen und Doppelbuchungen können Fehler verursachen.",
+    "description": "Datum, Zeitzone und Zielkalender prüfen → Freigabe → einzelner Eintrag → Rücklesen. Nutzen: Weniger Übertragungsarbeit und klarer Terminstatus. Nachweis: 02.10.2026 realer bestätigter Kalendereintrag; zusätzlich Einzelaktion im aktuellen Register.",
+    "limit": "Kalenderberechtigung, Verfügbarkeit und Konflikte vor neuer Buchung prüfen."
+  },
+  {
+    "title": "TikTok: Video in den Entwurfsbereich übertragen",
+    "path": "/functions/fall-tiktok.html",
+    "kind": "Dokumentierter Fall · historisch",
+    "tags": "social Fertige Videos liegen außerhalb der App; Ziel und Uploadstatus sind unklar.",
+    "description": "Datei und Zielkonto binden → Freigabe → geprüfter Upload → Statusnachweis. Nutzen: Medienübergabe nachvollziehbar und wiederholbar vorbereiten. Nachweis: 03.10.2026 zwei bestätigte Upload-Durchläufe eines eigenen Videos; aktuelles Register enthält TikTok-Einzelaktion vom 06.11.",
+    "limit": "Entwurfsupload ist keine öffentliche Veröffentlichung; heutige Analysefunktion gestört."
+  },
+  {
+    "title": "Slack: Nachricht an den richtigen Kanal",
+    "path": "/functions/fall-slack.html",
+    "kind": "Dokumentierter Fall · historisch",
+    "tags": "office Falsches Ziel oder fehlende Rechte führen zu Fehlschlägen.",
+    "description": "Kanal und Berechtigung prüfen → Nachricht freigeben → API-Aufruf → Ergebnis prüfen. Nutzen: Weniger manuelle Übergaben und sichtbare Fehler. Nachweis: 18.10.2026 bestätigter Kanalbeitrag nach Korrektur fehlender Berechtigungen.",
+    "limit": "Aktuelle Kanal-Lesefunktion unbestätigt; kein Zugriff auf beliebige Kanäle."
+  },
+  {
+    "title": "Landingpage: vom Entwurf zur erreichbaren Seite",
+    "path": "/functions/fall-landing.html",
+    "kind": "Dokumentierter Fall · historisch",
+    "tags": "web Ein Seitenentwurf ist noch kein erreichbares Kundenangebot.",
+    "description": "Version und Zielhosting prüfen → Freigabe → Deploy → HTTP-Status prüfen. Nutzen: Angebote schneller als überprüfbare Webseiten bereitstellen. Nachweis: 18.10.2026 öffentlich erreichbare Netlify-Seite nach Sichtbarkeitskorrektur; neuerer bestätigter Deploy 27.11.",
+    "limit": "Kein garantierter Umsatz oder Conversion; Inhalte, Rechtsangaben und Hostingrechte prüfen."
+  },
+  {
+    "title": "Funnel: Angebotsversion fest verknüpfen",
+    "path": "/functions/fall-funnel.html",
+    "kind": "Dokumentierter Fall · historisch",
+    "tags": "sales Marketing verweist möglicherweise auf veraltete Angebote.",
+    "description": "Angebot und veröffentlichte Landingpage anhand Version binden → prüfen → Funnel aktivieren. Nutzen: Weniger Verwechslungen und konsistente Kundenwege. Nachweis: 22.10.2026 Funnel-Aktivierung bestätigt, ohne erneuten Deploy.",
+    "limit": "Keine gemessene Conversion oder automatische Kundengewinnung."
+  },
+  {
+    "title": "Stripe: Zahlungslink kontrolliert erproben",
+    "path": "/functions/fall-stripe.html",
+    "kind": "Dokumentierter Fall · test",
+    "tags": "shop Falscher Preis oder Zahlungsziel kann finanziellen Schaden verursachen.",
+    "description": "Produkt und Preis validieren → zusätzliche Authentifizierung → Freigabe → Test-Zahlungslink. Nutzen: Bezahlprozess vor echtem Geldverkehr erproben. Nachweis: 18.10.2026 bestätigter Test-Link; zwei Stripe-Link-Aktionen im aktuellen Register.",
+    "limit": "Testmodus; kein Nachweis echter Einnahmen, Checkout und Rückabwicklung separat testen."
+  },
+  {
+    "title": "Entwürfe versionieren und vergleichen",
+    "path": "/functions/fall-review.html",
+    "kind": "Dokumentierter Fall · lokal",
+    "tags": "control Frühere Fassungen und Entscheidungen gehen bei Änderungen verloren.",
+    "description": "Entwurf speichern → Revision erstellen → Unterschiede anzeigen → Korrektur oder Export. Nutzen: Prüfbare Zusammenarbeit und geringere Nacharbeit. Nachweis: 30.09.2026 mehrere Entwurfsfamilien in der Live-Oberfläche erstellt und bearbeitet.",
+    "limit": "Belegt interne Entwurfsarbeit, keine externe Ausführung."
+  },
+  {
+    "title": "KI-Antworten mit Testfällen absichern",
+    "path": "/functions/fall-quality.html",
+    "kind": "Dokumentierter Fall · lokal",
+    "tags": "dev Fehlklassifikationen und manipulierte Eingaben können falsche Folgeaktionen auslösen.",
+    "description": "Bekannte und adversariale Eingaben gegen Soll-Ausgabe prüfen → Regression korrigieren. Nutzen: Fehler früher erkennen; reproduzierbare Qualitätssicherung. Nachweis: 30.09.2026 dokumentierter Testlauf 44/44; falsch erkannter Nachfassauftrag korrigiert.",
+    "limit": "Keine Garantie für fehlerfreie KI; neue Aufgaben benötigen eigene Tests."
+  },
+  {
+    "title": "KI-Coding im isolierten Arbeitsbereich",
+    "path": "/functions/fall-coding.html",
+    "kind": "Dokumentierter Fall · lokal",
+    "tags": "dev Ungeprüfte Änderungen können Produktivcode und Geheimnisse gefährden.",
+    "description": "Begrenzten Auftrag definieren → isolierten Git-Arbeitsbereich nutzen → Änderungen und Tests prüfen. Nutzen: Kontrollierbare Codeassistenz mit überprüfbaren Artefakten. Nachweis: 05.09.2026 begrenzter Worker-Aufruf und ANALYZE dokumentiert.",
+    "limit": "Kein automatisches Pushen, Mergen oder Deployen aus diesem Nachweis ableiten."
+  },
+  {
+    "title": "Automatisierung zunächst als prüfbaren Entwurf",
+    "path": "/functions/fall-workflow.html",
+    "kind": "Dokumentierter Fall · entwurf",
+    "tags": "automation Falsche Trigger und Zielsysteme können ungewollte Aktionen auslösen.",
+    "description": "Aufgabenbeschreibung → strukturierter Workflow → Parameter prüfen → exportieren. Nutzen: Geringeres Risiko vor Integration und weniger Spezifikationsarbeit. Nachweis: Interne Entwurfs- und Revisionsabläufe im September 2026 dokumentiert.",
+    "limit": "Produktive n8n-/Zapier-Ausführung nicht daraus ableiten; vier Make-Webhooks separat belegt."
+  },
+  {
+    "title": "Produkt- und Contentdaten wiederverwenden",
+    "path": "/functions/fall-content.html",
+    "kind": "Dokumentierter Fall · entwurf",
+    "tags": "production Kontext, Rechte und Preisannahmen gehen zwischen Medienformaten verloren.",
+    "description": "Produktangaben versionieren → Content- und Medienbriefings ableiten → Rechte und Kosten prüfen. Nutzen: Weniger Neuerfassung, konsistentere Kommunikation. Nachweis: Versionierte Produkt-, Bild-, Video- und Sprachauftragsentwürfe dokumentiert.",
+    "limit": "Entwurf ist keine externe Mediengenerierung oder Publikation."
+  },
+  {
+    "title": "Shopify: Artikel und Preise kontrolliert pflegen",
+    "path": "/functions/fall-shopify.html",
+    "kind": "Dokumentierter Fall · test",
+    "tags": "shop Artikel und Preise werden mehrfach übertragen; falsche Änderungen können Kunden betreffen.",
+    "description": "Produktdaten erfassen → Preis und Zielshop prüfen → Freigabe → Produktanlage bzw. Preisänderung → Beleg. Nutzen: Weniger Katalogarbeit und eindeutige Änderungsnachweise. Nachweis: 11.11.2026 zwei Produktanlagen und eine Preisänderung im Development-Shop, im Register bestätigt.",
+    "limit": "Development-Shop; Live-Shop-Rechte, Produktdaten und Preislogik separat abnehmen."
+  },
+  {
+    "title": "DachKraft: Anfrage, Kundenportal, Angebot",
+    "path": "/functions/fall-dachkraft.html",
+    "kind": "Dokumentierter Fall · lokal",
+    "tags": "sales Unstrukturierte Anfragen und verstreute Dateien verzögern Angebote.",
+    "description": "Validiertes Formular → Ticket → Kundenansicht und Datei-Upload → versioniertes Angebot → Annahme. Nutzen: Kunden sehen Status; Mitarbeitende haben eine strukturierte Übergabe. Nachweis: 06.12.2026 laut dokumentierten PRs #556/#558/#559 lokale Abnahmen 10/10, 21/21, 28/28.",
+    "limit": "Synthetische Daten, kein echter Kunde; Zahlung und produktive CRM-Integration nicht belegt."
+  },
+  {
+    "title": "Medienkette: Webseite in Video und Karussell",
+    "path": "/functions/fall-media.html",
+    "kind": "Dokumentierter Fall · lokal",
+    "tags": "production Mehrere Medienformate werden getrennt und inkonsistent erzeugt.",
+    "description": "Offline-Screenshots → Storyboard → Video/Blender-Mockup/Karussell → kontrollierte Asset-Übergabe. Nutzen: Wiederverwendbare Vertriebsmedien aus einem Ausgangsmaterial. Nachweis: 06.12.2026 dokumentiert: 5 Seiten, 26,6-s-Hochformatvideo, 5 Slides; Cross-Agent 5/5 Prozessschritte und 10/10 Übergaben.",
+    "limit": "Lokale Produktion; Upload, Verkauf und Veröffentlichung nicht Teil des E2E."
+  },
+  {
+    "title": "Digitale Kaufrechte und Rückabwicklung",
+    "path": "/functions/fall-entitlements.html",
+    "kind": "Dokumentierter Fall · lokal",
+    "tags": "shop Öffentliche Downloadlinks und doppelte Zahlungsereignisse gefährden digitale Lieferungen.",
+    "description": "Signiertes Testereignis prüfen → SKU/Version binden → einmalig Berechtigung erzeugen → Rückerstattung kann Zugriff widerrufen. Nutzen: Kontrollierte digitale Lieferung und nachvollziehbare Rechte. Nachweis: 06.12.2026 PR #560 gemergt, 149/149 Tests berichtet.",
+    "limit": "Funktion standardmäßig deaktiviert laut damaligem Nachweis; aktuelle Konfiguration und Stripe-Sandboxabnahme erforderlich."
+  },
+  {
+    "title": "Codevorschlag speichern und identisch zurücklesen",
+    "path": "/functions/fall-patch.html",
+    "kind": "Dokumentierter Fall · lokal",
+    "tags": "dev Codevorschläge ohne Herkunft und Versionsbezug sind schwer nachprüfbar.",
+    "description": "Commit-gebunden lesen → Diff validieren → speichern → Hash und Status zurücklesen. Nutzen: Reproduzierbare Analyse und Review ohne unkontrollierte Codeänderung. Nachweis: 10.12.2026 produktiver Gateway-Test: 319 Dateien durchsucht; ein Diff gespeichert, Replay ohne Dublette, exakt zurückgelesen.",
+    "limit": "Gespeicherter Patch wurde nicht angewendet; aktueller github.repo.read-Registereintrag gestört."
+  },
+  {
+    "title": "Wareneingang: Avis und Lieferschein abgleichen",
+    "path": "/functions/fall-wareneingang.html",
+    "kind": "Dokumentierter Fall · pilot",
+    "tags": "logistik Mengen und Artikel werden mehrfach übertragen; Differenzen fallen spät auf.",
+    "description": "Strukturierte Avis- und Lieferscheindaten → Soll/Ist-Abgleich → Abweichung markieren → Mitarbeiterfreigabe. Nutzen: Weniger manuelle Prüfung und schnellere Klärung. Nachweis: Vorgeschlagener Kundenpilot auf Basis der bestehenden Entwicklungsbausteine; 30 definierte Testbelege als Abnahmekriterium.",
+    "limit": "Noch keine produktive WMS-/ERP-Kundenanbindung oder gemessene Einsparung."
+  },
+  {
+    "title": "Schichtübergabe: offene Vorgänge sichern",
+    "path": "/functions/fall-schicht.html",
+    "kind": "Dokumentierter Fall · pilot",
+    "tags": "logistik Offene Klärfälle und Verantwortlichkeiten gehen beim Schichtwechsel verloren.",
+    "description": "Vorgang erfassen → Pflichtfelder prüfen → Verantwortlichen zuordnen → Status und Übergabeexport. Nutzen: Weniger Informationsverluste, klare Übergaben. Nachweis: Eigene digitale Vorlagenfamilie laut Portfolio vorhanden; vorgeschlagener Pilot.",
+    "limit": "Kundeneigenes WMS und reale Schichtübergabe separat integrieren."
+  },
+  {
+    "title": "Make: definierte Webhook-Übergabe",
+    "path": "/functions/fall-make.html",
+    "kind": "Dokumentierter Fall · historisch",
+    "tags": "automation Manuelle Übergaben zwischen Anwendungen kosten Zeit und sind schwer reproduzierbar.",
+    "description": "Ereignis vorbereiten → Ziel und Payload prüfen → Freigabe → Webhook auslösen → Rückmeldung dokumentieren. Nutzen: Vorhandene Systeme über einen begrenzten Trigger verbinden. Nachweis: 26.11.2026 vier bestätigte Make-Webhook-Aufrufe im Ausführungsregister.",
+    "limit": "Bestätigter Webhook ist kein Nachweis des gesamten Zielworkflows; neue Berechtigungen und Zielwirkung prüfen."
+  },
+  {
+    "title": "Webrecherche als Grundlage für Entscheidungen",
+    "path": "/functions/fall-research.html",
+    "kind": "Dokumentierter Fall · live",
+    "tags": "sales Manuelle Suche über mehrere Webseiten verzögert Recherche und Angebote.",
+    "description": "Recherchefrage definieren → öffentliche Quellen suchen → Ergebnisse strukturieren → fachlich prüfen. Nutzen: Schnellere Informationsbeschaffung; klarer Bezug zum Bedarf. Nachweis: Register am 14.12.2026: letzter erfolgreicher lesender Lauf 09.12., live qualifiziert.",
+    "limit": "Keine garantierte Vollständigkeit; Quellen und Nutzungsrechte prüfen."
+  },
+  {
+    "title": "Lernmodul mit Wissenscheck vorbereiten",
+    "path": "/functions/fall-academy.html",
+    "kind": "Dokumentierter Fall · pilot",
+    "tags": "dev Neue Mitarbeitende benötigen wiederholbare Einarbeitung.",
+    "description": "Freigegebene Anleitung → Lernziel → Übung und Quiz → Wiederholung und Review. Nutzen: Einheitliche Lernunterlagen und messbarer Wissensstand. Nachweis: 139-S. Portfolio S. 8 dokumentiert Lernkern-Entwurf; eigene Lernwebseiten separat vorhanden.",
+    "limit": "Keine produktive LMS-Integration oder institutionelle Partnerschaft behauptet."
+  },
+  {
+    "title": "Recruiting & Bewerbungsprozesse",
+    "path": "/business/kette-recruiting.html",
+    "kind": "Prozesskette",
+    "tags": "office Anforderungen, Kandidatenunterlagen und Rückfragen werden manuell zwischen Postfach und Ablagen übertragen.",
+    "description": "Vom Stellenbedarf zum geprüften Kandidatenprofil. Ergebnis: Strukturierter Anforderungsbogen, bewertbare Profilübersicht und freizugebender Nachrichtenentwurf. Messung: Zeit bis zur geprüften Unterlage; Nacharbeit; offene Rückfragen",
+    "limit": "Durchgängige Übergabe und Versand-/Antwort-Nachweis sind für einen neuen Pilot separat zu prüfen."
+  },
+  {
+    "title": "B2B-Vertrieb & Angebote",
+    "path": "/business/kette-b2b.html",
+    "kind": "Prozesskette",
+    "tags": "sales Recherche, Kundenbedarf, Angebotsumfang und Rückmeldungen liegen in getrennten Systemen.",
+    "description": "Relevante Angebote statt beliebiger Kontaktlisten. Ergebnis: Bedarfsanalyse, Demo-Angebot und strukturierter Übergabebrief. Messung: Zeit bis zum Angebot; qualifizierte Rückmeldungen; offene Freigaben",
+    "limit": "Testzahlung und produktive Kundenlieferung sind nicht als bestätigt auszugeben."
+  },
+  {
+    "title": "Digitale Produktfabrik",
+    "path": "/business/kette-products.html",
+    "kind": "Prozesskette",
+    "tags": "shop Produktdateien, Vorschau, Zahlungsereignis und Auslieferung müssen zusammenpassen.",
+    "description": "Vom Originalinhalt zur geprüften digitalen Datei. Ergebnis: Produktakte mit Dateien, Vorschau, Qualitätscheck und Auslieferungs-Testplan. Messung: Zeit bis zum fertigen Produkt; Dateifehler; erfolgreiche Testauslieferungen",
+    "limit": "Live-Checkout und Download müssen für den konkreten Shop Ende-zu-Ende abgenommen werden."
+  },
+  {
+    "title": "Creative Studio",
+    "path": "/business/kette-creative.html",
+    "kind": "Prozesskette",
+    "tags": "production Medienvarianten entstehen in verschiedenen Werkzeugen ohne konsistente Freigabe.",
+    "description": "Ein Briefing wird zur strukturierten Medienproduktion. Ergebnis: Storyboard, Medienliste, drei Variantenkonzepte und Rechtecheck. Messung: Zeit je Variante; Wiederverwendung; Freigabequote",
+    "limit": "Aktuelle Serverannahme und externe Generierungsanbieter separat prüfen."
+  },
+  {
+    "title": "Commerce Factory",
+    "path": "/business/kette-commerce.html",
+    "kind": "Prozesskette",
+    "tags": "shop Shop- und Zahlungszahlen werden ohne eindeutige Test-/Live-Abgrenzung zusammengetragen.",
+    "description": "Verkauf, Kosten und Datenqualität gemeinsam betrachten. Ergebnis: Abgestimmte Datenquellen, Kostenschema und Auswertungsprototyp. Messung: Datenvollständigkeit; tatsächlicher Deckungsbeitrag; Abweichungen",
+    "limit": "Produktive Datenvollständigkeit und weitere Marktplätze separat qualifizieren."
+  },
+  {
+    "title": "Marketing & Publishing",
+    "path": "/business/kette-marketing.html",
+    "kind": "Prozesskette",
+    "tags": "social Content, Plattformformat und Landingpage werden oft unabhängig geplant.",
+    "description": "Von einem Thema zur geprüften Kampagne. Ergebnis: Redaktionsplan, drei Entwürfe, Landingpage-Konzept und Messplan. Messung: Zeit je Entwurf; Freigabequote; qualifizierte Anfragen",
+    "limit": "Keine autonome Publikation oder garantierter Verkauf im neuen Pilot zugesagt."
+  },
+  {
+    "title": "Learning Academy",
+    "path": "/business/kette-academy.html",
+    "kind": "Prozesskette",
+    "tags": "dev Einarbeitung und Wissenstransfer sind häufig nicht einheitlich dokumentiert.",
+    "description": "Wissen in nachvollziehbare Lernschritte übersetzen. Ergebnis: Ein Lernmodul mit Lernziel, Übung, Wissenscheck und Wiederholungsplan. Messung: Bearbeitungszeit; Aufgabenabschluss; Lernzielerreichung",
+    "limit": "Produktiver LMS-Betrieb und Kursverkäufe sind nicht nachgewiesen."
+  },
+  {
+    "title": "JARVIS Management",
+    "path": "/business/kette-jarvis.html",
+    "kind": "Prozesskette",
+    "tags": "control Verantwortlichkeiten und der Unterschied zwischen Entwurf und tatsächlicher Wirkung gehen verloren.",
+    "description": "Aufgaben, Freigaben und Belege zusammenführen. Ergebnis: Auftragsmodell, Freigabematrix und Ergebnisprotokoll. Messung: Zeit bis Freigabe; offene Aufgaben; belegte Ergebnisse",
+    "limit": "Native Patch-Ausführung, vollständige Plugin-Fusion und autonome Geschäftsprozesse nicht als fertig ausgeben."
+  }
+]

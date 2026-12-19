@@ -1,0 +1,16 @@
+{
+  "name": "maschine-os-customer-gateway",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22 <25"
+  },
+  "dependencies": {
+    "pg": "8.16.3"
+  },
+  "scripts": {
+    "start": "node cinematic/restart/visitor-ai/gateway.mjs",
+    "test": "node --test cinematic/restart/visitor-ai/gateway.test.mjs cinematic/restart/customer/jarvis-native-runtime.test.mjs cinematic/restart/customer/jarvis-v2-response.test.mjs"
+  }
+}
