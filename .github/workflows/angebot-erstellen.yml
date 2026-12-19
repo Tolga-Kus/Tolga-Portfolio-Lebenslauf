@@ -1,0 +1,64 @@
+# #745 P2b — MASCHINE OS (Jarvis) starts this after the owner confirmed with a 3-digit code: a saved landing draft
+# becomes the offer page /angebot/<slug>/ on the portfolio site (branch template, expiry, enquiry form).
+# Inputs reach the script ONLY as environment variables; the script validates every value before anything is written.
+name: Angebot erstellen (Jarvis)
+on:
+  workflow_dispatch:
+    inputs:
+      slug:
+        description: 'Adresse, z. B. salon-lena-angebot-a1b2c3'
+        required: true
+        type: string
+      for_name:
+        description: 'Für wen (Name des Betriebs)'
+        required: true
+        type: string
+      until:
+        description: 'Gültig bis (JJJJ-MM-TT)'
+        required: true
+        type: string
+      draft:
+        description: 'Inhalt des Landingpage-Entwurfs (JSON, nur Texte)'
+        required: true
+        type: string
+permissions:
+  contents: write
+concurrency:
+  group: angebot-erstellen
+  cancel-in-progress: false
+jobs:
+  angebot:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      SITE_BRANCH: portfolio-v21-explorable-universe
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: portfolio-v21-explorable-universe
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Angebots-Brief aus dem Entwurf
+        working-directory: cinematic/restart/design-engine
+        env:
+          OFFER_SLUG: ${{ inputs.slug }}
+          OFFER_FOR: ${{ inputs.for_name }}
+          OFFER_UNTIL: ${{ inputs.until }}
+          OFFER_DRAFT: ${{ inputs.draft }}
+        run: node composer/jarvis-offer-cli.mjs
+      - name: Composer-Tests
+        run: node --test cinematic/restart/design-engine/composer/composer.test.mjs cinematic/restart/design-engine/composer/p2.test.mjs cinematic/restart/design-engine/composer/jarvis-offer.test.mjs
+      - name: Einspielen (Render baut die Seite danach)
+        env:
+          OFFER_SLUG: ${{ inputs.slug }}
+        run: |
+          git config user.name "maschine-os-jarvis"
+          git config user.email "maschine-os-jarvis@users.noreply.github.com"
+          git add "cinematic/restart/design-engine/composer/briefs/${OFFER_SLUG}.json"
+          git commit -m "feat(angebot): ${OFFER_SLUG} (Jarvis)"
+          for attempt in 1 2 3; do
+            if git pull --rebase origin "$SITE_BRANCH" && git push origin "HEAD:$SITE_BRANCH"; then exit 0; fi
+            sleep 5
+          done
+          exit 1
