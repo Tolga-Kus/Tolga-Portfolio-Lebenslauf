@@ -1,10 +1,13 @@
 import { parseTemplate } from './template.mjs';
 import { receiveDraft } from './jarvis-preview.mjs';
-import { matchDesign, mixedPreview } from './jarvis-design-selection.mjs';
+import { matchDesign, mixedPreview, editPreview } from './jarvis-design-selection.mjs';
 const status=document.querySelector('#status'), frame=document.querySelector('#preview'), select=document.querySelector('#template');
 const root=new URL('../../design-engine/',location.href);
 const niches={friseur:'Friseur', 'bau-handwerk':'Bau & Handwerk',kreativagentur:'Kreativagentur',designstudio:'Designstudio',saas:'SaaS & KI',kanzlei:'Kanzlei',restaurant:'Gastronomie',nagelstudio:'Nagelstudio',logopaedie:'Logopädie',podologie:'Podologie',fahrschule:'Fahrschule',autopflege:'Autopflege'};
 let draft,registry,busy=false;
+const editor=document.querySelector('#editor'), field=document.querySelector('#change'), undo=document.querySelector('#undo');
+const revisions=[];
+let preferredDesign='auto';
 const cache=new Map();
 async function get(path){const res=await fetch(new URL(path,root),{credentials:'omit',cache:'no-store'});if(!res.ok)throw Error('Design-Engine nicht erreichbar');return res}
 async function load(id){
@@ -17,6 +20,9 @@ async function load(id){
 async function renderPreview(preferred){
   if(busy)return;
   busy=true;select.disabled=true;frame.hidden=true;
+  editor.querySelector('button[type=submit]').disabled=true;
+  undo.disabled=true;
+  delete frame.dataset.template;
   status.textContent='Gestaltung wird aus der bestehenden Design-Engine aufgebaut …';
   try {
     const match=matchDesign(draft,registry,preferred);
@@ -41,7 +47,7 @@ async function renderPreview(preferred){
     const t=registry.templates.find(v=>v.id===match.id);
     status.textContent='Entwurf übernommen · '+t.name+' ('+match.reason+') · Beispielmotive, Kontaktdaten und Freigabe offen.';
   }catch(e){frame.hidden=true;delete frame.dataset.template;status.textContent='Vorschau konnte nicht erzeugt werden. Bitte eine Vorlage wählen oder erneut aus MASCHINE OS öffnen.';throw e}
-  finally{busy=false;select.disabled=false}
+  finally{busy=false;select.disabled=false;editor.querySelector('button[type=submit]').disabled=false;undo.disabled=!revisions.length}
 }
 async function importDraft(input){
   draft=input;
@@ -51,8 +57,32 @@ async function importDraft(input){
   }
   document.querySelector('#controls').hidden=false;
   await renderPreview('auto');
+  editor.hidden=false;
 }
-select.addEventListener('change',()=>{if(draft&&registry)void renderPreview(select.value).catch(()=>{})});
+async function applyRevision(next, back=false) {
+  if(busy||!next)return;
+  const previous={draft,preferred:preferredDesign};
+  draft=next.draft;select.value=next.preferred;
+  try {
+    await renderPreview(next.preferred);
+    preferredDesign=next.preferred;
+    if(back)revisions.pop();
+    else {revisions.push(previous);if(revisions.length>20)revisions.shift()}
+    field.value='';
+    status.textContent=(back?'Rückgängig gemacht':'Vorschau aktualisiert')+' · '+registry.templates.find(t=>t.id===frame.dataset.template).name+' · nur in diesem Tab.';
+  } catch {
+    draft=previous.draft;select.value=previous.preferred;
+    try{await renderPreview(previous.preferred);status.textContent='Änderung fehlgeschlagen. Die vorige Vorschau wurde wiederhergestellt.'}catch{/* error shown by renderPreview */}
+  } finally {undo.disabled=!revisions.length}
+}
+select.addEventListener('change',()=>{if(draft&&registry)void applyRevision({draft,preferred:select.value})});
+undo.addEventListener('click',()=>void applyRevision(revisions.at(-1),true));
+editor.addEventListener('submit',event=>{
+  event.preventDefault();
+  if(!draft||busy)return;
+  try{void applyRevision(editPreview(draft,field.value,registry,preferredDesign))}
+  catch(e){status.textContent=e.message;field.focus()}
+});
 const desktop=document.querySelector('#desktop'),mobile=document.querySelector('#mobile');
 function size(isMobile){frame.classList.toggle('mobile',isMobile);desktop.setAttribute('aria-pressed',String(!isMobile));mobile.setAttribute('aria-pressed',String(isMobile))}
 desktop.addEventListener('click',()=>size(false));mobile.addEventListener('click',()=>size(true));

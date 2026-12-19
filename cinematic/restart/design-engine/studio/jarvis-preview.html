@@ -12,11 +12,24 @@ a{color:#8ce4ed}h1{font-size:18px;margin:0}p{margin:0;line-height:1.55}.hint{col
 button:disabled,select:disabled{opacity:.5}button[aria-pressed=true]{background:#367480}main{padding:0 12px 20px;display:grid;justify-items:center}
 iframe{width:100%;height:calc(100vh - 160px);min-height:480px;max-width:100%;border:1px solid #334455;background:white;border-radius:10px}
 iframe.mobile{width:390px} [hidden]{display:none!important}
+#controls, #editor{display:flex;align-items:center;gap:8px;flex-wrap:wrap;max-width:100%}
+#editor{padding:16px 24px 0}#editor label{font-weight:600}
+#change{flex:1 1 300px;min-width:0;padding:11px 14px;border:1px solid #446273;background:#0a1018;color:#f6fafb;border-radius:7px;font:inherit}
+#editor button[type=submit]{background:#9df2db;color:#09241e;border-color:transparent;font-weight:650}
+#editor .hint{width:100%}#status{padding-block:12px}select{max-width:100%}
+:focus-visible{outline:2px solid #99ecfa;outline-offset:3px}
+@media(max-width:620px){header,#status,#editor{padding-inline:14px}#change{flex-basis:100%}iframe.mobile{width:100%}#editor button{flex-grow:1}}
 </style>
 </head>
 <body>
 <header><a href="../" target="_blank" rel="noopener">Frontend-Studio</a><h1>Jarvis · Website-Entwurf</h1><p class="hint">Animierte Branchen-Vorlagen. Keine Veröffentlichung, keine Anfragen. Design: <a href="https://8b.com/" target="_blank" rel="noopener noreferrer">8B</a>.</p>
 <div id="controls" hidden><label for="template">Design </label><select id="template" aria-label="Designvorlage"><option value="auto">Automatisch wählen</option></select> <button type="button" id="desktop" aria-pressed="true">Desktop</button> <button type="button" id="mobile" aria-pressed="false">Mobil</button></div></header>
+<form id="editor" hidden>
+<label for="change">Vorschau bearbeiten</label>
+<input id="change" autocomplete="off" maxlength="300" required aria-describedby="help" placeholder="Ändere die Überschrift auf …">
+<button type="submit">Anwenden</button><button type="button" id="undo" disabled>Rückgängig</button>
+<p id="help" class="hint">Beispiele „Button: Termin anfragen“, „Vorteil 1: Persönliche Beratung“, „Design: Undertone“. Änderungen bleiben in diesem Tab. Der gespeicherte Entwurf bleibt unverändert.</p>
+</form>
 <p id="status" role="status">Warte auf den ausgewählten Jarvis-Entwurf …</p>
 <main><iframe id="preview" title="Website-Entwurf aus Jarvis" sandbox="allow-scripts" referrerpolicy="no-referrer" hidden></iframe></main>
 <script type="module" src="./jarvis-preview-ui.mjs"></script>

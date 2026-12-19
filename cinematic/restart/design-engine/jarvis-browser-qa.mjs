@@ -31,6 +31,13 @@ try{
   assert.equal(await popup.locator('#preview').getAttribute('sandbox'),'allow-scripts');
   await popup.getByRole('button',{name:'Mobil'}).click();
   assert.equal(await popup.locator('#preview').getAttribute('class'),'mobile');
+  await popup.locator('#change').fill('Ändere die Überschrift auf Zeit für Neues');
+  await popup.getByRole('button',{name:'Anwenden'}).click();
+  await popup.locator('#status').filter({hasText:'Vorschau aktualisiert'}).waitFor();
+  assert.equal(await popup.frameLocator('#preview').locator('title').textContent(),'Zeit für Neues');
+  await popup.locator('#undo').click();
+  await popup.locator('#status').filter({hasText:'Rückgängig gemacht'}).waitFor();
+  assert.equal(await popup.frameLocator('#preview').locator('title').textContent(),draft.hero.headline);
   // Use the built registry and actual preview selector, not mocked template rendering.
   const actualRegistry=await (await fetch('http://127.0.0.1:8080/design-engine/registry.json')).json();
   assert.equal(actualRegistry.templates.length,12);
