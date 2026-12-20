@@ -151,12 +151,44 @@ export const bodySlots = {
       "2": [
         "Read-only, all week long. murmur never posts, sells or changes anything in your shop.",
         "benefits"
+      ],
+      "3": [
+        "What sold, when and for how much: online, at the till and at the market stall.",
+        "benefit1"
+      ],
+      "6": [
+        "What is left, what moves slowly, what runs out before the weekend.",
+        "benefit2"
+      ],
+      "9": [
+        "Who looked, from where, and what they came back to look at twice.",
+        "benefit3"
+      ],
+      "12": [
+        "Questions in your inbox and DMs, grouped by what people are asking for.",
+        "benefit4"
+      ],
+      "15": [
+        "Markets, holidays, paydays and weather: the calendar your customers live by.",
+        "benefit5"
       ]
     },
     "note": {
       "15": [
         "Every Monday at 7:40, by app, email or text. Nothing else all week, unless something breaks.",
         "steps"
+      ],
+      "17": [
+        "The move, in plain words and under twenty of them. No chart to decode, no percentage without a reason.",
+        "step1"
+      ],
+      "19": [
+        "The three signals that point to it, each one a tap away from the numbers behind it.",
+        "step2"
+      ],
+      "21": [
+        "Done, Later or Not for us. murmur learns what matters to your shop from every answer.",
+        "step3"
       ]
     },
     "faq": {
@@ -183,6 +215,30 @@ export const bodySlots = {
       "9": [
         "Tap Not for us. murmur asks nothing more, remembers the answer and weighs that kind of advice less next time.",
         "a3"
+      ],
+      "10": [
+        "Which shops and tills does it work with?",
+        "q4"
+      ],
+      "11": [
+        "The common online shop platforms and card readers connect in a few minutes. Market sales can be added from a photo of your notebook or a spreadsheet.",
+        "a4"
+      ],
+      "12": [
+        "Is my data sold or shared?",
+        "q5"
+      ],
+      "13": [
+        "Never. Your numbers are used only to write your notes, stored in the EU, and deleted the day you close your account.",
+        "a5"
+      ],
+      "14": [
+        "Can I pause it for the holidays?",
+        "q6"
+      ],
+      "15": [
+        "Yes. Pause for up to eight weeks and you are not billed; murmur keeps listening quietly and sends one catch-up note when you return.",
+        "a6"
       ]
     }
   },
