@@ -1,28 +1,39 @@
 import { parseTemplate } from './template.mjs';
 import { receiveDraft } from './jarvis-preview.mjs';
-import { createNativeCustomerBrief, assessNativeCustomerBrief } from './native-customer-brief.mjs';
+import { assessNativeCustomerBrief } from './native-customer-brief.mjs';
 import { nativeDraftPreview } from './native-draft.mjs';
 import { matchDesign, mixedPreview, editPreview } from './jarvis-design-selection.mjs';
 const status=document.querySelector('#status'), frame=document.querySelector('#preview'), select=document.querySelector('#template');
 const root=new URL('../../design-engine/',location.href);
 const niches={friseur:'Friseur', 'bau-handwerk':'Bau & Handwerk',kreativagentur:'Kreativagentur',designstudio:'Designstudio',saas:'SaaS & KI',kanzlei:'Kanzlei',restaurant:'Gastronomie',nagelstudio:'Nagelstudio',logopaedie:'Logopädie',podologie:'Podologie',fahrschule:'Fahrschule',autopflege:'Autopflege'};
-let draft,registry,busy=false,currentBrief=null;
+let draft,registry,busy=false,currentBrief=null,activeBrief=null,pendingBrief=null,importEpoch=0;
 const briefControls=document.querySelector('#brief-controls'), briefResult=document.querySelector('#brief-result'), briefInput=document.querySelector('#brief-import');
+const briefApply=document.querySelector('#brief-apply'),briefReset=document.querySelector('#brief-reset');
+briefApply.addEventListener('click',()=>void applyBrief(pendingBrief));
+briefReset.addEventListener('click',()=>void applyBrief(null));
+async function applyBrief(next){
+  if(busy||!currentBrief||previewMode!=='native')return;
+  const previous=activeBrief;
+  try{await renderPreview(preferredDesign,next)}
+  catch{try{await renderPreview(preferredDesign,previous);briefResult.textContent='Übernahme fehlgeschlagen. Vorige Vorschau wiederhergestellt.'}catch{/* error shown */}}
+}
 document.querySelector('#brief-export').addEventListener('click',()=>{
   if(!currentBrief||busy)return;
-  const url=URL.createObjectURL(new Blob([JSON.stringify(currentBrief,null,2)],{type:'application/json'}));
+  const url=URL.createObjectURL(new Blob([JSON.stringify(pendingBrief??activeBrief??currentBrief,null,2)],{type:'application/json'}));
   const link=document.createElement('a');link.href=url;link.download='jarvis-kundenbrief-'+currentBrief.templateId+'.json';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
 });
 briefInput.addEventListener('change',async()=>{
-  const baseline=currentBrief,file=briefInput.files[0];briefInput.value='';
+  const epoch=++importEpoch,baseline=currentBrief,file=briefInput.files[0];briefInput.value='';pendingBrief=null;briefApply.disabled=true;
   if(!baseline||!file||busy)return;
   try{
     if(file.size>2_000_000)throw Error('Datei ist zu groß');
-    const result=assessNativeCustomerBrief(JSON.parse(await file.text()),baseline);
-    if(currentBrief!==baseline)return;
+    const input=JSON.parse(await file.text());
+    const result=assessNativeCustomerBrief(input,baseline);
+    if(currentBrief!==baseline||epoch!==importEpoch)return;
+    pendingBrief=input;briefApply.disabled=false;
     const counts=Object.entries(result.counts).filter(([kind])=>kind!=='design_locked').map(([,v])=>v);
     briefResult.textContent=counts.reduce((n,v)=>n+v.evidenceDeclared,0)+'/'+counts.reduce((n,v)=>n+v.total,0)+' Einträge mit angegebenem Nachweis. Nachweise noch nicht verifiziert; keine Freigabe.';
-  }catch(e){if(currentBrief===baseline)briefResult.textContent='Brief ungültig: '+e.message}
+  }catch(e){if(currentBrief===baseline&&epoch===importEpoch)briefResult.textContent='Brief ungültig: '+e.message}
 });
 const editor=document.querySelector('#editor'), field=document.querySelector('#change'), undo=document.querySelector('#undo');
 const revisions=[];
@@ -38,9 +49,9 @@ async function load(id){
   }
   return cache.get(id);
 }
-async function renderPreview(preferred){
+async function renderPreview(preferred,brief=null){
   if(busy)return;
-  busy=true;select.disabled=true;frame.hidden=true;currentBrief=null;briefControls.hidden=true;briefResult.textContent="";briefInput.value="";
+  busy=true;select.disabled=true;frame.hidden=true;currentBrief=null;pendingBrief=null;briefApply.disabled=true;briefReset.disabled=true;briefControls.hidden=true;briefResult.textContent="";briefInput.value="";
   editor.querySelector('button[type=submit]').disabled=true;mode.disabled=true;
   undo.disabled=true;
   delete frame.dataset.template;
@@ -49,7 +60,7 @@ async function renderPreview(preferred){
     const match=matchDesign(draft,registry,preferred);
     const source=await load(match.id);
     const rendered=previewMode==='native'
-      ? nativeDraftPreview(draft,registry,source,match.id,root.href)
+      ? nativeDraftPreview(draft,registry,source,match.id,root.href,brief)
       : mixedPreview(draft,registry,new Map([[match.id,parseTemplate(match.id,source)]]),match.id,root.href);
     let {html,report}=rendered;
     // Embed same-site fonts, since an opaque-origin sandbox may not load them by CORS.
@@ -67,10 +78,11 @@ async function renderPreview(preferred){
       frame.hidden=false;
     });
     if(previewMode==='native'){
-      currentBrief=createNativeCustomerBrief(match.id,source,registry,rendered.customerCopy);
+      currentBrief=rendered.baseline;activeBrief=brief;briefReset.disabled=brief===null;
       briefControls.hidden=false;
-      briefResult.textContent=currentBrief.sections.length+' Abschnitte · '+currentBrief.rows.length+' Prüfeinträge. Noch keine bestätigten Kundendaten.';
+      briefResult.textContent=currentBrief.sections.length+' Abschnitte · '+currentBrief.rows.length+' Prüfeinträge. '+(brief?' '+report.briefApplied+' Brieftexte übernommen; Nachweise nicht verifiziert.':'Noch keine bestätigten Kundendaten.');
     }
+    if(previewMode!=='native')activeBrief=null;
     frame.dataset.template=match.id;
     const t=registry.templates.find(v=>v.id===match.id);
     sample.hidden=previewMode!=='native';
@@ -91,7 +103,7 @@ async function importDraft(input){
 }
 async function applyRevision(next, back=false) {
   if(busy||!next)return;
-  const previous={draft,preferred:preferredDesign};
+  const previous={draft,preferred:preferredDesign};const previousBrief=activeBrief;
   draft=next.draft;select.value=next.preferred;
   try {
     await renderPreview(next.preferred);
@@ -102,13 +114,13 @@ async function applyRevision(next, back=false) {
     status.textContent=(back?'Rückgängig gemacht':'Vorschau aktualisiert')+' · nur in diesem Tab. '+status.textContent;
   } catch {
     draft=previous.draft;select.value=previous.preferred;
-    try{await renderPreview(previous.preferred);status.textContent='Änderung fehlgeschlagen. Die vorige Vorschau wurde wiederhergestellt.'}catch{/* error shown by renderPreview */}
+    try{await renderPreview(previous.preferred,previousBrief);status.textContent='Änderung fehlgeschlagen. Die vorige Vorschau wurde wiederhergestellt.'}catch{/* error shown by renderPreview */}
   } finally {undo.disabled=!revisions.length}
 }
 mode.addEventListener('change',async()=>{
   if(busy||!draft)return;
-  const previous=previewMode;previewMode=mode.value;
-  try{await renderPreview(preferredDesign)}catch{previewMode=previous;mode.value=previous;try{await renderPreview(preferredDesign)}catch{/* error shown */}}
+  const previous=previewMode,previousBrief=activeBrief;previewMode=mode.value;
+  try{await renderPreview(preferredDesign)}catch{previewMode=previous;mode.value=previous;try{await renderPreview(preferredDesign,previousBrief)}catch{/* error shown */}}
 });
 select.addEventListener('change',()=>{if(draft&&registry)void applyRevision({draft,preferred:select.value})});
 undo.addEventListener('click',()=>void applyRevision(revisions.at(-1),true));
