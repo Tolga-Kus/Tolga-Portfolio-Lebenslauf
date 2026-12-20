@@ -41,3 +41,20 @@ Die separate Inhaltsansicht zeigt weiterhin den vollständigen Entwurf
 (Problem, Lösung, Vorteile, Ablauf, FAQ). Kein Inhalt wird als bestätigt
 ausgegeben. Der Originaldesign-Modus ist keine veröffentlichungsfähige
 Kundenseite; die bestehende Angebots-/Intake-Pipeline bleibt unberührt.
+
+### Vollständiger Kundenbrief pro Originaldesign
+
+Der native Vorschaumodus erstellt einen JSON-Kundenbrief für alle
+Originalabschnitte, Text-Slots, registrierten Fotos, Platzhalter und
+branchenspezifischen Fakten. Originaltext, redaktionelles Beispiel und
+Jarvis-Vorschlag sind getrennt. Ergänzende Prüfpunkte decken Kontaktdaten,
+rechtliche Angaben, Medienrechte, Metadaten, Layout und Owner-Freigabe ab.
+Das Briefing ist an den Vorlagen-Commit und die exakten Slot-Identitäten
+gebunden. Kurze Designfragmente und Credits bleiben gesperrt.
+
+Im Frontend-Studio kann der Brief exportiert und lokal erneut geprüft
+werden. Nur value und evidence bearbeiten; angegebenen Nachweis
+(owner_statement oder source_url mit reference) nicht mit verifiziertem
+Nachweis verwechseln. Die Prüfung verändert weder die Vorschau noch den
+gespeicherten Entwurf. Keine Freigabe, kein Versand, kein Deploy.
+Serverseitige Faktenprüfung und authentifizierte Freigabekette fehlen noch.
