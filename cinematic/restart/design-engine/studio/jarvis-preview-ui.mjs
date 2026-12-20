@@ -1,0 +1,89 @@
+import { parseTemplate } from './template.mjs';
+import { receiveDraft } from './jarvis-preview.mjs';
+import { matchDesign, mixedPreview, editPreview } from './jarvis-design-selection.mjs';
+const status=document.querySelector('#status'), frame=document.querySelector('#preview'), select=document.querySelector('#template');
+const root=new URL('../../design-engine/',location.href);
+const niches={friseur:'Friseur', 'bau-handwerk':'Bau & Handwerk',kreativagentur:'Kreativagentur',designstudio:'Designstudio',saas:'SaaS & KI',kanzlei:'Kanzlei',restaurant:'Gastronomie',nagelstudio:'Nagelstudio',logopaedie:'Logopädie',podologie:'Podologie',fahrschule:'Fahrschule',autopflege:'Autopflege'};
+let draft,registry,busy=false;
+const editor=document.querySelector('#editor'), field=document.querySelector('#change'), undo=document.querySelector('#undo');
+const revisions=[];
+let preferredDesign='auto';
+const cache=new Map();
+async function get(path){const res=await fetch(new URL(path,root),{credentials:'omit',cache:'no-store'});if(!res.ok)throw Error('Design-Engine nicht erreichbar');return res}
+async function load(id){
+  if(!cache.has(id)){
+    const pending=fetch(new URL('sources/'+id+'.html',location.href),{credentials:'omit',cache:'no-store'}).then(r=>{if(!r.ok)throw Error('Designquelle nicht erreichbar');return r.text()}).then(s=>parseTemplate(id,s));
+    cache.set(id,pending);pending.catch(()=>cache.delete(id));
+  }
+  return cache.get(id);
+}
+async function renderPreview(preferred){
+  if(busy)return;
+  busy=true;select.disabled=true;frame.hidden=true;
+  editor.querySelector('button[type=submit]').disabled=true;
+  undo.disabled=true;
+  delete frame.dataset.template;
+  status.textContent='Gestaltung wird aus der bestehenden Design-Engine aufgebaut …';
+  try {
+    const match=matchDesign(draft,registry,preferred);
+    const ids=[match.id];
+    const templates=new Map(await Promise.all(ids.map(async id=>[id,await load(id)])));
+    let {html,report}=mixedPreview(draft,registry,templates,match.id,root.href);
+    // Embed same-site fonts, since an opaque-origin sandbox may not load them by CORS.
+    const fonts=[...new Set(html.match(/https:\/\/maschine-os-portfolio-preview\.onrender\.com\/design-engine\/fonts\/[\w.-]+\.woff2/g)||[])];
+    for(const url of fonts){
+      const response=await fetch(url,{credentials:'omit'});
+      if(!response.ok)throw Error('Design-Schrift fehlt');
+      const data=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=reject;response.blob().then(x=>reader.readAsDataURL(x)).catch(reject)});
+      html=html.replaceAll(url,data);
+    }
+    await new Promise((resolve,reject)=>{
+      const timer=setTimeout(()=>reject(Error('Vorschau nicht geladen')),10000);
+      frame.addEventListener('load',()=>{clearTimeout(timer);resolve()},{once:true});
+      frame.srcdoc=html;
+      frame.hidden=false;
+    });
+    frame.dataset.template=match.id;
+    const t=registry.templates.find(v=>v.id===match.id);
+    status.textContent='Entwurf übernommen · '+t.name+' ('+match.reason+') · Branchenentwurf; '+report.questionnaire.facts.length+' Kundendatenbereiche vor Freigabe zu prüfen.';
+  }catch(e){frame.hidden=true;delete frame.dataset.template;status.textContent='Vorschau konnte nicht erzeugt werden. Bitte eine Vorlage wählen oder erneut aus MASCHINE OS öffnen.';throw e}
+  finally{busy=false;select.disabled=false;editor.querySelector('button[type=submit]').disabled=false;undo.disabled=!revisions.length}
+}
+async function importDraft(input){
+  draft=input;
+  registry=await get('registry.json').then(r=>r.json());
+  for(const t of registry.templates){
+    const option=document.createElement('option');option.value=t.id;option.textContent=t.name+' · '+(niches[t.niche]||t.niche);select.append(option);
+  }
+  document.querySelector('#controls').hidden=false;
+  await renderPreview('auto');
+  editor.hidden=false;
+}
+async function applyRevision(next, back=false) {
+  if(busy||!next)return;
+  const previous={draft,preferred:preferredDesign};
+  draft=next.draft;select.value=next.preferred;
+  try {
+    await renderPreview(next.preferred);
+    preferredDesign=next.preferred;
+    if(back)revisions.pop();
+    else {revisions.push(previous);if(revisions.length>20)revisions.shift()}
+    field.value='';
+    status.textContent=(back?'Rückgängig gemacht':'Vorschau aktualisiert')+' · '+registry.templates.find(t=>t.id===frame.dataset.template).name+' · nur in diesem Tab.';
+  } catch {
+    draft=previous.draft;select.value=previous.preferred;
+    try{await renderPreview(previous.preferred);status.textContent='Änderung fehlgeschlagen. Die vorige Vorschau wurde wiederhergestellt.'}catch{/* error shown by renderPreview */}
+  } finally {undo.disabled=!revisions.length}
+}
+select.addEventListener('change',()=>{if(draft&&registry)void applyRevision({draft,preferred:select.value})});
+undo.addEventListener('click',()=>void applyRevision(revisions.at(-1),true));
+editor.addEventListener('submit',event=>{
+  event.preventDefault();
+  if(!draft||busy)return;
+  try{void applyRevision(editPreview(draft,field.value,registry,preferredDesign))}
+  catch(e){status.textContent=e.message;field.focus()}
+});
+const desktop=document.querySelector('#desktop'),mobile=document.querySelector('#mobile');
+function size(isMobile){frame.classList.toggle('mobile',isMobile);desktop.setAttribute('aria-pressed',String(!isMobile));mobile.setAttribute('aria-pressed',String(isMobile))}
+desktop.addEventListener('click',()=>size(false));mobile.addEventListener('click',()=>size(true));
+if(!receiveDraft(window,importDraft))status.textContent='Öffne diese Vorschau aus einem gespeicherten Landingpage-Entwurf in MASCHINE OS.';

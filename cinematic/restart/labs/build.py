@@ -1,8 +1,9 @@
 from pathlib import Path
-import shutil
+import shutil, subprocess
 root=Path('public');out=root/'lab';out.mkdir(exist_ok=True)
 src=Path('cinematic/restart/labs')
-for name in ['beatbox.html','studium.html','labs.css','beatbox.mjs']:shutil.copyfile(src/name,out/name)
+for name in ['beatbox.html','studium.html','labs.css','beatbox.mjs','learning-pilot.html','learning-pilot.css','learning-pilot.mjs']:shutil.copyfile(src/name,out/name)
+subprocess.run(['node','--test',str(src/'learning-pilot.test.mjs')],check=True)
 p=root/'index.html';s=p.read_text()
 a='<a data-mos-transition href="./workspace/" class="btn-primary magnetic" data-strength="30">'
 assert a in s

@@ -9,7 +9,7 @@ test('V110 generated public tools execute the exact shared calculation functions
  const dir=await mkdtemp(join(tmpdir(),'mos-programs-'));
  try{
   await buildPrograms(dir);
-  assert.deepEqual((await readdir(dir)).sort(),['automation-studio-ui.mjs','automation-studio.html','automation-studio.mjs','cinematic-barber-master.mjs','cinematic-media.mjs','cinematic-scenes.mjs','controlling-ui.mjs','controlling.html','controlling.mjs','crm-ui.mjs','crm.html','crm.mjs','index.html','logistics-workbench-ui.mjs','logistics-workbench.html','logistics-workbench.mjs','program-logic.mjs','programs.css','programs.mjs','ramp-register-ui.mjs','ramp-register.html','ramp-register.mjs','website-builder-ui.mjs','website-builder.html','website-builder.mjs','website-offer-factory.mjs']);
+  assert.deepEqual((await readdir(dir)).sort(),['THIRD_PARTY_NOTICES.txt','automation-studio-ui.mjs','automation-studio.html','automation-studio.mjs','cinematic-barber-master.mjs','cinematic-media.mjs','cinematic-scenes.mjs','controlling-ui.mjs','controlling.html','controlling.mjs','crm-ui.mjs','crm.html','crm.mjs','daisyui-MIT.txt','index.html','logistics-workbench-ui.mjs','logistics-workbench.html','logistics-workbench.mjs','program-logic.mjs','programs.css','programs.mjs','ramp-register-ui.mjs','ramp-register.html','ramp-register.mjs','sections-studio-ui.mjs','sections-studio.html','sections-studio.mjs','website-builder-ui.mjs','website-builder.html','website-builder.mjs','website-offer-factory.mjs']);
   const logic=await readFile(join(dir,'program-logic.mjs'),'utf8');
   assert.doesNotMatch(logic,/node:|process\.env|fetch\(|https?:\/\/|customer_private|createHash/);
   const html=await readFile(join(dir,'index.html'),'utf8');
@@ -72,7 +72,7 @@ test('V110 generated public tools execute the exact shared calculation functions
   const funnel={...page,layout:'funnel',cta:'Starten'};
   const flow=web.generatePage(funnel);
   for(const id of ['problem','loesung','vorteile','angebot']){assert.equal(flow.split('id="'+id+'"').length,2);assert.ok(flow.includes('href="#'+id+'"'));}
-  assert.match(flow,/Schritt 4 von 4/);
+  assert.match(flow,/Schritt 4 von 4/);assert.equal((flow.match(/class="step-progress"/g)||[]).length,4);assert.match(flow,/class="funnel-overview"/);
   assert.match(flow,/href="#start"/);
   assert.deepEqual(web.importProject(web.exportProject(funnel)),funnel);
   assert.doesNotMatch(flow,/<script|<form|https?:\/\//i);
@@ -82,8 +82,8 @@ test('V110 generated public tools execute the exact shared calculation functions
   for(const p of cine.cinematicPresets){
    const design=cine.cinematicExample(p.id),result=web.generatePage(design);
    assert.deepEqual(web.importProject(web.exportProject(design)),design);
-   assert.match(result,/class="art art-a"/);assert.match(result,/class="art art-b"/);
-   assert.match(result,/id="scene-a" checked/);assert.match(result,/id="scene-b"/);
+   if(p.id==='barber'){assert.match(result,/class="barber-master"/);assert.doesNotMatch(result,/<svg/);assert.match(result,/Fotomedien noch nicht geladen/);}
+   else{assert.match(result,/class="art art-a"/);assert.match(result,/class="art art-b"/);assert.match(result,/id="scene-a" checked/);assert.match(result,/id="scene-b"/);}
    assert.match(result,/animation-timeline:view\(\)/);assert.match(result,/prefers-reduced-motion/);
    assert.doesNotMatch(result,/<script|<form|https?:\/\//i);
    assert.match(web.generatePage({...design,headline:'<img src=x onerror=alert(1)>'}),/&lt;img src=x onerror=alert\(1\)&gt;/);
@@ -112,6 +112,11 @@ test('V110 generated public tools execute the exact shared calculation functions
   assert.match(barberHtml,/href="#transformation"/);
   assert.match(barberHtml,/Präzision trifft Persönlichkeit/);
   assert.match(web.generatePage(master),/Fotomedien noch nicht geladen/);
+  const editorial=web.generatePage(master,null,{hero:png,detail:png});
+  assert.match(editorial,/bm-hero-photo/);assert.match(editorial,/bm-detail-photo/);assert.doesNotMatch(editorial,/<svg|<script|<form/);
+  assert.throws(()=>web.generatePage(master,null,{hero:'https://example.invalid/x',detail:png}));
+  assert.throws(()=>web.generatePage(page,null,{hero:png,detail:png}));
+  assert.throws(()=>web.generatePage(master,assets,{hero:png,detail:png}));
   assert.doesNotMatch(web.generatePage({...master,theme:'light'}),/class="barber-master"/);
   assert.equal((barberHtml.match(/id="start"/g)||[]).length,1);
   assert.match(web.generatePage({...master,brand:'<script>alert(1)</script>'},assets),/&lt;script&gt;alert\(1\)&lt;\/script&gt;/);
@@ -225,4 +230,23 @@ test('fashion concept has its own editorial composition, two original collection
  assert.equal(proposal.variants[0].page.theme,'light');
  assert.match(proposal.variants[0].html,/fashion-collection/);
  assert.equal(proposal.offer.sendStatus,'DRAFT_ONLY');
+});
+
+test("Web Studio section kit has 30+ licensed local sections and safe editable exports",async()=>{
+ const {SECTION_CATALOG,SECTION_TEMPLATES,renderSite}=await import("./sections-studio.mjs");
+ assert.equal(SECTION_CATALOG.length,31);
+ assert.equal(new Set(SECTION_CATALOG.map(x=>x.id)).size,31);
+ assert.ok(SECTION_CATALOG.every(x=>x.source&&x.sourceUrl.includes("6b542047b900ec4c5a864c8397afc7486883b8be")));
+ assert.deepEqual(Object.keys(SECTION_TEMPLATES),["barber","practice","craft"]);
+ assert.equal(SECTION_TEMPLATES.barber.label,"Barber");
+ assert.ok(SECTION_TEMPLATES.practice.sections.length>=8&&SECTION_TEMPLATES.craft.sections.length>=8);
+ const html=renderSite([{id:"hero-editorial",title:"<script>alert(1)</script>",body:"Beispiel",detail:"Platzhalter",cta:"Los"}],"#123456");
+ assert.match(html,/&lt;script&gt;alert\(1\)&lt;\/script&gt;/);
+ assert.match(html,/form-action 'none'/);
+ assert.match(html,/prefers-reduced-motion/);
+ assert.match(html,/6b542047b900ec4c5a864c8397afc7486883b8be/);
+ assert.doesNotMatch(html,/<script\b|<form\b|https?:\/\/(?!github\.com)/i);
+ assert.throws(()=>renderSite([{id:"unknown"}]));
+ assert.throws(()=>renderSite([{id:"hero-editorial"}],"url(https://evil.invalid)"));
+ assert.match(renderSite([{id:"hero-editorial",title:"A",body:"B",detail:"C",cta:"D"}],"#ffffff"),/\.block:first-child\{background:#ffffff;color:#14231f/);
 });

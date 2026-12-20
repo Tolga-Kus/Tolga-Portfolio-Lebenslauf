@@ -7,6 +7,7 @@ import {buildPortfolioDesign} from './portfolio-design.mjs';
 import {cinematicPresets,cinematicExample} from './cinematic-scenes.mjs';
 import {spatialManifest,cameraTarget,roomAt,roomOrbitCamera} from './spatial-catalog.mjs';
 import {generatePage} from './website-builder.mjs';
+import {barberEditorial} from './barber-editorial.mjs';
 test('V124 shared portfolio renderer preserves routes and generates 22 worlds',async()=>{
  const root=await mkdtemp(join(tmpdir(),'mos-design-'));
  try{
@@ -16,13 +17,14 @@ test('V124 shared portfolio renderer preserves routes and generates 22 worlds',a
   for(const x of d){await put('business/'+x.id+'.html');await put('functions/fall-'+x.caseId+'.html');await put('cinematic-assets/solutions/'+x.id+'.svg','<svg/>');}
   for(const name of ['programs/index.html','saas/index.html','workspace/index.html','customer/index.html','programs/ramp-register.html','programs/crm.html','programs/website-builder.html','programs/automation-studio.html','programs/controlling.html'])await put(name);
   await buildPortfolioDesign(root,d);
-  assert.equal((await readdir(join(root,'design'))).length,45);
+  assert.equal((await readdir(join(root,'design'))).length,46);
   const gallery=await readFile(join(root,'design/index.html'),'utf8');
   assert.match(gallery,/10 Leistungswelten/);assert.match(gallery,/12 Branchenvorlagen/);
   for(const p of cinematicPresets){
    const f='vorlage-'+p.id+'.html';assert.ok(gallery.includes('./'+f));
    const html=await readFile(join(root,'design',f),'utf8');
-   assert.equal(html.replace('<p><a href="./">Zur Designbibliothek</a> · <a href="../programs/website-builder.html">Eigene Vorlage gestalten</a> · <a href="../#kontakt">Projekt anfragen</a></p>',''),generatePage(cinematicExample(p.id)));
+   assert.equal(html.replace('<p><a href="./">Zur Designbibliothek</a> · <a href="../programs/website-builder.html">Eigene Vorlage gestalten</a> · <a href="../#kontakt">Projekt anfragen</a></p>',''),generatePage(cinematicExample(p.id),null,p.id==='barber'?await barberEditorial():null));
+   if(p.id==='barber'){assert.match(html,/class="bm-hero-photo"/);assert.match(html,/Jason Leung/);assert.match(html,/Tim Mossholder/);assert.doesNotMatch(html,/<svg/);assert.match(gallery,/barber-studio.jpg/);}
    assert.doesNotMatch(html,/<script|<form/i);
   }
   for(const x of d){

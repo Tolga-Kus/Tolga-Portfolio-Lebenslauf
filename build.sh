@@ -336,6 +336,30 @@ node --check public/design/spatial-catalog.mjs
 test -s public/design/spatial-studio.html
 test -s public/cinematic-assets/vendor/three.module.js
 
+# V140: free open-source 3D template library (MIT upstream pinned by commit + pinned npm vendors).
+# Lazy-loaded per template page under design/vorlagen/; nothing is added to the homepage bundle.
+tplnpm="$tmp/3d-templates"
+mkdir -p "$tplnpm"
+npm pack three@0.186.1 lenis@1.3.30 gsap@3.15.0 --ignore-scripts --silent --pack-destination "$tplnpm" >/dev/null
+# Supply-chain pin (review #77): the tarballs must match the integrity recorded here, not only the version.
+node -e '
+const {createHash}=require("crypto"),{readFileSync}=require("fs"),dir=process.argv[1]
+const want={"three-0.186.1.tgz":"sha512-blFeqb49wRCSGUGj7gtpfnSGHy2lwDk94RhUmS1c/hTby70kvChbWpkJ4Pm1390LqzzvTmzgXKHPEafJwCb8jA==",
+ "lenis-1.3.30.tgz":"sha512-RrYCD1E2Nzyy5dk70yxDCz7DMTLvAixy/dk4XA4XNJD4rHrDzmNVM5xsMydDVUJb78dDCnKHOyX5fPBYZkMLMw==",
+ "gsap-3.15.0.tgz":"sha512-dMW4CWBTUK1AEEDeZc1g4xpPGIrSf9fJF960qbTZmN/QwZIWY5wgliS6JWl9/25fpTGJrMRtSjGtOmPnfjZB+A=="}
+for(const [f,w] of Object.entries(want)){const got="sha512-"+createHash("sha512").update(readFileSync(dir+"/"+f)).digest("base64");if(got!==w){console.error("integrity mismatch "+f);process.exit(1)}}
+' "$tplnpm"
+for pkg in three-0.186.1 lenis-1.3.30 gsap-3.15.0; do
+ mkdir -p "$tplnpm/${pkg%%-*}" && tar -xzf "$tplnpm/$pkg.tgz" -C "$tplnpm/${pkg%%-*}"
+done
+node cinematic/restart/templates/build-templates.mjs public "$tplnpm"
+rm -rf "$tplnpm"
+node --test cinematic/restart/templates/templates.test.mjs
+for f in public/design/vorlagen/*/entry.mjs public/design/vorlagen/*/js/*.js public/design/vorlagen/shared/*.mjs; do node --check "$f"; done
+
+# Link every existing service and industry page to a matching optional 3D experience.
+node cinematic/restart/world-navigation/link-worlds.mjs public
+
 # V130: unified Jarvis menu route validation after all generated pages exist.
 node cinematic/restart/visitor-ai/menu-build.mjs public
 
@@ -356,6 +380,15 @@ PYMEDIA
 node --check public/design/immersive-detail.mjs
 node --check public/design/immersive-detail-ui.mjs
 node cinematic/restart/immersive/details.test.mjs
+
+# Site factory (#694): branch DESIGN.md + tokens -> quality-gated example sites, linked from the homepage.
+node cinematic/restart/site-factory/build.mjs public/site-factory
+node --test cinematic/restart/site-factory/site-factory.test.mjs
+python3 - <<'PYSF'
+from pathlib import Path
+p=Path('public/index.html'); s=p.read_text(); a='<a class="side-contact"'; assert a in s
+s=s.replace(a,'<a href="./site-factory/">Website-Fabrik ↗</a>'+a,1);p.write_text(s)
+PYSF
 
 # Visual dashboard menu, built-in local programs remain separate from native owner data.
 node --check public/design/visual-dashboards.mjs
@@ -379,6 +412,27 @@ for name,size in files:
 PYNEON
 node --check public/design/original-worlds.mjs
 node cinematic/restart/immersive/original-worlds.test.mjs
+
+# #745 P0 Design Engine: pinned, self-hosted templates/effects, Design-DNA registry and the Frontend-Studio showroom.
+node --test cinematic/restart/design-engine/design-engine.test.mjs cinematic/restart/design-engine/composer/composer.test.mjs cinematic/restart/design-engine/composer/p2.test.mjs
+node cinematic/restart/design-engine/registry.mjs --check
+node cinematic/restart/design-engine/install.mjs public
+
+# Menu redesign (owner 19.12.2026): visual menu with pictures and one-line "what you get" per entry, overview page,
+# customer portfolio and photo/how-to upgrades on business sub-pages. Self-hosted assets only; runs before the
+# platform-only strip so that step still verifies no personal page is linked.
+node --test cinematic/restart/menu/menu.test.mjs
+node cinematic/restart/menu/install.mjs public
+test -s public/uebersicht.html
+test -s public/business/kundenprojekte.html
+
+# Platform-only publish (owner 18.12.2026): this site is the MASCHINE OS business platform. The personal portfolio
+# (3D office, virtual desktop, studies, original portfolio, project worlds) is removed from the output with every link
+# to it; the step fails the build if any reference survives.
+node --test cinematic/restart/platform-only/strip.test.mjs
+node cinematic/restart/platform-only/strip.mjs public
+node --test cinematic/restart/crew/install.test.mjs
+node cinematic/restart/crew/install.mjs public
 
 # #694 deployment attestation: the commit Render built (RENDER_GIT_COMMIT), or null outside Render. Auto-Ship
 # reports a platform merge as shipped only when this file and the API /health both name a commit containing it.
