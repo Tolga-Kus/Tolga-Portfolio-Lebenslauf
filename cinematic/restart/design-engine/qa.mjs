@@ -15,6 +15,7 @@ const registry = JSON.parse(readFileSync(join(HERE, 'registry.json'), 'utf8'));
 const pages = [
   ['frontend-studio', '/frontend-studio/'],
   ...registry.templates.map((t) => [t.id, `/design-engine/${t.path}`]),
+  ...registry.templates.map(t=>['branche-'+t.id,`/design-engine/branchen/${t.id}/`]),
   ...registry.effects.map((e) => [e.id, `/design-engine/${e.path}`]),
   ...demoBriefs().map((b) => (b.mode === 'angebot' ? [`angebot-${b.slug}`, `/angebot/${b.slug}/`] : [`composed-${b.slug}`, `/design-engine/composed/${b.slug}/`])),
 ];
@@ -47,7 +48,7 @@ try {
       const res = await page.goto(base + path, { waitUntil: 'networkidle' });
       if (!res?.ok()) throw Error(`${name}: HTTP ${res?.status()}`);
       if (name === 'frontend-studio') await checkStudio(page, width);
-      if (name.startsWith('composed-') || (offers.has(name) && !isExpired(offers.get(name)))) await checkComposed(page, name, width);
+      if (name.startsWith('branche-') || name.startsWith('composed-') || (offers.has(name) && !isExpired(offers.get(name)))) await checkComposed(page, name, width);
       if (offers.has(name) && !isExpired(offers.get(name))) await checkOffer(page, name, offers.get(name));
       await page.screenshot({ path: `${out}/${name}-${width}.png`, timeout: 60000 });
       await page.close();
@@ -88,6 +89,8 @@ async function checkStudio(page, width) {
   const expected = registry.templates.flatMap((t) => t.sections).filter((s) => !['navigation', 'footer'].includes(s.role)).length;
   if ((await page.locator('#live-list .live-tile').count()) !== expected) throw Error('studio: tile count');
   if ((await page.locator('a.work-card').count()) !== registry.templates.length) throw Error('studio: template cards');
+  const links=await page.locator('a.work-card').evaluateAll(cards=>cards.map(card=>card.getAttribute('href')));
+  if(links.some(link=>!link.includes('/branchen/')))throw Error('studio: branch concept links missing');
   await page.locator('#live').scrollIntoViewIfNeeded();
   await page.locator('.live-filter button[data-role="preise"]').click();
   const visible = await page.locator('#live-list li:not([hidden])').count();

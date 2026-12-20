@@ -3,6 +3,7 @@
 // template lacks are borrowed from the other templates, held together by the shared theme.
 import { intakeProblem } from './intake.mjs';
 import { offerProblem } from './offer.mjs';
+import { branchContentProblem } from './branch-content.mjs';
 
 export const FUNNEL = ['hook', 'haltung', 'leistungen', 'loesung', 'ablauf', 'beweis', 'team', 'standort', 'preise', 'risiko-umkehr', 'faq', 'inhalt', 'kontakt'];
 export const BORROW = new Set(['beweis', 'ablauf', 'preise', 'risiko-umkehr', 'faq']);
@@ -46,6 +47,8 @@ export function validateBrief(brief, registry) {
   if (brief.sections !== undefined && (!Array.isArray(brief.sections) || !brief.sections.every((s) => typeof s === 'string'))) fail('sections must be a list of "template#anchor"');
   for (const [k, v] of Object.entries(brief.material ?? {})) if (!(k in MATERIAL) || typeof v !== 'boolean') fail(`material.${k} must be one of ${Object.keys(MATERIAL).join(', ')} with true/false`);
   validateContent(brief);
+  const contentProblem = branchContentProblem(brief);
+  if (contentProblem) fail(contentProblem);
   if (brief.mode === 'angebot') {
     const problem = offerProblem(brief);
     if (problem) fail(problem);
