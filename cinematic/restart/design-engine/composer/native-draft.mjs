@@ -4,6 +4,7 @@ import { validateDraft } from './draft-contract.mjs';
 import { matchDesign } from './jarvis-design-selection.mjs';
 import { reviewNative } from './native-review.mjs';
 import { nativeDraftSlots } from './native-draft-slots.mjs';
+import { projectNativeBody } from './native-body-project.mjs';
 
 const NOTICE = 'Gestaltungsvorschau – keine Buchung oder Anfrage möglich.';
 // Keep the existing animated line elements. Distribute words instead of introducing new tags.
@@ -32,12 +33,17 @@ export function nativeDraftPreview(input, registry, source, preferred='auto', as
   const customerCopy=Object.fromEntries(Object.entries(bindings).map(([anchor,slots])=>[
     anchor,Object.fromEntries(Object.entries(slots).map(([n,[expected,field]])=>[n,[expected,valueOf(d,field)]]))
   ]));
+  const body=projectNativeBody(match.id,d);
+  for(const [anchor,slots] of Object.entries(body.copy)){
+    for(const index of Object.keys(slots))if(Object.hasOwn(customerCopy[anchor]??{},index))throw Error('Conflicting native slot: '+anchor+'#'+index);
+    customerCopy[anchor]={...customerCopy[anchor],...slots};
+  }
   const result=reviewNative(match.id,source,{assetBase,customerCopy});
   // The sandbox still disables forms and navigation; CSP also prevents network side effects.
   const csp='<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'unsafe-inline\'; style-src \'unsafe-inline\'; img-src https://maschine-os-portfolio-preview.onrender.com data:; font-src https://maschine-os-portfolio-preview.onrender.com data:; connect-src \'none\'; form-action \'none\'; base-uri \'none\'; object-src \'none\'">';
   return {html:result.html.replace('<head>','<head>'+csp),report:{
     mode:'native-preview',base:match.id,sections:template.sections,
     questionnaire:{facts:template.facts},publishable:false,
-    sampleContentRemaining:true,
+    sampleContentRemaining:true,bodyContent:body.report,
   }};
 }
