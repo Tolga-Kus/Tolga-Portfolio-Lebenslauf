@@ -9,7 +9,12 @@ function valuesFor(d,field){
   if(field==='benefits')return listEntries(d.benefits,'benefits');
   if(field==='steps')return listEntries(d.how_it_works,'how_it_works');
   if(field==='solutionBenefits')return [...valuesFor(d,'solution'),...valuesFor(d,'benefits')];
-  const m=/^([qa])([1-3])$/.exec(field);
+  const item=/^(benefit|step)([1-6])$/.exec(field);
+  if(item){
+    const key=item[1]==='benefit'?'benefits':'how_it_works',i=Number(item[2])-1;
+    return d[key][i]?[{key:key+'.'+i,text:d[key][i]}]:[];
+  }
+  const m=/^([qa])([1-8])$/.exec(field);
   if(!m)throw Error('Unknown body binding '+field);
   const i=Number(m[2])-1, part=m[1]==='q'?'question':'answer';
   return d.faq[i]?[{key:'faq.'+i+'.'+part,text:d.faq[i][part]}]:[];
@@ -33,7 +38,7 @@ export function projectNativeBody(id,d){
     for(const [index,[original,field]] of Object.entries(slots)){
       const values=valuesFor(d,field);
       // A question/answer pair is atomic. Never mix a customer question with a fictional answer.
-      const faq=/^[qa]([1-3])$/.exec(field);
+      const faq=/^[qa]([1-8])$/.exec(field);
       if(faq){
         const pair=Object.values(slots).filter(([,f])=>f==='q'+faq[1]||f==='a'+faq[1]);
         if(pair.length!==2||pair.some(([o,f])=>{const v=valuesFor(d,f);return !v.length||v[0].text.length>capacity(o)}))continue;
