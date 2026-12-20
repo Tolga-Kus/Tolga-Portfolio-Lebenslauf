@@ -1,4 +1,5 @@
 // A source-pinned, complete content inventory, not an authorization to publish.
+import { nativePhotoSlots } from './native-media.mjs';
 import { nativeDraftSlots } from './native-draft-slots.mjs';
 import { copy } from './native-copy.mjs';
 import { sectionMarkup, textNodes, decode } from './template.mjs';
@@ -28,7 +29,9 @@ export function createNativeCustomerBrief(templateId,source,registry,customerCop
         proposal:proposal?.[1]??null, maxChars:Math.max(expected.length,Math.min(700,Math.max(32,Math.ceil(expected.length*1.4))))
       }));
     }
-    for(let i=1;i<=s.photos;i++)rows.push(row('photo:'+s.anchor+':'+i,'media',{anchor:s.anchor,index:i}));
+    const photos=nativePhotoSlots(original.markup);
+    if(photos.length!==s.photos)throw Error('Bildinventar geändert: '+s.anchor);
+    for(const photo of photos)rows.push(row('photo:'+s.anchor+':'+photo.index,'media',{anchor:s.anchor,...photo}));
     for(const p of s.placeholders)rows.push(row('placeholder:'+s.anchor+':'+p,'placeholder',{anchor:s.anchor,topic:p}));
   }
   template.facts.forEach((f,i)=>rows.push(row('fact:'+i,'fact',{topic:f.topic,scope:f.scope})));
