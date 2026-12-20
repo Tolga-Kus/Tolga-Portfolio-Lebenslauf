@@ -70,3 +70,13 @@ test('oversized facts stay unassigned and FAQ pairs never mix customer and demo 
   assert.doesNotMatch(html,/Unverwechselbare neue Frage/);
   assert.doesNotMatch(html,/s{700}/);
 });
+test('Murmur supports five benefits, three steps and six complete FAQ pairs without changing original layout',()=>{
+  const t=registry.templates.find(t=>t.id==='murmur');
+  const d={...draft,benefits:Array.from({length:5},(_,i)=>'Individueller Vorteil Nr. '+(i+1)),
+    how_it_works:Array.from({length:3},(_,i)=>'Individueller Schritt Nr. '+(i+1)),
+    faq:Array.from({length:6},(_,i)=>({question:'Wichtige Frage Nr. '+(i+1)+'?',answer:'Individuelle Antwort Nr. '+(i+1)}))};
+  const {html,report}=nativeDraftPreview(d,registry,sourceFor(t),t.id);
+  for(const key of ['benefits.4','how_it_works.2','faq.4.question','faq.4.answer','faq.5.question','faq.5.answer'])assert.ok(report.bodyContent.mapped.includes(key),key);
+  assert.match(html,/Individuelle Antwort Nr. 6/);
+  assert.equal(report.publishable,false);
+});
