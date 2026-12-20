@@ -31,8 +31,12 @@ Vorlagengalerie deshalb eine Regression.
 
 Die Jarvis-Übergabe erhält einen eigenen Originaldesign-Modus mit genau
 denselben 12 gepinnten vollständigen Vorlagen. Nur explizit geprüfte
-Überschrift-, Unterzeile- und Kontaktaufruf-Slots werden aus dem Jarvis-Brief
-gefüllt. Alle anderen Inhalte bleiben gekennzeichnete Vorlagenbeispiele.
+Überschrift-, Unterzeile-, Kontaktaufruf-, Prosa- und FAQ-Slots werden aus dem
+Jarvis-Brief gefüllt, sofern vollständige Texte in die jeweilige Slot-Größe
+passen. FAQ-Frage und Antwort werden immer zusammen übernommen. Der Bericht
+listet zugeordnete und noch offene Entwurfsfelder auf; keine Kürzungen oder
+erfundenen Kundendaten. Alle anderen Inhalte bleiben gekennzeichnete
+Vorlagenbeispiele.
 Die separate Inhaltsansicht zeigt weiterhin den vollständigen Entwurf
 (Problem, Lösung, Vorteile, Ablauf, FAQ). Kein Inhalt wird als bestätigt
 ausgegeben. Der Originaldesign-Modus ist keine veröffentlichungsfähige
