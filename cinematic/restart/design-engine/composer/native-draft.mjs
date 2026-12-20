@@ -4,6 +4,7 @@ import { validateDraft } from './draft-contract.mjs';
 import { matchDesign } from './jarvis-design-selection.mjs';
 import { reviewNative } from './native-review.mjs';
 import { nativeDraftSlots } from './native-draft-slots.mjs';
+import { createNativeCustomerBrief, projectNativeCustomerBrief } from './native-customer-brief.mjs';
 import { projectNativeBody } from './native-body-project.mjs';
 
 const NOTICE = 'Gestaltungsvorschau – keine Buchung oder Anfrage möglich.';
@@ -24,7 +25,7 @@ function valueOf(d, field) {
   if(!parts)throw Error('Unbekannter Text-Slot');
   return line(parts[1]==='h'?d.hero.headline:d.cta,Number(parts[2]),Number(parts[3]));
 }
-export function nativeDraftPreview(input, registry, source, preferred='auto', assetBase='/design-engine/') {
+export function nativeDraftPreview(input, registry, source, preferred='auto', assetBase='/design-engine/', brief=null) {
   const d=validateDraft(input);
   const match=matchDesign(d,registry,preferred);
   const template=registry.templates.find(t=>t.id===match.id);
@@ -38,12 +39,15 @@ export function nativeDraftPreview(input, registry, source, preferred='auto', as
     for(const index of Object.keys(slots))if(Object.hasOwn(customerCopy[anchor]??{},index))throw Error('Conflicting native slot: '+anchor+'#'+index);
     customerCopy[anchor]={...customerCopy[anchor],...slots};
   }
+  const baseline=createNativeCustomerBrief(match.id,source,registry,customerCopy);
+  const briefing=brief===null?null:projectNativeCustomerBrief(brief,baseline);
+  for(const [anchor,slots] of Object.entries(briefing?.bindings??{}))customerCopy[anchor]={...customerCopy[anchor],...slots};
   const result=reviewNative(match.id,source,{assetBase,customerCopy});
   // The sandbox still disables forms and navigation; CSP also prevents network side effects.
   const csp='<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'unsafe-inline\'; style-src \'unsafe-inline\'; img-src https://maschine-os-portfolio-preview.onrender.com data:; font-src https://maschine-os-portfolio-preview.onrender.com data:; connect-src \'none\'; form-action \'none\'; base-uri \'none\'; object-src \'none\'">';
-  return {html:result.html.replace('<head>','<head>'+csp),customerCopy,report:{
+  return {html:result.html.replace('<head>','<head>'+csp),customerCopy,baseline,report:{
     mode:'native-preview',base:match.id,sections:template.sections,
     questionnaire:{facts:template.facts},publishable:false,
-    sampleContentRemaining:true,bodyContent:body.report,
+    sampleContentRemaining:true,bodyContent:body.report,briefApplied:briefing?.applied??0,
   }};
 }
