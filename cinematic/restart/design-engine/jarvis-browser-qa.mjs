@@ -28,6 +28,21 @@ try{
   await page.waitForFunction(()=>document.body.dataset.result==='true');
   assert.equal(await popup.locator('#mode').inputValue(),'native');
   assert.equal(await popup.locator('#sample-notice').isVisible(),true);
+  assert.equal(await popup.locator('#brief-controls').isVisible(),true);
+  const [download]=await Promise.all([popup.waitForEvent('download'),popup.locator('#brief-export').click()]);
+  assert.match(download.suggestedFilename(),/^jarvis-kundenbrief-.*\.json$/);
+  const stream=await download.createReadStream();
+  const chunks=[];for await(const chunk of stream)chunks.push(chunk);
+  const brief=JSON.parse(Buffer.concat(chunks).toString('utf8'));
+  assert.equal(brief.publishable,false);
+  const fact=brief.rows.find(row=>row.kind==='fact');
+  assert.ok(fact);fact.value='Testangabe';fact.evidence={kind:'owner_statement',reference:'Test, nicht verifiziert'};
+  await popup.locator('#brief-import').setInputFiles({name:'brief.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(brief))});
+  await popup.locator('#brief-result').filter({hasText:'1/'}).waitFor();
+  assert.match(await popup.locator('#brief-result').textContent(),/keine Freigabe/);
+  brief.publishable=true;
+  await popup.locator('#brief-import').setInputFiles({name:'invalid.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(brief))});
+  await popup.locator('#brief-result').filter({hasText:'Brief ungültig'}).waitFor();
   const allText=()=>popup.frameLocator('#preview').locator('body').textContent();
   assert.ok((await allText()).includes(draft.hero.headline));
   assert.ok((await allText()).includes(draft.hero.subheadline));
@@ -64,6 +79,7 @@ try{
   }
   await popup.locator('#mode').selectOption('content');
   await popup.locator('#status').filter({hasText:'Inhaltsansicht'}).waitFor();
+  assert.equal(await popup.locator('#brief-controls').isVisible(),false);
   assert.equal(await popup.frameLocator('#preview').locator('form').count(),0);
   assert.ok((await allText()).includes(draft.problem));
   assert.ok((await allText()).includes(draft.benefits[0]));
