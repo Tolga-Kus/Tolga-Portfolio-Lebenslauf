@@ -1,5 +1,6 @@
 import { parseTemplate } from './template.mjs';
 import { receiveDraft } from './jarvis-preview.mjs';
+import { nativeDraftPreview } from './native-draft.mjs';
 import { matchDesign, mixedPreview, editPreview } from './jarvis-design-selection.mjs';
 const status=document.querySelector('#status'), frame=document.querySelector('#preview'), select=document.querySelector('#template');
 const root=new URL('../../design-engine/',location.href);
@@ -8,11 +9,13 @@ let draft,registry,busy=false;
 const editor=document.querySelector('#editor'), field=document.querySelector('#change'), undo=document.querySelector('#undo');
 const revisions=[];
 let preferredDesign='auto';
+let previewMode='native';
+const mode=document.querySelector('#mode'), sample=document.querySelector('#sample-notice');
 const cache=new Map();
 async function get(path){const res=await fetch(new URL(path,root),{credentials:'omit',cache:'no-store'});if(!res.ok)throw Error('Design-Engine nicht erreichbar');return res}
 async function load(id){
   if(!cache.has(id)){
-    const pending=fetch(new URL('sources/'+id+'.html',location.href),{credentials:'omit',cache:'no-store'}).then(r=>{if(!r.ok)throw Error('Designquelle nicht erreichbar');return r.text()}).then(s=>parseTemplate(id,s));
+    const pending=fetch(new URL('sources/'+id+'.html',location.href),{credentials:'omit',cache:'no-store'}).then(r=>{if(!r.ok)throw Error('Designquelle nicht erreichbar');return r.text()});
     cache.set(id,pending);pending.catch(()=>cache.delete(id));
   }
   return cache.get(id);
@@ -20,15 +23,17 @@ async function load(id){
 async function renderPreview(preferred){
   if(busy)return;
   busy=true;select.disabled=true;frame.hidden=true;
-  editor.querySelector('button[type=submit]').disabled=true;
+  editor.querySelector('button[type=submit]').disabled=true;mode.disabled=true;
   undo.disabled=true;
   delete frame.dataset.template;
   status.textContent='Gestaltung wird aus der bestehenden Design-Engine aufgebaut …';
   try {
     const match=matchDesign(draft,registry,preferred);
-    const ids=[match.id];
-    const templates=new Map(await Promise.all(ids.map(async id=>[id,await load(id)])));
-    let {html,report}=mixedPreview(draft,registry,templates,match.id,root.href);
+    const source=await load(match.id);
+    const rendered=previewMode==='native'
+      ? nativeDraftPreview(draft,registry,source,match.id,root.href)
+      : mixedPreview(draft,registry,new Map([[match.id,parseTemplate(match.id,source)]]),match.id,root.href);
+    let {html,report}=rendered;
     // Embed same-site fonts, since an opaque-origin sandbox may not load them by CORS.
     const fonts=[...new Set(html.match(/https:\/\/maschine-os-portfolio-preview\.onrender\.com\/design-engine\/fonts\/[\w.-]+\.woff2/g)||[])];
     for(const url of fonts){
@@ -45,9 +50,10 @@ async function renderPreview(preferred){
     });
     frame.dataset.template=match.id;
     const t=registry.templates.find(v=>v.id===match.id);
-    status.textContent='Entwurf übernommen · '+t.name+' ('+match.reason+') · Branchenentwurf; '+report.questionnaire.facts.length+' Kundendatenbereiche vor Freigabe zu prüfen.';
+    sample.hidden=previewMode!=='native';
+    status.textContent='Entwurf übernommen · '+t.name+' ('+match.reason+') · '+(previewMode==='native'?'Vollständiges Originaldesign':'Inhaltsansicht')+'; '+report.questionnaire.facts.length+' Kundendatenbereiche vor Freigabe zu prüfen.';
   }catch(e){frame.hidden=true;delete frame.dataset.template;status.textContent='Vorschau konnte nicht erzeugt werden. Bitte eine Vorlage wählen oder erneut aus MASCHINE OS öffnen.';throw e}
-  finally{busy=false;select.disabled=false;editor.querySelector('button[type=submit]').disabled=false;undo.disabled=!revisions.length}
+  finally{busy=false;select.disabled=false;mode.disabled=false;editor.querySelector('button[type=submit]').disabled=false;undo.disabled=!revisions.length}
 }
 async function importDraft(input){
   draft=input;
@@ -69,12 +75,17 @@ async function applyRevision(next, back=false) {
     if(back)revisions.pop();
     else {revisions.push(previous);if(revisions.length>20)revisions.shift()}
     field.value='';
-    status.textContent=(back?'Rückgängig gemacht':'Vorschau aktualisiert')+' · '+registry.templates.find(t=>t.id===frame.dataset.template).name+' · nur in diesem Tab.';
+    status.textContent=(back?'Rückgängig gemacht':'Vorschau aktualisiert')+' · '+registry.templates.find(t=>t.id===frame.dataset.template).name+' · nur in diesem Tab.'+(previewMode==='native'?' Weitere Entwurfsinhalte in der Inhaltsansicht.':'');
   } catch {
     draft=previous.draft;select.value=previous.preferred;
     try{await renderPreview(previous.preferred);status.textContent='Änderung fehlgeschlagen. Die vorige Vorschau wurde wiederhergestellt.'}catch{/* error shown by renderPreview */}
   } finally {undo.disabled=!revisions.length}
 }
+mode.addEventListener('change',async()=>{
+  if(busy||!draft)return;
+  const previous=previewMode;previewMode=mode.value;
+  try{await renderPreview(preferredDesign)}catch{previewMode=previous;mode.value=previous;try{await renderPreview(preferredDesign)}catch{/* error shown */}}
+});
 select.addEventListener('change',()=>{if(draft&&registry)void applyRevision({draft,preferred:select.value})});
 undo.addEventListener('click',()=>void applyRevision(revisions.at(-1),true));
 editor.addEventListener('submit',event=>{
