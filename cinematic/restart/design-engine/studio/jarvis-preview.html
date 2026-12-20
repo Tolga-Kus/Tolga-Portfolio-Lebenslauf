@@ -32,6 +32,13 @@ iframe.mobile{width:390px} [hidden]{display:none!important}
 </form>
 <p id="sample-notice" class="hint" hidden style="padding:10px 24px;color:#ffd69e">Layoutvorschau: Passende Entwurfstexte aus Jarvis werden in vorhandene Textfelder eingesetzt. Nicht zugeordnete Inhalte, Bilder und Angaben sind weiterhin fiktive Vorlagenbeispiele, keine bestätigten Kundendaten. Vollständigen Jarvis-Text unter „Alle Entwurfsinhalte“ ansehen.</p>
 <section id="brief-controls" hidden style="padding:10px 24px"><button type="button" id="brief-export">Kundenbrief exportieren (JSON)</button> <label for="brief-import">Ausgefüllten Brief prüfen</label> <input type="file" id="brief-import" accept=".json,application/json"> <button type="button" id="brief-apply" disabled>Brieftexte in Vorschau übernehmen</button> <button type="button" id="brief-reset" disabled>Brieftexte zurücksetzen</button><p class="hint">Nur in diesem Tab. Die Übernahme ändert ausschließlich Texte; Fakten, Medien und Kontakt bleiben offen. Bei Design- oder Entwurfswechsel wird der Brief zurückgesetzt. Nachweise eintragen als evidence: kind (owner_statement oder source_url), reference. Kein Speichern oder Veröffentlichen.</p><p id="brief-result" role="status"></p></section>
+<section id="media-controls" hidden style="padding:10px 24px">
+<label for="media-slot">Bildposition</label> <select id="media-slot"></select>
+<label for="media-file">Eigenes Bild</label> <input type="file" id="media-file" accept="image/png,image/jpeg,image/webp">
+<label for="media-alt">Bildbeschreibung</label> <input id="media-alt" maxlength="180" placeholder="Was ist auf dem Bild zu sehen?">
+<button type="button" id="media-apply">Bild einsetzen</button> <button type="button" id="media-reset" disabled>Alle Bilder zurücksetzen</button>
+<p class="hint">Nur Vorschau in diesem Tab. PNG, JPEG oder WebP bis 2 MB; zusammen 12 MB. Keine Uploads, keine Bestätigung der Bildrechte. Beim Design-/Entwurfswechsel werden Bilder zurückgesetzt.</p>
+<p id="media-result" role="status"></p></section>
 <p id="status" role="status">Warte auf den ausgewählten Jarvis-Entwurf …</p>
 <main><iframe id="preview" title="Website-Entwurf aus Jarvis" sandbox="allow-scripts" referrerpolicy="no-referrer" hidden></iframe></main>
 <script type="module" src="./jarvis-preview-ui.mjs"></script>
