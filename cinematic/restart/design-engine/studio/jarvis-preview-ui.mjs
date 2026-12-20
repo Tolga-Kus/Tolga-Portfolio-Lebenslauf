@@ -26,9 +26,9 @@ async function renderPreview(preferred){
   status.textContent='Gestaltung wird aus der bestehenden Design-Engine aufgebaut …';
   try {
     const match=matchDesign(draft,registry,preferred);
-    const ids=[...new Set([match.id,'murmur',...(match.id==='murmur'?[]:['onda'])])];
+    const ids=[match.id];
     const templates=new Map(await Promise.all(ids.map(async id=>[id,await load(id)])));
-    let {html}=mixedPreview(draft,registry,templates,match.id,root.href);
+    let {html,report}=mixedPreview(draft,registry,templates,match.id,root.href);
     // Embed same-site fonts, since an opaque-origin sandbox may not load them by CORS.
     const fonts=[...new Set(html.match(/https:\/\/maschine-os-portfolio-preview\.onrender\.com\/design-engine\/fonts\/[\w.-]+\.woff2/g)||[])];
     for(const url of fonts){
@@ -45,7 +45,7 @@ async function renderPreview(preferred){
     });
     frame.dataset.template=match.id;
     const t=registry.templates.find(v=>v.id===match.id);
-    status.textContent='Entwurf übernommen · '+t.name+' ('+match.reason+') · Beispielmotive, Kontaktdaten und Freigabe offen.';
+    status.textContent='Entwurf übernommen · '+t.name+' ('+match.reason+') · Branchenentwurf; '+report.questionnaire.facts.length+' Kundendatenbereiche vor Freigabe zu prüfen.';
   }catch(e){frame.hidden=true;delete frame.dataset.template;status.textContent='Vorschau konnte nicht erzeugt werden. Bitte eine Vorlage wählen oder erneut aus MASCHINE OS öffnen.';throw e}
   finally{busy=false;select.disabled=false;editor.querySelector('button[type=submit]').disabled=false;undo.disabled=!revisions.length}
 }

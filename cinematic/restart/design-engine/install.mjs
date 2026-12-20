@@ -8,6 +8,8 @@ import { cpSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { compose, demoBriefs, loadEngine, servedAt } from './composer/compose.mjs';
+import { conceptDraft } from './composer/branch-content.mjs';
+import { mixedBrief } from './composer/jarvis-design-selection.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const STUDIO = join(HERE, 'studio');
@@ -52,7 +54,7 @@ export function renderStudio(templateHtml, registry, composed = []) {
     ].map(([n, l]) => `<div class="stat"><span class="stat-number" data-count="${n}">${n}</span><span class="stat-label">${l}</span></div>`).join(''),
     TEMPLATE_RANGE: `01—${String(registry.templates.length).padStart(2, '0')}`,
     CARDS: registry.templates.map((t) =>
-      `<a class="work-card" href="${base}${esc(t.path)}" target="_blank" rel="noopener" aria-label="${esc(t.name)} live öffnen (${esc(label(NICHE_LABELS, t.niche))})"><div class="work-card-window"><img src="${base}${esc(t.preview)}" alt="Vorschau ${esc(t.name)}" width="900" height="563" loading="lazy"></div><div class="work-card-info"><h3>${esc(t.name.toUpperCase())}</h3><span>${esc(label(NICHE_LABELS, t.niche).toUpperCase())} · ${t.sections.filter((s) => !HIDDEN_ROLES.has(s.role)).length} ABSCHNITTE</span></div></a>`).join(''),
+      `<a class="work-card" href="${base}branchen/${esc(t.id)}/" target="_blank" rel="noopener" aria-label="${esc(t.name)} Branchenkonzept öffnen (${esc(label(NICHE_LABELS, t.niche))})"><div class="work-card-window"><img src="${base}${esc(t.preview)}" alt="Designquelle ${esc(t.name)}" width="900" height="563" loading="lazy"></div><div class="work-card-info"><h3>${esc(t.name.toUpperCase())}</h3><span>${esc(label(NICHE_LABELS, t.niche).toUpperCase())} · BRANCHENKONZEPT</span></div></a>`).join(''),
     EFFECTS: registry.effects.map((e) => `<a href="${base}${esc(e.path)}" target="_blank" rel="noopener">${esc(e.label)} ↗</a>`).join(' '),
     COMPOSED: composed.map((c) => `<a href="${base}composed/${esc(c.slug)}/" target="_blank" rel="noopener">${esc(c.label)} ↗</a>`).join(' '),
     SECTION_COUNT: String(tiles.length),
@@ -92,6 +94,15 @@ export function addSidebarLink(html) {
   return html.replace(anchor, SIDEBAR_LINK + anchor);
 }
 
+// These pages are clearly marked content examples, not real businesses or offer links.
+export function buildBranchConcepts(publicDir, engine) {
+  for (const t of engine.registry.templates) {
+    const brief = mixedBrief(conceptDraft(t.id), engine.registry, engine.templates, t.id);
+    brief.slug = 'branchenkonzept-' + t.id;
+    compose(brief, join(publicDir, 'design-engine', 'branchen', t.id), {engine, assetBase:'../../'});
+  }
+}
+
 export function install(publicDir) {
   const index = join(publicDir, 'index.html');
   if (!existsSync(join(publicDir, 'cinematic-assets/tsrow/app.js'))) throw Error('TSROW runtime missing: build-tsrow.sh must run first');
@@ -102,6 +113,7 @@ export function install(publicDir) {
   cpSync(join(HERE, 'registry.json'), join(engine, 'registry.json'));
   writeFileSync(join(engine, 'NOTICES.txt'), notices(lock));
   const engineData = loadEngine();
+  buildBranchConcepts(publicDir, engineData);
   const composed = [];
   for (const brief of demoBriefs()) {
     const at = servedAt(brief);
@@ -116,7 +128,7 @@ export function install(publicDir) {
   // Jarvis preview uses the same composer and vendor assets, without a public draft upload.
   const jarvis = join(studio, 'jarvis');
   mkdirSync(jarvis, { recursive: true });
-  for (const f of ['render.mjs', 'compile.mjs', 'template.mjs', 'theme.mjs', 'intake.mjs', 'offer.mjs', 'jarvis-preview.mjs', 'jarvis-design-selection.mjs']) cpSync(join(HERE, 'composer', f), join(jarvis, f));
+  for (const f of ['render.mjs', 'compile.mjs', 'template.mjs', 'theme.mjs', 'intake.mjs', 'offer.mjs', 'jarvis-preview.mjs', 'jarvis-design-selection.mjs', 'branch-content.mjs', 'draft-contract.mjs']) cpSync(join(HERE, 'composer', f), join(jarvis, f));
   cpSync(join(STUDIO, 'jarvis-preview.html'), join(jarvis, 'index.html'));
   cpSync(join(STUDIO, 'jarvis-preview-ui.mjs'), join(jarvis, 'jarvis-preview-ui.mjs'));
   writeFileSync(join(studio, 'index.html'), renderStudio(readFileSync(join(STUDIO, 'index.template.html'), 'utf8'), registry, composed));

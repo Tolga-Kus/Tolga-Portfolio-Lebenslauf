@@ -13,7 +13,7 @@ test('all twelve existing template ids resolve from a matching German industry b
  assert.equal(matchDesign({...base,topic_title:'Buchdienst'},registry,'onda').id,'onda');
  assert.throws(()=>matchDesign(base,registry,'not-installed'));
 });
-test('all twelve choices render the actual licensed template and shared funnel sections, keeping full source content and deleting actionable demo forms',()=>{
+test('all twelve choices retain the licensed design source and draft content without actionable demo forms',()=>{
  for(const t of registry.templates){
    const d={...base,topic_title:topics[t.id]};
    const b=mixedBrief(d,registry,templates,t.id);
@@ -44,4 +44,25 @@ test('edits update only the requested display field, preserve original data, and
     assert.throws(() => edit(bad));
   }
   assert.equal(JSON.stringify(base), before);
+});
+
+test('branch concepts use their own theme and industry-specific content rather than foreign funnel sections',()=>{
+ const cases={undertone:'Schnitt & Styling',ashlar:'Bau- und Handwerksleistungen',sillage:'Kreativleistungen',onda:'Designleistungen',murmur:'Softwarefunktionen',fellgate:'Rechtsgebiete',hwaro:'Speisen & Getränke',glaze:'Nageldesign & Maniküre',pipit:'Therapieangebote',footnote:'Behandlungsangebote',merge:'Führerscheinklassen','two-buckets':'Fahrzeugpflege'};
+ for(const [id,title] of Object.entries(cases)){
+  const d={...base,topic_title:topics[id]};
+  const {html,report}=mixedPreview(d,registry,new Map([[id,templates.get(id)]]),id);
+  assert.ok(report.sections.every(s=>s.key.startsWith(id+'#')),id+' contains foreign template sections');
+  assert.ok(html.includes(title.replaceAll('&','&amp;')),id+' lacks branch-specific heading');
+  assert.doesNotMatch(html,/>Noch offen<|>Weitere Frage offen<|>Vorteil \d+<|>Ihre Vorteile<|>—</,id);
+  assert.match(html,/Zeit sparen/);assert.match(html,/Prozesse erfassen/);assert.match(html,/Für wen\?/);
+ }
+});
+test('missing optional entries disappear and a customer draft never passes the live gate', async()=>{
+ const {render}=await import('./render.mjs');
+ const d={...base,topic_title:'Restaurant',benefits:[],how_it_works:[],faq:[],problem:null,solution:null};
+ const brief=mixedBrief(d,registry,templates,'hwaro');
+ const {html}=mixedPreview(d,registry,templates,'hwaro');
+ assert.doesNotMatch(html,/>Noch offen<|>Weitere Frage offen<|>Schritt \d+<|>—</);
+ assert.doesNotMatch(html,/<details\b/);
+ assert.throws(()=>render({...brief,mode:'live'},registry,templates),/live.*not ready|Entwurf.*Freigabe/);
 });

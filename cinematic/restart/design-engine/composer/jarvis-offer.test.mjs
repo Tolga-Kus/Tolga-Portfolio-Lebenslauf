@@ -76,3 +76,11 @@ test('all twelve German business offers keep the approved content and have one u
   }
   assert.equal(bases.size, 12);
 });
+
+test('website offer contact is clearly addressed to MASCHINE OS rather than the prospect salon',()=>{
+ const b=offerBrief({...draft(),cta:'Friseurtermin buchen'},registry,templates,opts,NOW);
+ const {html}=render(b,registry,templates);
+ assert.match(html,/Webseitenangebot besprechen/);
+ assert.match(html,/Anfrage an MASCHINE OS/);
+ assert.doesNotMatch(html,/<a[^>]*href="#mos-kontakt"[^>]*>Friseurtermin buchen</);
+});

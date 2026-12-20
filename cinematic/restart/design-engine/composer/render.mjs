@@ -2,6 +2,7 @@
 // Sections of the base template render as shipped; sections from other templates bring their own atoms and motion,
 // scoped with @scope to their subtree, and take the shared theme and the base template's fonts.
 import { compile } from './compile.mjs';
+import { renderBranchContent } from './branch-content.mjs';
 import { closeOf, decode, esc, keyframeNames, renameKeyframes, scopeLayers, takeKeyframes, textNodes } from './template.mjs';
 import { INTAKE_CSS, copyFor, intakeScript, markForm, wireForms } from './intake.mjs';
 import { offerParts } from './offer.mjs';
@@ -14,6 +15,7 @@ export function render(brief, registry, templates, { assetBase = '../../' } = {}
   const plan = compile(brief, registry);
   const base = templates.get(plan.base);
   const theme = brief.theme ? validateTheme({ ...themeOf(base.colors), ...brief.theme }) : themeOf(base.colors);
+  if (brief.branchContent) return renderBranchContent(brief, base, theme, head(base, brief, theme, []), assetBase, plan);
   const frame = { nav: anchorOf(base, 'navigation'), footer: anchorOf(base, 'footer') };
   const groups = groupByTemplate(plan, frame);
   const foreign = [...groups.keys()].filter((id) => id !== base.id);
