@@ -51,7 +51,8 @@ async function renderPreview(preferred){
     frame.dataset.template=match.id;
     const t=registry.templates.find(v=>v.id===match.id);
     sample.hidden=previewMode!=='native';
-    status.textContent='Entwurf übernommen · '+t.name+' ('+match.reason+') · '+(previewMode==='native'?'Vollständiges Originaldesign':'Inhaltsansicht')+'; '+report.questionnaire.facts.length+' Kundendatenbereiche vor Freigabe zu prüfen.';
+    const coverage=report.bodyContent;
+    status.textContent='Entwurf übernommen · '+t.name+' ('+match.reason+') · '+(previewMode==='native'?'Vollständiges Originaldesign':'Inhaltsansicht')+'; '+report.questionnaire.facts.length+' Kundendatenbereiche vor Freigabe zu prüfen.'+(coverage?' '+coverage.mapped.length+'/'+coverage.total+' zusätzliche Entwurfsfelder im Originaldesign, '+coverage.unmapped.length+' in der Inhaltsansicht zu prüfen.':'');
   }catch(e){frame.hidden=true;delete frame.dataset.template;status.textContent='Vorschau konnte nicht erzeugt werden. Bitte eine Vorlage wählen oder erneut aus MASCHINE OS öffnen.';throw e}
   finally{busy=false;select.disabled=false;mode.disabled=false;editor.querySelector('button[type=submit]').disabled=false;undo.disabled=!revisions.length}
 }
@@ -75,7 +76,7 @@ async function applyRevision(next, back=false) {
     if(back)revisions.pop();
     else {revisions.push(previous);if(revisions.length>20)revisions.shift()}
     field.value='';
-    status.textContent=(back?'Rückgängig gemacht':'Vorschau aktualisiert')+' · '+registry.templates.find(t=>t.id===frame.dataset.template).name+' · nur in diesem Tab.'+(previewMode==='native'?' Weitere Entwurfsinhalte in der Inhaltsansicht.':'');
+    status.textContent=(back?'Rückgängig gemacht':'Vorschau aktualisiert')+' · nur in diesem Tab. '+status.textContent;
   } catch {
     draft=previous.draft;select.value=previous.preferred;
     try{await renderPreview(previous.preferred);status.textContent='Änderung fehlgeschlagen. Die vorige Vorschau wurde wiederhergestellt.'}catch{/* error shown by renderPreview */}
