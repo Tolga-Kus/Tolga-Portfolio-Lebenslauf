@@ -41,7 +41,7 @@ export function nativeDraftPreview(input, registry, source, preferred='auto', as
   const result=reviewNative(match.id,source,{assetBase,customerCopy});
   // The sandbox still disables forms and navigation; CSP also prevents network side effects.
   const csp='<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'unsafe-inline\'; style-src \'unsafe-inline\'; img-src https://maschine-os-portfolio-preview.onrender.com data:; font-src https://maschine-os-portfolio-preview.onrender.com data:; connect-src \'none\'; form-action \'none\'; base-uri \'none\'; object-src \'none\'">';
-  return {html:result.html.replace('<head>','<head>'+csp),report:{
+  return {html:result.html.replace('<head>','<head>'+csp),customerCopy,report:{
     mode:'native-preview',base:match.id,sections:template.sections,
     questionnaire:{facts:template.facts},publishable:false,
     sampleContentRemaining:true,bodyContent:body.report,
