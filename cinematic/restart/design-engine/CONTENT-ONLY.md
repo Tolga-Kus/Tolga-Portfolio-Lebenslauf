@@ -26,3 +26,14 @@ Vorlagengalerie deshalb eine Regression.
 - Regressionstest vergleicht **alle Originalabschnitte, Tagfolge, sämtliche
   CSS-Blöcke und die exakte Originalruntime** auf jeder der zwölf Seiten.
   Browserprüfung zusätzlich auf Desktop und Mobilgeräten.
+
+## Jarvis-Entwurf: native Layoutvorschau
+
+Die Jarvis-Übergabe erhält einen eigenen Originaldesign-Modus mit genau
+denselben 12 gepinnten vollständigen Vorlagen. Nur explizit geprüfte
+Überschrift-, Unterzeile- und Kontaktaufruf-Slots werden aus dem Jarvis-Brief
+gefüllt. Alle anderen Inhalte bleiben gekennzeichnete Vorlagenbeispiele.
+Die separate Inhaltsansicht zeigt weiterhin den vollständigen Entwurf
+(Problem, Lösung, Vorteile, Ablauf, FAQ). Kein Inhalt wird als bestätigt
+ausgegeben. Der Originaldesign-Modus ist keine veröffentlichungsfähige
+Kundenseite; die bestehende Angebots-/Intake-Pipeline bleibt unberührt.
