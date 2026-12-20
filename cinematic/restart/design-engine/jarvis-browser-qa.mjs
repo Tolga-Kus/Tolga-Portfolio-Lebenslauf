@@ -53,6 +53,17 @@ try{
   await popup.locator('#brief-import').setInputFiles({name:'invalid.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(brief))});
   await popup.locator('#brief-result').filter({hasText:'Brief ungültig'}).waitFor();
   assert.equal(await popup.locator('#brief-apply').isEnabled(),false);
+  assert.equal(await popup.locator('#media-controls').isVisible(),true);
+  const ownPng='iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAAFklEQVR4nGMM6FnFwMDAxMDAwMDAAAASGAGKGJLlIwAAAABJRU5ErkJggg==';
+  await popup.locator('#media-file').setInputFiles({name:'local.png',mimeType:'image/png',buffer:Buffer.from(ownPng,'base64')});
+  await popup.locator('#media-alt').fill('Eigenes Testbild');
+  await popup.locator('#media-apply').click();
+  await popup.locator('#media-result').filter({hasText:'1/'}).waitFor();
+  const localPhoto=popup.frameLocator('#preview').locator('img[alt="Eigenes Testbild"]');
+  assert.match(await localPhoto.getAttribute('src'),/^data:image\/png;base64,/);
+  await popup.locator('#media-reset').click();
+  await popup.locator('#media-result').filter({hasText:'0/'}).waitFor();
+  assert.equal(await localPhoto.count(),0);
   assert.ok((await allText()).includes(draft.hero.headline));
   assert.ok((await allText()).includes(draft.hero.subheadline));
   assert.ok((await allText()).includes(draft.solution));
