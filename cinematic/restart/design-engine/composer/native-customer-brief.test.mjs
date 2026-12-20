@@ -44,3 +44,26 @@ test('brief validation rejects tampering, duplicated, stale and unsafe slot data
     x=>{const r=x.rows.find(r=>r.kind==='fact');r.value='Claim';r.evidence={kind:'source_url',reference:'javascript:alert(1)'}},
   ]){const x=structuredClone(b);mutate(x);assert.throws(()=>assessNativeCustomerBrief(x,b))}
 });
+test('filled text is rendered into all twelve original layouts, while safety and publication remain locked',()=>{
+  for(const t of registry.templates){
+    const source=readFileSync(new URL('../vendor/'+t.path+'index.html',import.meta.url),'utf8');
+    const before=nativeDraftPreview(draft,registry,source,t.id);
+    const input=structuredClone(before.baseline);
+    const row=input.rows.find(r=>r.kind==='text'&&r.proposal&&r.maxChars>=25);
+    assert.ok(row,t.id);row.value='Kundenwunsch & Beratung';
+    const result=nativeDraftPreview(draft,registry,source,t.id,'/design-engine/',input);
+    assert.match(result.html,/Kundenwunsch &amp; Beratung/,t.id);
+    assert.equal(result.report.briefApplied,1);assert.equal(result.report.publishable,false);
+    assert.match(result.html,/form-action 'none'/);
+    const locked=input.rows.find(r=>r.kind==='design_locked');
+    assert.ok(locked);locked.value='Edit';
+    assert.throws(()=>nativeDraftPreview(draft,registry,source,t.id,'/design-engine/',input),/gesperrt/);
+  }
+});
+test('reordered JSON object keys do not invalidate an otherwise identical brief',()=>{
+  const b=brief(registry.templates[0]);
+  const input=JSON.parse(JSON.stringify(b, function(key,value){
+    return value&&typeof value==='object'&&!Array.isArray(value)?Object.fromEntries(Object.entries(value).reverse()):value;
+  }));
+  assert.equal(assessNativeCustomerBrief(input,b).publishable,false);
+});
