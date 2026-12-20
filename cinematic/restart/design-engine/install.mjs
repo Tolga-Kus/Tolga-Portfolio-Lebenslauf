@@ -8,8 +8,8 @@ import { cpSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { compose, demoBriefs, loadEngine, servedAt } from './composer/compose.mjs';
-import { conceptDraft } from './composer/branch-content.mjs';
-import { mixedBrief } from './composer/jarvis-design-selection.mjs';
+import { reviewNative } from './composer/native-review.mjs';
+import { sections as extractSections } from './registry.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const STUDIO = join(HERE, 'studio');
@@ -61,7 +61,7 @@ export function renderStudio(templateHtml, registry, composed = []) {
     FILTERS: [`<button type="button" data-role="" aria-pressed="true">Alle</button>`]
       .concat(roles.map((r) => `<button type="button" data-role="${r}" aria-pressed="false">${esc(ROLE_LABELS[r])}</button>`)).join(''),
     TILES: tiles.map(({ template: t, section: s }) =>
-      `<li data-role="${s.role}"><button type="button" class="live-tile" data-src="${base}${esc(t.path)}#${esc(s.anchor ?? '')}" data-label="${esc(t.name)} · ${esc(ROLE_LABELS[s.role])}"><span class="live-role">${esc(ROLE_LABELS[s.role])}</span><span class="live-name">${esc(t.name)}</span><span class="live-headline">${esc(s.headline || s.id)}</span></button></li>`).join(''),
+      `<li data-role="${s.role}"><button type="button" class="live-tile" data-src="${base}branchen/${esc(t.id)}/#${esc(s.anchor ?? '')}" data-label="${esc(t.name)} · ${esc(ROLE_LABELS[s.role])}"><span class="live-role">${esc(ROLE_LABELS[s.role])}</span><span class="live-name">${esc(t.name)}</span><span class="live-headline">${esc(s.headline || s.id)}</span></button></li>`).join(''),
     ROLES: roles.map((r) => {
       const own = tiles.filter((x) => x.section.role === r);
       return `<div class="service-category"><h3 class="category-title">${esc(ROLE_LABELS[r].toUpperCase())} · ${own.length}</h3><ul class="category-items">${[...new Set(own.map((x) => x.template.name))].map((n) => `<li>${esc(n)}</li>`).join('')}</ul></div>`;
@@ -94,13 +94,31 @@ export function addSidebarLink(html) {
   return html.replace(anchor, SIDEBAR_LINK + anchor);
 }
 
-// These pages are clearly marked content examples, not real businesses or offer links.
+// Keep each entire native HTML page and its runtime; the curated layer may change copy only.
 export function buildBranchConcepts(publicDir, engine) {
-  for (const t of engine.registry.templates) {
-    const brief = mixedBrief(conceptDraft(t.id), engine.registry, engine.templates, t.id);
-    brief.slug = 'branchenkonzept-' + t.id;
-    compose(brief, join(publicDir, 'design-engine', 'branchen', t.id), {engine, assetBase:'../../'});
+  const reviewedRegistry = structuredClone(engine.registry);
+  for (const t of reviewedRegistry.templates) {
+    const source=readFileSync(join(HERE,'vendor',t.path,'index.html'),'utf8');
+    const {html,reviewed,changed}=reviewNative(t.id,source);
+    const dir=join(publicDir,'design-engine','branchen',t.id);
+    mkdirSync(dir,{recursive:true});
+    writeFileSync(join(dir,'index.html'),html);
+    // Existing direct template URLs must show the same reviewed copy, not the old demo sentences.
+    const nativeDir=join(publicDir,'design-engine',t.path);
+    mkdirSync(nativeDir,{recursive:true});
+    writeFileSync(join(nativeDir,'index.html'),reviewNative(t.id,source,{nativePaths:true}).html);
+    // Keep the original pinned source for the browser composer; never edit vendor files.
+    const rawDir=join(publicDir,'frontend-studio','jarvis','sources');
+    mkdirSync(rawDir,{recursive:true});
+    writeFileSync(join(rawDir,t.id+'.html'),source);
+    writeFileSync(join(dir,'fragebogen.json'),JSON.stringify({
+      mode:'demo',base:t.id,sections:t.sections.map(s=>({key:t.id+'#'+s.anchor,role:s.role})),
+      texts:{reviewed,changed},questionnaire:{facts:t.facts},open:['All example facts and media must be confirmed before a customer launch.']
+    },null,2)+'\n');
+    const byId=new Map(extractSections(html,t.id).map(s=>[s.id,s]));
+    for(const s of t.sections)s.headline=byId.get(s.id)?.headline??s.headline;
   }
+  return reviewedRegistry;
 }
 
 export function install(publicDir) {
@@ -113,7 +131,7 @@ export function install(publicDir) {
   cpSync(join(HERE, 'registry.json'), join(engine, 'registry.json'));
   writeFileSync(join(engine, 'NOTICES.txt'), notices(lock));
   const engineData = loadEngine();
-  buildBranchConcepts(publicDir, engineData);
+  const reviewedRegistry=buildBranchConcepts(publicDir, engineData);
   const composed = [];
   for (const brief of demoBriefs()) {
     const at = servedAt(brief);
@@ -131,7 +149,7 @@ export function install(publicDir) {
   for (const f of ['render.mjs', 'compile.mjs', 'template.mjs', 'theme.mjs', 'intake.mjs', 'offer.mjs', 'jarvis-preview.mjs', 'jarvis-design-selection.mjs', 'branch-content.mjs', 'draft-contract.mjs']) cpSync(join(HERE, 'composer', f), join(jarvis, f));
   cpSync(join(STUDIO, 'jarvis-preview.html'), join(jarvis, 'index.html'));
   cpSync(join(STUDIO, 'jarvis-preview-ui.mjs'), join(jarvis, 'jarvis-preview-ui.mjs'));
-  writeFileSync(join(studio, 'index.html'), renderStudio(readFileSync(join(STUDIO, 'index.template.html'), 'utf8'), registry, composed));
+  writeFileSync(join(studio, 'index.html'), renderStudio(readFileSync(join(STUDIO, 'index.template.html'), 'utf8'), reviewedRegistry, composed));
   writeFileSync(index, addSidebarLink(readFileSync(index, 'utf8')));
 }
 

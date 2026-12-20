@@ -48,6 +48,13 @@ try {
       const res = await page.goto(base + path, { waitUntil: 'networkidle' });
       if (!res?.ok()) throw Error(`${name}: HTTP ${res?.status()}`);
       if (name === 'frontend-studio') await checkStudio(page, width);
+      const native=registry.templates.find(t=>name===t.id||name==='branche-'+t.id);
+      if(native) {
+        const anchors=await page.locator('[data-8b-section]').evaluateAll(nodes=>nodes.map(n=>n.id));
+        if(JSON.stringify(anchors)!==JSON.stringify(native.sections.map(s=>s.anchor)))throw Error(name+': native sections changed');
+        if(!(await page.locator('style[data-8b-part=motion]').count()))throw Error(name+': original motion CSS missing');
+        if(!(await page.locator('script[data-8b-part="8b"]').count()))throw Error(name+': original runtime missing');
+      }
       if (name.startsWith('branche-') || name.startsWith('composed-') || (offers.has(name) && !isExpired(offers.get(name)))) await checkComposed(page, name, width);
       if (offers.has(name) && !isExpired(offers.get(name))) await checkOffer(page, name, offers.get(name));
       await page.screenshot({ path: `${out}/${name}-${width}.png`, timeout: 60000 });
