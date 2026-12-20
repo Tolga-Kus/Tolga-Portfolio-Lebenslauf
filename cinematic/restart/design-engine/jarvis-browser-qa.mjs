@@ -26,18 +26,21 @@ try{
   const [popup]=await Promise.all([page.waitForEvent('popup'),page.locator('#open').click()]);
   await popup.locator('#status').filter({hasText:'Entwurf übernommen'}).waitFor({timeout:20000});
   await page.waitForFunction(()=>document.body.dataset.result==='true');
-  assert.equal(await popup.frameLocator('#preview').locator('h1').innerText(),draft.hero.headline);
-  assert.equal(await popup.frameLocator('#preview').locator('form').count(),0);
+  assert.equal(await popup.locator('#mode').inputValue(),'native');
+  assert.equal(await popup.locator('#sample-notice').isVisible(),true);
+  const allText=()=>popup.frameLocator('#preview').locator('body').textContent();
+  assert.ok((await allText()).includes(draft.hero.headline));
+  assert.ok((await allText()).includes(draft.hero.subheadline));
   assert.equal(await popup.locator('#preview').getAttribute('sandbox'),'allow-scripts');
   await popup.getByRole('button',{name:'Mobil'}).click();
   assert.equal(await popup.locator('#preview').getAttribute('class'),'mobile');
   await popup.locator('#change').fill('Ändere die Überschrift auf Zeit für Neues');
   await popup.getByRole('button',{name:'Anwenden'}).click();
   await popup.locator('#status').filter({hasText:'Vorschau aktualisiert'}).waitFor();
-  assert.equal(await popup.frameLocator('#preview').locator('title').textContent(),'Zeit für Neues');
+  assert.ok((await allText()).includes('Zeit für Neues'));
   await popup.locator('#undo').click();
   await popup.locator('#status').filter({hasText:'Rückgängig gemacht'}).waitFor();
-  assert.equal(await popup.frameLocator('#preview').locator('title').textContent(),draft.hero.headline);
+  assert.ok((await allText()).includes(draft.hero.headline));
   // Use the built registry and actual preview selector, not mocked template rendering.
   const actualRegistry=await (await fetch('http://127.0.0.1:8080/design-engine/registry.json')).json();
   assert.equal(actualRegistry.templates.length,12);
@@ -45,12 +48,21 @@ try{
     await popup.locator('#template').selectOption(t.id);
     await popup.waitForFunction(id=>document.querySelector('#preview').dataset.template===id&&!document.querySelector('#preview').hidden,t.id,{timeout:20000});
     const frame=popup.frameLocator('#preview');
-    assert.equal(await frame.locator('title').textContent(),draft.hero.headline);
-    const hook=t.sections.find(s=>s.role==='hook'&&s.anchor);
-    assert.equal(await frame.locator('main > section').first().getAttribute('id'),hook.anchor,t.id);
-    assert.equal(await frame.locator('form').count(),0);
+    const sectionIds=await frame.locator('[data-8b-section]').evaluateAll(nodes=>nodes.map(n=>n.id));
+    assert.deepEqual(sectionIds,t.sections.map(section=>section.anchor),t.id);
+    assert.equal(await frame.locator('script[data-8b-part="8b"]').count(),1,t.id);
+    assert.ok(await frame.locator('style[data-8b-part="motion"]').count(),t.id);
+    const csp=await frame.locator('meta[http-equiv="Content-Security-Policy"]').first().getAttribute('content');
+    assert.ok(csp.includes("form-action 'none'"),t.id);
+    assert.ok(csp.includes("connect-src 'none'"),t.id);
     assert.equal(await frame.locator('a[data-8b-credit]').getAttribute('href'),'https://8b.com/');
   }
+  await popup.locator('#mode').selectOption('content');
+  await popup.locator('#status').filter({hasText:'Inhaltsansicht'}).waitFor();
+  assert.equal(await popup.frameLocator('#preview').locator('form').count(),0);
+  assert.ok((await allText()).includes(draft.problem));
+  assert.ok((await allText()).includes(draft.benefits[0]));
   assert.deepEqual(foreign,[]);
   console.log('Jarvis -> installed Composer: source text, sandbox, no forms or foreign requests, mobile preview and acknowledgement verified.');
 }finally{await browser.close()}
+
