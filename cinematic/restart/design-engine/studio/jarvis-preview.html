@@ -23,13 +23,14 @@ iframe.mobile{width:390px} [hidden]{display:none!important}
 </head>
 <body>
 <header><a href="../" target="_blank" rel="noopener">Frontend-Studio</a><h1>Jarvis · Website-Entwurf</h1><p class="hint">Animierte Branchen-Vorlagen. Keine Veröffentlichung, keine Anfragen. Design: <a href="https://8b.com/" target="_blank" rel="noopener noreferrer">8B</a>.</p>
-<div id="controls" hidden><label for="template">Design </label><select id="template" aria-label="Designvorlage"><option value="auto">Automatisch wählen</option></select> <button type="button" id="desktop" aria-pressed="true">Desktop</button> <button type="button" id="mobile" aria-pressed="false">Mobil</button></div></header>
+<div id="controls" hidden><label for="template">Design </label><select id="template" aria-label="Designvorlage"><option value="auto">Automatisch wählen</option></select> <label for="mode">Ansicht</label><select id="mode"><option value="native">Originaldesign vollständig</option><option value="content">Alle Entwurfsinhalte</option></select> <button type="button" id="desktop" aria-pressed="true">Desktop</button> <button type="button" id="mobile" aria-pressed="false">Mobil</button></div></header>
 <form id="editor" hidden>
 <label for="change">Vorschau bearbeiten</label>
 <input id="change" autocomplete="off" maxlength="300" required aria-describedby="help" placeholder="Ändere die Überschrift auf …">
 <button type="submit">Anwenden</button><button type="button" id="undo" disabled>Rückgängig</button>
 <p id="help" class="hint">Beispiele „Button: Termin anfragen“, „Vorteil 1: Persönliche Beratung“, „Design: Undertone“. Änderungen bleiben in diesem Tab. Der gespeicherte Entwurf bleibt unverändert.</p>
 </form>
+<p id="sample-notice" class="hint" hidden style="padding:10px 24px;color:#ffd69e">Layoutvorschau: Überschrift, Unterzeile und Kontaktaufruf stammen aus Jarvis. Alle übrigen Inhalte, Bilder und Angaben sind fiktive Vorlagenbeispiele und noch keine Kundendaten. Vollständigen Jarvis-Text unter „Alle Entwurfsinhalte“ ansehen.</p>
 <p id="status" role="status">Warte auf den ausgewählten Jarvis-Entwurf …</p>
 <main><iframe id="preview" title="Website-Entwurf aus Jarvis" sandbox="allow-scripts" referrerpolicy="no-referrer" hidden></iframe></main>
 <script type="module" src="./jarvis-preview-ui.mjs"></script>
