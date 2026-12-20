@@ -1,11 +1,12 @@
 // Content-only review of the original licensed pages. Never reassemble the DOM.
-// Source CSS, section structure, runtime, media and motion attributes are immutable.
+// Source CSS, section structure, runtime and motion attributes are immutable. Optional local image preview replaces only pinned photo attributes.
+import { replaceNativePhotos } from './native-media.mjs';
 import { copy } from './native-copy.mjs';
 import { sectionMarkup, textNodes, decode, esc } from './template.mjs';
 
 export const DEMO_NOTICE = 'Fictional website concept — sample prices, people, locations and availability; no real bookings.';
 const formNotice = 'Preview only — no message was sent.';
-export function reviewNative(id, source, { assetBase = '../../', nativePaths = false, customerCopy = {} } = {}) {
+export function reviewNative(id, source, { assetBase = '../../', nativePaths = false, customerCopy = {}, mediaBindings = {} } = {}) {
   const review = copy[id];
   if (!review) throw Error('Editorial review missing: '+id);
   const originalSections = sectionMarkup(source);
@@ -32,9 +33,9 @@ export function reviewNative(id, source, { assetBase = '../../', nativePaths = f
       return lead + esc(replacement) + trail;
     }).join('');
     for (const n of new Set([...Object.keys(edits), ...Object.keys(custom)])) if (Number(n)>pos) throw Error(id+'#'+anchor+' missing slot '+n);
-    updates.set(anchor,markup);
+    updates.set(anchor,replaceNativePhotos(markup,mediaBindings[anchor]));
   }
-  for(const anchor of new Set([...Object.keys(review), ...Object.keys(customerCopy)])) if(!updates.has(anchor)) throw Error(id+' missing section '+anchor);
+  for(const anchor of new Set([...Object.keys(review), ...Object.keys(customerCopy), ...Object.keys(mediaBindings)])) if(!updates.has(anchor)) throw Error(id+' missing section '+anchor);
   let html = source;
   for(const [anchor,section] of originalSections) html=html.replace(section.markup,()=>updates.get(anchor));
   const contact = [...originalSections.values()].findLast(s=>['contact','book','visit'].includes(s.id))?.anchor ?? [...originalSections.keys()].at(-1);
