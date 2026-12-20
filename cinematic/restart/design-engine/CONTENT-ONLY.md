@@ -63,3 +63,17 @@ Vorschau-Sicherheitshinweise bleiben gesperrt. Fakten, Medien, Kontakte
 und Freigabedaten werden dabei nicht automatisch eingebaut.
 Keine Freigabe, kein Versand, kein Deploy.
 Serverseitige Faktenprüfung und authentifizierte Freigabekette fehlen noch.
+
+### Eigene Medien im Originaldesign
+
+Alle 265 registrierten Fotopositionen sind mit exakter Originaldatei
+und bisheriger Bildbeschreibung im Kundenbrief verankert. Optional
+kann ein eigenes lokales PNG-, JPEG- oder WebP-Bild in der Vorschau an
+einer solchen Position eingesetzt werden; Beschreibung ist Pflicht.
+Die Originalabmessungen, CSS, Animationen und Abschnittsstruktur bleiben
+unverändert, alte srcset-Verweise werden für ersetzte Bilder entfernt.
+Keine externen Bild-URLs, kein Upload, kein Speichern oder Veröffentlichen;
+Datei und Bildrechte werden nicht als bestätigt ausgegeben. Grenzen:
+2 MB pro Bild, 12 MB gesamt, 16 Megapixel je Bild im Browser. Das ist
+keine dauerhafte Medienbibliothek; beim Design-/Entwurfswechsel
+wird die lokale Bildauswahl verworfen.
