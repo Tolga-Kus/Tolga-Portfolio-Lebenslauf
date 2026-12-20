@@ -44,3 +44,29 @@ test('native customer content fails closed on changed source or invalid input',(
   const r=nativeDraftPreview({...draft,cta:'A & B "$&"'},registry,source,'undertone');
   assert.match(r.html,/A &amp; B &quot;\$&amp;&quot;/);
 });
+test('body text projection uses real draft content in every template and exposes unfilled fields',()=>{
+  const rich={...draft,problem:'Unklare Abläufe erschweren den Alltag.',solution:'Wir planen gemeinsam die passenden Leistungen.',benefits:['Klare Informationen','Persönliche Beratung'],how_it_works:['Projekt besprechen','Entwurf überprüfen'],faq:[{question:'Wie beginnt das Projekt?',answer:'Wir besprechen zunächst die Anforderungen.'}]};
+  for(const t of registry.templates){
+    const {html,report}=nativeDraftPreview(rich,registry,sourceFor(t),t.id);
+    const plain=[...parseTemplate(t.id,html).sections.values()].map(text).join(' ');
+    assert.ok(plain.includes(rich.solution),t.id+' solution');
+    assert.ok(plain.includes(rich.benefits[0]),t.id+' benefit');
+    assert.ok(report.bodyContent.mapped.includes('solution'),t.id+' coverage');
+    assert.equal(report.bodyContent.mapped.length+report.bodyContent.unmapped.length,report.bodyContent.total,t.id);
+    if(report.bodyContent.mapped.includes('faq.0.question')){
+      assert.ok(report.bodyContent.mapped.includes('faq.0.answer'),t.id+' pair');
+      assert.ok(plain.includes(rich.faq[0].question)&&plain.includes(rich.faq[0].answer),t.id+' FAQ');
+    }
+    assert.equal(report.publishable,false);
+  }
+});
+test('oversized facts stay unassigned and FAQ pairs never mix customer and demo text',()=>{
+  const t=registry.templates.find(t=>t.id==='glaze');
+  const d={...draft,solution:'s'.repeat(700),faq:[{question:'Unverwechselbare neue Frage?',answer:'a'.repeat(590)}]};
+  const {html,report}=nativeDraftPreview(d,registry,sourceFor(t),t.id);
+  assert.ok(report.bodyContent.unmapped.includes('solution'));
+  assert.ok(report.bodyContent.unmapped.includes('faq.0.question'));
+  assert.ok(report.bodyContent.unmapped.includes('faq.0.answer'));
+  assert.doesNotMatch(html,/Unverwechselbare neue Frage/);
+  assert.doesNotMatch(html,/s{700}/);
+});
