@@ -1,11 +1,29 @@
 import { parseTemplate } from './template.mjs';
 import { receiveDraft } from './jarvis-preview.mjs';
+import { createNativeCustomerBrief, assessNativeCustomerBrief } from './native-customer-brief.mjs';
 import { nativeDraftPreview } from './native-draft.mjs';
 import { matchDesign, mixedPreview, editPreview } from './jarvis-design-selection.mjs';
 const status=document.querySelector('#status'), frame=document.querySelector('#preview'), select=document.querySelector('#template');
 const root=new URL('../../design-engine/',location.href);
 const niches={friseur:'Friseur', 'bau-handwerk':'Bau & Handwerk',kreativagentur:'Kreativagentur',designstudio:'Designstudio',saas:'SaaS & KI',kanzlei:'Kanzlei',restaurant:'Gastronomie',nagelstudio:'Nagelstudio',logopaedie:'Logopädie',podologie:'Podologie',fahrschule:'Fahrschule',autopflege:'Autopflege'};
-let draft,registry,busy=false;
+let draft,registry,busy=false,currentBrief=null;
+const briefControls=document.querySelector('#brief-controls'), briefResult=document.querySelector('#brief-result'), briefInput=document.querySelector('#brief-import');
+document.querySelector('#brief-export').addEventListener('click',()=>{
+  if(!currentBrief||busy)return;
+  const url=URL.createObjectURL(new Blob([JSON.stringify(currentBrief,null,2)],{type:'application/json'}));
+  const link=document.createElement('a');link.href=url;link.download='jarvis-kundenbrief-'+currentBrief.templateId+'.json';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+});
+briefInput.addEventListener('change',async()=>{
+  const baseline=currentBrief,file=briefInput.files[0];briefInput.value='';
+  if(!baseline||!file||busy)return;
+  try{
+    if(file.size>2_000_000)throw Error('Datei ist zu groß');
+    const result=assessNativeCustomerBrief(JSON.parse(await file.text()),baseline);
+    if(currentBrief!==baseline)return;
+    const counts=Object.entries(result.counts).filter(([kind])=>kind!=='design_locked').map(([,v])=>v);
+    briefResult.textContent=counts.reduce((n,v)=>n+v.evidenceDeclared,0)+'/'+counts.reduce((n,v)=>n+v.total,0)+' Einträge mit angegebenem Nachweis. Nachweise noch nicht verifiziert; keine Freigabe.';
+  }catch(e){if(currentBrief===baseline)briefResult.textContent='Brief ungültig: '+e.message}
+});
 const editor=document.querySelector('#editor'), field=document.querySelector('#change'), undo=document.querySelector('#undo');
 const revisions=[];
 let preferredDesign='auto';
@@ -22,7 +40,7 @@ async function load(id){
 }
 async function renderPreview(preferred){
   if(busy)return;
-  busy=true;select.disabled=true;frame.hidden=true;
+  busy=true;select.disabled=true;frame.hidden=true;currentBrief=null;briefControls.hidden=true;briefResult.textContent="";briefInput.value="";
   editor.querySelector('button[type=submit]').disabled=true;mode.disabled=true;
   undo.disabled=true;
   delete frame.dataset.template;
@@ -48,6 +66,11 @@ async function renderPreview(preferred){
       frame.srcdoc=html;
       frame.hidden=false;
     });
+    if(previewMode==='native'){
+      currentBrief=createNativeCustomerBrief(match.id,source,registry,rendered.customerCopy);
+      briefControls.hidden=false;
+      briefResult.textContent=currentBrief.sections.length+' Abschnitte · '+currentBrief.rows.length+' Prüfeinträge. Noch keine bestätigten Kundendaten.';
+    }
     frame.dataset.template=match.id;
     const t=registry.templates.find(v=>v.id===match.id);
     sample.hidden=previewMode!=='native';
