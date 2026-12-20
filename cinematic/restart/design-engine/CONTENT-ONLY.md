@@ -55,6 +55,11 @@ gebunden. Kurze Designfragmente und Credits bleiben gesperrt.
 Im Frontend-Studio kann der Brief exportiert und lokal erneut geprüft
 werden. Nur value und evidence bearbeiten; angegebenen Nachweis
 (owner_statement oder source_url mit reference) nicht mit verifiziertem
-Nachweis verwechseln. Die Prüfung verändert weder die Vorschau noch den
-gespeicherten Entwurf. Keine Freigabe, kein Versand, kein Deploy.
+Nachweis verwechseln. Die reine Prüfung verändert weder die Vorschau noch den gespeicherten
+Entwurf. Anschließend lassen sich gültige Textwerte per ausdrücklicher
+Übernahme in derselben Originalvorlage anzeigen und wieder zurücksetzen.
+Die Übernahme ist nur lokal; sie markiert keine Angaben als verifiziert.
+Vorschau-Sicherheitshinweise bleiben gesperrt. Fakten, Medien, Kontakte
+und Freigabedaten werden dabei nicht automatisch eingebaut.
+Keine Freigabe, kein Versand, kein Deploy.
 Serverseitige Faktenprüfung und authentifizierte Freigabekette fehlen noch.
