@@ -31,6 +31,11 @@ try{
   const allText=()=>popup.frameLocator('#preview').locator('body').textContent();
   assert.ok((await allText()).includes(draft.hero.headline));
   assert.ok((await allText()).includes(draft.hero.subheadline));
+  assert.ok((await allText()).includes(draft.solution));
+  assert.ok((await allText()).includes(draft.benefits[0]));
+  assert.ok((await allText()).includes(draft.how_it_works[0]));
+  assert.ok((await allText()).includes(draft.faq[0].question));
+  assert.ok((await allText()).includes(draft.faq[0].answer));
   assert.equal(await popup.locator('#preview').getAttribute('sandbox'),'allow-scripts');
   await popup.getByRole('button',{name:'Mobil'}).click();
   assert.equal(await popup.locator('#preview').getAttribute('class'),'mobile');
