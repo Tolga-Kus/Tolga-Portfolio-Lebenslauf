@@ -421,7 +421,19 @@ try{
   const dockCsv=await readFile(await dockFile.path(),'utf8');
   assert.match(dockCsv,/DEMO-003;.*;30;60;40/);
   await page.goto(origin+'/programs/ramp-register.html');
-  await page.locator('#import-csv').setInputFiles({name:'dock.csv',mimeType:'text/csv',buffer:Buffer.from(dockCsv)});
+  // The earlier synthetic ramp row is now restored by local persistence.
+  // Import must explicitly confirm replacing it; never auto-accept other dialogs.
+  await page.getByRole('button',{name:'Bearbeiten BROWSER-NEW',exact:true}).waitFor();
+  await Promise.all([
+   page.waitForEvent('dialog').then(async d=>{
+    if(d.type()!=='confirm'||d.message()!=='Aktuelle lokale Liste durch CSV ersetzen?'){
+     await d.dismiss();assert.fail('Unexpected dialog during ramp CSV replacement');
+    }
+    await d.accept();
+   }),
+   page.locator('#import-csv').setInputFiles({name:'dock.csv',mimeType:'text/csv',buffer:Buffer.from(dockCsv)})
+  ]);
+  await result('register-status',/3 Lieferungen importiert und geprüft/);
   await result('register-kpis',/Gesamte Wartezeit: 115 min/);
   console.log('V127 logistics experience browser PASS',viewport.width,'px: selectable docks, scenario, shared CSV handoff.');
   // Real browser test for local photo collection; no external image requests.
