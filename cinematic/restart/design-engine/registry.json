@@ -3292,5 +3292,80 @@
     "loesung": [
       "murmur#note"
     ]
-  }
+  },
+  "own": [
+    {
+      "id": "universe-cursor-crew",
+      "kind": "own-template",
+      "name": "Universe Cursor Crew",
+      "version": "1.0.0",
+      "descriptor": "cinematic/restart/universe-template/registry-entry.json",
+      "slots": [
+        "brand.name",
+        "brand.logoText",
+        "hero.claim",
+        "hero.subline",
+        "about",
+        "services",
+        "focus",
+        "proof",
+        "contact.phone|email|address|hours",
+        "cta.label",
+        "colors.accent",
+        "images"
+      ],
+      "sectionOrder": {
+        "friseur": [
+          "hero",
+          "leistungen",
+          "fokus",
+          "ueber",
+          "beweis",
+          "kontakt"
+        ],
+        "handwerk": [
+          "hero",
+          "leistungen",
+          "fokus",
+          "beweis",
+          "ueber",
+          "kontakt"
+        ],
+        "praxis": [
+          "hero",
+          "ueber",
+          "leistungen",
+          "fokus",
+          "beweis",
+          "kontakt"
+        ],
+        "allgemein": [
+          "hero",
+          "leistungen",
+          "fokus",
+          "ueber",
+          "beweis",
+          "kontakt"
+        ]
+      },
+      "source": {
+        "repo": "Tolga-Kus/Tolga-Portfolio-Lebenslauf",
+        "path": "cinematic/restart/universe-template/",
+        "baseCommit": "8a94b3ee40b83aa051d8cf78d66224ff6424f688",
+        "branch": "feat/universe-site-template-saas-20261223",
+        "note": "Der Commit dieser Datei steht im PR; baseCommit ist der Stand von portfolio-v21-explorable-universe beim Abzweigen."
+      },
+      "vendored": [
+        {
+          "name": "cursor-crew",
+          "version": "0.1.1",
+          "license": "MIT",
+          "copyright": "Copyright (c) 2026 Alexander Gadin",
+          "path": "cinematic/restart/crew/vendor/",
+          "pin": "design-engine/sources.lock.json#cursor-crew (sha256 865ab9c5…26eb)",
+          "shippedInDemo": "assets/vendor/cursor-crew/ inkl. LICENSE"
+        }
+      ]
+    }
+  ]
 }

@@ -1,0 +1,40 @@
+{
+  "schema": "mos.trend-signals/v1",
+  "source": "sample (fiktiv) – Form wie Maschine OS Trend Radar (trend-radar-worker.ts)",
+  "generated_at": "2026-12-23",
+  "signals": [
+    {
+      "id": "fiktiv-balayage",
+      "trend_name": "Natürliche Balayage-Farbverläufe",
+      "observed_signal": "Fiktives Beispielsignal für die Demo",
+      "platform_hint": "instagram",
+      "target_audience": "Kundinnen mit Wunsch nach pflegeleichter Farbe",
+      "niche_or_market": "Friseur",
+      "campaign_goal": "Terminbuchung",
+      "offer_or_product_hint": "Balayage Farbe",
+      "effort_level": "low"
+    },
+    {
+      "id": "fiktiv-waermepumpe",
+      "trend_name": "Heizungstausch auf Wärmepumpe",
+      "observed_signal": "Fiktives Beispielsignal für die Demo",
+      "niche_or_market": "Handwerk Heizung Sanitär",
+      "campaign_goal": "Anfrage / Lead",
+      "offer_or_product_hint": "Wärmepumpe Beratung Einbau",
+      "problem_to_solve": "Alte Heizung ersetzen",
+      "effort_level": "medium",
+      "risk_area": "Förderzusagen nie versprechen"
+    },
+    {
+      "id": "fiktiv-rueckenfit",
+      "trend_name": "Rückengesundheit im Homeoffice",
+      "observed_signal": "Fiktives Beispielsignal für die Demo",
+      "niche_or_market": "Physiotherapie Praxis",
+      "campaign_goal": "Terminbuchung",
+      "offer_or_product_hint": "Rücken Training Haltung",
+      "problem_to_solve": "Verspannungen durch Bildschirmarbeit",
+      "effort_level": "low",
+      "risk_area": "Keine Heilversprechen"
+    }
+  ]
+}

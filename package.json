@@ -11,6 +11,8 @@
   },
   "scripts": {
     "start": "node cinematic/restart/visitor-ai/gateway.mjs",
-    "test": "node --test cinematic/restart/visitor-ai/gateway.test.mjs cinematic/restart/customer/jarvis-native-runtime.test.mjs cinematic/restart/customer/jarvis-v2-response.test.mjs cinematic/restart/customer/jarvis-v2-service.test.mjs cinematic/restart/customer/jarvis-v2-landing-validator.test.mjs"
+    "test": "node --test cinematic/restart/visitor-ai/gateway.test.mjs cinematic/restart/customer/jarvis-native-runtime.test.mjs cinematic/restart/customer/jarvis-v2-response.test.mjs cinematic/restart/customer/jarvis-v2-service.test.mjs cinematic/restart/customer/jarvis-v2-landing-validator.test.mjs cinematic/restart/universe-template/universe-template.test.mjs",
+    "demo:universe": "node cinematic/restart/universe-template/demo.mjs --samples --out public/demo",
+    "demo:preview": "node cinematic/restart/universe-template/preview.mjs public/demo --port 4180"
   }
 }

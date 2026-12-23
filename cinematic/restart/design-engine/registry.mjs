@@ -49,6 +49,9 @@ export const ROLE_OVERRIDES = { 'pipit#visit': 'ablauf' };
 
 // Named motion patterns. Every pattern has a reduced-motion fallback: the 8b kit only runs inside
 // prefers-reduced-motion: no-preference, so the fallback is the finished static layout.
+// Own templates of this repo, described by a registry-entry.json next to their code.
+export const OWN_TEMPLATES = ['../universe-template/registry-entry.json'];
+
 export const EFFECTS = [
   { id: '3d-grid-preview', source: 'grid-preview', path: 'effects/grid-preview/', label: 'Raster → 3D-Detailansicht', fallback: 'Raster ohne 3D-Übergang' },
   { id: 'column-scroll', source: 'column-scroll', path: 'effects/column-scroll/', label: 'Gegenläufige Spalten', fallback: 'Spalten scrollen normal' },
@@ -129,7 +132,12 @@ export function build(vendorDir = join(HERE, 'vendor')) {
   });
   const roles = {};
   for (const t of templates) for (const s of t.sections) (roles[s.role] ??= []).push(`${t.id}#${s.id}`);
-  return { version: 1, generatedFrom: 'sources.lock.json + vendor/', templates, effects, roles };
+  // Own templates (not vendored): referenced by their descriptor so chain drafts can select them by id.
+  const own = OWN_TEMPLATES.map((file) => {
+    const d = JSON.parse(readFileSync(join(HERE, file), 'utf8'));
+    return { id: d.id, kind: d.kind, name: d.name, version: d.version, descriptor: file.replace('../', 'cinematic/restart/'), slots: d.slots.map((s) => s.id), sectionOrder: d.sectionOrder, source: d.source, vendored: d.vendored };
+  });
+  return { version: 1, generatedFrom: 'sources.lock.json + vendor/', templates, effects, roles, own };
 }
 
 export const serialize = (registry) => JSON.stringify(registry, null, 2) + '\n';
