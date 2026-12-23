@@ -98,8 +98,30 @@ async function checkStudio(page, width) {
   if ((await page.locator('a.work-card').count()) !== registry.templates.length) throw Error('studio: template cards');
   const links=await page.locator('a.work-card').evaluateAll(cards=>cards.map(card=>card.getAttribute('href')));
   if(links.some(link=>!link.includes('/branchen/')))throw Error('studio: branch concept links missing');
-  await page.locator('#live').scrollIntoViewIfNeeded();
-  await page.locator('.live-filter button[data-role="preise"]').click();
+  // Wait for the gallery's real module to attach its delegated handlers and for
+  // smooth page scrolling to settle before the ordinary pointer interaction.
+  await page.locator('#live-list[data-lenis-prevent]').waitFor();
+  const priceFilter = page.locator('.live-filter button[data-role="preise"]');
+  await priceFilter.scrollIntoViewIfNeeded();
+  await priceFilter.evaluate(async (button) => {
+    let last = button.getBoundingClientRect().top, stable = 0;
+    const deadline = performance.now() + 3000;
+    while (stable < 8) {
+      await new Promise(requestAnimationFrame);
+      const top = button.getBoundingClientRect().top;
+      stable = Math.abs(top - last) < 0.1 ? stable + 1 : 0;
+      last = top;
+      if (performance.now() > deadline) throw Error('studio: filter scroll did not settle');
+    }
+  });
+  await priceFilter.click();
+  await page.waitForFunction((expectedCount) => {
+    const button = document.querySelector('.live-filter button[data-role="preise"]');
+    const visibleTiles = [...document.querySelectorAll('#live-list li:not([hidden])')];
+    return button?.getAttribute('aria-pressed') === 'true'
+      && visibleTiles.length === expectedCount
+      && visibleTiles.every(tile => tile.dataset.role === 'preise');
+  }, registry.roles.preise.length, { timeout: 5000 });
   const visible = await page.locator('#live-list li:not([hidden])').count();
   if (visible !== registry.roles.preise.length) throw Error(`studio: price filter shows ${visible}`);
   await page.locator('.live-sizes button[data-size="390"]').click();
