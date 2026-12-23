@@ -9,6 +9,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { compose, demoBriefs, loadEngine, servedAt } from './composer/compose.mjs';
 import { reviewNative } from './composer/native-review.mjs';
+import { prospectDesignRegistry } from './composer/prospect-brief.mjs';
 import { sections as extractSections } from './registry.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -129,6 +130,7 @@ export function install(publicDir) {
   const engine = join(publicDir, 'design-engine');
   cpSync(join(HERE, 'vendor'), engine, { recursive: true });
   cpSync(join(HERE, 'registry.json'), join(engine, 'registry.json'));
+  writeFileSync(join(engine,'prospect-registry.json'),JSON.stringify(prospectDesignRegistry(registry),null,2));
   writeFileSync(join(engine, 'NOTICES.txt'), notices(lock));
   const engineData = loadEngine();
   const reviewedRegistry=buildBranchConcepts(publicDir, engineData);
@@ -146,7 +148,7 @@ export function install(publicDir) {
   // Jarvis preview uses the same composer and vendor assets, without a public draft upload.
   const jarvis = join(studio, 'jarvis');
   mkdirSync(jarvis, { recursive: true });
-  for (const f of ['render.mjs', 'compile.mjs', 'template.mjs', 'theme.mjs', 'intake.mjs', 'offer.mjs', 'jarvis-preview.mjs', 'jarvis-design-selection.mjs', 'branch-content.mjs', 'draft-contract.mjs', 'prospect-brief.mjs']) cpSync(join(HERE, 'composer', f), join(jarvis, f));
+  for (const f of ['render.mjs', 'compile.mjs', 'template.mjs', 'theme.mjs', 'intake.mjs', 'offer.mjs', 'jarvis-preview.mjs', 'jarvis-design-selection.mjs', 'branch-content.mjs', 'draft-contract.mjs', 'prospect-brief.mjs','commerce-prospect.mjs']) cpSync(join(HERE, 'composer', f), join(jarvis, f));
   cpSync(join(STUDIO, 'jarvis-preview.html'), join(jarvis, 'index.html'));
   cpSync(join(STUDIO, 'jarvis-preview-ui.mjs'), join(jarvis, 'jarvis-preview-ui.mjs'));
   const prospect = join(studio, 'prospect');
