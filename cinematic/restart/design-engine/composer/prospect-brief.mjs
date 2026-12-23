@@ -3,8 +3,11 @@ import {mixedPreview} from './jarvis-design-selection.mjs';
 import {branchProfile} from './branch-content.mjs';
 import {validateDraft} from './draft-contract.mjs';
 import {esc} from './template.mjs';
-const types=Object.freeze({undertone:'Friseur',fellgate:'Kanzlei',ashlar:'Bau & Handwerk',murmur:'Logistik / Software & KI',sillage:'Kreativagentur',onda:'Designstudio',hwaro:'Gastronomie',glaze:'Nagelstudio',pipit:'Logopädie',footnote:'Podologie',merge:'Fahrschule','two-buckets':'Autopflege'});
+import {commerceSource,renderCommerceProspect} from './commerce-prospect.mjs';
+const types=Object.freeze({undertone:'Friseur',fellgate:'Kanzlei',ashlar:'Bau & Handwerk',murmur:'Logistik / Software & KI',sillage:'Kreativagentur',onda:'Designstudio',hwaro:'Gastronomie',glaze:'Nagelstudio',pipit:'Logopädie',footnote:'Podologie',merge:'Fahrschule','two-buckets':'Autopflege','isle-thorne':'E-Commerce / Produktkatalog'});
 export const prospectTemplates=types;
+// One selector/contract; keep 8B native registry and adapted sources honestly distinguished.
+export function prospectDesignRegistry(registry){return {schemaVersion:1,templates:[...registry.templates.map(t=>({id:t.id,label:types[t.id],kind:'native-8b',source:t.source})),{id:'isle-thorne',label:types['isle-thorne'],kind:'mit-static-adapter',source:commerceSource}],interactionPolicy:{externalActions:false,publicationRequiresReview:true}};}
 const object=v=>v!==null&&typeof v==='object'&&!Array.isArray(v);
 const keys=(v,ks)=>object(v)&&Object.keys(v).length===ks.length&&ks.every(k=>Object.hasOwn(v,k));
 const text=(value,n)=>typeof value==='string'&&value.trim()===value&&value.length>0&&value.length<=n&&!/[<>\u0000-\u001f\u007f]/.test(value);
@@ -32,7 +35,7 @@ export function normalizeProspect(input){
  return {mode:input.mode,template:input.template,name:input.name,officialUrl:url,checkedOn:input.checkedOn,services};
 }
 export function prospectPackage(input){
- const facts=normalizeProspect(input),p=branchProfile(facts.template),sample=facts.mode==='synthetic';
+ const facts=normalizeProspect(input),p=facts.template==='isle-thorne'?{required:['Produktdetails, Preis und Bestand prüfen','Rechte an Produktbildern freigeben','Shop-/Versand-/Zahlungssystem separat qualifizieren']}:branchProfile(facts.template),sample=facts.mode==='synthetic';
  const draft=validateDraft({topic_title:facts.name,hero:{headline:facts.name,subheadline:sample?'Fiktives Branchenbeispiel · '+types[facts.template]+'.':'Individuelle Designstudie für '+facts.name+' · unabhängiger Entwurf, keine offizielle Website.'},
   problem:'Vorschlag für eine klarere Leistungsübersicht und einen nachvollziehbaren Kontaktweg.',solution:'Vorgeschlagen werden eine responsive Website, strukturierte Leistungen und ein später separat abzustimmender Anfrageprozess.',
   benefits:facts.services.map(v=>(sample?'Beispiel: ':'Öffentlich recherchiert: ')+v.label),
@@ -41,7 +44,7 @@ export function prospectPackage(input){
  return {schemaVersion:1,facts,draft,offer,reviewRequired:true,published:false};
 }
 export function renderProspect(input,registry,templates,assetBase='/design-engine/'){
- const pkg=prospectPackage(input),result=mixedPreview(pkg.draft,registry,templates,pkg.facts.template,assetBase);
+ const pkg=prospectPackage(input);if(pkg.facts.template==='isle-thorne')return renderCommerceProspect(pkg);const result=mixedPreview(pkg.draft,registry,templates,pkg.facts.template,assetBase);
  const f=pkg.facts,mode=f.mode==='synthetic'?'Fiktives Musterunternehmen · alle Leistungsangaben sind Beispiele.':'Öffentlich recherchierte Angaben · vom Bearbeiter zu prüfen · Quellenstand '+f.checkedOn+'. Keine Aussage zur Zustimmung des Unternehmens.';
  const facts='<section class="mos-prospect-sources" id="mos-quellen"><h2>Fakten und Vorschläge getrennt</h2><p>'+esc(mode)+'</p>'+(f.officialUrl?'<p>Quelle für Unternehmensname: '+esc(f.officialUrl)+'</p><ul>'+f.services.map(v=>'<li>'+esc(v.label)+' — '+esc(v.sourceUrl)+'</li>').join('')+'</ul>':'<p>Fiktive Leistungen, keine reale Kundenreferenz.</p>')+'<h3>Vorgeschlagener Pilot</h3><ul>'+pkg.offer.scope.map(v=>'<li>'+esc(v)+'</li>').join('')+'</ul><p>Preis und technische Umsetzung offen. Keine Anfrage oder Buchung wird ausgeführt.</p></section>';
  const mockSelect='<label>Leistung für den Test <select><option>Bitte wählen</option>'+f.services.map(v=>'<option>'+esc(v.label)+'</option>').join('')+'</select></label>';
@@ -101,6 +104,7 @@ function ownArt(theme,i){
  return 'data:image/svg+xml,'+encodeURIComponent(svg).replaceAll("'","%27");
 }
 export function renderPremiumProspect(input,registry,templates,assetBase='/design-engine/'){
+ if(input?.template==='isle-thorne')return renderCommerceProspect(prospectPackage(input));
  const fallback=renderProspect(input,registry,templates,assetBase),f=fallback.facts,t=registry.templates.find(v=>v.id===f.template),hero=t.sections.find(s=>s.role==='hook').anchor,contact=t.sections.find(s=>s.role==='kontakt').anchor;
  const selected=[hero,...(extraScenes[f.template]??[]),contact],brief={slug:'prospect-premium',mode:'demo',lang:'de',base:f.template,business:{name:f.name,niche:t.niche},sections:selected.map(a=>f.template+'#'+a),material:{prices:false,references:false,team:false},meta:{title:f.name+' · Unabhängige Designstudie',description:'Unabhängiger MASCHINE-OS-Prototyp'},texts:{}};
  const baseline=render(brief,registry,templates,{assetBase});
