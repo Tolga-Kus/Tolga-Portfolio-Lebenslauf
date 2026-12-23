@@ -278,7 +278,7 @@ node --test cinematic/restart/visitor-ai/workspace.test.mjs cinematic/restart/vi
 mkdir -p public/customer
 cp cinematic/restart/customer/index.html cinematic/restart/customer/account.mjs cinematic/restart/customer/workspace.mjs cinematic/restart/customer/files.mjs cinematic/restart/customer/office.mjs cinematic/restart/customer/office.css cinematic/restart/customer/comms.mjs cinematic/restart/customer/jarvis.mjs cinematic/restart/customer/knowledge.mjs cinematic/restart/customer/model-chat.mjs cinematic/restart/customer/coordinator.mjs cinematic/restart/customer/agent-queue.mjs public/customer/
 cp cinematic/restart/customer/native-jarvis-ui.mjs cinematic/restart/customer/native-website-handoff.mjs public/customer/
-node --test cinematic/restart/customer/native-website-handoff.test.mjs cinematic/restart/customer/native-readiness.test.mjs cinematic/restart/customer/jarvis-v2-service.test.mjs
+node --test cinematic/restart/customer/native-website-handoff.test.mjs cinematic/restart/customer/native-readiness.test.mjs cinematic/restart/customer/jarvis-v2-service.test.mjs cinematic/restart/customer/jarvis-v2-landing-validator.test.mjs
 node --check public/customer/native-website-handoff.mjs
 node --check public/customer/account.mjs
 node --check public/customer/agent-queue.mjs
