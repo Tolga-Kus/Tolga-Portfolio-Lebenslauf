@@ -1,8 +1,5 @@
 from pathlib import Path
 from html import escape
-from urllib.parse import quote
-from urllib.request import Request,urlopen
-from concurrent.futures import ThreadPoolExecutor
 import hashlib,json,re,shutil
 root=Path('public');out=root/'business';src=Path('cinematic/restart/business')
 assets=root/'cinematic-assets/business';photo_dir=assets/'photos';photo_dir.mkdir(exist_ok=True)
@@ -10,33 +7,19 @@ photo_data=json.loads((src/'photos.json').read_text())
 sectors=json.loads((src/'sectors.json').read_text())
 projects={p['id']:p for p in json.loads(Path('cinematic/v20-worlds.json').read_text())}
 e=lambda x:escape(str(x),quote=True)
-def fetch_photo(entry):
-    key,(name,author,license,alt)=entry
-    filename=name.replace(' ','_');q=quote(filename,safe='');h=hashlib.md5(filename.encode()).hexdigest()
-    original='https://upload.wikimedia.org/wikipedia/commons/'+h[0]+'/'+h[:2]+'/'+q
-    thumb='https://upload.wikimedia.org/wikipedia/commons/thumb/'+h[0]+'/'+h[:2]+'/'+q+'/1280px-'+q
-    record={'project':key,'file':name,'author':author,'license':license,'alt':alt,'source':'https://commons.wikimedia.org/wiki/File:'+q,'licenseUrl':'https://creativecommons.org/licenses/by/2.0/' if license.startswith('CC BY') else 'https://creativecommons.org/publicdomain/zero/1.0/','available':False}
-    if key not in ('logistik','social','web'):return record
-    for url in ('https://maschine-os-portfolio-preview.onrender.com/cinematic-assets/business/photos/'+key+'.jpg',):
-        try:
-            req=Request(url,headers={'User-Agent':'MASCHINE-OS-Portfolio/1.0 (public illustrative media; source attribution)'})
-            with urlopen(req,timeout=12) as res:
-                data=res.read(22_000_001)
-            if not data.startswith(b'\xff\xd8\xff') or not 1024<len(data)<=22_000_000:raise ValueError('not bounded JPEG')
-            # Prefer compressed, local assets, and cap resolution when Pillow is available.
-            try:
-                from PIL import Image,ImageOps
-                import io
-                im=ImageOps.exif_transpose(Image.open(io.BytesIO(data))).convert('RGB');im.thumbnail((1500,1500))
-                buf=io.BytesIO();im.save(buf,format='JPEG',quality=84,optimize=True);data=buf.getvalue()
-            except ImportError:
-                if len(data)>3_000_000:raise ValueError('image too large without Pillow')
-            p=photo_dir/(key+'.jpg');p.write_bytes(data)
-            record.update(available=True,bytes=len(data),sha256=hashlib.sha256(data).hexdigest())
-            print('PHOTO OK',key,len(data),flush=True);return record
-        except Exception as exc:print('PHOTO retry/fallback',key,str(exc)[:130],flush=True)
-    return record
-with ThreadPoolExecutor(max_workers=5) as pool: records=list(pool.map(fetch_photo,photo_data.items()))
+# Self-hosted, licence-verified photos (2026-12-23): no build-time network fetch. Every entry in photos.json carries
+# author, licence, Commons source and download date; the files live in cinematic/restart/business/photos.
+PHOTO_VARIANTS=('.jpg','-640.jpg','.webp','-640.webp','.avif','-640.avif')
+def load_photo(entry):
+    key,r=entry
+    for suffix in PHOTO_VARIANTS:
+        f=src/'photos'/(key+suffix)
+        assert f.is_file() and f.stat().st_size>1024,'missing photo variant '+f.name
+        shutil.copyfile(f,photo_dir/f.name)
+    data=(src/'photos'/(key+'.jpg')).read_bytes()
+    assert hashlib.sha256(data).hexdigest()==r['sha256'],'photo checksum mismatch '+key
+    return dict(project=key,available=True,bytes=len(data),**r)
+records=[load_photo(x) for x in photo_data.items()]
 manifest={r['project']:r for r in records}
 (photo_dir/'manifest.json').write_text(json.dumps(records,ensure_ascii=False,indent=2))
 def photo(key,prefix='../'):
@@ -45,7 +28,8 @@ def photo(key,prefix='../'):
 def credit(key):
     r=manifest[key]
     if not r['available']:return 'Eigene Prozessillustration.'
-    return 'Symbolfoto, kein Kundenprojekt: <a href="'+e(r['source'])+'">'+e(r['author'])+' / Wikimedia Commons</a> · <a href="'+e(r['licenseUrl'])+'">'+e(r['license'])+'</a> · verkleinert bzw. im Layout beschnitten.'
+    origin=' (Original: <a href="'+e(r['origin'])+'">'+e(r['origin'].split('//',1)[-1].split('/',1)[0])+'</a>)' if r.get('origin') else ''
+    return 'Symbolfoto, kein Kundenprojekt: <a href="'+e(r['source'])+'">'+e(r['author'])+' / Wikimedia Commons</a>'+origin+' · <a href="'+e(r['licenseUrl'])+'">'+e(r['license'])+'</a> · '+e(r['edit'])+' · abgerufen am '+e(r['downloaded'])+'.'
 # New photography only in presentation areas. Preserve SVGs as distinct process diagrams.
 for p in [root/'index.html',root/'cinematic-assets/tsrow/app.js',root/'gallery/index.html',root/'showcase/index.html',out/'index.html']:
     s=p.read_text()
@@ -90,4 +74,4 @@ for p in [root/'index.html',root/'gallery/index.html',root/'showcase/index.html'
     s=s.replace('</body>','<a class="mos-photo-credits" href="'+prefix+'business/bildquellen.html">Symbolbilder / Bildquellen</a><style>.mos-photo-credits{display:block;position:relative;z-index:3;padding:10px 18px;font:11px system-ui;color:inherit;text-decoration:underline}</style></body>',1)
     p.write_text(s)
 for name in ['expand.mjs','enterprise.mjs','Codrops-Expansion-LICENSE.txt']:shutil.copyfile(src/name,out/name)
-print('V46: downloaded photos',sum(r['available'] for r in records),'of',len(records),'; six industry pages, local pilot brief, credited media, ten project image reveals',flush=True)
+print('V46: self-hosted photos',sum(r['available'] for r in records),'of',len(records),'; six industry pages, local pilot brief, credited media, ten project image reveals',flush=True)

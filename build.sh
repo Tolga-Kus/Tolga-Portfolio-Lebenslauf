@@ -426,6 +426,10 @@ node cinematic/restart/menu/install.mjs public
 test -s public/uebersicht.html
 test -s public/business/kundenprojekte.html
 
+# Premium business photos (2026-12-23): self-hosted, licence-verified (photos.json), AVIF/WebP/JPEG 640+1280.
+python3 cinematic/restart/business/responsive_photos_test.py
+python3 cinematic/restart/business/responsive_photos.py public
+
 # Platform-only publish (owner 18.12.2026): this site is the MASCHINE OS business platform. The personal portfolio
 # (3D office, virtual desktop, studies, original portfolio, project worlds) is removed from the output with every link
 # to it; the step fails the build if any reference survives.
