@@ -87,6 +87,36 @@ try{
   await premium.locator('[data-mos-check]').click();
   await premium.locator('[data-mos-result]').filter({hasText:'Fiktive Sanierung'}).waitFor();
   console.log('Prospect: 2 native scene sets, sandbox local actions, mobile/reduced motion and cross-data isolation verified.');
+
+  const manifest=await (await fetch('http://127.0.0.1:8080/design-engine/prospect-registry.json')).json();
+  assert.equal(manifest.templates.length,13);
+  await popup.locator('[name=template]').selectOption('isle-thorne');
+  await popup.locator('[name=name]').fill('Muster Shop Nord');
+  await popup.locator('[name=services]').fill('Fiktives Produkt A\nFiktives Produkt B');
+  await popup.getByRole('button',{name:'Animierten Entwurf erzeugen'}).click();
+  await popup.locator('#status').filter({hasText:'Shop-Designstudie erzeugt'}).waitFor({timeout:30000});
+  const shop=popup.frameLocator('#preview');
+  assert.equal(await shop.locator('[data-product]').count(),2);
+  assert.equal(await shop.locator('form').count(),0);
+  await shop.locator('[data-add]').first().click();
+  assert.equal(await shop.locator('#cart-count').textContent(),'1');
+  await shop.locator('#cart-review').click();
+  assert.match(await shop.locator('#cart-status').textContent(),/1 Stück.*Kein Versand, keine Zahlung/);
+  assert.equal(await shop.locator('#cart button').filter({hasText:'Checkout deaktiviert'}).isDisabled(),true);
+  await shop.locator('#close-cart').click();
+  await popup.setViewportSize({width:1440,height:900});
+  await popup.getByRole('button',{name:'Desktop',exact:true}).click();
+  await shop.locator('[data-add]').first().click();
+  assert.equal(await shop.locator('#cart-count').textContent(),'2');
+  await shop.locator('#cart-clear').click();
+  assert.equal(await shop.locator('#cart-count').textContent(),'0');
+  await shop.locator('#close-cart').click();
+  await popup.locator('[name=name]').fill('Muster Shop Süd');
+  await popup.getByRole('button',{name:'Animierten Entwurf erzeugen'}).click();
+  await popup.locator('#status').filter({hasText:'Shop-Designstudie erzeugt'}).waitFor({timeout:30000});
+  assert.equal(await shop.locator('#cart-count').textContent(),'0');
+  assert.equal(await shop.locator('main').getByText('Muster Shop Nord',{exact:true}).count(),0);
+  console.log('Isle Thorne adapter: shared registry, 375/1440, local cart add/duplicate/remove/reset, no checkout and cross-customer isolation verified.');
   assert.deepEqual(foreign,[]);
   console.log('Jarvis -> installed Composer: source text, sandbox, no forms or foreign requests, mobile preview and acknowledgement verified.');
 }finally{await browser.close()}
