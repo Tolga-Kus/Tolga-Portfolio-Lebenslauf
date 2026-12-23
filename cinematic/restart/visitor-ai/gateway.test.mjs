@@ -234,3 +234,23 @@ test('#694 /health attests only a full Render commit SHA',async()=>{
  assert.equal((await health({RENDER_GIT_COMMIT:sha})).commit,sha);
  for(const bad of [undefined,'','abc',sha.toUpperCase(),sha+'0','<script>']) assert.equal((await health(bad===undefined?{}:{RENDER_GIT_COMMIT:bad})).commit,null);
 });
+
+import {nativeV2RuntimeConfig,makeNativeV2GatewayService} from '../customer/jarvis-v2-gateway-runtime.mjs';
+const v2Env={...customerEnv,CUSTOMER_JARVIS_NATIVE_PROTOCOL:'v2',CUSTOMER_JARVIS_V2_ENABLED:'true',CUSTOMER_JARVIS_V2_STORAGE_VERIFIED:'true',CUSTOMER_JARVIS_V2_CORE_DESTINATION_VERIFIED:'true',CUSTOMER_JARVIS_V2_DB_SSL_ENFORCEMENT_CONFIRMED:'true',CUSTOMER_JARVIS_V2_BINDING_REPO_VERIFIED:'true',CUSTOMER_JARVIS_V2_HTML_STORAGE_VERIFIED:'true',CUSTOMER_AGENT_QUEUE_RLS_VERIFIED:'true',CUSTOMER_JARVIS_V2_CORE_PROJECT_REF:'auhccyenplvtcxxjicjg',CUSTOMER_JARVIS_V2_CORE_COMMIT:'a'.repeat(40),CUSTOMER_JARVIS_V2_DRAFT_CHANNEL_SECRET:'b'.repeat(64),CUSTOMER_JARVIS_V2_DB_HOST:'db.nflwfylmyhyxsdozkkwy.supabase.co',CUSTOMER_JARVIS_V2_DB_PASSWORD:'fixture-password-not-a-real-credential-123',CUSTOMER_JARVIS_V2_DB_CA:'-----BEGIN CERTIFICATE----- synthetic-only'};
+test('V2 config requires distinct flags, destination/channel, role, TLS and credentials; default off',()=>{
+ const c=nativeV2RuntimeConfig(v2Env);assert.equal(c.connection.user,'customer_jarvis_v2_login');assert.equal(c.connection.ssl.rejectUnauthorized,true);assert.equal(c.commit,v2Env.CUSTOMER_JARVIS_V2_CORE_COMMIT);
+ for(const patch of [{CUSTOMER_JARVIS_NATIVE_PROTOCOL:undefined},{CUSTOMER_JARVIS_V2_ENABLED:'false'},{CUSTOMER_JARVIS_V2_BINDING_REPO_VERIFIED:'false'},{CUSTOMER_JARVIS_V2_HTML_STORAGE_VERIFIED:undefined},{CUSTOMER_JARVIS_V2_CORE_PROJECT_REF:'nflwfylmyhyxsdozkkwy'},{CUSTOMER_JARVIS_V2_DB_HOST:'db.auhccyenplvtcxxjicjg.supabase.co'},{CUSTOMER_JARVIS_V2_DB_CA:'wrong'},{CUSTOMER_JARVIS_DRAFT_CHANNEL_SECRET:v2Env.CUSTOMER_JARVIS_V2_DRAFT_CHANNEL_SECRET},{CUSTOMER_JARVIS_DB_PASSWORD:v2Env.CUSTOMER_JARVIS_V2_DB_PASSWORD},{CUSTOMER_JARVIS_V2_DRAFT_CHANNEL_SECRET:undefined,CUSTOMER_JARVIS_DRAFT_CHANNEL_SECRET:'a'.repeat(64)}])assert.equal(nativeV2RuntimeConfig({...v2Env,...patch}),null);
+ const svc=makeNativeV2GatewayService({env:v2Env,runtime:{available:true,protocol:2,commit:c.commit,nativeQuery:()=>assert.fail('forged runtime'),resolveNativeCapability:()=>null},bindingRepo:{kind:'private_verified_binding',available:true,loadStoredBinding:()=>null},artifactRepo:{kind:'private_html_artifact',available:true,put(){},get(){}} ,upstream:()=>assert.fail('no network')});
+ assert.equal(svc.available,false);
+});
+test('explicit V2 or unknown protocol without verified runtime never falls back to V1 even with V1 flags',async()=>{
+ for(const protocol of ['v2','unknown']){
+  let probes=0;
+  await withServer({env:{...v2Env,CUSTOMER_JARVIS_NATIVE_PROTOCOL:protocol,CUSTOMER_JARVIS_NATIVE_ENABLED:'true',CUSTOMER_JARVIS_NATIVE_STORAGE_VERIFIED:'true',CUSTOMER_JARVIS_CORE_DESTINATION_VERIFIED:'true',CUSTOMER_JARVIS_CORE_PROJECT_REF:'auhccyenplvtcxxjicjg',CUSTOMER_JARVIS_DRAFT_CHANNEL_SECRET:'c'.repeat(64)},nativeQuery:()=>assert.fail('V1 query fallback'),resolveNativeCapability:()=>assert.fail('V1 capability fallback'),upstream:async url=>{probes++;assert.equal(url,customerEnv.CUSTOMER_SUPABASE_URL+'/auth/v1/settings');return Response.json(inviteOnly)}},async base=>{
+   const config=await fetch(base+'/account/config',{headers:{Origin:origin}});assert.equal(config.status,200);assert.equal((await config.json()).nativeJarvis,false);
+   for(const path of ['/account/native-jarvis/history','/account/native-jarvis/exchange'])assert.equal((await fetch(base+path,{method:'POST',headers:{Origin:origin,'Content-Type':'application/json'},body:'{}'})).status,503);
+   assert.equal((await fetch(base+'/account/studio/render',{method:'POST',headers:{Origin:origin,'Content-Type':'application/json'},body:'{}'})).status,404);
+  });
+  assert.equal(probes,1);
+ }
+});
