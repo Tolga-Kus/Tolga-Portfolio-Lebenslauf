@@ -31,14 +31,14 @@ form.onsubmit=async e=>{
  e.preventDefault();clearPreview();const ticket=epoch;status.textContent='Design und Quellenangaben werden geprüft …';
  try{
  const input=readBrief();registry??=await get(new URL('registry.json',root)).then(r=>r.json());
- const template=await load(input.template);const result=renderPremiumProspect(input,registry,new Map([[input.template,template]]),root.href);
+ const template=input.template==='isle-thorne'?null:await load(input.template);const result=renderPremiumProspect(input,registry,template?new Map([[input.template,template]]):new Map(),root.href);
  let html=result.html;
  const fonts=[...new Set(html.match(/https:\/\/maschine-os-portfolio-preview\.onrender\.com\/design-engine\/fonts\/[\w.-]+\.woff2/g)||[])];
  for(const url of fonts){const response=await get(url);const data=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=reject;response.blob().then(x=>reader.readAsDataURL(x)).catch(reject)});html=html.replaceAll(url,data);if(ticket!==epoch)return;}
  if(ticket!==epoch)return;
  frame.srcdoc=html;frame.hidden=false;prepared=result;review.disabled=false;
  $('facts-label').textContent=result.facts.name+' · '+prospectTemplates[result.facts.template]+' · '+(result.facts.mode==='synthetic'?'Fiktives Muster':'Öffentlich recherchierte Angaben – fachlich prüfen')+' · Designquelle '+result.designSource.commit.slice(0,12);
- status.textContent='Native animierte Designstudie erzeugt. Leistungen, räumlicher Scroll-Effekt und lokaler Testfall sind verfügbar; kein Versand. Nach Prüfung kann der Entwurf lokal exportiert werden.';
+ status.textContent=input.template==='isle-thorne'?'Shop-Designstudie erzeugt. Test-Anfragekorb ist lokal funktionsfähig, keine Bestellung oder Zahlung.':'Native animierte Designstudie erzeugt. Leistungen, räumlicher Scroll-Effekt und lokaler Testfall sind verfügbar; kein Versand. Nach Prüfung kann der Entwurf lokal exportiert werden.';
  }catch(err){if(ticket===epoch){clearPreview();status.textContent=String(err.message||'Entwurf fehlgeschlagen.').slice(0,180)}}
 };
 $('new').onclick=()=>{clearPreview();form.reset();applyMode();status.textContent='Neuer Kunde. Voriger Entwurf und Freigabe verworfen.';fields.name.focus()};
