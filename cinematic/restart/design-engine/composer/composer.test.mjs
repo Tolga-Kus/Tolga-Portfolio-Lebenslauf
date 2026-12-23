@@ -208,3 +208,25 @@ test('prospect fact contract rejects external or unreviewable sources and unlabe
  assert.throws(()=>normalizeProspect({...researched,mode:'synthetic'}));
  assert.throws(()=>normalizeProspect({...researched,services:[{label:'<script>',sourceUrl:researched.officialUrl}]}));
 });
+
+import {renderPremiumProspect} from './prospect-brief.mjs';
+import {createHash} from 'node:crypto';
+test('all twelve prospects retain pinned native hero, runtime, CSP hashes and no outbound actions',()=>{
+ for(const t of registry.templates){
+ const f={mode:'synthetic',template:t.id,name:'Muster Unternehmen',officialUrl:'',checkedOn:'',services:[{label:'Fiktive Leistung',sourceUrl:''}]};
+ const r=renderPremiumProspect(f,registry,templates);
+ assert.ok(r.html.includes(templates.get(t.id).runtime),t.id);
+ assert.ok(r.premium.nativeScenes.includes(t.sections.find(s=>s.role==='hook').anchor),t.id);
+ assert.match(r.html,/animation-timeline:view\(\)/);
+ assert.match(r.html,/prefers-reduced-motion:reduce/);
+ assert.doesNotMatch(r.html,/<(?:form|iframe|object|embed)\b/i);
+ assert.doesNotMatch(r.html,/<a\b[^>]*\bhref="(?!#)/i);
+ assert.doesNotMatch(r.html,/<img\b[^>]*\bsrc="(?!data:)/i);
+ for(const script of r.html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)){
+ const hash=createHash('sha256').update(script[1]).digest('base64');
+ assert.ok(r.html.includes("'sha256-"+hash+"'"),t.id+' CSP');
+ }
+ assert.match(r.html,/data-mos-local-flow/);assert.match(r.html,/Anfrage senden \(deaktiviert\)/);
+ if(t.id==='undertone'||t.id==='ashlar')assert.equal(r.premium.nativeScenes.length,3);
+ }
+});
