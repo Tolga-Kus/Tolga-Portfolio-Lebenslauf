@@ -62,3 +62,65 @@ export function renderProspect(input,registry,templates,assetBase='/design-engin
  if(/<(?:form|script|iframe|img|object|embed)\b/i.test(html)||/<a\b[^>]*\bhref="(?!#)/i.test(html))throw Error('Unerwartete externe Ressource oder Aktion im Preview; keine Freigabe.');
  const t=registry.templates.find(v=>v.id===f.template);return {...pkg,html,report:result.report,designSource:{registryVersion:registry.version,template:t.id,...t.source}};
 }
+
+import {render} from './render.mjs';
+import {sectionMarkup} from './template.mjs';
+// Actual pinned native composer, not the semantic branchContent rendering.
+// Only reviewed sections are reused. Unknown copy never survives in a personalized demo.
+const heroSlots={
+ undertone:['T','D','C','F','S1','F','S2'],
+ ashlar:['Bauen.','Planen.','Klar.','N','D','C','Projektskizze','01','Entwurf','Fakten und Vorschläge getrennt.','Abstimmung offen','Umfang offen','Termin offen'],
+ sillage:['N','D','E','S','I','G','N','·','Designstudie','D','F'],
+ onda:['D','C'],
+ murmur:['T','D','C'],
+ fellgate:['Klar.','Gut.','Geplant.','D','Fakten und Vorschläge getrennt.','Kontaktweg nach Freigabe.'],
+ hwaro:['Designstudie','D','S1','Designentwurf','Abstimmung offen','C'],
+ glaze:['T','D','C'],
+ pipit:['T','D','C'],
+ footnote:['D','C','S1','F','S2','F','S3','F'],
+ merge:['T','D','C'],
+ 'two-buckets':['Klar.','Sauber.','D','C']
+};
+const extraScenes={undertone:['shades','cut'],ashlar:['services','process']};
+const neutral=['Auswahl','Projektentwurf','Details offen','Abstimmung','Muster','Vorschau'];
+const selectText=(f,i)=>f.services[i]?.label||'Weitere Angaben offen';
+function premiumSlot(f,anchor,slot,hero,contact){
+ if(slot.startsWith('a'))return 'Eigenes abstraktes Designmotiv, kein Unternehmensfoto';
+ const n=Number(slot.slice(1)),tr=(value)=>({T:f.name,N:f.name,D:'Unabhängige Designstudie: '+f.name+'. Leistungen aus dem Briefing, keine offizielle Website.',C:'Kontaktablauf ansehen',F:'Beispielgestaltung – keine bestätigte Zusage.',S1:selectText(f,0),S2:selectText(f,1),S3:selectText(f,2)})[value]??value;
+ if(anchor===hero)return tr(heroSlots[f.template]?.[n-1]??neutral[(n-1)%neutral.length]);
+ if(anchor===contact)return 'Kontaktweg ansehen';
+ if(anchor==='shades'){if(n===1)return 'Leistungen im Überblick';if(n===2)return 'Öffentliche Fakten bzw. gekennzeichnete Testwerte.';const i=Math.floor((n-3)/4),k=(n-3)%4;return [i< f.services.length?'Leistung':'Offen',selectText(f,i),'Illustratives Motiv','Preis offen'][k]}
+ if(anchor==='cut'){if(n<4)return ['','Ihr Anliegen.','Unser Vorschlag.','So könnte ein strukturierter Anfrageweg aussehen.'][n];return [selectText(f,Math.floor((n-4)/3)),'Nach Absprache','Beispiel der Leistungsdarstellung'][(n-4)%3]}
+ if(anchor==='services'){if(n<5)return ['','Leistungsspektrum','02','Leistungen','Fakten aus dem Briefing; Rahmen und Preis offen.'][n];return [selectText(f,Math.floor((n-5)/4)),'Anfrage vorab strukturieren','Zeit offen','Preis offen'][(n-5)%4]}
+ if(anchor==='process'){if(n<5)return ['','Vom Anliegen zum Auftrag','03','Vorgeschlagener Ablauf','Testdarstellung – keine verbindlichen Termine.'][n];const i=Math.floor((n-5)/4);return [String(i+1).padStart(2,'0'),['Anfrage','Prüfung','Besichtigung','Angebot','Freigabe'][i]??'Offen','Vorgeschlagener Prozessschritt','Offen'][(n-5)%4]}
+ return neutral[(n-1)%neutral.length];
+}
+function ownArt(theme,i){
+ const {paper,ink,accent}=theme,angle=(i*17)%90;
+ const svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 1400"><defs><linearGradient id="a" x2="1" y2="1"><stop stop-color="'+paper+'"/><stop offset="1" stop-color="'+ink+'"/></linearGradient><radialGradient id="b"><stop stop-color="'+accent+'"/><stop offset=".6" stop-color="'+ink+'"/><stop offset="1" stop-color="'+paper+'"/></radialGradient></defs><rect width="1200" height="1400" fill="url(#a)"/><g transform="translate(600 700) rotate('+angle+')"><ellipse rx="420" ry="545" fill="url(#b)"/>'+Array.from({length:18},(_,j)=>'<ellipse rx="'+(120+20*j)+'" ry="'+(230+18*j)+'" fill="none" stroke="'+paper+'" opacity="'+(.15+j*.025)+'" stroke-width="2" transform="rotate('+j*4+')"/>').join('')+'<path d="M-485 250L0-560 485 250 0 540Z" fill="none" stroke="'+accent+'" stroke-width="9"/></g></svg>';
+ return 'data:image/svg+xml,'+encodeURIComponent(svg).replaceAll("'","%27");
+}
+export function renderPremiumProspect(input,registry,templates,assetBase='/design-engine/'){
+ const fallback=renderProspect(input,registry,templates,assetBase),f=fallback.facts,t=registry.templates.find(v=>v.id===f.template),hero=t.sections.find(s=>s.role==='hook').anchor,contact=t.sections.find(s=>s.role==='kontakt').anchor;
+ const selected=[hero,...(extraScenes[f.template]??[]),contact],brief={slug:'prospect-premium',mode:'demo',lang:'de',base:f.template,business:{name:f.name,niche:t.niche},sections:selected.map(a=>f.template+'#'+a),material:{prices:false,references:false,team:false},meta:{title:f.name+' · Unabhängige Designstudie',description:'Unabhängiger MASCHINE-OS-Prototyp'},texts:{}};
+ const baseline=render(brief,registry,templates,{assetBase});
+ for(const s of baseline.report.questionnaire.texts){const anchor=s.section.split('#')[1];(brief.texts[s.section]??={})[s.slot]=premiumSlot(f,anchor,s.slot,hero,contact)}
+ const r=render(brief,registry,templates,{assetBase});
+ const native=sectionMarkup(r.html),heroMarkup=selected.filter(a=>a!==contact).map(a=>native.get(a)?.markup??'').join('\n');
+ if(!heroMarkup||!r.html.includes(templates.get(f.template).runtime))throw Error('Native Szenen nicht verfügbar.');
+ // Render only approved native scenes, not original navigation, footer, forms or unknown data.
+ let scenes=heroMarkup.replace(/<!--[\s\S]*?-->/g,'').replace(/<img\b[^>]*>/gi,(tag,i)=>tag.replace(/\ssrcset="[^"]*"/gi,'').replace(/\ssrc="[^"]*"/i,' src="'+ownArt(r.report.theme,i)+'"').replace(/\salt="[^"]*"/i,' alt="Abstraktes Designmotiv – kein Unternehmensfoto"'))
+ .replace(/<a\b[^>]*>/gi,tag=>tag.replace(/\shref="[^"]*"/i,' href="#mos-kontakt"'))
+ .replace(/<form\b[\s\S]*?<\/form>/gi,'').replace(/\sdata-(?:value|label)="[^"]*"/gi,'');
+ const safeBody=fallback.html.match(/<section class="mos-prospect-sources"[\s\S]*?<\/section>/)?.[0],mock=fallback.html.match(/<details class="mos-prospect-mock"[\s\S]*?<\/details>/)?.[0];
+ const theme=r.report.theme;
+ const csp='<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'sha256-wGe8WoQJ+IOH7k2H+nSx+foQF5Cgz2PByca7qS6Rarw=\' \'sha256-5XKanKGy/CSlovfmS8geYZfGSdAOcR1PIzfYJIq+CkA=\'; style-src \'unsafe-inline\'; img-src data:; font-src https://maschine-os-portfolio-preview.onrender.com data:; connect-src \'none\'; form-action \'none\'; base-uri \'none\'; object-src \'none\'">';
+ const css='<style>.mos-banner,.mos-premium,.mos-prospect-sources{font:1rem/1.5 system-ui,sans-serif;background:'+theme.paper+';color:'+theme.ink+';padding:clamp(1rem,5vw,4rem);overflow-wrap:anywhere}.mos-banner{padding:1rem;position:relative;z-index:10;border-bottom:1px solid currentColor}.mos-premium h2{font-size:clamp(2rem,7vw,5rem);line-height:1.04;letter-spacing:-.06em}.mos-premium nav{display:flex;flex-wrap:wrap;gap:12px}.mos-premium a,.mos-banner a{color:inherit;text-decoration:underline}.mos-premium .stage{perspective:1000px;display:grid;place-items:center;min-height:clamp(260px,50vw,600px);overflow:clip;background:'+theme.ink+';color:'+theme.paper+';padding:2rem}.mos-premium .stage ul{width:min(90%,560px);list-style:none;padding:0;display:grid;gap:1rem;transform-style:preserve-3d}.mos-premium .stage li{padding:clamp(1rem,4vw,2rem);border:1px solid currentColor;background:'+theme.ink+';box-shadow:0 12px 40px #0005;font-size:clamp(1rem,3vw,2.4rem);border-left:6px solid '+theme.accent+'}.mos-premium label{display:grid;gap:6px;margin:12px 0}.mos-premium button,.mos-premium select{font:inherit;padding:12px;max-width:100%;border:1px solid currentColor;color:inherit;background:transparent}.mos-premium button:disabled{opacity:.6}.mos-premium details{max-width:720px}.mos-premium summary{cursor:pointer;padding:12px 0}.mos-premium :focus-visible{outline:2px solid '+theme.accent+';outline-offset:4px}@media (prefers-reduced-motion:no-preference){@supports(animation-timeline:view()){.mos-premium .stage li{animation:mos-depth linear both;animation-timeline:view();animation-range:entry 0% cover 35%}}}@keyframes mos-depth{from{transform:rotateX(-24deg) translateZ(-180px) translateY(36px);opacity:.2}to{transform:none;opacity:1}}@media(prefers-reduced-motion:reduce){.mos-premium *{animation:none!important;transform:none!important;scroll-behavior:auto!important}}@media(max-width:500px){.mos-premium .stage{padding:1rem}.mos-premium .stage ul{width:100%}}</style>';
+ const flowScript='<script data-mos-local-flow>(()=>{const box=document.querySelector("#mos-kontakt details"),btn=box?.querySelector("[data-mos-check]"),out=box?.querySelector("[data-mos-result]");if(!box||!btn||!out)return;const selections=[...box.querySelectorAll("select")];selections.forEach(select=>select.addEventListener("change",()=>{out.textContent="Auswahl geändert – bitte erneut prüfen."}));btn.addEventListener("click",()=>{if(selections[0].selectedIndex===0){out.textContent="Bitte eine Leistung wählen.";return}out.textContent="Testfall vorbereitet: "+selections.map(x=>x.options[x.selectedIndex].textContent).join(" · ")+". Keine Buchung, kein Versand; fachliche Freigabe offen.";});})();</script>';
+ const interactiveMock=mock.replace('</details>','<button type="button" data-mos-check>Testfall lokal prüfen</button><p role="status" aria-live="polite" data-mos-result>Noch kein Testfall vorbereitet.</p></details>');
+ const body='<body><aside class="mos-banner"><strong>Unabhängiger MASCHINE-OS-Prototyp · keine offizielle Unternehmenswebsite · nicht beauftragt.</strong><p><a href="#mos-fakten">Fakten und Quellen</a> · <a href="#mos-kontakt">Kontakt-Demo</a> · abstrakte Originalgrafiken, keine Aufnahmen des Unternehmens.</p></aside><main id="main">'+scenes+'<section class="mos-premium" id="mos-fakten"><p>01 / Leistungen</p><h2>'+esc(f.name)+'</h2><p>'+ (f.mode==='synthetic'?'Fiktive Leistungsbeispiele.':'Aus öffentlich recherchierten Angaben; fachlich zu prüfen.')+'</p><div class="stage"><ul>'+f.services.map(v=>'<li>'+esc(v.label)+'</li>').join('')+'</ul></div><p>Räumlicher Scroll-Effekt (CSS-Perspektive), kein WebGL-Modell. Ohne unterstützte Scrollanimation bleiben alle Inhalte sichtbar.</p></section><section class="mos-premium" id="mos-kontakt"><p>02 / Kontaktprozess</p><h2>Ein möglicher Ablauf.</h2>'+interactiveMock+'</section>'+safeBody+'</main><p class="mos-banner">Design-Grundlage: 8B / MIT. Unabhängige Studie, nicht veröffentlicht.</p>'+templates.get(f.template).runtime+flowScript+'</body></html>';
+ let html=r.html.split(/<body[^>]*>/)[0].replace('<head>','<head>'+csp).replace('</head>',css+'</head>')+body;
+ // Only one audited pinned runtime, no network-capable form, frame or external link.
+ const scripts=[...html.matchAll(/<script\b[\s\S]*?<\/script>/gi)].map(m=>m[0]);if(scripts.length!==2||scripts[0]!==templates.get(f.template).runtime||scripts[1]!==flowScript||/<(?:form|iframe|object|embed)\b/i.test(html)||/<a\b[^>]*\bhref="(?!#)/i.test(html)||/<img\b[^>]*\bsrc="(?!data:)/i.test(html))throw Error('Native Vorschau enthält unerwartete Aktion oder Ressource.');
+ return {...fallback,html,report:r.report,premium:{nativeScenes:selected.filter(a=>a!==contact),pinnedRuntime:true,spatial:'css-perspective',reducedMotion:true}};
+}
