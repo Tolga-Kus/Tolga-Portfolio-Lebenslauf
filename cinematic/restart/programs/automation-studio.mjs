@@ -70,3 +70,8 @@ export function demoWorkflow(){
  {id:'pruefung',type:'review',input:{note:'Kennzahlen und Annahmen vor Weitergabe fachlich prüfen.'}},
  {id:'bericht',type:'report',input:{}}]};
 }
+// MASCHINE OS draft handoff: validated workflow + last local run status. No execution in MOS.
+export function handoffPayload(workflow,result=null){
+ const w=validateWorkflow(workflow);
+ return {goal:'Workflow-Entwurf „'+w.name.trim()+'“ ('+w.steps.length+' Schritte) in Maschine OS als Automatisierungsentwurf vorbereiten (nur Entwurf, keine Ausführung).',input:{workflow:{name:w.name,trigger:w.trigger,steps:w.steps.map(s=>({id:s.id,type:s.type,input:s.input}))},lastLocalRun:result&&typeof result.status==='string'?{status:result.status,steps:(result.results||[]).map(r=>({id:r.id,status:r.status}))}:null}};
+}

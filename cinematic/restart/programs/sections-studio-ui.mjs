@@ -1,9 +1,14 @@
 import {SECTION_CATALOG,SECTION_TEMPLATES,createSection,renderSite} from "./sections-studio.mjs";
+import {validateSectionsProject,sectionsHandoff} from "./website-handoff.mjs";
+import {makeStore} from "./local-store.mjs";
+import {mountHandoff} from "./mos-handoff-ui.mjs";
+const store=makeStore("sections-studio",validateSectionsProject);
+const project=()=>({version:1,color:$("ss-color").value,sections:list.map(x=>({...x}))});
 const $=id=>document.getElementById(id);
 const list=[],library=$("ss-library"),listNode=$("ss-list"),editor=$("ss-editor"),frame=$("ss-frame");
 let selected=-1,frameUrl=null;
 function status(message){$("ss-status").textContent=message;}
-function preview(){const markup=renderSite(list,$("ss-color").value);if(frameUrl)URL.revokeObjectURL(frameUrl);frameUrl=URL.createObjectURL(new Blob([markup],{type:"text/html;charset=utf-8"}));frame.src=frameUrl;}
+function preview(){const saved=store.save(project());if(!saved.ok)status(saved.error);const markup=renderSite(list,$("ss-color").value);if(frameUrl)URL.revokeObjectURL(frameUrl);frameUrl=URL.createObjectURL(new Blob([markup],{type:"text/html;charset=utf-8"}));frame.src=frameUrl;}
 function renderList(){
  listNode.replaceChildren();
  list.forEach((section,index)=>{
@@ -43,5 +48,8 @@ $("ss-export").addEventListener("click",()=>{
  try{const source=renderSite(list,$("ss-color").value),blob=new Blob([source],{type:"text/html;charset=utf-8"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="website-entwurf.html";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);status("HTML-Entwurf exportiert. Inhalte, Rechte und Pflichtangaben vor Veröffentlichung prüfen.");}
  catch{status("Mindestens einen gültigen Abschnitt einfügen.");}
 });
-list.splice(0,list.length,...SECTION_TEMPLATES.barber.sections.map(id=>createSection(id)));selected=0;renderList();status("Barber-Beispiel geladen. Texte und Angaben sind Platzhalter.");
+{const l=store.load();
+ if(l.value){$("ss-color").value=l.value.color;list.splice(0,list.length,...l.value.sections);selected=0;renderList();status("Lokal gespeicherten Entwurf geladen.");}
+ else{list.splice(0,list.length,...SECTION_TEMPLATES.barber.sections.map(id=>createSection(id)));selected=0;renderList();status(l.ok?"Barber-Beispiel geladen. Texte und Angaben sind Platzhalter.":l.error+" Barber-Beispiel geladen.");}}
+mountHandoff({program:"sections-studio",collect:()=>sectionsHandoff(project())});
 window.addEventListener("pagehide",()=>{if(frameUrl)URL.revokeObjectURL(frameUrl);});

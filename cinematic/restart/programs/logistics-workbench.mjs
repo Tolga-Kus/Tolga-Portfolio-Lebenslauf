@@ -81,3 +81,9 @@ export function importRampHandover(text,existingShift){
  const long=result.waitMinutes>=waitLimit,late=result.delayMinutes>0;
  return validateRecord('shift',{id:row.id,day:row.arrival.slice(0,10),shift:'early',category:long||late?'incident':'handover',priority:long?'high':'normal',team:'inbound',state:'open',note:'Rampe '+row.id+': Terminabweichung '+result.delayMinutes+' Min., Wartezeit '+result.waitMinutes+' Min. (Grenzwert '+waitLimit+'), Abfertigung '+result.handlingMinutes+' Min. '+(long?'Rampenbelegung prüfen.':late?'Terminabweichung klären.':'Ablauf dokumentieren.')+' Schicht fachlich prüfen.'});
 }
+// MASCHINE OS draft handoff: open shift items + returns as basis for a workflow draft. No effect.
+export function handoffPayload(data){
+ const s=snapshot(data),m=metrics(s);
+ if(!m.shiftTotal&&!m.returnsTotal)throw Error('Noch keine Schicht- oder Retourendaten.');
+ return {goal:'Workflow-Entwurf für '+m.shiftOpen+' offene Schichtpunkte und '+m.returnsOpen+' offene Retouren vorbereiten (nur Entwurf).',input:{metrics:m,openShift:s.shift.filter(r=>r.state!=='done').slice(0,40).map(r=>({id:r.id,day:r.day,shift:r.shift,category:r.category,priority:r.priority,team:r.team,state:r.state})),openReturns:s.returns.filter(r=>r.state!=='resolved').slice(0,40).map(r=>({id:r.id,sku:r.sku,expected:r.expected,received:r.received,damaged:r.damaged,reason:r.reason,state:r.state}))}};
+}
