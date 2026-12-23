@@ -2,17 +2,18 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createHash,createHmac} from 'node:crypto';
 import {makeNativeV2Service} from './jarvis-v2-service.mjs';
+import {pilotInput,pilotPayload} from './jarvis-v2-landing-validator.fixture.mjs';
 const id=n=>`00000000-0000-4000-8000-${String(n).padStart(12,'0')}`;
 const a={t:id(1),o:id(2),u:id(3),s:id(4)},b={t:id(5),o:id(6),u:id(7),s:id(8)};
 const now=1_900_000_000_000,secret='a'.repeat(64),commit='b'.repeat(40),proof='sha256:'+'1'.repeat(64);
-const customerPayload={payload_type:'landing_page_draft_v1',draft_status:'DRAFT_ONLY',page_goal:'lead',business_type:'b2b',offer_ref:null,claims_verified:false,contains_ai_generated_content:false,legal:{imprint_url:null,privacy_url:null,withdrawal_url:null,order_on_page:false},social_proof:[],trust_facts:[],faq:[]};
+const customerPayload=pilotPayload();
 const hash=x=>createHash('sha256').update(x).digest('hex');
 const sign=(direction,raw)=>createHmac('sha256',Buffer.from(secret,'hex')).update('mos-customer-draft-v2:'+direction+'\n'+raw).digest('hex');
 function setup({config={},afterResponse,legacy=false,readyKind='ready'}={}){
  const approvals=new Map(),receipts=new Map(),calls={upstream:0,registration:0,persist:0};let serial=100;
- const identity=new Map([['Bearer A',a],['Bearer B',b]]);let revoked=false;
+ const identity=new Map([['Bearer A',a],['Bearer B',b]]);let revoked=false,grantHash=proof,at=now;
  const authenticate=async header=>{const x=identity.get(header);return x&&!revoked?{userId:x.u,sessionId:x.s,expiresAt:now+60000}:null};
- const capability=async(t,c)=>t===a.t?{tenantId:t,capabilityId:c,tenantScoped:true,evidenceFresh:true,availability:'verfügbar',riskClass:'draft_only',evidenceHash:proof}:null;
+ const capability=async(t,c)=>t===a.t?{tenantId:t,capabilityId:c,tenantScoped:true,evidenceFresh:true,availability:'verfügbar',riskClass:'draft_only',evidenceHash:grantHash}:null;
  const rows=r=>({rows:r}); const scoped=(t,o,u,s)=>[a,b].find(x=>x.t===t&&x.o===o&&x.u===u&&x.s===s);
  const query=async(sql,v=[])=>{
   if(sql.startsWith('select o.id')){
@@ -47,14 +48,16 @@ function setup({config={},afterResponse,legacy=false,readyKind='ready'}={}){
   const result=readyKind==='draft'?{kind:'ready',resultRef:id(90),replayed:false,outcome:{status:'draft_ready',...scope,productionReady:false,reviewRequired:true,payload:customerPayload}}:readyKind==='ready'?{kind:'ready',resultRef:id(90),replayed:false,outcome:{status:'needs_input',...scope,questions:[{field:'audience',text:'Wer ist die Zielgruppe?'}]}}:{kind:readyKind};
   const raw=JSON.stringify({version:2,requestId:q.requestId,issuedAt:q.issuedAt,requestHash:'sha256:'+hash(options.body),result});
   if(afterResponse==='revoke')revoked=true;
+  if(afterResponse==='grant_changed')grantHash='sha256:'+'2'.repeat(64);
+  if(afterResponse==='expire')at=now+60001;
   return new Response(raw,{status:200,headers:{'content-type':'application/json','x-mos-customer-signature':sign('response',raw)}});
  };
- const service=makeNativeV2Service({enabled:true,projectRef:'auhccyenplvtcxxjicjg',secret,coreCommit:commit,query,authenticate,resolveCapability:capability,upstream,validateDraft:()=>false,now:()=>now,makeId:()=>id(++serial),...config});
+ const service=makeNativeV2Service({enabled:true,projectRef:'auhccyenplvtcxxjicjg',secret,coreCommit:commit,query,authenticate,resolveCapability:capability,upstream,validateDraft:()=>false,now:()=>at,makeId:()=>id(++serial),...config});
  return {service,calls,approvals,receipts,query,authenticate,capability,upstream};
 }
 const request={tenantId:a.t,orderId:a.o,approved:true,input:{topic:'Wareneingang'}};
 test('explicit V2 configuration is required: no fallback or SQL/transport when disabled',async()=>{
- for(const config of [{enabled:false},{projectRef:'nflwfylmyhyxsdozkkwy'},{validateDraft:undefined},{secret:'invalid'}]){
+ for(const config of [{enabled:false},{projectRef:'nflwfylmyhyxsdozkkwy'},{validateDraft:null},{secret:'invalid'}]){
   const t=setup({config});assert.equal(t.service.available,false);
   assert.equal((await t.service.exchange('Bearer A',request)).status,503);assert.equal((await t.service.history('Bearer A',{tenantId:a.t,orderId:a.o})).status,503);
   assert.deepEqual(t.calls,{upstream:0,registration:0,persist:0});
@@ -99,7 +102,7 @@ test('full draft requires trusted validator and persisted history refuses corrup
  assert.equal((await denied.service.exchange('Bearer A',request)).status,409);
  assert.equal(denied.receipts.size,0);
  const t=setup({readyKind:'draft',config:{validateDraft:p=>p.payload_type==='landing_page_draft_v1'}});
- const r=await t.service.exchange('Bearer A',request);assert.equal(r.status,200);
+ const r=await t.service.exchange('Bearer A',{...request,input:pilotInput});assert.equal(r.status,200);
  assert.equal(r.body.outcome.productionReady,false);assert.equal(r.body.outcome.reviewRequired,true);
  const key=r.body.outcome.approvalId;t.receipts.get(key).outcome.productionReady=true;
  assert.equal((await t.service.history('Bearer A',{tenantId:a.t,orderId:a.o})).status,503);
@@ -108,4 +111,24 @@ test('concurrent requests produce one registered step and one network call',asyn
  const t=setup({readyKind:'unavailable'});const results=await Promise.all([t.service.exchange('Bearer A',request),t.service.exchange('Bearer A',request)]);
  assert.deepEqual(results.map(x=>x.status),[409,409]);
  assert.equal(t.approvals.size,1);assert.equal(t.calls.upstream,1);
+});
+
+test('server-owned full validator rejects different approved input even with permissive callback',async()=>{
+ const t=setup({readyKind:'draft',config:{validateDraft:()=>true}});
+ assert.equal((await t.service.exchange('Bearer A',{...request,input:{...pilotInput,offer:'Anderes Angebot'}})).status,409);
+ assert.equal(t.calls.persist,0);
+});
+test('full customer draft can be validated without caller-supplied validator',async()=>{
+ const t=setup({readyKind:'draft',config:{validateDraft:undefined}});
+ assert.equal((await t.service.exchange('Bearer A',{...request,input:pilotInput})).status,200);
+ assert.equal(t.receipts.size,1);
+});
+test('grant evidence change or expiration during V2 transport fails before persist',async()=>{
+ for(const afterResponse of ['grant_changed','expire']){
+  const t=setup({afterResponse});
+  assert.equal((await t.service.exchange('Bearer A',request)).status,409);
+  assert.equal(t.calls.upstream,1);
+  assert.equal(t.calls.persist,0);
+  assert.equal(t.receipts.size,0);
+ }
 });
