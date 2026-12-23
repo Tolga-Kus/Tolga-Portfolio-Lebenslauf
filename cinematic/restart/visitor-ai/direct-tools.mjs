@@ -51,3 +51,58 @@ export function mountDirectTools(parent){
   };
  }};
 }
+
+// Explicit local inbound workflow. Numeric-only, unambiguous grammar; never turns model text into an external action.
+export function parseInboundCommand(value){
+ if(typeof value!=='string'||value.length>160)return null;
+ const q=value.trim().toLocaleLowerCase('de-DE').replace(/\s+/g,' ');
+ const m=/^wareneingang\s+(\d{1,6})\s+erwartet,?\s+(\d{1,6})\s+erhalten,?\s+davon\s+(\d{1,6})\s+beschädigt\s*;\s*klärfall\s+und\s+übergabe[.!?]?$/.exec(q);
+ return m?{expected:m[1],received:m[2],damaged:m[3]}:null;
+}
+export function inboundQuantities(input){
+ const expected=integer(input.expected),received=integer(input.received),damaged=integer(input.damaged);
+ if([expected,received,damaged].some(n=>n>100000)||damaged>received||expected===0)throw Error('Mengen prüfen. Beschädigt ist Teil der erhaltenen Menge; Soll muss positiv sein.');
+ return {expected,received,damaged,good:received-damaged,missing:Math.max(0,expected-received),excess:Math.max(0,received-expected)};
+}
+export async function buildInboundDraft(fields,load=()=>import('../programs/logistics-workbench.mjs')){
+ const q=inboundQuantities(fields),core=await load();
+ const needsReview=q.missing>0||q.excess>0||q.damaged>0;
+ if(!needsReview)throw Error('Keine Mengenabweichung oder Beschädigung. Kein Klärfall erforderlich.');
+ const note='Soll '+q.expected+', Ist '+q.received+', fehlend '+q.missing+', Mehrmenge '+q.excess+', beschädigt '+q.damaged+', unbeschädigt '+q.good+'. Belege und Zuständigkeit prüfen; keine automatische Buchung.';
+ const result=core.validateRecord('returns',{id:fields.id,sku:fields.sku,expected:q.expected,received:q.received,damaged:q.damaged,reason:q.damaged?'damage':'quantity',note,state:'review'});
+ const shift=core.validateRecord('shift',{id:'SH-'+fields.id,day:fields.day,shift:fields.shift,category:'incident',priority:'high',team:'inbound',note:'Klärfall '+fields.id+': '+note,state:'open'});
+ const backup=core.exportBackup({shift:[shift],returns:[result]});
+ return {quantities:q,shift,returnCase:result,backup,externalExecution:false,mode:'local_draft'};
+}
+export function mountInboundWorkflow(parent){
+ const mk=(tag,text='')=>{const el=document.createElement(tag);el.textContent=text;return el};
+ const panel=mk('section');panel.hidden=true;panel.setAttribute('aria-label','Lokaler Wareneingang mit Klärfall');parent.append(panel);
+ let revision=0;
+ return {select(id,preset){
+  const current=++revision;panel.replaceChildren();panel.hidden=id!=='logistics';if(panel.hidden)return;
+  const title=mk('h3','Wareneingang: prüfen, Klärfall und Übergabe vorbereiten'),notice=mk('p','Nur fiktive oder nicht vertrauliche Daten. Kein ERP, keine Buchung, keine automatische Speicherung.');panel.append(title,notice);
+  const form=mk('form'),output=mk('p');output.setAttribute('role','status');
+  const fields={};for(const [key,label,value,type] of [
+   ['expected','Erwartet',preset?.expected??'24','number'],['received','Erhalten',preset?.received??'22','number'],['damaged','Davon beschädigt',preset?.damaged??'1','number'],
+   ['id','Klärfall-ID (max. 37 Zeichen)','WE-DEMO-001','text'],['sku','Artikel-ID (Beispieldaten)','ART-DEMO','text'],['day','Übergabedatum','','date'],['shift','Übernehmende Schicht','','select']
+  ]){
+   const wrap=mk('label',label),el=mk(type==='select'?'select':'input');el.name=key;el.required=true;el.setAttribute('aria-label',label);
+   if(type==='select'){for(const [v,t] of [['','Bitte auswählen'],['early','Früh'],['late','Spät'],['night','Nacht']]){const o=mk('option',t);o.value=v;el.append(o)}}
+   else{el.type=type;if(type==='number'){el.min=key==='expected'?'1':'0';el.max='100000';el.step='1'}else if(type==='text'){el.maxLength=key==='id'?37:40}}
+   el.value=value;fields[key]=el;wrap.append(el);form.append(wrap);
+  }
+  const calculate=mk('button','Mengen prüfen'),prepare=mk('button','Klärfall und Übergabe vorbereiten'),reviewLabel=mk('label','Entwürfe geprüft; lokal exportieren'),review=mk('input'),download=mk('button','JSON-Sicherung herunterladen'),detail=mk('p');
+  calculate.type=download.type='button';prepare.type='submit';review.type='checkbox';review.disabled=true;download.disabled=true;reviewLabel.prepend(review);
+  form.append(calculate,prepare);panel.append(form,output,detail,reviewLabel,download);
+  let generation=0,prepared=null;
+  const collect=()=>Object.fromEntries(Object.entries(fields).map(([k,v])=>[k,v.value]));
+  const summarize=q=>'Fehlmenge: '+q.missing+' · Beschädigt: '+q.damaged+' · Unbeschädigt: '+q.good+' · Mehrmenge: '+q.excess;
+  function reset(){generation++;prepared=null;review.checked=false;review.disabled=true;download.disabled=true;detail.textContent='';prepare.disabled=false}
+  form.oninput=()=>{reset();output.textContent='Angaben geändert – bitte prüfen.'};
+  calculate.onclick=()=>{reset();try{output.textContent=summarize(inboundQuantities(collect()))}catch(e){output.textContent=e.message}};
+  form.onsubmit=async e=>{e.preventDefault();reset();const run=generation;prepare.disabled=true;output.textContent='Entwürfe werden lokal geprüft …';try{const result=await buildInboundDraft(collect());if(current!==revision||run!==generation)return;prepared=result;output.textContent=summarize(result.quantities);detail.textContent='Entwurf '+result.returnCase.id+' und Schichtübergabe '+result.shift.id+' ('+result.shift.day+'). '+result.shift.note;review.disabled=false}catch(e){if(current===revision&&run===generation)output.textContent=String(e.message).slice(0,160)}finally{if(current===revision&&run===generation)prepare.disabled=false}};
+  review.onchange=()=>{download.disabled=!prepared||!review.checked};
+  download.onclick=()=>{if(current!==revision||!prepared||!review.checked)return;const url=URL.createObjectURL(new Blob([prepared.backup],{type:'application/json'}));const a=mk('a');a.href=url;a.download='wareneingang-auswertung.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);detail.textContent='Lokale Sicherung erstellt. Im Logistik-Arbeitsplatz importieren, prüfen und bearbeiten. Kein Auftrag versendet.'};
+  if(preset)calculate.onclick();
+ }};
+}
