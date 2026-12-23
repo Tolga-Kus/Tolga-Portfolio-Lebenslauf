@@ -7,6 +7,7 @@ import {makeNativeJarvisService} from './jarvis-native-service.mjs';
 import {makeV2Authority,makeV2StepRegistration} from './jarvis-v2-authority.mjs';
 import {checkCoreJournal} from './core-journal-ci-fixture.mjs';
 import {checkCustomerV2Service} from './jarvis-v2-service-postgres-fixture.mjs';
+import {checkCustomerV2GatewayHttp} from './jarvis-v2-gateway-postgres-fixture.mjs';
 import {registerLocalExecution,makeWorkerRepository} from './worker-storage.mjs';
 import {runLocalExecution,transition} from './worker-control.mjs';
 import {makeWorkerService} from './worker-service.mjs';
@@ -242,6 +243,7 @@ try{
  await query("update customer_private.jarvis_native_capability_grants set enabled=true where tenant_id=$1",[tenantB]);
  assert.ok(await v2Authorize(userB)(step));
  await checkCustomerV2Service({query,nativeQuery,v2Capability,coreCommit,proof,tenantA,tenantB,userA,userB,sidA,sidB});
+ await checkCustomerV2GatewayHttp({query,Pool:pg.default.Pool,coreCommit,proof});
  await query('delete from auth.sessions where id=$1',[sidB]);
  assert.equal(await v2Authorize(userB)(step),null);
  console.log('V2 customer approval PostgreSQL PASS: real restricted role, exactly one concurrent registration, persistent immutable step, V1 and foreign denial, grant and session revocation.');
