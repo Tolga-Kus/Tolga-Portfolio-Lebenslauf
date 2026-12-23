@@ -27,6 +27,23 @@ export const NICHE_LABELS = {
   fahrschule: 'Fahrschule', autopflege: 'Autopflege',
 };
 const HIDDEN_ROLES = new Set(['navigation', 'footer']);
+// Served-copy fixes for the pinned effect demos (vendor/ stays byte-identical to the lock):
+//  - grid-preview: the 120 % wide decorative grid scrolled phones/tablets sideways below the demo's 53em desktop break.
+//  - column-scroll: upstream shipped a Parcel dev bundle whose HMR client opens a WebSocket to the page host;
+//    hiding WebSocket before the bundle runs skips that dead connection (the demo itself never uses WebSockets).
+export const EFFECT_PATCHES = {
+  'grid-preview': '<style data-mos-patch>@media screen and (max-width:52.99em){html,body{overflow-x:clip}}</style>',
+  'column-scroll': '<script data-mos-patch>window.WebSocket=undefined</script>',
+};
+export function patchServedEffects(engineDir) {
+  for (const [id, tag] of Object.entries(EFFECT_PATCHES)) {
+    const file = join(engineDir, 'effects', id, 'index.html');
+    const html = readFileSync(file, 'utf8');
+    if (!html.includes('</head>')) throw Error(`effect ${id}: </head> missing, cannot apply served-copy patch`);
+    if (html.includes('data-mos-patch')) continue;
+    writeFileSync(file, html.replace('<head>', '<head>' + tag));
+  }
+}
 export const SIDEBAR_LINK = '<a href="./frontend-studio/">Frontend-Studio ↗</a>';
 
 export const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -111,7 +128,8 @@ export function buildBranchConcepts(publicDir, engine) {
     // Keep the original pinned source for the browser composer; never edit vendor files.
     const rawDir=join(publicDir,'frontend-studio','jarvis','sources');
     mkdirSync(rawDir,{recursive:true});
-    writeFileSync(join(rawDir,t.id+'.html'),source);
+    // Served as text: the composer fetches it as data; as .html a direct visit rendered it with broken relative assets.
+    writeFileSync(join(rawDir,t.id+'.txt'),source);
     writeFileSync(join(dir,'fragebogen.json'),JSON.stringify({
       mode:'demo',base:t.id,sections:t.sections.map(s=>({key:t.id+'#'+s.anchor,role:s.role})),
       texts:{reviewed,changed},questionnaire:{facts:t.facts},open:['All example facts and media must be confirmed before a customer launch.']
@@ -129,6 +147,7 @@ export function install(publicDir) {
   const lock = JSON.parse(readFileSync(join(HERE, 'sources.lock.json'), 'utf8'));
   const engine = join(publicDir, 'design-engine');
   cpSync(join(HERE, 'vendor'), engine, { recursive: true });
+  patchServedEffects(engine);
   cpSync(join(HERE, 'registry.json'), join(engine, 'registry.json'));
   writeFileSync(join(engine,'prospect-registry.json'),JSON.stringify(prospectDesignRegistry(registry),null,2));
   writeFileSync(join(engine, 'NOTICES.txt'), notices(lock));

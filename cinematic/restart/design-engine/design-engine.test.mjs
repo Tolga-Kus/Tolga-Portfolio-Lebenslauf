@@ -91,3 +91,21 @@ test('vendored pages make no third-party request and keep their licence duties',
     for (const m of css.matchAll(/url\(["']?(\.\.\/\.\.\/fonts\/[^"')]+)/g)) assert.ok(existsSync(join(dir, m[1])), m[1]);
   }
 });
+
+test('served effect copies get the overflow / dead-HMR patch once, vendor files stay untouched', async () => {
+  const { mkdtempSync, cpSync, rmSync } = await import('node:fs');
+  const { tmpdir } = await import('node:os');
+  const { patchServedEffects, EFFECT_PATCHES } = await import('./install.mjs');
+  const dir = mkdtempSync(join(tmpdir(), 'mos-effects-'));
+  try {
+    cpSync(join(VENDOR, 'effects'), join(dir, 'effects'), { recursive: true });
+    patchServedEffects(dir);
+    patchServedEffects(dir);
+    for (const [id, tag] of Object.entries(EFFECT_PATCHES)) {
+      const served = readFileSync(join(dir, 'effects', id, 'index.html'), 'utf8');
+      assert.equal(served.split(tag).length - 1, 1, id);
+      assert.ok(served.indexOf(tag) < served.search(/<script[^>]+src=/), `${id}: patch must run before the demo bundle`);
+      assert.doesNotMatch(readFileSync(join(VENDOR, 'effects', id, 'index.html'), 'utf8'), /data-mos-patch/, id);
+    }
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});

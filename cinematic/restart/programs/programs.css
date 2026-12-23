@@ -22,3 +22,6 @@ body:has(#flow-steps) main{width:100%;min-width:0;overflow-wrap:anywhere}body:ha
 /* MASCHINE OS handoff panel (mos-handoff-ui.mjs): readable on light-themed program pages too. */
 .mos-handoff h2,.mos-handoff output{color:#eef4fb}
 .mos-handoff output{white-space:pre-line}
+/* Generated editor forms (automotive/fashion): fieldsets default to min-width:min-content and push 375px pages sideways. */
+fieldset{min-width:0;max-width:100%}
+fieldset input,fieldset select,fieldset textarea{max-width:100%}

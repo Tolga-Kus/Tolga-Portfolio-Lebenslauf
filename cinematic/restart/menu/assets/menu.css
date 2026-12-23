@@ -190,6 +190,10 @@ section[id]{scroll-margin-top:84px}
   .mx-howto ol{grid-template-columns:1fr}
   .mx-card figure .mx-shot{width:52%}
   body:has(#mos-menu-toggle:not([hidden])) > header{padding-left:112px}
+  /* overview.html nests its header inside .mos-shell; keep the brand clear of the fixed menu button */
+  body:has(#mos-menu-toggle:not([hidden])) .mos-shell > header.mos-top{padding-left:84px;gap:10px;flex-wrap:wrap}
+  body:has(#mos-menu-toggle:not([hidden])) .mos-shell > header.mos-top .mos-brand{font-size:21px}
+  body:has(#mos-menu-toggle:not([hidden])) .mos-shell > header.mos-top .mos-chip{white-space:nowrap;padding:10px 12px}
 }
 @media(prefers-reduced-motion:reduce){
   .mx-menu *,.mx-page *,.mx-hero-art img,.mx-onpage a{transition:none!important}

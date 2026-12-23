@@ -12,7 +12,7 @@ const cache=new Map();
 async function get(path){const res=await fetch(new URL(path,root),{credentials:'omit',cache:'no-store'});if(!res.ok)throw Error('Design-Engine nicht erreichbar');return res}
 async function load(id){
   if(!cache.has(id)){
-    const pending=fetch(new URL('sources/'+id+'.html',location.href),{credentials:'omit',cache:'no-store'}).then(r=>{if(!r.ok)throw Error('Designquelle nicht erreichbar');return r.text()}).then(s=>parseTemplate(id,s));
+    const pending=fetch(new URL('sources/'+id+'.txt',location.href),{credentials:'omit',cache:'no-store'}).then(r=>{if(!r.ok)throw Error('Designquelle nicht erreichbar');return r.text()}).then(s=>parseTemplate(id,s));
     cache.set(id,pending);pending.catch(()=>cache.delete(id));
   }
   return cache.get(id);
