@@ -386,6 +386,11 @@ node cinematic/restart/immersive/details.test.mjs
 # Site factory (#694): branch DESIGN.md + tokens -> quality-gated example sites, linked from the homepage.
 node cinematic/restart/site-factory/build.mjs public/site-factory
 node --test cinematic/restart/site-factory/site-factory.test.mjs
+# Universe template (SaaS master template, owner 23.12.2026): homepage look + cursor crew as a parameterised template,
+# auto-filled from a company profile / already-fetched website HTML / Trend-Radar signals; writes unpublished demos.
+node --test cinematic/restart/universe-template/universe-template.test.mjs
+node cinematic/restart/universe-template/demo.mjs --samples --out public/demo
+test -s public/demo/index.html && grep -q 'noindex' public/demo/beispiel-friseur/index.html
 python3 - <<'PYSF'
 from pathlib import Path
 p=Path('public/index.html'); s=p.read_text(); a='<a class="side-contact"'; assert a in s
