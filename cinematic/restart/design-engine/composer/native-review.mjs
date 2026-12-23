@@ -1,11 +1,12 @@
 // Content-only review of the original licensed pages. Never reassemble the DOM.
-// Source CSS, section structure, runtime, media and motion attributes are immutable.
+// Source CSS, section structure, runtime and motion attributes are immutable. Optional local image preview replaces only pinned photo attributes.
+import { replaceNativePhotos } from './native-media.mjs';
 import { copy } from './native-copy.mjs';
 import { sectionMarkup, textNodes, decode, esc } from './template.mjs';
 
 export const DEMO_NOTICE = 'Fictional website concept — sample prices, people, locations and availability; no real bookings.';
 const formNotice = 'Preview only — no message was sent.';
-export function reviewNative(id, source, { assetBase = '../../', nativePaths = false } = {}) {
+export function reviewNative(id, source, { assetBase = '../../', nativePaths = false, customerCopy = {}, mediaBindings = {} } = {}) {
   const review = copy[id];
   if (!review) throw Error('Editorial review missing: '+id);
   const originalSections = sectionMarkup(source);
@@ -13,23 +14,28 @@ export function reviewNative(id, source, { assetBase = '../../', nativePaths = f
   let changed = 0, reviewed = 0;
   for (const [anchor, section] of originalSections) {
     const edits = review[anchor] ?? {};
+    const custom = customerCopy[anchor] ?? {};
     const nodes = textNodes(section.markup);
     let pos = 0;
     const markup = nodes.map(node => {
       if (!node.slot) return node.tag ?? node.text;
       const n = ++pos;
       reviewed++;
-      if (!Object.hasOwn(edits, n)) return node.text;
-      const [expected, replacement] = edits[n];
-      if (decode(node.text) !== expected) throw Error(id+'#'+anchor+' slot '+n+' source changed');
+      if (!Object.hasOwn(edits, n) && !Object.hasOwn(custom, n)) return node.text;
+      const original = decode(node.text);
+      // Both editorial and customer slots must refer to the exact pinned original.
+      for (const entry of [edits[n], custom[n]]) {
+        if (entry && original !== entry[0]) throw Error(id+'#'+anchor+' slot '+n+' source changed');
+      }
+      const [, replacement] = custom[n] ?? edits[n];
       changed++;
       const [,lead,trail] = /^(\s*)[\s\S]*?(\s*)$/.exec(node.text);
       return lead + esc(replacement) + trail;
     }).join('');
-    for (const n of Object.keys(edits)) if (Number(n)>pos) throw Error(id+'#'+anchor+' missing slot '+n);
-    updates.set(anchor,markup);
+    for (const n of new Set([...Object.keys(edits), ...Object.keys(custom)])) if (Number(n)>pos) throw Error(id+'#'+anchor+' missing slot '+n);
+    updates.set(anchor,replaceNativePhotos(markup,mediaBindings[anchor]));
   }
-  for(const anchor of Object.keys(review)) if(!updates.has(anchor)) throw Error(id+' missing section '+anchor);
+  for(const anchor of new Set([...Object.keys(review), ...Object.keys(customerCopy), ...Object.keys(mediaBindings)])) if(!updates.has(anchor)) throw Error(id+' missing section '+anchor);
   let html = source;
   for(const [anchor,section] of originalSections) html=html.replace(section.markup,()=>updates.get(anchor));
   const contact = [...originalSections.values()].findLast(s=>['contact','book','visit'].includes(s.id))?.anchor ?? [...originalSections.keys()].at(-1);

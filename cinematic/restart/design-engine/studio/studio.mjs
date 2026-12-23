@@ -61,3 +61,6 @@ new IntersectionObserver((entries, observer) => {
   observer.disconnect();
   if (first && !frame.getAttribute('src')) show(first);
 }, { rootMargin: NEAR_VIEWPORT }).observe(viewport);
+
+// The gallery is interactive only after all listeners are registered.
+list.dataset.mosReady = 'true';

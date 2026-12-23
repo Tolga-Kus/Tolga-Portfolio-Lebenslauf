@@ -146,7 +146,7 @@ export function install(publicDir) {
   // Jarvis preview uses the same composer and vendor assets, without a public draft upload.
   const jarvis = join(studio, 'jarvis');
   mkdirSync(jarvis, { recursive: true });
-  for (const f of ['render.mjs', 'compile.mjs', 'template.mjs', 'theme.mjs', 'intake.mjs', 'offer.mjs', 'jarvis-preview.mjs', 'jarvis-design-selection.mjs', 'branch-content.mjs', 'draft-contract.mjs']) cpSync(join(HERE, 'composer', f), join(jarvis, f));
+  for (const f of ['render.mjs', 'compile.mjs', 'template.mjs', 'theme.mjs', 'intake.mjs', 'offer.mjs', 'jarvis-preview.mjs', 'jarvis-design-selection.mjs', 'branch-content.mjs', 'draft-contract.mjs', 'native-review.mjs', 'native-copy.mjs', 'native-draft.mjs', 'native-draft-slots.mjs', 'native-draft-body-slots.mjs', 'native-body-project.mjs', 'native-customer-brief.mjs', 'native-media.mjs']) cpSync(join(HERE, 'composer', f), join(jarvis, f));
   cpSync(join(STUDIO, 'jarvis-preview.html'), join(jarvis, 'index.html'));
   cpSync(join(STUDIO, 'jarvis-preview-ui.mjs'), join(jarvis, 'jarvis-preview-ui.mjs'));
   writeFileSync(join(studio, 'index.html'), renderStudio(readFileSync(join(STUDIO, 'index.template.html'), 'utf8'), reviewedRegistry, composed));

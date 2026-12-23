@@ -98,8 +98,12 @@ async function checkStudio(page, width) {
   if ((await page.locator('a.work-card').count()) !== registry.templates.length) throw Error('studio: template cards');
   const links=await page.locator('a.work-card').evaluateAll(cards=>cards.map(card=>card.getAttribute('href')));
   if(links.some(link=>!link.includes('/branchen/')))throw Error('studio: branch concept links missing');
+  await page.locator('#live-list[data-mos-ready="true"]').waitFor();
   await page.locator('#live').scrollIntoViewIfNeeded();
-  await page.locator('.live-filter button[data-role="preise"]').click();
+  const priceFilter = page.locator('.live-filter button[data-role="preise"]');
+  await priceFilter.click();
+  // Wait for the real handler, not a fixed sleep or a synthetic click.
+  await page.locator('.live-filter button[data-role="preise"][aria-pressed="true"]').waitFor();
   const visible = await page.locator('#live-list li:not([hidden])').count();
   if (visible !== registry.roles.preise.length) throw Error(`studio: price filter shows ${visible}`);
   await page.locator('.live-sizes button[data-size="390"]').click();
