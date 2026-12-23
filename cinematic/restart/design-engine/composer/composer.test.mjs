@@ -230,3 +230,27 @@ test('all twelve prospects retain pinned native hero, runtime, CSP hashes and no
  if(t.id==='undertone'||t.id==='ashlar')assert.equal(r.premium.nativeScenes.length,3);
  }
 });
+
+import {prospectDesignRegistry} from './prospect-brief.mjs';
+import {commerceScript,commerceScriptHash,updateCart,countCart} from './commerce-prospect.mjs';
+test('unified adapter registry includes 12 native and 1 pinned MIT storefront',()=>{
+ const manifest=prospectDesignRegistry(registry);
+ assert.equal(manifest.templates.length,13);
+ assert.equal(manifest.templates.filter(t=>t.kind==='native-8b').length,12);
+ const e=manifest.templates.find(t=>t.id==='isle-thorne');assert.equal(e.kind,'mit-static-adapter');assert.equal(e.source.commit,'0d859ac0f3f69e8051e22873ba1eeb328f95c736');
+ assert.equal(manifest.interactionPolicy.externalActions,false);
+ const r=renderPremiumProspect({mode:'synthetic',template:'isle-thorne',name:'Muster Shop Nord',officialUrl:'',checkedOn:'',services:[{label:'Fiktives Produkt',sourceUrl:''}]},registry,templates);
+ assert.match(r.html,/Copyright \(c\) 2026 Codrops/);assert.match(r.html,/Checkout deaktiviert/);
+ assert.doesNotMatch(r.html,/<(?:form|iframe|object|embed|img)\b/i);
+ assert.ok(r.html.includes("'sha256-"+commerceScriptHash+"'"));
+ assert.equal(createHash('sha256').update(commerceScript).digest('base64'),commerceScriptHash);
+ assert.doesNotMatch(commerceScript,/localStorage|fetch\(|XMLHttpRequest/);
+ assert.match(r.html,/prefers-reduced-motion:reduce/);
+});
+test('storefront request cart is bounded local state and isolates arbitrary product IDs',()=>{
+ let lines=updateCart([],'p0','add',['p0','p1']);lines=updateCart(lines,'p0','add',['p0','p1']);assert.equal(countCart(lines),2);
+ assert.throws(()=>updateCart(lines,'p2','add',['p0','p1']));
+ assert.deepEqual(updateCart(lines,'p0','remove',['p0','p1']),[]);
+ assert.throws(()=>updateCart([{id:'p0',quantity:20}],'p0','add',['p0']));
+ assert.deepEqual(updateCart(lines,'p0','clear',['p0']),[]);assert.equal(countCart(lines),2);
+});
