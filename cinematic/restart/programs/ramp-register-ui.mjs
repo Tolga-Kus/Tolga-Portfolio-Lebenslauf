@@ -1,4 +1,5 @@
 import {FIELDS,parseCsv,exportCsv,upsert,summarize,demoRows} from './ramp-register.mjs';
+import {exportRampHandover} from './logistics-workbench.mjs';
 const $=id=>document.getElementById(id);
 let rows=[],editing=null;
 const status=t=>{$('register-status').textContent=t};
@@ -13,14 +14,14 @@ function render(){
    const tr=document.createElement('tr');
    for(const v of [row.id,row.arrival,row.delayMinutes,row.waitMinutes,row.handlingMinutes]){const td=document.createElement('td');td.textContent=v;tr.append(td);}
    const td=document.createElement('td');
-   for(const [label,action] of [['Bearbeiten',()=>{editing=row.id;for(const k of FIELDS)$('delivery-form').elements.namedItem(k).value=row[k];$('delivery-save').textContent='Änderung speichern';$('delivery-cancel').hidden=false;$('delivery-form').elements.namedItem('id').focus();}],['Entfernen',()=>{if(!confirm('Diese Lieferung aus der lokalen Liste entfernen?'))return;rows=rows.filter(r=>r.id!==row.id);if(editing===row.id)reset();render();status('Lieferung entfernt.');}]]){
+   for(const [label,action] of [['Bearbeiten',()=>{editing=row.id;for(const k of FIELDS)$('delivery-form').elements.namedItem(k).value=row[k];$('delivery-save').textContent='Änderung speichern';$('delivery-cancel').hidden=false;$('delivery-form').elements.namedItem('id').focus();}],['Entfernen',()=>{if(!confirm('Diese Lieferung aus der lokalen Liste entfernen?'))return;rows=rows.filter(r=>r.id!==row.id);if(editing===row.id)reset();render();status('Lieferung entfernt.');}],['Übergabeentwurf',()=>{try{const selected=Object.fromEntries(FIELDS.map(k=>[k,row[k]]));download('rampen-uebergabe.json',exportRampHandover(selected,Number($('wait-limit').value)),'application/json');status('Lokaler Übergabeentwurf erstellt. Im Logistikarbeitsplatz importieren, Schicht prüfen und getrennt speichern.');}catch{status('Übergabeentwurf nicht möglich. Eingaben prüfen.');}}]]){
     const b=document.createElement('button');b.type='button';b.textContent=label;b.setAttribute('aria-label',label+' '+row.id);b.addEventListener('click',action);td.append(b);
    }tr.append(td);body.append(tr);
   }
   $('export-filtered').disabled=result.count===0;$('export-all').disabled=rows.length===0;
  }catch{status('Filter prüfen.');$('delivery-rows').replaceChildren();$('register-kpis').textContent='Keine gültige Auswertung.';$('export-filtered').disabled=true;$('export-all').disabled=true;}
 }
-function download(name,data){const url=URL.createObjectURL(new Blob(['\ufeff',data],{type:'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
+function download(name,data,mime='text/csv;charset=utf-8'){const url=URL.createObjectURL(new Blob([mime==='application/json'?data:'\ufeff'+data],{type:mime}));const a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
 $('delivery-form').addEventListener('submit',e=>{e.preventDefault();try{rows=upsert(rows,Object.fromEntries(new FormData(e.target)),editing);reset();render();status('Lieferung lokal erfasst.');}catch{status('Vorgangs-ID, Zeitfolge oder Duplikat prüfen.');}});
 $('delivery-cancel').addEventListener('click',reset);
 $('load-demo').addEventListener('click',()=>{if(rows.length&&!confirm('Aktuelle lokale Liste durch Beispieldaten ersetzen?'))return;rows=demoRows();reset();render();status('Drei synthetische Lieferungen geladen.');});

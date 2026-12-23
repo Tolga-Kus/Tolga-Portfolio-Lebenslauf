@@ -132,6 +132,11 @@ try{
   await page.getByRole('button',{name:'Lieferung hinzufügen',exact:true}).click();
   await result('register-kpis',/Lieferungen: 3/);
   await page.getByRole('button',{name:'Bearbeiten BROWSER-NEW',exact:true}).waitFor();
+  const [handoverFile]=await Promise.all([page.waitForEvent('download'),page.getByRole('button',{name:'Übergabeentwurf BROWSER-NEW',exact:true}).click()]);
+  assert.equal(handoverFile.suggestedFilename(),'rampen-uebergabe.json');
+  const handoverRaw=await readFile(await handoverFile.path(),'utf8');
+  assert.equal(JSON.parse(handoverRaw).row.id,'BROWSER-NEW');
+  assert.equal(JSON.parse(handoverRaw).kind,'mos-ramp-handover-draft');
   page.once('dialog',d=>d.accept());await page.goto(origin+'/programs/logistics-workbench.html');
   await page.getByRole('button',{name:'Beispiele laden',exact:true}).click();
   await result('workbench-kpis',/Schicht: 2 Einträge · 1 offen · 1 dringend offen/);
@@ -160,6 +165,32 @@ try{
   await page.locator('#returns-save').click();await result('workbench-kpis',/Retouren: 3 Vorgänge/);
   page.once('dialog',d=>d.accept());await page.getByRole('button',{name:'Entfernen BROWSER-RET',exact:true}).click();
   await result('workbench-kpis',/Retouren: 2 Vorgänge/);
+  // A real locally entered row transfers in memory via a dedicated file, not by URL.
+  const importRamp=page.locator('#import-ramp-handover');
+  const handoverInput={name:'handover.json',mimeType:'application/json',buffer:Buffer.from(handoverRaw)};
+  await page.locator('#shift-form [name=note]').fill('Noch ungespeichert');
+  await importRamp.setInputFiles(handoverInput);
+  await result('workbench-status',/Nicht übernommen/);
+  assert.equal(await page.locator('#shift-form [name=note]').inputValue(),'Noch ungespeichert');
+  await page.locator('#shift-cancel').click();
+  await importRamp.setInputFiles({name:'invalid.json',mimeType:'application/json',buffer:Buffer.from('{}')});
+  await result('workbench-status',/Rampenentwurf ungültig/);
+  assert.equal(await page.locator('#shift-rows tr').count(),2);
+  await importRamp.setInputFiles(handoverInput);
+  await result('workbench-status',/Noch nicht gespeichert/);
+  assert.equal(await page.locator('#shift-form [name=id]').inputValue(),'BROWSER-NEW');
+  assert.equal(await page.locator('#shift-form [name=id]').getAttribute('readonly'),'');
+  assert.equal(await page.locator('#shift-rows tr').count(),2);
+  await page.locator('#shift-form [name=shift]').selectOption('late');
+  await page.locator('#shift-save').click();
+  await result('workbench-kpis',/Schicht: 3 Einträge/);
+  assert.match(await page.getByRole('row').filter({hasText:'BROWSER-NEW'}).innerText(),/Spät.*Wartezeit 10 Min/s);
+  await importRamp.setInputFiles(handoverInput);
+  await result('workbench-status',/bereits vorhanden/);
+  assert.equal(await page.locator('#shift-rows tr').count(),3);
+  assert.equal(await page.locator('#returns-rows tr').count(),2);
+  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+  console.log('RampenControl → review-only local handover file → separate save PASS',viewport.width,'px: custom row, unsaved input preserved, malformed/duplicate blocked, previous rows preserved.');
   page.once('dialog',d=>d.accept());await page.goto(origin+'/programs/website-builder.html');
   await result('builder-status',/HTML-Entwurf erstellt/);
   // Real browser acceptance for the one-brief factory on both viewports.
