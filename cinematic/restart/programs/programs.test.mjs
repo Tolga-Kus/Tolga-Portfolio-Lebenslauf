@@ -43,7 +43,14 @@ test('V110 generated public tools execute the exact shared calculation functions
   const changed=reg.exportCsv(rows).replace(';10;15;35',';999;999;999');
   assert.deepEqual(reg.parseCsv(changed),rows);
   const wb=await import(pathToFileURL(join(dir,'logistics-workbench.mjs')).href);
-  const d=wb.demo();assert.deepEqual(wb.importBackup(wb.exportBackup(d)),d);
+  const normal=wb.draftRampHandover('DEMO-001'),late=wb.draftRampHandover('DEMO-003');
+ assert.equal(normal.priority,'normal');assert.equal(late.priority,'high');
+ assert.equal(late.category,'incident');assert.match(late.note,/60 Min./);
+ assert.deepEqual(wb.validateRecord('shift',late),late);
+ assert.equal(wb.draftRampHandover('DEMO-004'),null);
+ assert.equal(wb.draftRampHandover('<img>'),null);
+ assert.throws(()=>wb.upsert('shift',[late],late));
+ const d=wb.demo();assert.deepEqual(wb.importBackup(wb.exportBackup(d)),d);
   assert.deepEqual(wb.metrics(d),{shiftTotal:2,shiftOpen:1,urgentOpen:1,returnsTotal:2,returnsOpen:1,received:13,damaged:2,shortage:2,excess:1});
   assert.throws(()=>wb.upsert('shift',d.shift,d.shift[0]));
   assert.throws(()=>wb.validateRecord('shift',{...d.shift[0],day:'2026-02-30'}));

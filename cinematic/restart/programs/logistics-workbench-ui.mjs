@@ -1,4 +1,4 @@
-import {LABELS,validateRecord,upsert,metrics,exportBackup,importBackup,report,demo} from './logistics-workbench.mjs';
+import {LABELS,validateRecord,upsert,metrics,exportBackup,importBackup,report,demo,draftRampHandover} from './logistics-workbench.mjs';
 const $=id=>document.getElementById(id);
 let data={shift:[],returns:[]};const editing={shift:null,returns:null};
 const status=t=>{$('workbench-status').textContent=t};
@@ -30,3 +30,12 @@ $('export-report').addEventListener('click',()=>download('logistik-bericht.txt',
 $('import-backup').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{if(f.size>1000000)throw Error();const next=importBackup(await f.text());if((data.shift.length||data.returns.length)&&!confirm('Aktuelle lokale Daten durch Sicherung ersetzen?'))return;data=next;reset('shift');reset('returns');render();status('Sicherung geprüft und übernommen.');}catch{status('Sicherung ungültig. Bestehende Daten unverändert.');}finally{e.target.value='';}});
 window.addEventListener('beforeunload',e=>{if(data.shift.length||data.returns.length){e.preventDefault();e.returnValue='';}});
 render();
+
+// Only the known fixed synthetic IDs can prefill; no URL-supplied operational data.
+const rampId=new URLSearchParams(location.search).get('demoRamp');
+if(rampId){
+ const draft=draftRampHandover(rampId);
+ if(draft){for(const [k,v] of Object.entries(draft))$('shift-form').elements.namedItem(k).value=v;
+  status('Synthetischer Übergabeentwurf vorbereitet. Schicht und Inhalt fachlich prüfen und bei Bedarf anpassen; noch nicht gespeichert.');}
+ else status('Unbekannte Demo-Lieferung; nichts übernommen.');
+}

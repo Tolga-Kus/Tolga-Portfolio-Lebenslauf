@@ -1,8 +1,9 @@
 // cursor-crew intro for the platform homepage: named MASCHINE OS agents build the page.
 // Vendored cursor-crew 0.1.1 (MIT, Alexander Gadin), no network access, no storage.
-// Desktop with a fine pointer only; never for prefers-reduced-motion; click or Esc skips.
+// Desktop: original 20-cursor intro. Touch: nonblocking compact role illustration; reduced motion always skips.
 // `?crew` forces it, `?crew=0` or `?nocrew` turns it off; automated browsers skip it unless forced.
 import { crew, rollOnce, optionsFromUrl } from './vendor/index.js';
+import { crewMode, showMobileCrew } from './mobile.mjs';
 
 // The 20 MASCHINE OS marketing roles from the Marketing-Karte (#740), one per cursor.
 const AGENTS = ['Jarvis', 'Trend', 'Audience', 'Keyword', 'Post', 'Video', 'Grafik', 'Voiceover', 'Editor', 'Freigabe',
@@ -14,7 +15,12 @@ const forced = params.has('crew') && params.get('crew') !== '0';
 // Automated browsers (QA, crawlers) get the finished page unless ?crew forces the intro.
 const optedOut = params.has('nocrew') || params.get('crew') === '0' || (navigator.webdriver && !forced);
 
-if (!optedOut && rollOnce('mos-home', { chance: 1, desktopOnly: true, minWidth: 900 })) {
+const mode = crewMode({width: innerWidth, fine: matchMedia('(pointer: fine)').matches,
+  reduced: matchMedia('(prefers-reduced-motion: reduce)').matches, optedOut});
+if (mode === 'mobile') {
+  showMobileCrew(AGENTS, COLORS);
+}
+if (mode === 'desktop' && rollOnce('mos-home', { chance: 1, desktopOnly: true, minWidth: 900 })) {
   for (const node of document.querySelectorAll('canvas, video, iframe, #mos-sidebar, [aria-hidden="true"]')) {
     node.setAttribute('data-crew-ignore', '');
   }
