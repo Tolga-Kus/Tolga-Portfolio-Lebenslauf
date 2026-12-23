@@ -1,3 +1,4 @@
+import { demoRows, summarize } from './ramp-register.mjs';
 // V113: strict local shift and returns records, no network or persistent storage.
 const schemas=Object.freeze({
  shift:['id','day','shift','category','priority','team','note','state'],
@@ -48,3 +49,11 @@ export function report(data){
  return ['MASCHINE OS – Lokaler Logistikbericht','Schicht: '+m.shiftTotal+' Einträge, '+m.shiftOpen+' offen, '+m.urgentOpen+' dringend offen.','Retouren: '+m.returnsTotal+' Vorgänge, '+m.returnsOpen+' offen.','Empfangen: '+m.received+' · beschädigt: '+m.damaged+' · Fehlmenge: '+m.shortage+' · Mehrmenge: '+m.excess,'','SCHICHTÜBERGABE',...s.shift.map(r=>[r.id,r.day,l(r.shift),l(r.category),l(r.priority),l(r.team),l(r.state),r.note].join(' | ')),'','RETOUREN',...s.returns.map(r=>[r.id,r.sku,'Soll '+r.expected,'Ist '+r.received,'Schaden '+r.damaged,l(r.reason),l(r.state),r.note].join(' | ')),'','Lokaler Bericht; keine ERP-Buchungen oder rechtsverbindlichen Reklamationen.'].join('\n');
 }
 export function demo(){return {shift:[{id:'S-001',day:'2026-12-15',shift:'early',category:'incident',priority:'urgent',team:'inbound',note:'Rampe 2 prüfen',state:'open'},{id:'S-002',day:'2026-12-15',shift:'late',category:'handover',priority:'normal',team:'inventory',note:'Zählung dokumentiert',state:'done'}],returns:[{id:'R-001',sku:'ART-100',expected:10,received:8,damaged:2,reason:'quantity',note:'Menge prüfen',state:'review'},{id:'R-002',sku:'ART-200',expected:4,received:5,damaged:0,reason:'quantity',note:'Mehrmenge geklärt',state:'resolved'}]};}
+
+// Explicitly selected, synthetic delivery only; caller reviews draft before registering it.
+
+export function draftRampHandover(id){
+ const row=summarize(demoRows()).rows.find(item=>item.id===id);
+ if(!row)return null;
+ return validateRecord('shift',{id:'SHIFT-'+row.id,day:row.arrival.slice(0,10),shift:'early',category:row.waitMinutes>=30?'incident':'handover',priority:row.waitMinutes>=30?'high':'normal',team:'inbound',state:'open',note:'Demo '+row.id+': Terminabweichung '+row.delayMinutes+' Min., Wartezeit '+row.waitMinutes+' Min., Entladung '+row.handlingMinutes+' Min. '+(row.waitMinutes>=30?'Rampenbelegung prüfen.':'Ablauf dokumentieren.')});
+}

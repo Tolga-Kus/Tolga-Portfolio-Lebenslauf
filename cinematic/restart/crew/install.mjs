@@ -4,8 +4,8 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
-const FILES = ['init.mjs', 'vendor/index.js', 'vendor/chunk-Y3UOZC6C.js', 'vendor/LICENSE'];
-export const TAG = '<script type="module" src="./brand/crew/init.mjs"></script>';
+const FILES = ['init.mjs', 'mobile.mjs', 'mobile.css', 'vendor/index.js', 'vendor/chunk-Y3UOZC6C.js', 'vendor/LICENSE'];
+export const TAG = '<link rel="stylesheet" href="./brand/crew/mobile.css"><script type="module" src="./brand/crew/init.mjs"></script>';
 
 export function injectTag(html) {
   if (html.includes(TAG)) return html;

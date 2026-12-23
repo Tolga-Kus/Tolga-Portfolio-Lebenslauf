@@ -7,6 +7,7 @@ let index=0;
 function render(){
  const row=data.rows[index],target=Number($('target').value);
  const gain=r=>Math.max(0,r.waitMinutes-target);
+ $('handover-link').href='../programs/logistics-workbench.html?demoRamp='+encodeURIComponent(row.id)+'#shift';
  $('delivery-id').textContent=row.id;$('delay').textContent=(row.delayMinutes>0?'+':'')+row.delayMinutes+' Min.';
  $('wait').textContent=row.waitMinutes+' Min.';$('handling').textContent=row.handlingMinutes+' Min.';
  $('recommendation').textContent=row.waitMinutes>=30?'Prüfhinweis: Wartezeit ab 30 Minuten. Rampenbelegung und Personalplanung untersuchen.':'Wartezeit unter 30 Minuten. Ablauf dokumentieren.';
