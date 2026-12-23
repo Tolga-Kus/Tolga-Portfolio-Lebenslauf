@@ -1,7 +1,7 @@
 // V92: deterministic site command router; never executes model-supplied URLs or business actions.
 // V130: existing navigation expanded into the canonical public Jarvis menu.
 // No arbitrary URLs, model-supplied actions, automatic requests or customer authority.
-import {mountDirectTools} from './direct-tools.mjs';
+import {mountDirectTools,mountInboundWorkflow,parseInboundCommand} from './direct-tools.mjs';
 import {mountDirectWebsite} from './direct-website.mjs';
 import {mountDirectCrm} from './direct-crm.mjs';
 import {mountDirectAutomation} from './direct-automation.mjs';
@@ -550,6 +550,7 @@ export async function runMenuDemo(id,load=()=>import('../programs/program-logic.
 }
 export function resolveSiteCommand(value){
  if(typeof value!=='string'||value.length>160)return null;
+ const inbound=parseInboundCommand(value);if(inbound)return {id:'logistics',label:routes.logistics.label,path:routes.logistics.path,inbound};
  const q=value.trim().toLocaleLowerCase('de-DE').replace(/[?!]+$/,'').replace(/\s+/g,' ');
  const normalized=q.replace(/^(?:jarvis[,:]?\s+)?(?:öffne|zeige(?: mir)?|zeig(?: mir)?|erkläre(?: mir)?|präsentiere(?: mir)?|gehe zu|geh zu|wechsel(?:e)? zu|navigiere zu|bring mich zu|öffnen)\s+(?:bitte\s+)?(?:(?:den|die|das|der|dem|zum|zur)\s+)?/,'').replace(/\s+bitte$/,'');
  const entry=Object.entries(routes).find(([,v])=>v.aliases.includes(normalized));
@@ -559,7 +560,7 @@ export function mountSiteCommands(root,base){
  for(const target of root.querySelectorAll('[data-site-command]')){
   const mk=(tag,text='')=>{const el=document.createElement(tag);el.textContent=text;return el};
   const form=mk('form'),input=mk('input'),submit=mk('button','Ziel suchen'),result=mk('p'),link=mk('a','Bereich öffnen');
-  input.type='text';input.maxLength=160;input.required=true;input.placeholder='Erkläre mir CRM oder öffne den Webseiten-Builder';input.setAttribute('aria-label','JARVIS Webseitenbefehl');
+  input.type='text';input.maxLength=160;input.required=true;input.placeholder='Wareneingang 24 erwartet, 22 erhalten, davon 1 beschädigt; Klärfall und Übergabe';input.setAttribute('aria-label','JARVIS Webseitenbefehl');
   submit.type='submit';result.setAttribute('role','status');link.hidden=true;
   const title=mk('strong','JARVIS · Zentrales Funktionsmenü'),help=mk('p','Alles an einem Ort: Bereich auswählen, erklären lassen und öffnen. Drei Rechenbeispiele direkt ausführen. Lokale Auswahl, keine automatische KI- oder Geschäftsausführung.');
   const quick=mk('div');quick.style.display='flex';quick.style.flexWrap='wrap';quick.style.gap='6px';
@@ -571,14 +572,14 @@ export function mountSiteCommands(root,base){
   }
   const demo=mk('button','Lokales Rechenbeispiel ausführen');demo.type='button';demo.hidden=true;
   const output=mk('p');output.setAttribute('role','status');
-  const direct=mk('div'),directTools=mountDirectTools(direct),directWebsite=mountDirectWebsite(direct),directCrm=mountDirectCrm(direct),directAutomation=mountDirectAutomation(direct);
+  const direct=mk('div'),directTools=mountDirectTools(direct),directWebsite=mountDirectWebsite(direct),directCrm=mountDirectCrm(direct),directAutomation=mountDirectAutomation(direct),inbound=mountInboundWorkflow(direct);
   let selected=null,revision=0;
-  const display=cmd=>{revision++;selected=null;link.hidden=true;link.removeAttribute('href');demo.hidden=true;demo.disabled=false;output.textContent='';directTools.select(null);directWebsite.select(null);directCrm.select(null);directAutomation.select(null);
+  const display=cmd=>{revision++;selected=null;link.hidden=true;link.removeAttribute('href');demo.hidden=true;demo.disabled=false;output.textContent='';directTools.select(null);directWebsite.select(null);directCrm.select(null);directAutomation.select(null);inbound.select(null);
    const entry=cmd&&menuEntries.find(e=>e.id===cmd.id);
    if(!entry){result.textContent='Kein bekannter Bereich. Bitte ein Menüelement auswählen. Externe Aktionen sind hier nicht verfügbar.';return}
    const url=new URL(entry.path,base);if(url.origin!==base.origin)throw Error('Ungültiges Ziel');
    selected=entry;select.value=entry.id;result.textContent=entry.label+' · '+({lokal:'Lokales Werkzeug',demo:'Demo / Information',pilot:'Geschützter Pilot / Freigabe',optional:'Optionaler Modellstart',gesperrt:'Nicht für Live-Ausführung freigegeben'}[entry.level])+': '+entry.description;
-   link.href=url.href;link.textContent=entry.label+' öffnen ↗';link.hidden=false;demo.hidden=!demoIds.includes(entry.id);directTools.select(entry.id);directWebsite.select(entry.id);directCrm.select(entry.id);directAutomation.select(entry.id);
+   link.href=url.href;link.textContent=entry.label+' öffnen ↗';link.hidden=false;demo.hidden=!demoIds.includes(entry.id);directTools.select(entry.id);directWebsite.select(entry.id);directCrm.select(entry.id);directAutomation.select(entry.id);inbound.select(entry.id,cmd.inbound);
   };
   select.onchange=()=>display(select.value?{id:select.value}:null);
   demo.onclick=async()=>{if(!selected||!demoIds.includes(selected.id))return;const current=revision,id=selected.id;demo.disabled=true;output.textContent='Berechnung läuft …';try{const value=await runMenuDemo(id);if(current===revision)output.textContent=value}catch{if(current===revision)output.textContent='Beispiel konnte nicht ausgeführt werden. Programm direkt öffnen.'}finally{if(current===revision)demo.disabled=false}};
