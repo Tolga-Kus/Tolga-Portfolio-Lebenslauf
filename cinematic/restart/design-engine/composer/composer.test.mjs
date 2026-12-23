@@ -180,3 +180,31 @@ test('translated demo copy renders but stays demo in the report', () => {
   assert.match(html, />Übersetzt</);
   assert.ok(report.questionnaire.texts.some((t) => t.section === 'undertone#opening' && t.slot === 't1'));
 });
+
+import {renderProspect,normalizeProspect} from './prospect-brief.mjs';
+test('prospect studio uses separate templates and fact sets, no live contact, third-party imagery or publish',()=>{
+ const a={mode:'synthetic',template:'undertone',name:'Muster Salon Nord',officialUrl:'',checkedOn:'',services:[{label:'Fiktiver Haarschnitt',sourceUrl:''}]};
+ const b={mode:'synthetic',template:'ashlar',name:'Muster Handwerk Süd',officialUrl:'',checkedOn:'',services:[{label:'Fiktive Sanierung',sourceUrl:''}]};
+ const aa=renderProspect(a,registry,templates),bb=renderProspect(b,registry,templates);
+ assert.match(aa.html,/Muster Salon Nord/);assert.match(aa.html,/Fiktiver Wunschtermin/);
+ assert.match(bb.html,/Muster Handwerk Süd/);assert.match(bb.html,/Ungefährer Umfang/);
+ assert.ok(!aa.html.includes(b.name)&&!bb.html.includes(a.name));
+ assert.equal(aa.designSource.template,'undertone');assert.equal(bb.designSource.template,'ashlar');
+ for(const item of [aa,bb]){
+ assert.match(item.html,/keine offizielle Unternehmenswebsite/);
+ assert.match(item.html,/Anfrage senden \(deaktiviert\)/);
+ assert.match(item.html,/connect-src 'none'/);
+ assert.doesNotMatch(item.html,/<(?:form|script|iframe|img|object|embed)\b/i);
+ assert.doesNotMatch(item.html,/<a\b[^>]*\bhref="(?!#)/i);
+ assert.equal(item.offer.externalActions,false);assert.equal(item.published,false);
+ }
+});
+test('prospect fact contract rejects external or unreviewable sources and unlabeled fiction',()=>{
+ const researched={mode:'public-source',template:'fellgate',name:'Muster Prüfkanzlei GmbH',officialUrl:'https://musterkanzlei.example.com/',checkedOn:'2026-12-23',services:[{label:'Beispiel Rechtsgebiet',sourceUrl:'https://musterkanzlei.example.com/leistungen/'}]};
+ const r=normalizeProspect(researched);assert.equal(r.services[0].sourceUrl,researched.services[0].sourceUrl);
+ assert.throws(()=>normalizeProspect({...researched,officialUrl:'https://musterkanzlei.example.com/?auth=secret'}));
+ assert.throws(()=>normalizeProspect({...researched,services:[{label:'X',sourceUrl:'https://unrelated.example.com/'}]}));
+ assert.throws(()=>normalizeProspect({...researched,checkedOn:'2026-02-31'}));
+ assert.throws(()=>normalizeProspect({...researched,mode:'synthetic'}));
+ assert.throws(()=>normalizeProspect({...researched,services:[{label:'<script>',sourceUrl:researched.officialUrl}]}));
+});
