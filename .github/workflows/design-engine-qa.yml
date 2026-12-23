@@ -20,7 +20,7 @@ jobs:
           node-version: '24'
       - name: Registry, importer and licence tests
         run: |
-          node --test cinematic/restart/design-engine/design-engine.test.mjs cinematic/restart/design-engine/composer/composer.test.mjs cinematic/restart/design-engine/composer/p2.test.mjs cinematic/restart/design-engine/composer/jarvis-preview.test.mjs cinematic/restart/design-engine/composer/jarvis-design-selection.test.mjs cinematic/restart/design-engine/composer/jarvis-offer.test.mjs cinematic/restart/design-engine/composer/branch-gallery.test.mjs
+          node --test cinematic/restart/design-engine/design-engine.test.mjs cinematic/restart/design-engine/composer/composer.test.mjs cinematic/restart/design-engine/composer/private-renderer.test.mjs cinematic/restart/design-engine/composer/p2.test.mjs cinematic/restart/design-engine/composer/jarvis-preview.test.mjs cinematic/restart/design-engine/composer/jarvis-design-selection.test.mjs cinematic/restart/design-engine/composer/jarvis-offer.test.mjs cinematic/restart/design-engine/composer/branch-gallery.test.mjs
           node cinematic/restart/design-engine/registry.mjs --check
           node --test cinematic/restart/design-engine/composer/verified-studio-job-loader.test.mjs
       - name: Full site build
