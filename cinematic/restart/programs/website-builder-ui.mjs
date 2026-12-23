@@ -2,6 +2,8 @@ import {createWebsiteProposal,exportProductionPackage} from './website-offer-fac
 import {cinematicPresets,cinematicExample} from './cinematic-scenes.mjs';
 import {readRaster} from './cinematic-media.mjs';
 import {generatePage,validatePage,example,exportProject,exportMediaProject,importBuilderProject} from './website-builder.mjs';
+import {websiteBuilderHandoff} from './website-handoff.mjs';
+import {mountHandoff} from './mos-handoff-ui.mjs';
 const $=id=>document.getElementById(id),form=$('page-form');
 let current=null,html='',previewUrl=null,media=null,mediaGeneration=0;
 async function checkMediaDimensions(assets){if(!assets)return;for(const src of [assets.before,assets.after]){const img=new Image();img.src=src;await img.decode();if(!img.naturalWidth||!img.naturalHeight||img.naturalWidth*img.naturalHeight>16000000)throw Error('Auflösung ungültig.');}}
@@ -87,3 +89,4 @@ factoryApply.addEventListener('click',()=>{const v=factoryResult?.variants.find(
 factoryOffer.addEventListener('click',()=>{if(factoryResult)download('website-angebotsentwurf.txt',factoryResult.offer.subject+'\n\n'+factoryResult.offer.body+'\n\n'+factoryResult.offer.notice,'text/plain;charset=utf-8')});
 
 factoryPackage.addEventListener('click',()=>{if(factoryResult&&factoryBrief)download('website-produktionspaket.json',exportProductionPackage(factoryBrief,factoryVariant.value,factoryMedia),'application/json')});
+mountHandoff({program:'website-builder',collect:()=>websiteBuilderHandoff(current)});

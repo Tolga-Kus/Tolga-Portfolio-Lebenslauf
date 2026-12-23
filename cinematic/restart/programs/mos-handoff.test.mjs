@@ -1,0 +1,178 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {mkdtemp,readFile,rm} from 'node:fs/promises';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {pathToFileURL} from 'node:url';
+import {createHash,randomUUID} from 'node:crypto';
+import {buildPrograms} from './build.mjs';
+import {prepareJournalRequest} from '../customer/jarvis-v2-request.mjs';
+
+const NOW=Date.parse('2026-12-23T10:00:00Z');
+const RID='3f2b8c1e-9d4a-4c2b-8e7f-1a2b3c4d5e6f';
+let dir,load;
+test.before(async()=>{dir=await mkdtemp(join(tmpdir(),'mos-handoff-'));await buildPrograms(dir);load=name=>import(pathToFileURL(join(dir,name)).href);});
+test.after(async()=>{await rm(dir,{recursive:true,force:true});});
+
+function memoryStorage({failWrites=false}={}){
+ const m=new Map();
+ return {getItem:k=>m.has(k)?m.get(k):null,setItem:(k,v)=>{if(failWrites)throw Error('QuotaExceededError');m.set(k,String(v));},removeItem:k=>m.delete(k),raw:m};
+}
+
+test('builds a frozen draft-only envelope bound to the program capability',async()=>{
+ const h=await load('mos-handoff.mjs');
+ const r=await h.buildHandoffRequest({program:'crm',goal:'  Nachfass-Entwürfe  ',input:{b:1,a:[true,null,'x']},now:NOW,requestId:RID.toUpperCase()});
+ assert.equal(r.capabilityId,'outreach.draft.generate');
+ assert.equal(r.mode,'draft_only');assert.equal(r.effect,'none');assert.equal(r.goal,'Nachfass-Entwürfe');
+ assert.equal(r.requestId,RID);assert.equal(r.issuedAt,'2026-12-23T10:00:00.000Z');
+ assert.match(r.integrity,/^sha256:[a-f0-9]{64}$/);
+ assert.ok(Object.isFrozen(r));
+ // hash is independent of property order
+ const r2=await h.buildHandoffRequest({program:'crm',goal:'Nachfass-Entwürfe',input:{a:[true,null,'x'],b:1},now:NOW,requestId:RID});
+ assert.equal(r2.integrity,r.integrity);
+ assert.equal(await h.verifyHandoffRequest(JSON.parse(JSON.stringify(r))),true);
+});
+
+test('every program maps to a tenant draft capability of the server allowlist',async()=>{
+ const h=await load('mos-handoff.mjs');
+ const contract=await readFile(new URL('../customer/jarvis-bridge-contract.mjs',import.meta.url),'utf8');
+ for(const cap of Object.values(h.PROGRAM_CAPABILITIES))assert.ok(contract.includes("'"+cap+"'")||cap==='budget.plan.save',cap);
+ assert.deepEqual(Object.keys(h.PROGRAM_CAPABILITIES).sort(),['automation-studio','controlling','crm','logistics-workbench','ramp-register','sections-studio','website-builder']);
+});
+
+test('rejects invalid input (negative cases)',async()=>{
+ const h=await load('mos-handoff.mjs');
+ const ok={program:'crm',goal:'Ziel',input:{a:1},now:NOW,requestId:RID};
+ const bad=[
+  {program:'shell'},{program:'__proto__'},{goal:''},{goal:'   '},{goal:'<script>x</script>'},{goal:'x'.repeat(1501)},
+  {now:0},{now:1.5},{requestId:'not-a-uuid'},{input:null},{input:[1]},{input:{f:()=>1}},{input:{n:NaN}},{input:{n:Infinity}},
+  {input:{'bad key':1}},{input:{d:new Date()}},{input:{t:'a\u0000b'}},
+  {input:{a:{b:{c:{d:{e:{f:{g:{h:{i:{j:1}}}}}}}}}}},{input:{big:'x'.repeat(4001)}},{input:{list:Array.from({length:301},()=>1)}},
+  {input:{many:Array.from({length:20},()=>'y'.repeat(1000))}}
+ ];
+ for(const patch of bad)await assert.rejects(h.buildHandoffRequest({...ok,...patch}),/Übergabe abgelehnt/,JSON.stringify(Object.keys(patch)));
+});
+
+test('verify detects tampering and non-draft envelopes',async()=>{
+ const h=await load('mos-handoff.mjs');
+ const r=JSON.parse(JSON.stringify(await h.buildHandoffRequest({program:'ramp-register',goal:'Workflow',input:{count:3},now:NOW,requestId:RID})));
+ const cases=[
+  {...r,goal:'Workflow geändert'},{...r,input:{count:4}},{...r,integrity:'sha256:'+'0'.repeat(64)},
+  {...r,capabilityId:'landing_page.draft.generate'},{...r,program:'website-builder'},{...r,mode:'execute'},{...r,effect:'send'},
+  {...r,version:1},{...r,extra:true},(({integrity,...x})=>x)(r),{...r,issuedAt:'gestern'},null,[],'text'
+ ];
+ for(const c of cases)await assert.rejects(h.verifyHandoffRequest(c),/Übergabe abgelehnt/);
+});
+
+test('status is honest: never sent, operator approval required when gateway off',async()=>{
+ const h=await load('mos-handoff.mjs');
+ for(const g of [undefined,{},{enabled:false},{enabled:true},{enabled:'true',operatorApproved:'true'}]){
+  const s=h.handoffStatus(g);
+  assert.equal(s.sent,false);assert.equal(s.state,'operator_approval_required');
+  assert.equal(s.label,'Verbindung vorbereitet – Freigabe durch Betreiber nötig');
+ }
+ const on=h.handoffStatus({enabled:true,operatorApproved:true});
+ assert.equal(on.sent,false);assert.equal(on.state,'awaiting_server_signature');
+});
+
+test('page modules contain no transport, secrets or server code',async()=>{
+ for(const f of ['mos-handoff.mjs','mos-handoff-ui.mjs','local-store.mjs','website-handoff.mjs']){
+  const s=await readFile(join(dir,f),'utf8');
+  assert.doesNotMatch(s,/fetch\(|XMLHttpRequest|WebSocket|sendBeacon|EventSource|node:|process\.env|createHmac|https?:\/\//,f);
+ }
+ for(const page of ['automation-studio','controlling','crm','logistics-workbench','ramp-register']){
+  assert.match(await readFile(join(dir,page+'.html'),'utf8'),/default-src 'none'/,page);
+ }
+});
+
+test('landing draft input is accepted by the existing server-side V2 signer',async()=>{
+ const h=await load('mos-handoff.mjs'),w=await load('website-handoff.mjs'),wb=await load('website-builder.mjs');
+ const payload=w.websiteBuilderHandoff(wb.example());
+ const input=payload.input.landingDraft;
+ assert.equal(input.topic,'Wartezeiten sichtbar machen.');assert.equal(input.benefits.length,3);
+ const tenantId=randomUUID(),orderId=randomUUID(),approvalId=randomUUID(),userId=randomUUID(),goal='Landingpage-Entwurf';
+ const capabilityId='landing_page.draft.generate';
+ const canonical=JSON.stringify(Object.fromEntries(Object.keys(input).sort().map(k=>[k,input[k]])));
+ const step={requestId:randomUUID(),tenantId,orderId,approvalId,inputHash:'sha256:'+createHash('sha256').update(canonical).digest('hex')};
+ const signed=prepareJournalRequest({order:{id:orderId,tenantId,goal,capabilityId,mode:'draft_only'},approval:{id:approvalId,userId,tenantId,orderId,goal,capabilityId,approved:true,expiresAt:NOW+60000,mode:'draft_only'},capability:{capabilityId,tenantId,tenantScoped:true,availability:'verfügbar',evidenceFresh:true,riskClass:'draft_only'},step,input,now:NOW,secret:'a'.repeat(64)});
+ assert.match(signed.signature,/^[a-f0-9]{64}$/);
+ assert.deepEqual(JSON.parse(signed.requestRaw).input,input);
+ // hostile text is neutralised to the signer's rules, never passed through
+ const hostile=h.landingDraftInput({topic:'<b>Hi</b>\u0000',benefits:['a','b'],steps:['x','<y>','z']});
+ assert.equal(hostile.topic,'b Hi /b');assert.equal(hostile.benefits,undefined);assert.deepEqual(hostile.steps,['x','y','z']);
+ assert.throws(()=>h.landingDraftInput({topic:'<>'}),/Thema/);
+ assert.ok(h.landingDraftInput({topic:'x'.repeat(200)}).topic.length<=90);
+});
+
+test('every program produces a valid, verifiable handoff from its demo data',async()=>{
+ const h=await load('mos-handoff.mjs');
+ const crm=await load('crm.mjs'),ramp=await load('ramp-register.mjs'),lw=await load('logistics-workbench.mjs');
+ const auto=await load('automation-studio.mjs'),ctl=await load('controlling.mjs'),web=await load('website-handoff.mjs'),ss=await load('sections-studio.mjs'),wb=await load('website-builder.mjs');
+ const report=ctl.calculateReport(ctl.demoSources(),'2026-12-15');
+ const payloads={
+  'crm':crm.handoffPayload(crm.demo(),'2026-12-15'),
+  'ramp-register':ramp.handoffPayload(ramp.demoRows(),{waitLimit:30}),
+  'logistics-workbench':lw.handoffPayload(lw.demo()),
+  'automation-studio':auto.handoffPayload(auto.demoWorkflow(),auto.runWorkflow(auto.demoWorkflow())),
+  'controlling':ctl.handoffPayload(report),
+  'sections-studio':web.sectionsHandoff({version:1,color:'#183b32',sections:ss.SECTION_TEMPLATES.barber.sections.map(id=>ss.createSection(id))}),
+  'website-builder':web.websiteBuilderHandoff(wb.example())
+ };
+ for(const [program,{goal,input}] of Object.entries(payloads)){
+  const r=await h.buildHandoffRequest({program,goal,input,now:NOW,requestId:RID});
+  assert.equal(await h.verifyHandoffRequest(JSON.parse(JSON.stringify(r))),true,program);
+ }
+ assert.equal(payloads.crm.input.records.length,2,'won records are not followed up');
+ assert.equal(payloads.controlling.input.verifiedRevenue,false);
+});
+
+test('program handoffs refuse empty or invalid program state',async()=>{
+ const crm=await load('crm.mjs'),ramp=await load('ramp-register.mjs'),lw=await load('logistics-workbench.mjs');
+ const auto=await load('automation-studio.mjs'),ctl=await load('controlling.mjs'),web=await load('website-handoff.mjs');
+ assert.throws(()=>crm.handoffPayload([],'2026-12-15'),/Noch keine/);
+ assert.throws(()=>crm.handoffPayload(crm.demo().filter(r=>r.stage==='won'),'2026-12-15'),/Keine offenen/);
+ assert.throws(()=>crm.handoffPayload([{id:'x'}],'2026-12-15'));
+ assert.throws(()=>ramp.handoffPayload([]),/Noch keine/);
+ assert.throws(()=>lw.handoffPayload({shift:[],returns:[]}),/Noch keine/);
+ assert.throws(()=>auto.handoffPayload({...auto.demoWorkflow(),name:''}));
+ assert.throws(()=>ctl.handoffPayload(ctl.calculateReport(ctl.emptySources(),'2026-12-15')),/Noch keine Quelle/);
+ assert.throws(()=>web.websiteBuilderHandoff(null),/HTML-Entwurf/);
+ assert.throws(()=>web.sectionsHandoff({version:1,color:'red',sections:[]}));
+ assert.throws(()=>web.validateSectionsProject({version:1,color:'#000000',sections:[{id:'unknown',key:'k',title:'',body:'',detail:'',cta:''}]}));
+});
+
+test('local store round-trips validated data and never loads corrupt data',async()=>{
+ const {makeStore}=await load('local-store.mjs'),crm=await load('crm.mjs');
+ const storage=memoryStorage();
+ const store=makeStore('crm',crm.validateList,storage);
+ assert.deepEqual(store.load(),{ok:true,value:null,error:null});
+ assert.equal(store.save(crm.demo()).ok,true);
+ assert.deepEqual(store.load().value,crm.demo());
+ assert.equal(store.save([{id:'bad'}]).ok,false,'invalid data is not written');
+ assert.deepEqual(store.load().value,crm.demo());
+ storage.raw.set(store.key,'{kaputt');
+ const broken=store.load();assert.equal(broken.ok,false);assert.equal(broken.value,null);
+ storage.raw.set(store.key,JSON.stringify([{...crm.demo()[0],stage:'hacked'}]));
+ assert.equal(store.load().ok,false);
+ assert.equal(makeStore('crm',crm.validateList,memoryStorage({failWrites:true})).save(crm.demo()).ok,false);
+ assert.equal(makeStore('crm',crm.validateList,null).load().ok,false);
+ assert.throws(()=>makeStore('../x',crm.validateList,storage));
+});
+
+test('CRM CSV export is spreadsheet-safe',async()=>{
+ const crm=await load('crm.mjs');
+ const rows=[{...crm.demo()[0],company:'=HYPERLINK("x")',note:'a;b "c"'}];
+ const csv=crm.pipelineCsv(rows);
+ assert.ok(csv.startsWith('\ufeffID;Unternehmen;'));
+ assert.match(csv,/;'=HYPERLINK\(""x""\)|;"'=HYPERLINK\(""x""\)"/);
+ assert.match(csv,/"a;b ""c"""/);
+ assert.match(csv,/;790\.00;250\.00;540\.00;/);
+});
+
+test('controlling takes over same-device program data without estimating missing sources',async()=>{
+ const ctl=await load('controlling.mjs'),crm=await load('crm.mjs');
+ const s=ctl.localSources({crm:crm.demo(),ramp:null});
+ assert.equal(s.ramp,null);assert.equal(s.logistics,null);assert.equal(s.crm.length,3);
+ assert.equal(ctl.calculateReport(s,'2026-12-15').sourceCount,1);
+ assert.throws(()=>ctl.localSources({crm:[{id:'bad'}]}));
+});
