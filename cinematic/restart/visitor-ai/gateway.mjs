@@ -9,6 +9,7 @@ import {makeWorkerService} from '../customer/worker-service.mjs';
 import {handleCapabilityRequest} from './customer-capabilities.mjs';
 import {makeCustomerShopRead} from './customer-shopify-read.mjs';
 import {makeNativeJarvisService} from '../customer/jarvis-native-service.mjs';
+import {makeNativeV2GatewayService} from '../customer/jarvis-v2-gateway-runtime.mjs';
 import {makeNativeRuntime} from '../customer/jarvis-native-runtime.mjs';
 import {nativeStartupEvidence} from '../customer/native-readiness.mjs';
 import {makeProductRegistry} from '../customer/product-registry.mjs';
@@ -40,14 +41,17 @@ export function betaAllowed(header,expected){
  const hash=value=>createHash('sha256').update(value).digest();
  return timingSafeEqual(hash(header),hash(expected));
 }
-export function makeGateway({env=process.env,upstream=fetch,now=()=>Date.now(),workerQuery=null,nativeQuery=null,resolveNativeCapability=null,productRegistryQuery=null}={}){
+export function makeGateway({env=process.env,upstream=fetch,now=()=>Date.now(),workerQuery=null,nativeQuery=null,resolveNativeCapability=null,productRegistryQuery=null,nativeV2Runtime=null,studioBindingRepo=null,studioArtifactRepo=null}={}){
  const inviteOnly=makeInviteCheck({env,upstream,now});
  const readAccount=makeAccountReader({env,upstream});
  const shopRead=makeCustomerShopRead({env,upstream,now});
  const customerModel=makeCustomerModel({env,upstream,readAccount,now});
  const worker=makeWorkerService({env,upstream,now,query:workerQuery});
  const registry=makeProductRegistry({env,upstream,now,query:productRegistryQuery});
- const native=makeNativeJarvisService({env,upstream,now,query:nativeQuery,resolveCapability:resolveNativeCapability});
+ // Explicit selection: an unavailable V2 runtime never falls back to V1.
+ const legacyNative=env.CUSTOMER_JARVIS_NATIVE_PROTOCOL===undefined||env.CUSTOMER_JARVIS_NATIVE_PROTOCOL==='v1';
+ const native=legacyNative?makeNativeJarvisService({env,upstream,now,query:nativeQuery,resolveCapability:resolveNativeCapability}):makeNativeV2GatewayService({env,upstream,now,runtime:nativeV2Runtime,bindingRepo:studioBindingRepo,artifactRepo:studioArtifactRepo});
+ const selectedNativeCapability=legacyNative?resolveNativeCapability:native.resolveCapability;
  const keyConfigured=!!env.JARVIS_PROVIDER_KEY;
  const modelConfigured=typeof env.JARVIS_MODEL==='string'&&/^[a-zA-Z0-9._:-]{1,100}$/.test(env.JARVIS_MODEL);
  const betaConfigured=typeof env.JARVIS_BETA_CODE==='string'&&env.JARVIS_BETA_CODE.length>=32&&env.JARVIS_BETA_CODE.length<=256;
@@ -82,7 +86,7 @@ export function makeGateway({env=process.env,upstream=fetch,now=()=>Date.now(),w
     let chunks=[],length=0;
     for await(const chunk of req){length+=chunk.length;if(length>4096){req.destroy();return}chunks.push(chunk)}
     const body=JSON.parse(Buffer.concat(chunks).toString('utf8'));
-    const result=await handleCapabilityRequest({readAccount,header:req.headers.authorization,body,mode:req.url.endsWith('/run')?'run':'catalog',shopRead,nativeDraftAvailable:native.available,resolveNativeCapability});
+    const result=await handleCapabilityRequest({readAccount,header:req.headers.authorization,body,mode:req.url.endsWith('/run')?'run':'catalog',shopRead,nativeDraftAvailable:native.available,resolveNativeCapability:selectedNativeCapability});
     return json(res,result.status,result.body);
    }catch{return json(res,400,{error:'Ungültige Anfrage.'})}
   }
@@ -169,4 +173,5 @@ export function makeGateway({env=process.env,upstream=fetch,now=()=>Date.now(),w
   }catch{return json(res,400,{error:'Ungültige oder zu lange Anfrage.'})}
  });
 }
-if(process.argv[1]&&pathToFileURL(process.argv[1]).href===import.meta.url){const [runtime,products]=await Promise.all([makeNativeRuntime(),makeProductRuntime()]);const server=makeGateway({nativeQuery:runtime.nativeQuery,resolveNativeCapability:runtime.resolveNativeCapability,productRegistryQuery:products.productRegistryQuery});server.requestTimeout=35000;server.headersTimeout=10000;server.once('close',()=>{Promise.allSettled([runtime.close(),products.close()]).catch(()=>{})});server.listen(Number(process.env.PORT)||8080,'0.0.0.0');void nativeStartupEvidence({runtime}).then(report=>console.info(JSON.stringify(report))).catch(()=>console.info(JSON.stringify({event:'native_jarvis_startup_readiness',schemaVersion:1,config:'unknown',runtime:'blocked',grant:'not_checked',liveOrderVerified:false,productionReady:false})))}
+if(process.argv[1]&&pathToFileURL(process.argv[1]).href===import.meta.url){// V2 startup intentionally unregistered until dedicated role & repositories are qualified.
+const legacy=process.env.CUSTOMER_JARVIS_NATIVE_PROTOCOL===undefined||process.env.CUSTOMER_JARVIS_NATIVE_PROTOCOL==='v1';const [runtime,products]=await Promise.all([legacy?makeNativeRuntime():Promise.resolve({available:false,nativeQuery:null,resolveNativeCapability:null,close:async()=>{}}),makeProductRuntime()]);const server=makeGateway({nativeQuery:runtime.nativeQuery,resolveNativeCapability:runtime.resolveNativeCapability,productRegistryQuery:products.productRegistryQuery});server.requestTimeout=35000;server.headersTimeout=10000;server.once('close',()=>{Promise.allSettled([runtime.close(),products.close()]).catch(()=>{})});server.listen(Number(process.env.PORT)||8080,'0.0.0.0');void nativeStartupEvidence({runtime}).then(report=>console.info(JSON.stringify(report))).catch(()=>console.info(JSON.stringify({event:'native_jarvis_startup_readiness',schemaVersion:1,config:'unknown',runtime:'blocked',grant:'not_checked',liveOrderVerified:false,productionReady:false})))}
