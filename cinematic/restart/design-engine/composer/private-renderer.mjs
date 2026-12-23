@@ -59,10 +59,11 @@ function inspectHtml(html){
 }
 
 /** Server-only adapter, no API endpoint. trustedScope is independently authenticated. */
-export function renderPrivateStudio(request,trustedScope,engine=loadEngine()){
+export function renderPrivateStudio(request,trustedScope,engine){
  if(!exact(request,['schemaVersion','context','design','brief'])||request.schemaVersion!==PRIVATE_RENDER_SCHEMA)fail('RENDER_REQUEST_INVALID');
  const inputContext=context(request.context),scope=context(trustedScope);
  if(contextKeys.some(k=>inputContext[k]!==scope[k]))fail('RENDER_SCOPE_MISMATCH');
+ engine??=loadEngine();
  const manifest=prospectDesignRegistry(engine.registry);
  if(sha256(JSON.stringify(manifest))!==REGISTRY_MANIFEST_SHA256)fail('RENDER_REGISTRY_MISMATCH');
  const selected=design(request.design,manifest);
