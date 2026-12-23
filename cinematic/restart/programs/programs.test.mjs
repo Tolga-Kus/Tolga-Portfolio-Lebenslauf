@@ -282,3 +282,12 @@ test("Web Studio section kit has 30+ licensed local sections and safe editable e
  assert.throws(()=>renderSite([{id:"hero-editorial"}],"url(https://evil.invalid)"));
  assert.match(renderSite([{id:"hero-editorial",title:"A",body:"B",detail:"C",cta:"D"}],"#ffffff"),/\.block:first-child\{background:#ffffff;color:#14231f/);
 });
+
+test('media studio has no inline style attribute its own CSP would block', async () => {
+  const { readFile } = await import('node:fs/promises')
+  const html = await readFile(new URL('./media-studio.html', import.meta.url), 'utf8')
+  const csp = html.match(/http-equiv="Content-Security-Policy" content="([^"]*)"/)?.[1] ?? ''
+  if (/style-src[^;]*'self'/.test(csp) && !/style-src[^;]*'unsafe-inline'/.test(csp)) assert.doesNotMatch(html, /\sstyle="/)
+  const css = await readFile(new URL('./programs.css', import.meta.url), 'utf8')
+  assert.match(css, /#media-plan-output\{white-space:pre-wrap/)
+})
