@@ -1,4 +1,4 @@
-import { demoRows, summarize } from './ramp-register.mjs';
+import { demoRows, summarize, validateRows, FIELDS } from './ramp-register.mjs';
 // V113: strict local shift and returns records, no network or persistent storage.
 const schemas=Object.freeze({
  shift:['id','day','shift','category','priority','team','note','state'],
@@ -56,4 +56,28 @@ export function draftRampHandover(id){
  const row=summarize(demoRows()).rows.find(item=>item.id===id);
  if(!row)return null;
  return validateRecord('shift',{id:'SHIFT-'+row.id,day:row.arrival.slice(0,10),shift:'early',category:row.waitMinutes>=30?'incident':'handover',priority:row.waitMinutes>=30?'high':'normal',team:'inbound',state:'open',note:'Demo '+row.id+': Terminabweichung '+row.delayMinutes+' Min., Wartezeit '+row.waitMinutes+' Min., Entladung '+row.handlingMinutes+' Min. '+(row.waitMinutes>=30?'Rampenbelegung prüfen.':'Ablauf dokumentieren.')});
+}
+
+// User-selected local row transfer. The exchanged file contains only validated ramp inputs,
+// never free-text, derived numbers, credentials or automatic save/ERP instructions.
+const exact=(value,keys)=>value!==null&&typeof value==='object'&&!Array.isArray(value)&&Object.keys(value).length===keys.length&&keys.every(k=>Object.hasOwn(value,k));
+function validateRampDraft(value){
+ if(!exact(value,['version','kind','row','waitLimit'])||value.version!==1||value.kind!=='mos-ramp-handover-draft'||!exact(value.row,FIELDS))fail();
+ const row=validateRows([value.row])[0];
+ const {rows:[result]}=summarize([row],{waitLimit:value.waitLimit});
+ return {row,result,waitLimit:value.waitLimit};
+}
+export function exportRampHandover(row,waitLimit=30){
+ const input=validateRampDraft({version:1,kind:'mos-ramp-handover-draft',row,waitLimit});
+ return JSON.stringify({version:1,kind:'mos-ramp-handover-draft',row:input.row,waitLimit:input.waitLimit},null,2);
+}
+export function importRampHandover(text,existingShift){
+ if(typeof text!=='string'||text.length>4096)fail();
+ const {row,result,waitLimit}=validateRampDraft(JSON.parse(text.replace(/^\ufeff/,'')));
+ // Reuse the exact unique source ID (including 40-character IDs), without
+ // truncation or collision-prone synthetic IDs. Reject also legacy demo IDs.
+ const current=validateList('shift',existingShift);
+ if(current.some(r=>r.id===row.id||r.id==='SHIFT-'+row.id))fail();
+ const long=result.waitMinutes>=waitLimit,late=result.delayMinutes>0;
+ return validateRecord('shift',{id:row.id,day:row.arrival.slice(0,10),shift:'early',category:long||late?'incident':'handover',priority:long?'high':'normal',team:'inbound',state:'open',note:'Rampe '+row.id+': Terminabweichung '+result.delayMinutes+' Min., Wartezeit '+result.waitMinutes+' Min. (Grenzwert '+waitLimit+'), Abfertigung '+result.handlingMinutes+' Min. '+(long?'Rampenbelegung prüfen.':late?'Terminabweichung klären.':'Ablauf dokumentieren.')+' Schicht fachlich prüfen.'});
 }
