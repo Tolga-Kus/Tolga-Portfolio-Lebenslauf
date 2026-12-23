@@ -1,5 +1,7 @@
 set -eu
 mkdir -p public
+# The platform-only step at the end deletes tracked personal sources from public/; bring them back so a re-run works.
+node cinematic/restart/platform-only/strip.mjs --restore
 cat v15-parts/part-* > public/index.html
 printf '%s  %s\n' a5c331c03adbe11aa6591f9267e2e9c9204395725fc24310d10141c7bd125b95 public/index.html | sha256sum -c -
 python3 cinematic/build.py public/index.html

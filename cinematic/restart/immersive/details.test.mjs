@@ -1,6 +1,10 @@
 import assert from 'node:assert/strict';
 import {access} from 'node:fs/promises';
-import {stations,stationItems,resolveAction,summaryCards} from '../../../public/design/immersive-detail.mjs';
+import {existsSync} from 'node:fs';
+// The platform-only publish (platform-only/strip.mjs) deletes this personal module after this build-time check ran;
+// a standalone run against the finished public/ then has nothing to verify.
+if(!existsSync(new URL('../../../public/design/immersive-detail.mjs',import.meta.url))){console.log('immersive-detail removed by the platform-only build: skipped');process.exit(0)}
+const {stations,stationItems,resolveAction,summaryCards}=await import('../../../public/design/immersive-detail.mjs');
 assert.equal(stations.length,8);
 let count=0;
 for(const [i,items] of stations.entries()){
