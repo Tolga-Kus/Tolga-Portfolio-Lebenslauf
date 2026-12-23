@@ -1,4 +1,7 @@
-import {SOURCES,readSource,emptySources,demoSources,calculateReport} from './controlling.mjs';
+import {SOURCES,readSource,emptySources,demoSources,calculateReport,localSources,LOCAL_VALIDATORS,handoffPayload} from './controlling.mjs';
+import {makeStore} from './local-store.mjs';
+import {mountHandoff} from './mos-handoff-ui.mjs';
+const STORE_NAMES={ramp:'ramp-register',logistics:'logistics-workbench',crm:'crm'};
 import {euro} from './crm.mjs';
 const $=id=>document.getElementById(id);
 let sources=emptySources(),kind={ramp:'Nicht geladen',logistics:'Nicht geladen',crm:'Nicht geladen'},report=null,revision=0;
@@ -23,13 +26,25 @@ for(const key of Object.keys(SOURCES)){
    if(f.size>1000000)throw Error();
    const next=readSource(key,await f.text());if(ticket!==revision)throw Error();
    if(sources[key]!==null&&!confirm('Diese Quelle ersetzen?'))return;
-   sources[key]=next;kind[key]='Importiert (nicht extern verifiziert)';revision++;render();status(SOURCES[key]+': geprüft und übernommen.');
+   sources={...sources,[key]:next};kind[key]='Importiert (nicht extern verifiziert)';revision++;render();status(SOURCES[key]+': geprüft und übernommen.');
   }catch{status('Import ungültig oder Daten geändert. Bestehende Quelle unverändert.');}
   finally{input.value='';}
  });
- $('clear-'+key).addEventListener('click',()=>{sources[key]=null;kind[key]='Nicht geladen';revision++;render();status('Quelle entfernt.');});
+ $('clear-'+key).addEventListener('click',()=>{sources={...sources,[key]:null};kind[key]='Nicht geladen';revision++;render();status('Quelle entfernt.');});
 }
 $('control-date').addEventListener('change',()=>{if(!$('control-date').value)$('control-date').value='2026-12-15';render();});
 $('control-demo').addEventListener('click',()=>{if(report.sourceCount&&!confirm('Alle Quellen durch synthetische Beispiele ersetzen?'))return;sources=demoSources();for(const k of Object.keys(SOURCES))kind[k]='Synthetische Beispieldaten';revision++;render();status('Beispieldaten geladen.');});
 $('control-export').addEventListener('click',()=>{if(!report.sourceCount)return;const data={...report,sourceLabels:{...kind}};const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='controlling-bericht.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);});
+$('control-local').addEventListener('click',()=>{
+ const values={},missing=[],broken=[];
+ for(const k of Object.keys(SOURCES)){const l=makeStore(STORE_NAMES[k],LOCAL_VALIDATORS[k]).load();if(!l.ok)broken.push(SOURCES[k]);else if(l.value===null)missing.push(SOURCES[k]);values[k]=l.ok?l.value:null;}
+ try{
+  const next=localSources(values),count=Object.values(next).filter(v=>v!==null).length;
+  if(!count){status('Keine lokal gespeicherten Programmdaten gefunden'+(broken.length?' (ungültig: '+broken.join(', ')+')':'')+'.');return;}
+  if(report.sourceCount&&!confirm('Geladene Quellen durch lokale Programmdaten ersetzen?'))return;
+  sources=next;for(const k of Object.keys(SOURCES))kind[k]=next[k]===null?'Nicht geladen':'Lokal aus Programm (dieses Gerät)';revision++;render();
+  status(count+' Quelle(n) aus lokalen Programmen übernommen.'+(missing.length?' Ohne Daten: '+missing.join(', ')+'.':'')+(broken.length?' Ungültig: '+broken.join(', ')+'.':''));
+ }catch{status('Lokale Programmdaten ungültig. Bestehende Quellen unverändert.');}
+});
 render();
+mountHandoff({program:'controlling',collect:()=>handoffPayload(report)});

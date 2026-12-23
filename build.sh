@@ -1,5 +1,7 @@
 set -eu
 mkdir -p public
+# The platform-only step at the end deletes tracked personal sources from public/; bring them back so a re-run works.
+node cinematic/restart/platform-only/strip.mjs --restore
 cat v15-parts/part-* > public/index.html
 printf '%s  %s\n' a5c331c03adbe11aa6591f9267e2e9c9204395725fc24310d10141c7bd125b95 public/index.html | sha256sum -c -
 python3 cinematic/build.py public/index.html
@@ -419,7 +421,7 @@ node --check public/design/original-worlds.mjs
 node cinematic/restart/immersive/original-worlds.test.mjs
 
 # #745 P0 Design Engine: pinned, self-hosted templates/effects, Design-DNA registry and the Frontend-Studio showroom.
-node --test cinematic/restart/design-engine/design-engine.test.mjs cinematic/restart/design-engine/composer/composer.test.mjs cinematic/restart/design-engine/composer/p2.test.mjs
+node --test cinematic/restart/design-engine/design-engine.test.mjs cinematic/restart/design-engine/composer/composer.test.mjs cinematic/restart/design-engine/composer/private-renderer.test.mjs cinematic/restart/design-engine/composer/p2.test.mjs
 node cinematic/restart/design-engine/registry.mjs --check
 node cinematic/restart/design-engine/install.mjs public
 
@@ -431,6 +433,10 @@ node cinematic/restart/menu/install.mjs public
 test -s public/uebersicht.html
 test -s public/business/kundenprojekte.html
 
+# Premium business photos (2026-12-23): self-hosted, licence-verified (photos.json), AVIF/WebP/JPEG 640+1280.
+python3 cinematic/restart/business/responsive_photos_test.py
+python3 cinematic/restart/business/responsive_photos.py public
+
 # Platform-only publish (owner 18.12.2026): this site is the MASCHINE OS business platform. The personal portfolio
 # (3D office, virtual desktop, studies, original portfolio, project worlds) is removed from the output with every link
 # to it; the step fails the build if any reference survives.
@@ -438,6 +444,12 @@ node --test cinematic/restart/platform-only/strip.test.mjs
 node cinematic/restart/platform-only/strip.mjs public
 node --test cinematic/restart/crew/install.test.mjs
 node cinematic/restart/crew/install.mjs public
+
+# Platform scroll (owner 23.12.2026): every platform page scrolls like the Frontend-Studio (pinned Lenis, native
+# fallback for reduced motion/touch/own engines/strict CSP) with a reading-progress line in the platform accent.
+node --test cinematic/restart/scroll/install.test.mjs
+node cinematic/restart/scroll/install.mjs public
+node --check public/brand/scroll/platform-scroll.mjs
 
 # #694 deployment attestation: the commit Render built (RENDER_GIT_COMMIT), or null outside Render. Auto-Ship
 # reports a platform merge as shipped only when this file and the API /health both name a commit containing it.

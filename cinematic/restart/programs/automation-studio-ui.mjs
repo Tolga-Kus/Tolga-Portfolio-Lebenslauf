@@ -1,8 +1,13 @@
-import {LABELS,validateWorkflow,runWorkflow,readWorkflow,demoWorkflow} from './automation-studio.mjs';
+import {LABELS,validateWorkflow,runWorkflow,readWorkflow,demoWorkflow,handoffPayload} from './automation-studio.mjs';
+import {makeStore} from './local-store.mjs';
+import {mountHandoff} from './mos-handoff-ui.mjs';
+const store=makeStore('automation-studio',validateWorkflow);
 import {demoRows} from './ramp-register.mjs';
 import {demo} from './logistics-workbench.mjs';
 const $=id=>document.getElementById(id);
-let draft=demoWorkflow(),approved=[],result=null,revision=0,dirty=null;
+let draft=demoWorkflow(),approved=[],result=null,revision=0,dirty=null,saved=true;
+// Only valid workflows are persisted; an invalid intermediate state keeps the last valid copy.
+const persist=()=>{saved=store.save(draft).ok;};
 const status=t=>{$('flow-status').textContent=t;};
 const states={completed:'Abgeschlossen',awaiting_review:'Freigabe erforderlich',condition_stopped:'Bedingung nicht erfüllt – gestoppt',failed:'Fehler – gestoppt'};
 function clearResult(){revision++;approved=[];result=null;$('flow-results').replaceChildren();$('flow-approve').hidden=true;$('flow-report').disabled=true;}
@@ -45,6 +50,7 @@ function render(){
   b('Entfernen',()=>{const next=structuredClone(draft);next.steps.splice(i,1);apply(next);},s.type==='report');
  }
  $('flow-run').disabled=false;$('flow-save').disabled=false;$('flow-add').disabled=false;
+ persist();
 }
 function showResult(){
  const list=$('flow-results');list.replaceChildren();
@@ -54,7 +60,7 @@ function showResult(){
  status(states[result.status]+'. Nur lokale Berechnung, keine externe Ausführung.');
 }
 function run(){if(dirty!==null)return;try{result=runWorkflow(draft,approved);showResult();}catch{clearResult();status('Workflow ungültig. Reihenfolge, Eingaben oder Referenzen prüfen.');}}
-$('flow-name').addEventListener('input',e=>{draft.name=e.target.value;clearResult();status('Name geändert.');});
+$('flow-name').addEventListener('input',e=>{draft={...draft,name:e.target.value};clearResult();persist();status('Name geändert.');});
 $('flow-add').addEventListener('click',()=>{
  if(draft.steps.length>=12){status('Maximal 12 Schritte.');return;}
  const type=$('flow-type').value;if(!Object.hasOwn(LABELS,type)||type==='report')return;
@@ -72,4 +78,6 @@ $('flow-save').addEventListener('click',()=>{try{download('workflow.json',valida
 $('flow-report').addEventListener('click',()=>{if(result?.status==='completed')download('workflow-ergebnis.json',result);});
 $('flow-demo').addEventListener('click',()=>{if(confirm('Workflow durch synthetisches Beispiel ersetzen?')){apply(demoWorkflow());status('Beispiel geladen.');}});
 $('flow-import').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{if(f.size>250000)throw Error();const next=readWorkflow(await f.text());if(confirm('Workflow ersetzen?')){apply(next);status('Workflow importiert. Keine Freigaben übernommen.');}}catch{status('Import ungültig. Bestehender Workflow unverändert.');}finally{e.target.value='';}});
-render();
+{const l=store.load();if(l.value)draft=l.value;render();status(l.ok?(l.value?'Lokal gespeicherten Workflow geladen.':''):l.error);}
+window.addEventListener('beforeunload',e=>{if(!saved){e.preventDefault();e.returnValue='';}});
+mountHandoff({program:'automation-studio',collect:()=>{if(dirty!==null)throw Error('Bitte zuerst die geänderten Eingaben übernehmen.');return handoffPayload(draft,result);}});

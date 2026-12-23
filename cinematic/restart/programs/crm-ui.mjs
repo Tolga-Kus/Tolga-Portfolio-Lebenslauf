@@ -1,6 +1,9 @@
-import {STAGES,validateRecord,upsert,metrics,quote,offer,exportBackup,importBackup,demo,euro} from './crm.mjs';
+import {STAGES,validateRecord,validateList,upsert,metrics,quote,offer,exportBackup,importBackup,demo,euro,pipelineCsv,handoffPayload} from './crm.mjs';
+import {makeStore} from './local-store.mjs';
+import {mountHandoff} from './mos-handoff-ui.mjs';
+const store=makeStore('crm',validateList);
 const $=id=>document.getElementById(id),form=$('crm-form');
-let rows=[],editing=null,revision=0;
+let rows=[],editing=null,revision=0,saved=true;
 const status=t=>{$('crm-status').textContent=t;};
 function reset(){editing=null;form.reset();$('crm-submit').textContent='Vorgang hinzufügen';$('crm-cancel').hidden=true;}
 const add=(tag,text,parent)=>{const e=document.createElement(tag);e.textContent=text;parent.append(e);return e;};
@@ -18,7 +21,8 @@ function render(){
    const b=add('button',label,td);b.type='button';b.setAttribute('aria-label',label+' '+r.id);b.addEventListener('click',action);
   }
  }
- $('crm-export').disabled=!rows.length;
+ $('crm-export').disabled=$('crm-csv').disabled=$('crm-clear').disabled=!rows.length;
+ if(revision>0){const r=store.save(rows);saved=r.ok;if(!r.ok)status(r.error);}
 }
 function cents(s){if(typeof s!=='string'||!/^\d{1,7}(?:\.\d{1,2})?$/.test(s))throw Error();const [a,b='']=s.split('.');return Number(a)*100+Number(b.padEnd(2,'0'));}
 form.addEventListener('submit',e=>{e.preventDefault();try{const v=Object.fromEntries(new FormData(form));v.netCents=cents(v.netCents);v.costCents=cents(v.costCents);rows=upsert(rows,validateRecord(v),editing);revision++;reset();render();status('Vorgang lokal gespeichert.');}catch{status('Eingaben oder doppelte ID prüfen.');}});
@@ -27,6 +31,9 @@ $('crm-filter').addEventListener('change',render);$('crm-search').addEventListen
 $('crm-date').addEventListener('change',()=>{if(!$('crm-date').value)$('crm-date').value='2026-12-15';render();});
 $('crm-demo').addEventListener('click',()=>{if(rows.length&&!confirm('Bestehende Daten durch synthetische Beispiele ersetzen?'))return;rows=demo();revision++;reset();render();status('Synthetische Beispiele geladen.');});
 $('crm-export').addEventListener('click',()=>download('crm-sicherung.json',exportBackup(rows),'application/json'));
+$('crm-csv').addEventListener('click',()=>download('crm-pipeline.csv',pipelineCsv(rows),'text/csv'));
+$('crm-clear').addEventListener('click',()=>{if(!confirm('Alle lokal gespeicherten Vorgänge löschen?'))return;rows=[];revision++;reset();store.clear();render();status('Lokale Daten gelöscht.');});
 $('crm-import').addEventListener('change',async e=>{const f=e.target.files[0],ticket=revision;if(!f)return;try{if(f.size>500000)throw Error();const next=importBackup(await f.text());if(ticket!==revision)throw Error();if(rows.length&&!confirm('Lokale Vorgänge durch Sicherung ersetzen?'))return;rows=next;revision++;reset();render();status('Sicherung geprüft und übernommen.');}catch{status('Import ungültig oder Daten geändert. Bestehende Daten unverändert.');}finally{e.target.value='';}});
-window.addEventListener('beforeunload',e=>{if(rows.length){e.preventDefault();e.returnValue='';}});
-render();
+window.addEventListener('beforeunload',e=>{if(rows.length&&!saved){e.preventDefault();e.returnValue='';}});
+{const l=store.load();if(l.value)rows=l.value;render();status(l.ok?(l.value?'Lokal gespeicherte Vorgänge geladen ('+l.value.length+').':''):l.error);}
+mountHandoff({program:'crm',collect:()=>handoffPayload(rows,$('crm-date').value)});

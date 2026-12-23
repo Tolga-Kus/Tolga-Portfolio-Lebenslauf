@@ -43,3 +43,9 @@ export function demoRows(){
  {id:'DEMO-003',planned:'2026-12-16T08:00',arrival:'2026-12-16T08:30',start:'2026-12-16T09:30',end:'2026-12-16T10:10'}
  ];
 }
+// MASCHINE OS draft handoff: delivery analysis as basis for a workflow draft. No effect.
+export function handoffPayload(rows,{waitLimit=30}={}){
+ const s=summarize(rows,{waitLimit});
+ if(!s.count)throw Error('Noch keine Lieferungen erfasst.');
+ return {goal:'Workflow-Entwurf zur Reduzierung von Wartezeiten an der Rampe aus '+s.count+' Lieferungen vorbereiten (nur Entwurf).',input:{waitLimit,summary:{count:s.count,late:s.late,waiting:s.waiting,averageWait:s.averageWait,averageHandling:s.averageHandling,totalWait:s.totalWait},deliveries:s.rows.slice(0,60).map(r=>({id:r.id,arrival:r.arrival,delayMinutes:r.delayMinutes,waitMinutes:r.waitMinutes,handlingMinutes:r.handlingMinutes}))}};
+}

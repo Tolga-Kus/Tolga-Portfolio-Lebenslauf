@@ -1,11 +1,15 @@
-import {FIELDS,parseCsv,exportCsv,upsert,summarize,demoRows} from './ramp-register.mjs';
+import {FIELDS,parseCsv,exportCsv,upsert,summarize,demoRows,validateRows,handoffPayload} from './ramp-register.mjs';
+import {makeStore} from './local-store.mjs';
+import {mountHandoff} from './mos-handoff-ui.mjs';
+const store=makeStore('ramp-register',validateRows);
 import {exportRampHandover} from './logistics-workbench.mjs';
 const $=id=>document.getElementById(id);
-let rows=[],editing=null;
+let rows=[],editing=null,persisted=rows,saved=true;
 const status=t=>{$('register-status').textContent=t};
 const fmt=v=>v===null?'–':String(v);
 function reset(){editing=null;$('delivery-form').reset();$('delivery-save').textContent='Lieferung hinzufügen';$('delivery-cancel').hidden=true;}
 function render(){
+ if(rows!==persisted){persisted=rows;const r=store.save(rows);saved=r.ok;if(!r.ok)status(r.error);}
  try{
   const result=summarize(rows,{day:$('day-filter').value,filter:$('status-filter').value,waitLimit:Number($('wait-limit').value)});
   $('register-kpis').textContent='Lieferungen: '+result.count+' · Verspätet: '+result.late+' · Wartezeit ab Grenzwert: '+result.waiting+'\nØ Wartezeit: '+fmt(result.averageWait)+' min · Ø Abfertigung: '+fmt(result.averageHandling)+' min · Gesamte Wartezeit: '+result.totalWait+' min';
@@ -29,5 +33,6 @@ $('import-csv').addEventListener('change',async e=>{const file=e.target.files[0]
 for(const id of ['day-filter','status-filter','wait-limit'])$(id).addEventListener('input',render);
 $('export-all').addEventListener('click',()=>download('rampencontrol-alle.csv',exportCsv(rows)));
 $('export-filtered').addEventListener('click',()=>{try{const selected=summarize(rows,{day:$('day-filter').value,filter:$('status-filter').value,waitLimit:Number($('wait-limit').value)}).rows.map(r=>Object.fromEntries(FIELDS.map(k=>[k,r[k]])));download('rampencontrol-auswertung.csv',exportCsv(selected));}catch{status('Export nicht möglich.');}});
-window.addEventListener('beforeunload',e=>{if(rows.length){e.preventDefault();e.returnValue='';}});
-render();
+window.addEventListener('beforeunload',e=>{if(rows.length&&!saved){e.preventDefault();e.returnValue='';}});
+{const l=store.load();if(l.value){rows=persisted=l.value;}render();status(l.ok?(l.value?'Lokal gespeicherte Lieferungen geladen ('+l.value.length+').':''):l.error);}
+mountHandoff({program:'ramp-register',collect:()=>handoffPayload(rows,{waitLimit:Number($('wait-limit').value)})});

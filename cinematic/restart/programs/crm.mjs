@@ -1,5 +1,6 @@
 // V119 local CRM: validated records, no external actions.
 import {calculate} from './program-logic.mjs';
+import {toCsv} from './local-store.mjs';
 export const STAGES=Object.freeze({lead:'Interessent',qualified:'Qualifiziert',proposal:'Angebot',won:'Gewonnen (manuell)',lost:'Verloren'});
 const fail=()=>{throw Error('Ungültiger CRM-Datensatz.');};
 const idOk=s=>typeof s==='string'&&/^[A-Za-z0-9][A-Za-z0-9_-]{0,39}$/.test(s);
@@ -43,3 +44,13 @@ export function offer(row){
  return ['MASCHINE OS – Unverbindlicher Angebotsentwurf','Vorgang: '+r.id,'Unternehmen: '+r.company,'Leistung: '+r.service,'Kalkulierter Nettopreis: '+euro(q.revenueCents),'','Leistungsumfang, Steuern, Zahlungsbedingungen, Gültigkeit und rechtliche Angaben vor Versand prüfen.','Kein verbindliches Angebot, keine Rechnung, keine Bestellung, keine automatische Übermittlung.'].join('\n');
 }
 export function demo(){return [{id:'CRM-001',company:'Musterlogistik A',service:'RampenControl Pilot',stage:'proposal',netCents:79000,costCents:25000,followUp:'2026-12-15',note:'Pilotumfang klären'},{id:'CRM-002',company:'Musterhandel B',service:'Landingpage',stage:'qualified',netCents:120000,costCents:40000,followUp:'2026-12-20',note:'Anforderungen prüfen'},{id:'CRM-003',company:'Musterbetrieb C',service:'Prozessanalyse',stage:'won',netCents:50000,costCents:15000,followUp:'',note:'Synthetischer Status, kein Umsatznachweis'}];}
+export function pipelineCsv(rows){
+ return toCsv(['ID','Unternehmen','Leistung','Phase','Netto EUR','Kosten EUR','Deckungsbeitrag EUR','Wiedervorlage','Notiz'],validateList(rows).map(r=>[r.id,r.company,r.service,STAGES[r.stage],(r.netCents/100).toFixed(2),(r.costCents/100).toFixed(2),((r.netCents-r.costCents)/100).toFixed(2),r.followUp,r.note]));
+}
+// MASCHINE OS draft handoff: follow-up drafts for open records due by asOf. No sending.
+export function handoffPayload(rows,asOf){
+ const a=validateList(rows);if(!a.length)throw Error('Noch keine Vorgänge im CRM.');
+ const m=metrics(a,asOf),open=a.filter(x=>!['won','lost'].includes(x.stage));
+ if(!open.length)throw Error('Keine offenen Vorgänge für Nachfass-Entwürfe.');
+ return {goal:'Nachfass-Entwürfe für '+open.length+' offene CRM-Vorgänge vorbereiten (nur Entwurf, kein Versand).',input:{asOf,metrics:m,records:open.slice(0,40).map(r=>({id:r.id,company:r.company,service:r.service,stage:r.stage,netCents:r.netCents,followUp:r.followUp,due:r.followUp!==''&&r.followUp<=asOf}))}};
+}
