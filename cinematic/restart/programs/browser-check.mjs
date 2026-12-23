@@ -19,12 +19,23 @@ try{
   page.on('pageerror',e=>errors.push(e.message));
   const origin='https://program-fixture.invalid';
   const assets={'/programs/':'index.html','/programs/programs.css':'programs.css','/programs/programs.mjs':'programs.mjs','/programs/program-logic.mjs':'program-logic.mjs','/programs/ramp-register.html':'ramp-register.html','/programs/ramp-register.mjs':'ramp-register.mjs','/programs/ramp-register-ui.mjs':'ramp-register-ui.mjs','/programs/logistics-workbench.html':'logistics-workbench.html','/programs/logistics-workbench.mjs':'logistics-workbench.mjs','/programs/logistics-workbench-ui.mjs':'logistics-workbench-ui.mjs','/programs/website-builder.html':'website-builder.html','/programs/website-builder.mjs':'website-builder.mjs','/programs/website-builder-ui.mjs':'website-builder-ui.mjs','/programs/website-offer-factory.mjs':'website-offer-factory.mjs','/programs/cinematic-scenes.mjs':'cinematic-scenes.mjs','/programs/cinematic-media.mjs':'cinematic-media.mjs','/programs/cinematic-barber-master.mjs':'cinematic-barber-master.mjs','/programs/automation-studio.html':'automation-studio.html','/programs/automation-studio.mjs':'automation-studio.mjs','/programs/automation-studio-ui.mjs':'automation-studio-ui.mjs','/programs/crm.html':'crm.html','/programs/crm.mjs':'crm.mjs','/programs/crm-ui.mjs':'crm-ui.mjs','/programs/controlling.html':'controlling.html','/programs/controlling.mjs':'controlling.mjs','/programs/controlling-ui.mjs':'controlling-ui.mjs'};
+  // Exact generated local dependencies used by the updated program and Jarvis modules.
+  for(const name of ['local-store.mjs','mos-handoff.mjs','mos-handoff-ui.mjs','website-handoff.mjs','sections-studio.mjs'])assets['/programs/'+name]=name;
   for(const name of ['logistics-experience.html','logistics-experience.css','logistics-experience.mjs'])assets['/design/'+name]=name;
   await context.route('**/*',async route=>{
    const r=route.request(),u=new URL(r.url()),file=assets[u.pathname];
    if(u.origin!==origin||r.method()!=='GET'||!file){unexpected.push(r.method()+' '+u.origin+u.pathname);return route.abort()}
    await route.fulfill({contentType:file.endsWith('.html')?'text/html':file.endsWith('.css')?'text/css':'text/javascript',body:await readFile(file.startsWith('logistics-experience.')?new URL('./'+file,import.meta.url):join(dir,file))});
   });
+  // A saved local program may navigate without beforeunload. Do not leave a
+  // once-listener around to accidentally accept the next destructive confirmation.
+  const gotoAfterLocalWork=async path=>{
+   let unexpectedDialog=null,pending=Promise.resolve();
+   const listener=d=>{pending=(async()=>{if(d.type()!=='beforeunload'){unexpectedDialog=d.type();await d.dismiss();return;}await d.accept();})();};
+   page.on('dialog',listener);
+   try{await page.goto(origin+path);await pending;}finally{page.off('dialog',listener);}
+   assert.equal(unexpectedDialog,null,'Unexpected dialog during program navigation');
+  };
   const result=async(id,re)=>{await page.waitForFunction(({id,source})=>new RegExp(source).test(document.getElementById(id).textContent),{id,source:re.source});};
   // Test the same menu module used inside the public Jarvis assistant, without a model or network.
   await page.route(origin+'/jarvis-fixture/',r=>r.fulfill({contentType:'text/html',body:'<!doctype html><html lang="de"><meta name="viewport" content="width=device-width,initial-scale=1"><body><div data-site-command></div><script type="module" src="/visitor-ai/menu-fixture.mjs"></script></body></html>'}));
@@ -137,7 +148,7 @@ try{
   const handoverRaw=await readFile(await handoverFile.path(),'utf8');
   assert.equal(JSON.parse(handoverRaw).row.id,'BROWSER-NEW');
   assert.equal(JSON.parse(handoverRaw).kind,'mos-ramp-handover-draft');
-  page.once('dialog',d=>d.accept());await page.goto(origin+'/programs/logistics-workbench.html');
+  await gotoAfterLocalWork('/programs/logistics-workbench.html');
   await page.getByRole('button',{name:'Beispiele laden',exact:true}).click();
   await result('workbench-kpis',/Schicht: 2 Einträge · 1 offen · 1 dringend offen/);
   await result('workbench-kpis',/2 beschädigte Stücke · 2 Fehlmenge · 1 Mehrmenge/);
@@ -191,7 +202,7 @@ try{
   assert.equal(await page.locator('#returns-rows tr').count(),2);
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
   console.log('RampenControl → review-only local handover file → separate save PASS',viewport.width,'px: custom row, unsaved input preserved, malformed/duplicate blocked, previous rows preserved.');
-  page.once('dialog',d=>d.accept());await page.goto(origin+'/programs/website-builder.html');
+  await gotoAfterLocalWork('/programs/website-builder.html');
   await result('builder-status',/HTML-Entwurf erstellt/);
   // Real browser acceptance for the one-brief factory on both viewports.
   const brief={brand:'Test Atelier',audience:'Testkunden',service:'Individuelle Modeberatung',problem:'Auswahl ist aufwendig.',benefits:'Beratung vorbereiten\nVarianten vergleichen\nAuswahl eingrenzen',price:'1490'};
@@ -326,7 +337,7 @@ try{
   page.once('dialog',d=>d.accept());await page.locator('#crm-import').setInputFiles({name:'crm.json',mimeType:'application/json',buffer:Buffer.from(crmRaw)});
   await result('crm-kpis',/Vorgänge: 4/);
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
-  page.once('dialog',d=>d.accept());await page.goto(origin+'/programs/controlling.html');
+  await gotoAfterLocalWork('/programs/controlling.html');
   await result('control-sources',/0 von 3/);
   assert.equal(await page.locator('#control-export').isDisabled(),true);
   await page.locator('#control-demo').click();await result('control-sources',/3 von 3/);
@@ -410,7 +421,19 @@ try{
   const dockCsv=await readFile(await dockFile.path(),'utf8');
   assert.match(dockCsv,/DEMO-003;.*;30;60;40/);
   await page.goto(origin+'/programs/ramp-register.html');
-  await page.locator('#import-csv').setInputFiles({name:'dock.csv',mimeType:'text/csv',buffer:Buffer.from(dockCsv)});
+  // The earlier synthetic ramp row is now restored by local persistence.
+  // Import must explicitly confirm replacing it; never auto-accept other dialogs.
+  await page.getByRole('button',{name:'Bearbeiten BROWSER-NEW',exact:true}).waitFor();
+  await Promise.all([
+   page.waitForEvent('dialog').then(async d=>{
+    if(d.type()!=='confirm'||d.message()!=='Aktuelle lokale Liste durch CSV ersetzen?'){
+     await d.dismiss();assert.fail('Unexpected dialog during ramp CSV replacement');
+    }
+    await d.accept();
+   }),
+   page.locator('#import-csv').setInputFiles({name:'dock.csv',mimeType:'text/csv',buffer:Buffer.from(dockCsv)})
+  ]);
+  await result('register-status',/3 Lieferungen importiert und geprüft/);
   await result('register-kpis',/Gesamte Wartezeit: 115 min/);
   console.log('V127 logistics experience browser PASS',viewport.width,'px: selectable docks, scenario, shared CSV handoff.');
   // Real browser test for local photo collection; no external image requests.
