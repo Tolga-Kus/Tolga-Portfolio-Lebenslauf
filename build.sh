@@ -434,6 +434,12 @@ node cinematic/restart/platform-only/strip.mjs public
 node --test cinematic/restart/crew/install.test.mjs
 node cinematic/restart/crew/install.mjs public
 
+# Platform scroll (owner 23.12.2026): every platform page scrolls like the Frontend-Studio (pinned Lenis, native
+# fallback for reduced motion/touch/own engines/strict CSP) with a reading-progress line in the platform accent.
+node --test cinematic/restart/scroll/install.test.mjs
+node cinematic/restart/scroll/install.mjs public
+node --check public/brand/scroll/platform-scroll.mjs
+
 # #694 deployment attestation: the commit Render built (RENDER_GIT_COMMIT), or null outside Render. Auto-Ship
 # reports a platform merge as shipped only when this file and the API /health both name a commit containing it.
 node -e 'const c=process.env.RENDER_GIT_COMMIT||"";process.stdout.write(JSON.stringify({commit:/^[a-f0-9]{40}$/.test(c)?c:null})+"\n")' > public/version.json
