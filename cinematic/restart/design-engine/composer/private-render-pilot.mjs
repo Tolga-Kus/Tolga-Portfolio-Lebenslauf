@@ -6,6 +6,7 @@
  * request JSON. Sandbox store below is NOT production storage or Core ledger.
  */
 import {mkdir,lstat,open} from 'node:fs/promises';
+import {createHash} from 'node:crypto';
 import {constants} from 'node:fs';
 import {basename,dirname,join,resolve} from 'node:path';
 import {tmpdir} from 'node:os';
@@ -40,7 +41,7 @@ async function privateDir(path,create=false){
 }
 async function readJson(path,max=3*1024*1024,raw=false){
  let fd;
- try{fd=await open(path,constants.O_RDONLY|constants.O_NOFOLLOW);const s=await fd.stat();if(!s.isFile()||s.size>max||(s.mode&0o077)!==0)fail('PILOT_STORAGE_UNSAFE');const text=await fd.readFile('utf8');const value=JSON.parse(text);return raw?{value,text}:value}
+ try{fd=await open(path,constants.O_RDONLY|constants.O_NOFOLLOW);const s=await fd.stat();if(!s.isFile()||s.size>max||(s.mode&0o077)!==0)fail('PILOT_STORAGE_UNSAFE');const bytes=await fd.readFile();const text=new TextDecoder('utf-8',{fatal:true}).decode(bytes);const value=JSON.parse(text);return raw?{value,bytesHash:createHash('sha256').update(bytes).digest('hex')}:value}
  catch{fail('PILOT_ARTIFACT_NOT_FOUND')}finally{await fd?.close()}
 }
 async function writeOnce(path,value){
@@ -57,9 +58,9 @@ export async function makeSandboxStudioStore(root){
  const file=async(s,suffix,create=false)=>{const dir=join(absolute,scopeDir(s));await privateDir(dir,create).catch(()=>fail('PILOT_ARTIFACT_NOT_FOUND'));return join(dir,artifactId(s)+suffix)};
  const get=async(scope,ref)=>{
   const s=checkScope(scope);assertRef(ref,s);
-  const {value:envelope,text}=await readJson(await file(s,'.json'),3*1024*1024,true);
+  const {value:envelope,bytesHash}=await readJson(await file(s,'.json'),3*1024*1024,true);
   const {artifactSha256,...storedRef}=ref;
-  if(sha256(text)!==artifactSha256||!equalScope(envelope?.scope,s)||JSON.stringify(envelope.ref)!==JSON.stringify(storedRef))fail('PILOT_ARTIFACT_NOT_FOUND');
+  if(bytesHash!==artifactSha256||!equalScope(envelope?.scope,s)||JSON.stringify(envelope.ref)!==JSON.stringify(storedRef))fail('PILOT_ARTIFACT_NOT_FOUND');
   assertPrivateRender(envelope.result,s);
   if(versionId(envelope.result)!==ref.versionId||sha256(envelope.result.html)!==ref.contentHash)fail('PILOT_ARTIFACT_NOT_FOUND');
   return envelope.result;
