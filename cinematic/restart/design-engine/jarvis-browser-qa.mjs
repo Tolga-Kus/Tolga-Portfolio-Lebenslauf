@@ -51,6 +51,42 @@ try{
     assert.equal(await frame.locator('form').count(),0);
     assert.equal(await frame.locator('a[data-8b-credit]').getAttribute('href'),'https://8b.com/');
   }
+
+  // Open the integrated Prospect Studio, exercise an actual sandboxed native-motion preview.
+  await popup.goto(STUDIO+'/frontend-studio/prospect/');
+  await popup.locator('[name=template]').selectOption('undertone');
+  await popup.locator('[name=name]').fill('Muster Salon Nord');
+  await popup.locator('[name=services]').fill('Fiktiver Haarschnitt\nFiktive Pflege');
+  await popup.getByRole('button',{name:'Animierten Entwurf erzeugen'}).click();
+  await popup.locator('#status').filter({hasText:'Native animierte Designstudie erzeugt'}).waitFor({timeout:30000});
+  const premium=popup.frameLocator('#preview');
+  assert.equal(await popup.locator('#preview').getAttribute('sandbox'),'allow-scripts');
+  assert.equal(await premium.locator('main > section[data-8b-section]').count(),3);
+  assert.equal(await premium.locator('form').count(),0);
+  await premium.locator('.mos-prospect-mock summary').click();
+  await premium.locator('.mos-prospect-mock select').nth(0).selectOption({index:1});
+  await premium.locator('.mos-prospect-mock select').nth(1).selectOption({index:1});
+  await premium.locator('[data-mos-check]').click();
+  await premium.locator('[data-mos-result]').filter({hasText:'Fiktiver Haarschnitt'}).waitFor();
+  assert.equal(await premium.locator('.mos-prospect-mock button[disabled]').count(),1);
+  await popup.setViewportSize({width:375,height:812});
+  await popup.getByRole('button',{name:'Mobil 375 px'}).click();
+  await popup.emulateMedia({reducedMotion:'reduce'});
+  await premium.locator('[data-mos-check]').click();
+  assert.ok((await premium.locator('[data-mos-result]').textContent()).includes('Keine Buchung, kein Versand'));
+  await popup.locator('[name=template]').selectOption('ashlar');
+  await popup.locator('[name=name]').fill('Muster Handwerk Süd');
+  await popup.locator('[name=services]').fill('Fiktive Sanierung');
+  assert.equal(await popup.locator('#preview').isVisible(),false);
+  await popup.getByRole('button',{name:'Animierten Entwurf erzeugen'}).click();
+  await popup.locator('#status').filter({hasText:'Native animierte Designstudie erzeugt'}).waitFor({timeout:30000});
+  assert.equal(await premium.locator('main > section[data-8b-section]').count(),3);
+  assert.equal(await premium.locator('main').getByText('Muster Salon Nord',{exact:true}).count(),0);
+  await premium.locator('.mos-prospect-mock summary').click();
+  await premium.locator('.mos-prospect-mock select').nth(0).selectOption({index:1});
+  await premium.locator('[data-mos-check]').click();
+  await premium.locator('[data-mos-result]').filter({hasText:'Fiktive Sanierung'}).waitFor();
+  console.log('Prospect: 2 native scene sets, sandbox local actions, mobile/reduced motion and cross-data isolation verified.');
   assert.deepEqual(foreign,[]);
   console.log('Jarvis -> installed Composer: source text, sandbox, no forms or foreign requests, mobile preview and acknowledgement verified.');
 }finally{await browser.close()}
