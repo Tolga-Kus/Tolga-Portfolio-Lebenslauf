@@ -27,6 +27,15 @@ try{
    if(u.origin!==origin||r.method()!=='GET'||!file){unexpected.push(r.method()+' '+u.origin+u.pathname);return route.abort()}
    await route.fulfill({contentType:file.endsWith('.html')?'text/html':file.endsWith('.css')?'text/css':'text/javascript',body:await readFile(file.startsWith('logistics-experience.')?new URL('./'+file,import.meta.url):join(dir,file))});
   });
+  // A saved local program may navigate without beforeunload. Do not leave a
+  // once-listener around to accidentally accept the next destructive confirmation.
+  const gotoAfterLocalWork=async path=>{
+   let unexpectedDialog=null,pending=Promise.resolve();
+   const listener=d=>{pending=(async()=>{if(d.type()!=='beforeunload'){unexpectedDialog=d.type();await d.dismiss();return;}await d.accept();})();};
+   page.on('dialog',listener);
+   try{await page.goto(origin+path);await pending;}finally{page.off('dialog',listener);}
+   assert.equal(unexpectedDialog,null,'Unexpected dialog during program navigation');
+  };
   const result=async(id,re)=>{await page.waitForFunction(({id,source})=>new RegExp(source).test(document.getElementById(id).textContent),{id,source:re.source});};
   // Test the same menu module used inside the public Jarvis assistant, without a model or network.
   await page.route(origin+'/jarvis-fixture/',r=>r.fulfill({contentType:'text/html',body:'<!doctype html><html lang="de"><meta name="viewport" content="width=device-width,initial-scale=1"><body><div data-site-command></div><script type="module" src="/visitor-ai/menu-fixture.mjs"></script></body></html>'}));
@@ -139,7 +148,7 @@ try{
   const handoverRaw=await readFile(await handoverFile.path(),'utf8');
   assert.equal(JSON.parse(handoverRaw).row.id,'BROWSER-NEW');
   assert.equal(JSON.parse(handoverRaw).kind,'mos-ramp-handover-draft');
-  page.once('dialog',d=>d.accept());await page.goto(origin+'/programs/logistics-workbench.html');
+  await gotoAfterLocalWork('/programs/logistics-workbench.html');
   await page.getByRole('button',{name:'Beispiele laden',exact:true}).click();
   await result('workbench-kpis',/Schicht: 2 Einträge · 1 offen · 1 dringend offen/);
   await result('workbench-kpis',/2 beschädigte Stücke · 2 Fehlmenge · 1 Mehrmenge/);
@@ -193,7 +202,7 @@ try{
   assert.equal(await page.locator('#returns-rows tr').count(),2);
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
   console.log('RampenControl → review-only local handover file → separate save PASS',viewport.width,'px: custom row, unsaved input preserved, malformed/duplicate blocked, previous rows preserved.');
-  page.once('dialog',d=>d.accept());await page.goto(origin+'/programs/website-builder.html');
+  await gotoAfterLocalWork('/programs/website-builder.html');
   await result('builder-status',/HTML-Entwurf erstellt/);
   // Real browser acceptance for the one-brief factory on both viewports.
   const brief={brand:'Test Atelier',audience:'Testkunden',service:'Individuelle Modeberatung',problem:'Auswahl ist aufwendig.',benefits:'Beratung vorbereiten\nVarianten vergleichen\nAuswahl eingrenzen',price:'1490'};
@@ -328,7 +337,7 @@ try{
   page.once('dialog',d=>d.accept());await page.locator('#crm-import').setInputFiles({name:'crm.json',mimeType:'application/json',buffer:Buffer.from(crmRaw)});
   await result('crm-kpis',/Vorgänge: 4/);
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
-  page.once('dialog',d=>d.accept());await page.goto(origin+'/programs/controlling.html');
+  await gotoAfterLocalWork('/programs/controlling.html');
   await result('control-sources',/0 von 3/);
   assert.equal(await page.locator('#control-export').isDisabled(),true);
   await page.locator('#control-demo').click();await result('control-sources',/3 von 3/);
