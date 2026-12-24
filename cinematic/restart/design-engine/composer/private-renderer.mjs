@@ -175,7 +175,10 @@ export async function renderPrivateSourcedProspect(request,trustedScope,trustedC
  const source=await loadVerifiedSource(structuredClone(scope),trustedConversationId),brief=exactProspectSource(source,scope,trustedConversationId,request.sourceBriefHash,selected);
  const prior=renderPrivateStudio({schemaVersion:PRIVATE_RENDER_SCHEMA,context:scope,design:selected,brief},scope,engine);
  if(prior.html.includes('mos-prospect-source-brief-hash')||!prior.html.includes('<head>'))fail('PROSPECT_RENDER_BINDING_INVALID');
- const html=prior.html.replace('<head>',`<head><meta name="mos-prospect-source-brief-hash" content="${request.sourceBriefHash}">`),metrics=inspectHtml(html),contentHash=sha256(html);
+ // Publicly sourced names and services can be much longer than the original sample copy.
+ // Let grid tracks shrink and text wrap instead of masking horizontally clipped content.
+ const responsive=selected.id==='undertone'?'<style data-mos-sourced-responsive>#opening .opening__statement,#opening .opening__body,#opening .opening__tone,#shades .shades__head>*,#shades .shades__strip,#shades .shades__name,#shades .shades__meta{min-width:0;overflow-wrap:anywhere}#opening .opening__actions{min-width:0;max-width:100%}#opening .opening__actions a{max-width:100%;text-align:center;overflow-wrap:anywhere}#shades .shades__row{min-width:0;grid-template-columns:repeat(6,minmax(0,1fr))}@media(max-width:899px){#opening .opening__screen--2,#shades .shades__head{grid-template-columns:minmax(0,1fr)}#shades .shades__row{grid-template-columns:repeat(3,minmax(0,1fr))}#shades .shades__strip{grid-template-columns:minmax(0,1fr)}#shades .shades__name{max-width:100%}}</style>':'';
+ const html=prior.html.replace('<head>',`<head><meta name="mos-prospect-source-brief-hash" content="${request.sourceBriefHash}">`).replace('</head>',responsive+'</head>'),metrics=inspectHtml(html),contentHash=sha256(html);
  const {receiptHash:oldHash,...oldReceipt}=prior.receipt;void oldHash;
  const receiptBase={...oldReceipt,contentHash,bytes:metrics.bytes,runtimeScripts:metrics.runtimeScripts};
  const receipt={...receiptBase,receiptHash:sha256(JSON.stringify({schemaVersion:PRIVATE_RENDER_SCHEMA,context:scope,design:selected,receipt:receiptBase}))};
