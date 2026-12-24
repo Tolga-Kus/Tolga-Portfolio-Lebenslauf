@@ -1,0 +1,21 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {renderPrivateSourcedProspect,renderPrivateStudio,sha256} from './private-renderer.mjs';
+import {loadEngine} from './compose.mjs';
+import {prospectSource,prospectScope,prospectDesign} from './prospect-source-fixture.mjs';
+const request={schemaVersion:1,context:prospectScope,design:prospectDesign,sourceBriefHash:prospectSource.sourceBriefHash},engine=loadEngine();
+const canon=v=>Array.isArray(v)?'['+v.map(canon).join(',')+']':v!==null&&typeof v==='object'?'{'+Object.keys(v).sort().map(k=>JSON.stringify(k)+':'+canon(v[k])).join(',')+'}':JSON.stringify(v);
+const resign=content=>{const{sourceBriefHash:_,...data}=content;void _;return {...data,sourceBriefHash:'sha256:'+sha256(canon(data))}};
+test('exact trusted conversation/profile source hash becomes part of portable HTML and render receipt',async()=>{
+ let reads=0;const r=await renderPrivateSourcedProspect(request,prospectScope,prospectSource.conversation,async(scope,conversation)=>{reads++;assert.deepEqual(scope,prospectScope);assert.equal(conversation,prospectSource.conversation);return structuredClone(prospectSource)},engine);assert.equal(reads,1);
+ assert.equal(r.html.split('mos-prospect-source-brief-hash').length,2);assert(r.html.includes(prospectSource.sourceBriefHash));assert(r.html.includes('Damenhaarschnitt'));assert(r.html.includes('MIT License'));assert(!r.html.includes(prospectSource.owner));assert(!r.html.includes(prospectSource.conversation));assert(!r.html.includes(prospectSource.ref.artifact_id));assert.equal(r.contentHash,sha256(r.html));const{receiptHash,...receipt}=r.receipt;assert.equal(receiptHash,sha256(JSON.stringify({schemaVersion:1,context:r.context,design:r.design,receipt})));assert.equal(r.receipt.storage,'none');assert.equal(r.receipt.browserQa,'not_run');assert.equal(r.receipt.published,false);
+ const generic=renderPrivateStudio({schemaVersion:1,context:prospectScope,design:prospectDesign,brief:prospectSource.brief},prospectScope,engine);assert(!generic.html.includes('mos-prospect-source-brief-hash'));assert.match(r.html,/<style data-mos-sourced-responsive>[^<]*overflow-wrap:anywhere/);assert(!generic.html.includes('data-mos-sourced-responsive'));assert.equal(r.html.replace(`<meta name="mos-prospect-source-brief-hash" content="${prospectSource.sourceBriefHash}">`,'').replace(/<style data-mos-sourced-responsive>[^<]*<\/style>/,''),generic.html);
+});
+test('fails closed on forged or incomplete profile source, foreign scope/conversation and client content',async()=>{
+ const render=(r=request,scope=prospectScope,conv=prospectSource.conversation,data=prospectSource)=>renderPrivateSourcedProspect(r,scope,conv,async()=>data,engine);
+ await assert.rejects(()=>render({...request,brief:prospectSource.brief}),/PROSPECT_RENDER_REQUEST_INVALID/);
+ await assert.rejects(()=>render(request,{...prospectScope,ownerId:'77777777-7777-4777-8777-777777777777',tenantId:'77777777-7777-4777-8777-777777777777'}),/RENDER_SCOPE_MISMATCH/);
+ await assert.rejects(()=>render(request,prospectScope,'77777777-7777-4777-8777-777777777777'),/PROSPECT_SOURCE_INVALID/);
+ await assert.rejects(()=>render(request,prospectScope,prospectSource.conversation,{...prospectSource,brief:{...prospectSource.brief,name:'Manipulated'}}),/PROSPECT_SOURCE_HASH_INVALID/);
+ for(const source of [resign({...prospectSource,authority:'PUBLISHED'}),resign({...prospectSource,ref:{...prospectSource.ref,version:2}}),resign({...prospectSource,source_page_hashes:prospectSource.source_page_hashes.slice(0,1)}),resign({...prospectSource,source_page_hashes:[...prospectSource.source_page_hashes,{url:'https://evil.example/',sha256:'1'.repeat(64)}]}),resign({...prospectSource,source_page_hashes:[...prospectSource.source_page_hashes.slice(0,1),{url:'https://example.com/leistungen?token=secret',sha256:'1'.repeat(64)}]})])await assert.rejects(()=>render({...request,sourceBriefHash:source.sourceBriefHash},prospectScope,source.conversation,source),/PROSPECT_SOURCE/);
+});
