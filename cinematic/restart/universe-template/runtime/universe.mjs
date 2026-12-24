@@ -50,7 +50,9 @@ function compile(gl, type, src) {
   return s;
 }
 
-function start(cfg, budget) {
+function start(cfg, base) {
+  // Optional per-page caps (platform skin pages run the background at a calmer budget than the homepage template).
+  const budget = { ...base, fps: Math.min(base.fps, cfg.maxFps || base.fps), dpr: Math.min(base.dpr, cfg.maxDpr || base.dpr) };
   const gl = canvas.getContext('webgl', { antialias: false, alpha: false, powerPreference: 'low-power' });
   if (!gl) return false;
   const prog = gl.createProgram();
