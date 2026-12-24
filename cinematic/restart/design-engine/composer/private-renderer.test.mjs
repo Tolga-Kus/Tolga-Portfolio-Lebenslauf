@@ -1,6 +1,7 @@
 
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
 import {loadEngine} from './compose.mjs';
 import {prospectDesignRegistry} from './prospect-brief.mjs';
 import {renderPrivateStudio,sha256,REGISTRY_REVIEW_COMMIT,REGISTRY_MANIFEST_SHA256} from './private-renderer.mjs';
@@ -19,6 +20,12 @@ test('all 13 actual renderer designs remain deterministic, pinned, offline and u
   assert.equal(r.receipt.browserQa,'not_run');assert.equal(r.receipt.storage,'none');
   assert.equal(r.receipt.published,false);assert.equal(r.receipt.externalActions,false);
   assert.equal(r.receipt.publicationRequiresReview,true);
+  assert.match(r.html,/Permission is hereby granted, free of charge/);assert.match(r.html,/The above copyright notice and this permission notice/);
+  if(t.kind==='native-8b'){
+   const license=readFileSync(new URL('../vendor/templates/'+t.id+'/LICENSE',import.meta.url),'utf8');
+   assert.ok(r.html.includes('<!--\n'+license+'-->'),t.id+' exact MIT notice');
+   assert.equal(r.html.split(license).length,2,t.id+' single exact license');
+  }
   assert.match(r.html,/prefers-reduced-motion/);assert.match(r.html,/animation-timeline/);
   assert.doesNotMatch(r.html,/<(?:form|iframe|object|embed)\b/i);
   assert.doesNotMatch(r.html,/<a\b[^>]*\bhref="(?!#)/i);
