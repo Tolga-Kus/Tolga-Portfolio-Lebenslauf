@@ -67,7 +67,20 @@ try{
   await popup.locator('#status').filter({hasText:'Native animierte Designstudie erzeugt'}).waitFor({timeout:30000});
   const premium=popup.frameLocator('#preview');
   assert.equal(await popup.locator('#preview').getAttribute('sandbox'),'allow-scripts');
-  assert.equal(await premium.locator('main > section[data-8b-section]').count(),3);
+  // Setting a Blob src is asynchronous; the outer status is a generated-document
+  // signal, not proof that Chromium has committed the child navigation.
+  const waitNativePreview=async(name)=>{
+    try{
+      await premium.locator('h1').filter({hasText:name}).waitFor({state:'visible',timeout:15000});
+      await premium.locator('main > section[data-8b-section]').first().waitFor({state:'attached',timeout:15000});
+    }catch(error){
+      const child=popup.frames().find(frame=>frame.parentFrame()===popup.mainFrame());
+      console.error('Prospect frame navigation diagnostic',JSON.stringify({childUrl:child?.url()?.replace(/blob:[^#]+/,'blob:[private]')??null,sandbox:await popup.locator('#preview').getAttribute('sandbox'),hasBlobSrc:(await popup.locator('#preview').getAttribute('src'))?.startsWith('blob:')??false,scenes:await premium.locator('main > section[data-8b-section]').count()}));
+      throw error;
+    }
+    assert.equal(await premium.locator('main > section[data-8b-section]').count(),3);
+  };
+  await waitNativePreview('Muster Salon Nord');
   assert.equal(await premium.locator('form').count(),0);
   const firstPreviewUrl=await popup.locator('#preview').getAttribute('src');
   assert.match(firstPreviewUrl,/^blob:/);
@@ -75,7 +88,10 @@ try{
   const assertLocalAnchor=async(label,fragment,name)=>{
     const parentUrl=popup.url();
     await premium.getByRole('link',{name:label,exact:true}).click();
-    await premium.locator('h1').filter({hasText:name}).waitFor();
+    const child=popup.frames().find(frame=>frame.parentFrame()===popup.mainFrame());
+    assert.ok(child);
+    await child.waitForURL(url=>url.protocol==='blob:'&&url.hash===fragment,{timeout:10000});
+    await waitNativePreview(name);
     assert.equal(popup.url(),parentUrl);
     const location=await premium.locator('html').evaluate(()=>({href:document.URL,hash:location.hash}));
     assert.match(location.href,/^blob:/);
@@ -104,7 +120,7 @@ try{
   assert.equal(await popup.locator('#preview').isVisible(),false);
   await popup.getByRole('button',{name:'Animierten Entwurf erzeugen'}).click();
   await popup.locator('#status').filter({hasText:'Native animierte Designstudie erzeugt'}).waitFor({timeout:30000});
-  assert.equal(await premium.locator('main > section[data-8b-section]').count(),3);
+  await waitNativePreview('Muster Handwerk Süd');
   assert.equal(await premium.locator('main').getByText('Muster Salon Nord',{exact:true}).count(),0);
   assert.notEqual(await popup.locator('#preview').getAttribute('src'),firstPreviewUrl);
   await assertLocalAnchor('Kontakt-Demo','#mos-kontakt','Muster Handwerk Süd');
