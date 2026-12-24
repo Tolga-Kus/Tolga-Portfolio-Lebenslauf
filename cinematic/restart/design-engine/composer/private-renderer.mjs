@@ -149,3 +149,35 @@ export async function renderPrivateOwnerStudio(request,trustedScope,loadVerified
  const receipt={...receiptBase,receiptHash:sha256(JSON.stringify({schemaVersion:PRIVATE_RENDER_SCHEMA,context:scope,design:selected,receipt:receiptBase}))};
  return {schemaVersion:PRIVATE_RENDER_SCHEMA,context:scope,design:selected,contentHash,html,receipt};
 }
+
+/** A prospect is an owner-private presentation, NOT customer-tenant access or permission to contact the company.
+ * The loader must provide a previously verified immutable, conversation-bound consent profile. Never load a URL here. */
+function exactProspectSource(content,scope,conversationId,expectedHash,selected){
+ if(!exact(content,['schema','owner','conversation','ref','brief','source_page_hashes','authority','published','externalActions','sourceBriefHash'])||
+  content.schema!=='mos-private-customer-studio-source-v1'||scope.tenantKind!=='owner'||!uuid.test(scope.ownerId)||content.owner!==scope.ownerId||!uuid.test(conversationId)||content.conversation!==conversationId||content.authority!=='DRAFT_ONLY'||content.published!==false||content.externalActions!==false||content.sourceBriefHash!==expectedHash||!HASH_TAG.test(content.sourceBriefHash))fail('PROSPECT_SOURCE_INVALID');
+ const r=content.ref;if(!exact(r,['artifact_id','version_id','version','content_hash','envelope_hash'])||!uuid.test(r.artifact_id)||!uuid.test(r.version_id)||r.version!==1||!HASH_TAG.test(r.content_hash)||!HASH_TAG.test(r.envelope_hash))fail('PROSPECT_SOURCE_VERSION_INVALID');
+ let brief;try{brief=normalizeProspect(content.brief)}catch{fail('PROSPECT_SOURCE_BRIEF_INVALID')}
+ if(brief.mode!=='public-source'||brief.template!==selected.id)fail('PROSPECT_SOURCE_BRIEF_INVALID');
+ const urls=content.source_page_hashes;
+ if(!Array.isArray(urls)||urls.length<1||urls.length>2||urls.some(s=>!exact(s,['url','sha256'])||typeof s.url!=='string'||s.url.length>240||typeof s.sha256!=='string'||!/^[a-f0-9]{64}$/.test(s.sha256)))fail('PROSPECT_SOURCE_PAGES_INVALID');
+ const host=new URL(brief.officialUrl).hostname.replace(/^www\./i,'');
+ for(const row of urls){let u;try{u=new URL(row.url)}catch{fail('PROSPECT_SOURCE_PAGES_INVALID')};if(u.protocol!=='https:'||u.username||u.password||u.port||u.search||u.hash||u.hostname.replace(/^www\./i,'')!==host||u.href!==row.url)fail('PROSPECT_SOURCE_PAGES_INVALID')}
+ if(new Set(urls.map(x=>x.url)).size!==urls.length||!urls.some(x=>x.url===brief.officialUrl)||brief.services.some(service=>!urls.some(x=>x.url===service.sourceUrl)))fail('PROSPECT_SOURCE_PAGES_INVALID');
+ const {sourceBriefHash,...data}=content;if('sha256:'+sha256(canon(data))!==sourceBriefHash)fail('PROSPECT_SOURCE_HASH_INVALID');
+ return brief;
+}
+/** Server-only bound public-source renderer. The separately authenticated conversation is never taken from request JSON. */
+export async function renderPrivateSourcedProspect(request,trustedScope,trustedConversationId,loadVerifiedSource,engine){
+ if(!exact(request,['schemaVersion','context','design','sourceBriefHash'])||request.schemaVersion!==PRIVATE_RENDER_SCHEMA||!HASH_TAG.test(request.sourceBriefHash)||typeof loadVerifiedSource!=='function')fail('PROSPECT_RENDER_REQUEST_INVALID');
+ const asked=context(request.context),scope=context(trustedScope);
+ if(scope.tenantKind!=='owner'||!uuid.test(trustedConversationId)||contextKeys.some(k=>asked[k]!==scope[k]))fail('RENDER_SCOPE_MISMATCH');
+ engine??=loadEngine();const manifest=prospectDesignRegistry(engine.registry);if(sha256(JSON.stringify(manifest))!==REGISTRY_MANIFEST_SHA256)fail('RENDER_REGISTRY_MISMATCH');const selected=design(request.design,manifest);
+ const source=await loadVerifiedSource(structuredClone(scope),trustedConversationId),brief=exactProspectSource(source,scope,trustedConversationId,request.sourceBriefHash,selected);
+ const prior=renderPrivateStudio({schemaVersion:PRIVATE_RENDER_SCHEMA,context:scope,design:selected,brief},scope,engine);
+ if(prior.html.includes('mos-prospect-source-brief-hash')||!prior.html.includes('<head>'))fail('PROSPECT_RENDER_BINDING_INVALID');
+ const html=prior.html.replace('<head>',`<head><meta name="mos-prospect-source-brief-hash" content="${request.sourceBriefHash}">`),metrics=inspectHtml(html),contentHash=sha256(html);
+ const {receiptHash:oldHash,...oldReceipt}=prior.receipt;void oldHash;
+ const receiptBase={...oldReceipt,contentHash,bytes:metrics.bytes,runtimeScripts:metrics.runtimeScripts};
+ const receipt={...receiptBase,receiptHash:sha256(JSON.stringify({schemaVersion:PRIVATE_RENDER_SCHEMA,context:scope,design:selected,receipt:receiptBase}))};
+ return {schemaVersion:PRIVATE_RENDER_SCHEMA,context:scope,design:selected,contentHash,html,receipt};
+}
