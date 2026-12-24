@@ -27,7 +27,7 @@ html[data-mos-skin]{
   color-scheme:dark;background:var(--skin-bg);color:var(--skin-ink);
   -webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;
 }
-html[data-mos-skin] body{background:transparent;color:var(--skin-ink);font-family:var(--skin-sans);overflow-x:clip}
+html[data-mos-skin] body{background:transparent;color:var(--skin-ink);font-family:var(--skin-sans)}
 html[data-mos-skin] ::selection{background:rgb(255 106 43/.35);color:#fff}
 
 /* ---------- universe background (same scene as the homepage planet, raw WebGL; poster underneath) ---------- */

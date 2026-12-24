@@ -42,13 +42,14 @@ export const SKIP_PAGES = Object.freeze([
   'site-factory/barber.html', 'site-factory/handwerk.html', 'site-factory/praxis.html',
 ]);
 // Rollout scope, page families in the order they were brought onto the skin (one wave per commit).
-export const SCOPE = Object.freeze(['business/', 'uebersicht.html', 'overview.html', 'funnel-v52.html', 'functions/', 'programs/', 'design/']);
+export const SCOPE = Object.freeze(['business/', 'uebersicht.html', 'overview.html', 'funnel-v52.html', 'functions/', 'programs/', 'design/',
+  'customer/', 'saas/', 'jarvis/', 'lab/', 'demo/index.html', 'frontend-studio/prospect/', 'frontend-studio/jarvis/index.html']);
 const inScope = (p, scope) => scope.some((s) => (s.endsWith('/') ? p.startsWith(s) : p === s));
 
 // App shells whose first header/nav is part of a fixed application layout: skin colours only, no bar restyle.
 export const NO_BAR = Object.freeze(['saas/index.html', 'functions/index.html', 'functions/control/index.html', 'demos/maschine-os/index.html', 'customer/index.html']);
 // Full-height application layouts where an appended footer would become a grid cell.
-export const NO_FOOTER = Object.freeze(['saas/index.html', 'customer/index.html', 'functions/control/index.html']);
+export const NO_FOOTER = Object.freeze(['saas/index.html', 'customer/index.html', 'functions/control/index.html', 'jarvis/index.html', 'frontend-studio/jarvis/index.html']);
 
 const norm = (rel) => rel.split(sep).join('/');
 

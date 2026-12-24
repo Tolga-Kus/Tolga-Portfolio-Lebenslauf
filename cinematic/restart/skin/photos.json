@@ -195,19 +195,6 @@
    "downloaded": "2026-12-23",
    "sha256": "15032c63f4b732ee9e7ef9dfe7bd9b0632e3d5ac43b9485c30e31eed5294581f"
   },
-  "service": {
-   "title": "John-Mark Kuznietsov 2015 (Unsplash)",
-   "file": "John-Mark Kuznietsov 2015 (Unsplash).jpg",
-   "author": "John-Mark Kuznietsov mrrrk_smith",
-   "license": "CC0 1.0",
-   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
-   "source": "https://commons.wikimedia.org/wiki/File%3AJohn-Mark_Kuznietsov_2015_%28Unsplash%29.jpg",
-   "origin": "https://unsplash.com/photos/V0zxMzW_-e0",
-   "alt": "Stapel Unterlagen und Ordner",
-   "edit": "Bildausschnitt 16:9, skaliert auf 800/1600 px, AVIF/WebP/JPEG",
-   "downloaded": "2026-12-23",
-   "sha256": "c14952c8f79685ff896c0ab7ab6a730647da10df786f1bcd3a4b48b41babda3d"
-  },
   "rechner": {
    "title": "Desktop with laptop and calculator (Unsplash)",
    "file": "Desktop with laptop and calculator (Unsplash).jpg",
@@ -335,6 +322,6 @@
   "functions/fall-wareneingang.html": "dock",
   "functions/fall-workflow.html": "pilot",
   "site-factory/index.html": "web",
-  "demo/index.html": "service"
+  "demo/index.html": "prototype"
  }
 }
