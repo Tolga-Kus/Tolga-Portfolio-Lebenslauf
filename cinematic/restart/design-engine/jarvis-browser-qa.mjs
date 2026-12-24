@@ -67,35 +67,33 @@ try{
   await popup.locator('#status').filter({hasText:'Native animierte Designstudie erzeugt'}).waitFor({timeout:30000});
   const premium=popup.frameLocator('#preview');
   assert.equal(await popup.locator('#preview').getAttribute('sandbox'),'allow-scripts');
-  // Setting a Blob src is asynchronous; the outer status is a generated-document
-  // signal, not proof that Chromium has committed the child navigation.
+  // Outer generation status is not proof that Chromium has committed srcdoc.
+  // Wait on the actual native heading and scenes, never just the outer status.
   const waitNativePreview=async(name)=>{
     try{
       await premium.locator('h1').filter({hasText:name}).waitFor({state:'visible',timeout:15000});
       await premium.locator('main > section[data-8b-section]').first().waitFor({state:'attached',timeout:15000});
     }catch(error){
       const child=popup.frames().find(frame=>frame.parentFrame()===popup.mainFrame());
-      console.error('Prospect frame navigation diagnostic',JSON.stringify({childUrl:child?.url()?.replace(/blob:[^#]+/,'blob:[private]')??null,sandbox:await popup.locator('#preview').getAttribute('sandbox'),hasBlobSrc:(await popup.locator('#preview').getAttribute('src'))?.startsWith('blob:')??false,scenes:await premium.locator('main > section[data-8b-section]').count()}));
+      console.error('Prospect frame navigation diagnostic',JSON.stringify({childUrl:child?.url()?.replace(/blob:[^#]+/,'blob:[private]')??null,sandbox:await popup.locator('#preview').getAttribute('sandbox'),hasSrcdoc:!!(await popup.locator('#preview').getAttribute('srcdoc')),scenes:await premium.locator('main > section[data-8b-section]').count()}));
       throw error;
     }
     assert.equal(await premium.locator('main > section[data-8b-section]').count(),3);
   };
   await waitNativePreview('Muster Salon Nord');
   assert.equal(await premium.locator('form').count(),0);
-  const firstPreviewUrl=await popup.locator('#preview').getAttribute('src');
-  assert.match(firstPreviewUrl,/^blob:/);
-  assert.equal(await popup.locator('#preview').getAttribute('srcdoc'),null);
+  const firstPreviewDocument=await popup.locator('#preview').getAttribute('srcdoc');
+  assert.ok(firstPreviewDocument);
+  assert.equal(await popup.locator('#preview').getAttribute('src'),null);
   const assertLocalAnchor=async(label,fragment,name)=>{
     const parentUrl=popup.url();
     await premium.getByRole('link',{name:label,exact:true}).click();
-    const child=popup.frames().find(frame=>frame.parentFrame()===popup.mainFrame());
-    assert.ok(child);
-    await child.waitForURL(url=>url.protocol==='blob:'&&url.hash===fragment,{timeout:10000});
     await waitNativePreview(name);
     assert.equal(popup.url(),parentUrl);
-    const location=await premium.locator('html').evaluate(()=>({href:document.URL,hash:location.hash}));
-    assert.match(location.href,/^blob:/);
-    assert.equal(location.hash,fragment);
+    const target=await premium.locator(fragment).evaluate(el=>({url:document.URL,focused:document.activeElement===el,visible:el.getBoundingClientRect().bottom>0&&el.getBoundingClientRect().top<innerHeight}));
+    assert.equal(target.url,'about:srcdoc');
+    assert.equal(target.focused,true);
+    assert.equal(target.visible,true);
     assert.equal(await premium.locator(fragment).count(),1);
     assert.equal(await premium.locator('#brief').count(),0);
   };
@@ -122,7 +120,7 @@ try{
   await popup.locator('#status').filter({hasText:'Native animierte Designstudie erzeugt'}).waitFor({timeout:30000});
   await waitNativePreview('Muster Handwerk Süd');
   assert.equal(await premium.locator('main').getByText('Muster Salon Nord',{exact:true}).count(),0);
-  assert.notEqual(await popup.locator('#preview').getAttribute('src'),firstPreviewUrl);
+  assert.notEqual(await popup.locator('#preview').getAttribute('srcdoc'),firstPreviewDocument);
   await assertLocalAnchor('Kontakt-Demo','#mos-kontakt','Muster Handwerk Süd');
   await premium.locator('.mos-prospect-mock summary').click();
   await premium.locator('.mos-prospect-mock select').nth(0).selectOption({index:1});
@@ -143,6 +141,9 @@ try{
   await shop.getByRole('heading',{name:'Muster Shop Nord',exact:true}).waitFor({timeout:30000});
   assert.equal(await shop.locator('[data-product]').count(),2);
   assert.equal(await shop.locator('form').count(),0);
+  await shop.getByRole('link',{name:'Sortiment entdecken ↓'}).click();
+  const collection=await shop.locator('#collection').evaluate(el=>({url:document.URL,focused:document.activeElement===el,visible:el.getBoundingClientRect().bottom>0&&el.getBoundingClientRect().top<innerHeight}));
+  assert.deepEqual(collection,{url:'about:srcdoc',focused:true,visible:true});
   await shop.locator('[data-add]').first().click();
   assert.equal(await shop.locator('#cart-count').textContent(),'1');
   await shop.locator('#cart-review').click();

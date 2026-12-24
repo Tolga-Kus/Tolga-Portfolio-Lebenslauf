@@ -1,10 +1,23 @@
 import {parseTemplate} from '../jarvis/template.mjs';
 import {prospectTemplates,renderPremiumProspect} from '../jarvis/prospect-brief.mjs';
 const $=id=>document.getElementById(id),form=$('brief'),frame=$('preview'),status=$('status'),review=$('review'),fields=form.elements;
-let epoch=0,prepared=null,registry=null,previewUrl=null;
+let epoch=0,prepared=null,registry=null;
 for(const [id,label] of Object.entries(prospectTemplates)){const o=document.createElement('option');o.value=id;o.textContent=label;fields.template.append(o)}
+// Preview-only adapter: srcdoc fragment URLs otherwise resolve against the parent Studio.
+ // Serve no new URL and grant no network/origin permissions. The original export stays unchanged.
+const localFragmentScript="(()=>{document.addEventListener('click',event=>{const link=event.target instanceof Element?event.target.closest('a[href^=\"#\"]'):null;if(!link)return;event.preventDefault();const id=link.getAttribute('href').slice(1);const target=document.getElementById(id);if(!target)return;if(!target.hasAttribute('tabindex'))target.setAttribute('tabindex','-1');target.focus({preventScroll:true});target.scrollIntoView({block:'start',behavior:'auto'});},true);})();";
+const localFragmentHash='sha256-aM+vmB2+yCqa3WKkUaLoy9KZPo3+FfAkJ6hStNOTU6k=';
+function withLocalFragmentNavigation(html){
+ const directives=[...html.matchAll(/\bscript-src ([^;]+);/g)];
+ if(directives.length!==1||html.split('</body>').length!==2)throw Error('Vorschau-Richtlinie nicht eindeutig.');
+ const sources=directives[0][1].trim().split(/\s+/);
+ const none=sources.length===1&&sources[0]==="'none'";
+ if(!none&&!sources.every(s=>/^'sha256-[A-Za-z0-9+/]{43}='$/.test(s)))throw Error('Vorschau-Skriptrichtlinie unerwartet.');
+ const directive='script-src '+(none?'':sources.join(' ')+' ')+"'"+localFragmentHash+"';";
+ return html.replace(directives[0][0],directive).replace('</body>','<script data-mos-local-fragment>'+localFragmentScript+'</script></body>');
+}
 function clearPreview(){
- epoch++;prepared=null;frame.hidden=true;frame.removeAttribute('src');if(previewUrl!==null){URL.revokeObjectURL(previewUrl);previewUrl=null;}review.checked=false;review.disabled=true;$('html').disabled=$('json').disabled=true;$('facts-label').textContent='Noch kein Entwurf.';
+ epoch++;prepared=null;frame.hidden=true;frame.removeAttribute('srcdoc');review.checked=false;review.disabled=true;$('html').disabled=$('json').disabled=true;$('facts-label').textContent='Noch kein Entwurf.';
 }
 function applyMode(){const research=fields.mode.value==='public-source';$('sources').hidden=!research;fields.officialUrl.required=fields.checkedOn.required=research}
 function readBrief(){
@@ -36,11 +49,7 @@ form.onsubmit=async e=>{
  const fonts=[...new Set(html.match(/https:\/\/maschine-os-portfolio-preview\.onrender\.com\/design-engine\/fonts\/[\w.-]+\.woff2/g)||[])];
  for(const url of fonts){const response=await get(url);const data=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=reject;response.blob().then(x=>reader.readAsDataURL(x)).catch(reject)});html=html.replaceAll(url,data);if(ticket!==epoch)return;}
  if(ticket!==epoch)return;
- // A srcdoc document inherits the parent URL as its fallback base, so fragment links
- // can navigate to the public Studio instead of the private draft. A sandboxed Blob
- // document has its own URL; its existing CSP, scripts and opaque origin stay intact.
- previewUrl=URL.createObjectURL(new Blob([html],{type:'text/html;charset=utf-8'}));
- frame.src=previewUrl;frame.hidden=false;prepared=result;review.disabled=false;
+ frame.srcdoc=withLocalFragmentNavigation(html);frame.hidden=false;prepared=result;review.disabled=false;
  $('facts-label').textContent=result.facts.name+' · '+prospectTemplates[result.facts.template]+' · '+(result.facts.mode==='synthetic'?'Fiktives Muster':'Öffentlich recherchierte Angaben – fachlich prüfen')+' · Designquelle '+result.designSource.commit.slice(0,12);
  status.textContent=input.template==='isle-thorne'?'Shop-Designstudie erzeugt. Test-Anfragekorb ist lokal funktionsfähig, keine Bestellung oder Zahlung.':'Native animierte Designstudie erzeugt. Leistungen, räumlicher Scroll-Effekt und lokaler Testfall sind verfügbar; kein Versand. Nach Prüfung kann der Entwurf lokal exportiert werden.';
  }catch(err){if(ticket===epoch){clearPreview();status.textContent=String(err.message||'Entwurf fehlgeschlagen.').slice(0,180)}}
