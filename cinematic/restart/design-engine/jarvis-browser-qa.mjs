@@ -71,7 +71,9 @@ try{
   // Wait on the actual native heading and scenes, never just the outer status.
   const waitNativePreview=async(name)=>{
     try{
-      await premium.locator('h1').filter({hasText:name}).waitFor({state:'visible',timeout:15000});
+      await premium.locator('#mos-fakten h2').filter({hasText:name}).waitFor({state:'visible',timeout:15000});
+      assert.equal(await premium.locator('#mos-fakten h2').textContent(),name);
+      assert.ok(await premium.locator('h1').first().isVisible(),'native hero heading visible');
       await premium.locator('main > section[data-8b-section]').first().waitFor({state:'attached',timeout:15000});
     }catch(error){
       const child=popup.frames().find(frame=>frame.parentFrame()===popup.mainFrame());
