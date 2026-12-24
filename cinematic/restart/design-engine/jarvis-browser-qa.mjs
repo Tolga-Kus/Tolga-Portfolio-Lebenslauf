@@ -67,8 +67,40 @@ try{
   await popup.locator('#status').filter({hasText:'Native animierte Designstudie erzeugt'}).waitFor({timeout:30000});
   const premium=popup.frameLocator('#preview');
   assert.equal(await popup.locator('#preview').getAttribute('sandbox'),'allow-scripts');
-  assert.equal(await premium.locator('main > section[data-8b-section]').count(),3);
+  // Outer generation status is not proof that Chromium has committed srcdoc.
+  // Wait on the actual native heading and scenes, never just the outer status.
+  const waitNativePreview=async(name)=>{
+    try{
+      await premium.locator('#mos-fakten h2').filter({hasText:name}).waitFor({state:'visible',timeout:15000});
+      assert.equal(await premium.locator('#mos-fakten h2').textContent(),name);
+      assert.ok(await premium.locator('h1').first().isVisible(),'native hero heading visible');
+      await premium.locator('main > section[data-8b-section]').first().waitFor({state:'attached',timeout:15000});
+    }catch(error){
+      const child=popup.frames().find(frame=>frame.parentFrame()===popup.mainFrame());
+      console.error('Prospect frame navigation diagnostic',JSON.stringify({childUrl:child?.url()?.replace(/blob:[^#]+/,'blob:[private]')??null,sandbox:await popup.locator('#preview').getAttribute('sandbox'),hasSrcdoc:!!(await popup.locator('#preview').getAttribute('srcdoc')),scenes:await premium.locator('main > section[data-8b-section]').count()}));
+      throw error;
+    }
+    assert.equal(await premium.locator('main > section[data-8b-section]').count(),3);
+  };
+  await waitNativePreview('Muster Salon Nord');
   assert.equal(await premium.locator('form').count(),0);
+  const firstPreviewDocument=await popup.locator('#preview').getAttribute('srcdoc');
+  assert.ok(firstPreviewDocument);
+  assert.equal(await popup.locator('#preview').getAttribute('src'),null);
+  const assertLocalAnchor=async(label,fragment,name)=>{
+    const parentUrl=popup.url();
+    await premium.getByRole('link',{name:label,exact:true}).click();
+    await waitNativePreview(name);
+    assert.equal(popup.url(),parentUrl);
+    const target=await premium.locator(fragment).evaluate(el=>({url:document.URL,focused:document.activeElement===el,visible:el.getBoundingClientRect().bottom>0&&el.getBoundingClientRect().top<innerHeight}));
+    assert.equal(target.url,'about:srcdoc');
+    assert.equal(target.focused,true);
+    assert.equal(target.visible,true);
+    assert.equal(await premium.locator(fragment).count(),1);
+    assert.equal(await premium.locator('#brief').count(),0);
+  };
+  await assertLocalAnchor('Fakten und Quellen','#mos-fakten','Muster Salon Nord');
+  await assertLocalAnchor('Kontakt-Demo','#mos-kontakt','Muster Salon Nord');
   await premium.locator('.mos-prospect-mock summary').click();
   await premium.locator('.mos-prospect-mock select').nth(0).selectOption({index:1});
   await premium.locator('.mos-prospect-mock select').nth(1).selectOption({index:1});
@@ -78,6 +110,8 @@ try{
   await popup.setViewportSize({width:375,height:812});
   await popup.getByRole('button',{name:'Mobil 375 px'}).click();
   await popup.emulateMedia({reducedMotion:'reduce'});
+  await assertLocalAnchor('Fakten und Quellen','#mos-fakten','Muster Salon Nord');
+  await assertLocalAnchor('Kontakt-Demo','#mos-kontakt','Muster Salon Nord');
   await premium.locator('[data-mos-check]').click();
   assert.ok((await premium.locator('[data-mos-result]').textContent()).includes('Keine Buchung, kein Versand'));
   await popup.locator('[name=template]').selectOption('ashlar');
@@ -86,8 +120,10 @@ try{
   assert.equal(await popup.locator('#preview').isVisible(),false);
   await popup.getByRole('button',{name:'Animierten Entwurf erzeugen'}).click();
   await popup.locator('#status').filter({hasText:'Native animierte Designstudie erzeugt'}).waitFor({timeout:30000});
-  assert.equal(await premium.locator('main > section[data-8b-section]').count(),3);
+  await waitNativePreview('Muster Handwerk Süd');
   assert.equal(await premium.locator('main').getByText('Muster Salon Nord',{exact:true}).count(),0);
+  assert.notEqual(await popup.locator('#preview').getAttribute('srcdoc'),firstPreviewDocument);
+  await assertLocalAnchor('Kontakt-Demo','#mos-kontakt','Muster Handwerk Süd');
   await premium.locator('.mos-prospect-mock summary').click();
   await premium.locator('.mos-prospect-mock select').nth(0).selectOption({index:1});
   await premium.locator('[data-mos-check]').click();
@@ -107,6 +143,9 @@ try{
   await shop.getByRole('heading',{name:'Muster Shop Nord',exact:true}).waitFor({timeout:30000});
   assert.equal(await shop.locator('[data-product]').count(),2);
   assert.equal(await shop.locator('form').count(),0);
+  await shop.getByRole('link',{name:'Sortiment entdecken ↓'}).click();
+  const collection=await shop.locator('#collection').evaluate(el=>({url:document.URL,focused:document.activeElement===el,visible:el.getBoundingClientRect().bottom>0&&el.getBoundingClientRect().top<innerHeight}));
+  assert.deepEqual(collection,{url:'about:srcdoc',focused:true,visible:true});
   await shop.locator('[data-add]').first().click();
   assert.equal(await shop.locator('#cart-count').textContent(),'1');
   await shop.locator('#cart-review').click();
