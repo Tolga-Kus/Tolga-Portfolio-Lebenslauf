@@ -42,7 +42,7 @@ export const SKIP_PAGES = Object.freeze([
   'site-factory/barber.html', 'site-factory/handwerk.html', 'site-factory/praxis.html',
 ]);
 // Rollout scope, page families in the order they were brought onto the skin (one wave per commit).
-export const SCOPE = Object.freeze(['business/', 'uebersicht.html', 'overview.html', 'funnel-v52.html', 'functions/']);
+export const SCOPE = Object.freeze(['business/', 'uebersicht.html', 'overview.html', 'funnel-v52.html', 'functions/', 'programs/', 'design/']);
 const inScope = (p, scope) => scope.some((s) => (s.endsWith('/') ? p.startsWith(s) : p === s));
 
 // App shells whose first header/nav is part of a fixed application layout: skin colours only, no bar restyle.
