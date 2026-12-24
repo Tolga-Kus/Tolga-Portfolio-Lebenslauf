@@ -45,15 +45,16 @@ export function sanitizePreview(result) {
     .replace(/(<a\b[^>]*?)\shref="(?!#)([^"]*)"([^>]*>)/gi,(all,pre,url,after)=>url==='https://8b.com/'&&(pre+after).includes('data-8b-credit')?pre+' href="https://8b.com/" target="_blank" rel="noopener noreferrer"'+after:pre+after);
   return {...result,html};
 }
-export function receiveDraft(win, importDraft) {
+export function receiveDraft(win, importDraft, importOwnerDraft) {
   const opener=win.opener;
   if(!opener)return false;
   const receive=async event=>{
-    if(event.origin!==CORE_ORIGIN||event.source!==opener||event.data?.type!=='mos.design.import.v1')return;
+    const owner=event.data?.type==='mos.design.owner.import.v1';
+    if(event.origin!==CORE_ORIGIN||event.source!==opener||(!owner&&event.data?.type!=='mos.design.import.v1')||(owner&&typeof importOwnerDraft!=='function'))return;
     win.removeEventListener('message',receive);
     let ok=false;
-    try{await importDraft(validateDraft(event.data.brief));ok=true}catch{/* fail closed */}
-    try{opener.postMessage({type:'mos.design.result.v1',ok},CORE_ORIGIN)}finally{win.opener=null}
+    try{if(owner)await importOwnerDraft(event.data.brief);else await importDraft(validateDraft(event.data.brief));ok=true}catch{/* fail closed */}
+    try{opener.postMessage({type:owner?'mos.design.owner.result.v1':'mos.design.result.v1',ok},CORE_ORIGIN)}finally{win.opener=null}
   };
   win.addEventListener('message',receive);
   opener.postMessage({type:'mos.design.ready.v1'},CORE_ORIGIN);

@@ -1,5 +1,6 @@
 import { parseTemplate } from './template.mjs';
 import { receiveDraft } from './jarvis-preview.mjs';
+import { renderOwnerDisplay } from './owner-display.mjs';
 import { matchDesign, mixedPreview, editPreview } from './jarvis-design-selection.mjs';
 const status=document.querySelector('#status'), frame=document.querySelector('#preview'), select=document.querySelector('#template');
 const root=new URL('../../design-engine/',location.href);
@@ -86,4 +87,20 @@ editor.addEventListener('submit',event=>{
 const desktop=document.querySelector('#desktop'),mobile=document.querySelector('#mobile');
 function size(isMobile){frame.classList.toggle('mobile',isMobile);desktop.setAttribute('aria-pressed',String(!isMobile));mobile.setAttribute('aria-pressed',String(isMobile))}
 desktop.addEventListener('click',()=>size(false));mobile.addEventListener('click',()=>size(true));
-if(!receiveDraft(window,importDraft))status.textContent='Öffne diese Vorschau aus einem gespeicherten Landingpage-Entwurf in MASCHINE OS.';
+async function importOwnerDraft(input){
+ frame.hidden=true;editor.hidden=true;select.disabled=true;select.hidden=true;document.querySelector('label[for=template]').hidden=true;
+ status.textContent='Privater Produktentwurf wird geprüft …';
+ try{
+  const result=await renderOwnerDisplay(input);
+  await new Promise((resolve,reject)=>{
+    const timer=setTimeout(()=>reject(Error('Vorschau nicht geladen')),10000);
+    frame.addEventListener('load',()=>{clearTimeout(timer);resolve()},{once:true});
+    frame.srcdoc=result.html;frame.hidden=false;
+  });
+  frame.dataset.template='isle-thorne-owner';
+  document.querySelector('header .hint').textContent='Privates Shopdesign · Isle Thorne (Codrops, MIT) · keine Veröffentlichung, keine Bestellung.';
+  document.querySelector('#controls').hidden=false;
+  status.textContent='Private Produktvorschau aus MASCHINE OS übernommen · nur in diesem Tab. Nichts gespeichert oder veröffentlicht.';
+ }catch(e){frame.hidden=true;frame.removeAttribute('srcdoc');status.textContent='Der private Entwurfsnachweis ist ungültig oder die Vorschau konnte nicht geladen werden.';throw e}
+}
+if(!receiveDraft(window,importDraft,importOwnerDraft))status.textContent='Öffne diese Vorschau aus einem gespeicherten Landingpage-Entwurf in MASCHINE OS.';
