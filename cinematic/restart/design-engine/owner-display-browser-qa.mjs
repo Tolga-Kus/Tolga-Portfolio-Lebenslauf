@@ -24,7 +24,7 @@ try{
   await popup.locator('#status').filter({hasText:'Private Produktvorschau aus MASCHINE OS übernommen'}).waitFor({timeout:20000});
   await page.waitForFunction(()=>document.body.dataset.result==='true');
   const f=popup.frameLocator('#preview');
-  await f.getByRole('heading',{name:brief.headline,exact:true}).waitFor();
+  await f.getByRole('heading',{name:brief.headline,level:1,exact:true}).waitFor();
   assert.equal(await f.locator('meta[name=mos-owner-display-hash]').getAttribute('content'),brief.presentationHash);
   assert.equal(await f.locator('meta[name=mos-owner-brief-hash]').count(),0);
   assert.equal(await popup.locator('#editor').isHidden(),true);assert.equal(await popup.locator('#template').isHidden(),true);
