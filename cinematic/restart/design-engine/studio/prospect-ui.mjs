@@ -21,7 +21,7 @@ const cache=new Map();
 async function load(id){
  if(!Object.hasOwn(prospectTemplates,id))throw Error('Vorlage nicht installiert.');
  if(!cache.has(id)){
- const task=get(new URL('../jarvis/sources/'+id+'.html',location.href)).then(r=>r.text()).then(s=>parseTemplate(id,s));
+ const task=get(new URL('../jarvis/sources/'+id+'.txt',location.href)).then(r=>r.text()).then(s=>parseTemplate(id,s));
  cache.set(id,task);task.catch(()=>cache.delete(id));
  }
  return cache.get(id);
