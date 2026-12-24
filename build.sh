@@ -451,6 +451,13 @@ node --test cinematic/restart/scroll/install.test.mjs
 node cinematic/restart/scroll/install.mjs public
 node --check public/brand/scroll/platform-scroll.mjs
 
+# Platform skin (owner 23.12.2026: every page in the homepage design): one shared layer with the homepage tokens,
+# universe background, glass header, wordmark footer and licence-verified photos (skin/photos.json), applied by
+# the build to every platform page. Customer demo sites, pinned templates and CSP-restricted pages are left alone.
+node --test cinematic/restart/skin/install.test.mjs cinematic/restart/universe-template/universe-template.test.mjs
+node cinematic/restart/skin/install.mjs public
+node --check public/brand/skin/universe.mjs
+
 # #694 deployment attestation: the commit Render built (RENDER_GIT_COMMIT), or null outside Render. Auto-Ship
 # reports a platform merge as shipped only when this file and the API /health both name a commit containing it.
 node -e 'const c=process.env.RENDER_GIT_COMMIT||"";process.stdout.write(JSON.stringify({commit:/^[a-f0-9]{40}$/.test(c)?c:null})+"\n")' > public/version.json
