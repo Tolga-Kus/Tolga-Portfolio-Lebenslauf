@@ -35,6 +35,17 @@ const design=(value,manifest)=>{
  return Object.fromEntries(designKeys.map(k=>[k,value[k]]));
 };
 
+// Exact MIT notice from all twelve pinned vendor/template LICENSE files (blob f88bd5f31f9c756b28d741478845dd7d189c1efe).
+// The independent portable HTML file must retain the full notice, not only a copyright label.
+const NATIVE_TEMPLATE_MIT_NOTICE = "MIT License\n\nCopyright (c) 2026 8B (https://8b.com)\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n";
+function retainLicense(html,selected){
+ if(selected.kind==='native-8b'&&!html.includes(NATIVE_TEMPLATE_MIT_NOTICE)){
+  if(!/^<!doctype html>/i.test(html))fail('RENDER_LICENSE_INVALID');
+  return html.replace(/^<!doctype html>/i,m=>m+'<!--\n'+NATIVE_TEMPLATE_MIT_NOTICE+'-->');
+ }
+ return html;
+}
+
 /** Offline-safe, executable preview only. Keep pinned scene CSS and runtime. */
 function offline(html){
  return html.replace(/<link rel="preload"[^>]*as="font"[^>]*>/g,'')
@@ -73,7 +84,7 @@ export function renderPrivateStudio(request,trustedScope,engine){
  let rendered;
  try{rendered=renderPremiumProspect(facts,engine.registry,engine.templates)}catch{fail('RENDER_COMPOSER_FAILED')}
  if(rendered.designSource.template!==selected.id||rendered.designSource.commit!==selected.commit||rendered.designSource.repo!==selected.origin||rendered.designSource.license!==selected.license||rendered.published!==false||rendered.offer.externalActions!==false)fail('RENDER_PROVENANCE_MISMATCH');
- const html=offline(rendered.html),metrics=inspectHtml(html),contentHash=sha256(html);
+ const html=retainLicense(offline(rendered.html),selected),metrics=inspectHtml(html),contentHash=sha256(html);
  const receiptBase={status:'rendered_private',renderVersion:1,browserQa:'not_run',storage:'none',publicationRequiresReview:true,published:false,externalActions:false,contentHash,bytes:metrics.bytes,runtimeScripts:metrics.runtimeScripts,designSourceVersion:selected.commit,registryReviewCommit:REGISTRY_REVIEW_COMMIT,registryManifestSha256:REGISTRY_MANIFEST_SHA256,scope:{...scope},declaredFactsOnly:true,nativeScenes:[...rendered.premium.nativeScenes],spatial:rendered.premium.spatial,motionReducedFallback:rendered.premium.reducedMotion};
  // Receipt binds exact content to this independently authenticated request scope.
  // It is an integrity digest, not a signature, approval, storage record or QA attestation.
