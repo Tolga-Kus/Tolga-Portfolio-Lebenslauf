@@ -88,6 +88,8 @@ test('photo band: responsive AVIF/WebP/JPEG, explicit size, lazy, credited, inse
   assert.equal(html.slice(photoAnchor(html) - 9, photoAnchor(html)), '</header>');
   const out = decorate(html, 'design/leistung-web.html', { photo: { key: 'web', alt: 'a' } });
   assert.ok(out.indexOf('mos-skin-photo') > out.indexOf('</header>') && out.indexOf('mos-skin-photo') < out.indexOf('<section>rest'));
+  const menuThumbs = page('<aside id="mos-sidebar"><img class="mx-thumb" src="../menu-assets/photos/svc-web-t.webp"></aside><section><h1>Titel hier jetzt</h1></section>');
+  assert.match(decorate(menuThumbs, 'functions/fall-landing.html', { photo: { key: 'web', alt: 'a' } }), /mos-skin-photo/, 'menu thumbnails do not count');
   const withPhoto = page('<h1>T</h1><picture><img src="x.jpg"></picture>');
   assert.doesNotMatch(decorate(withPhoto, 'business/a.html', { photo: { key: 'web', alt: 'a' } }), /mos-skin-photo/);
 });

@@ -42,7 +42,7 @@ export const SKIP_PAGES = Object.freeze([
   'site-factory/barber.html', 'site-factory/handwerk.html', 'site-factory/praxis.html',
 ]);
 // Rollout scope, page families in the order they were brought onto the skin (one wave per commit).
-export const SCOPE = Object.freeze(['business/', 'uebersicht.html', 'overview.html', 'funnel-v52.html']);
+export const SCOPE = Object.freeze(['business/', 'uebersicht.html', 'overview.html', 'funnel-v52.html', 'functions/']);
 const inScope = (p, scope) => scope.some((s) => (s.endsWith('/') ? p.startsWith(s) : p === s));
 
 // App shells whose first header/nav is part of a fixed application layout: skin colours only, no bar restyle.
@@ -191,8 +191,11 @@ export function photoAnchor(html) {
   return html.indexOf('>', h1 + close) + 1;
 }
 
+/** True when the page content (not the visual menu with its thumbnails) already shows a photo. */
 export function hasPhoto(html) {
-  return /<picture[\s>]/i.test(html) || /<img[^>]+src="[^"]*(menu-assets\/photos|business\/photos)\//i.test(html);
+  const side = sidebarRange(html);
+  const content = side ? html.slice(0, side[0]) + html.slice(side[1]) : html;
+  return /<picture[\s>]/i.test(content) || /<img[^>]+src="[^"]*(menu-assets\/photos|business\/photos)\/[a-z-]+(?<!-t)\.(webp|jpg)"/i.test(content);
 }
 
 export function decorate(html, relPath, { photo } = {}) {
