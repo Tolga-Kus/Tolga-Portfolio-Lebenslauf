@@ -11,7 +11,7 @@ try{
   const context=await browser.newContext({viewport:{width,height:900},reducedMotion}),requests=[],errors=[];
   try{
    await context.route('**/*',async route=>{requests.push(route.request().url());await route.abort()});const page=await context.newPage();page.on('pageerror',e=>errors.push(e.message));await page.setContent(r.html,{waitUntil:'load'});
-   assert.equal(await page.locator('h1').innerText(),'Muster Studio Nord');assert.equal(await page.locator('meta[name=mos-prospect-source-brief-hash]').getAttribute('content'),prospectSource.sourceBriefHash);assert.equal(await page.locator('form,iframe,object,embed').count(),0);
+   assert.equal(await page.locator('h1').isVisible(),true);assert.equal(await page.locator('h1').textContent(),'Muster Studio Nord');assert.equal(await page.locator('meta[name=mos-prospect-source-brief-hash]').getAttribute('content'),prospectSource.sourceBriefHash);assert.equal(await page.locator('form,iframe,object,embed').count(),0);
    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth),true);
    await page.getByText('Kontaktablauf mit Testwerten öffnen',{exact:true}).click();await page.getByLabel('Leistung für den Test').selectOption({label:'Damenhaarschnitt'});
    assert.equal(await page.getByRole('button',{name:'Anfrage senden (deaktiviert)'}).isDisabled(),true);await page.getByRole('button',{name:'Testfall lokal prüfen'}).click();assert.match(await page.locator('[data-mos-result]').innerText(),/Keine Buchung, kein Versand; fachliche Freigabe offen/);
