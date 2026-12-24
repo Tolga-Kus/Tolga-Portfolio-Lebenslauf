@@ -69,6 +69,22 @@ try{
   assert.equal(await popup.locator('#preview').getAttribute('sandbox'),'allow-scripts');
   assert.equal(await premium.locator('main > section[data-8b-section]').count(),3);
   assert.equal(await premium.locator('form').count(),0);
+  const firstPreviewUrl=await popup.locator('#preview').getAttribute('src');
+  assert.match(firstPreviewUrl,/^blob:/);
+  assert.equal(await popup.locator('#preview').getAttribute('srcdoc'),null);
+  const assertLocalAnchor=async(label,fragment,name)=>{
+    const parentUrl=popup.url();
+    await premium.getByRole('link',{name:label,exact:true}).click();
+    await premium.locator('h1').filter({hasText:name}).waitFor();
+    assert.equal(popup.url(),parentUrl);
+    const location=await premium.locator('html').evaluate(()=>({href:document.URL,hash:location.hash}));
+    assert.match(location.href,/^blob:/);
+    assert.equal(location.hash,fragment);
+    assert.equal(await premium.locator(fragment).count(),1);
+    assert.equal(await premium.locator('#brief').count(),0);
+  };
+  await assertLocalAnchor('Fakten und Quellen','#mos-fakten','Muster Salon Nord');
+  await assertLocalAnchor('Kontakt-Demo','#mos-kontakt','Muster Salon Nord');
   await premium.locator('.mos-prospect-mock summary').click();
   await premium.locator('.mos-prospect-mock select').nth(0).selectOption({index:1});
   await premium.locator('.mos-prospect-mock select').nth(1).selectOption({index:1});
@@ -78,6 +94,8 @@ try{
   await popup.setViewportSize({width:375,height:812});
   await popup.getByRole('button',{name:'Mobil 375 px'}).click();
   await popup.emulateMedia({reducedMotion:'reduce'});
+  await assertLocalAnchor('Fakten und Quellen','#mos-fakten','Muster Salon Nord');
+  await assertLocalAnchor('Kontakt-Demo','#mos-kontakt','Muster Salon Nord');
   await premium.locator('[data-mos-check]').click();
   assert.ok((await premium.locator('[data-mos-result]').textContent()).includes('Keine Buchung, kein Versand'));
   await popup.locator('[name=template]').selectOption('ashlar');
@@ -88,6 +106,8 @@ try{
   await popup.locator('#status').filter({hasText:'Native animierte Designstudie erzeugt'}).waitFor({timeout:30000});
   assert.equal(await premium.locator('main > section[data-8b-section]').count(),3);
   assert.equal(await premium.locator('main').getByText('Muster Salon Nord',{exact:true}).count(),0);
+  assert.notEqual(await popup.locator('#preview').getAttribute('src'),firstPreviewUrl);
+  await assertLocalAnchor('Kontakt-Demo','#mos-kontakt','Muster Handwerk Süd');
   await premium.locator('.mos-prospect-mock summary').click();
   await premium.locator('.mos-prospect-mock select').nth(0).selectOption({index:1});
   await premium.locator('[data-mos-check]').click();

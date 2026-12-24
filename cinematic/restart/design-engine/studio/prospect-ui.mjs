@@ -1,10 +1,10 @@
 import {parseTemplate} from '../jarvis/template.mjs';
 import {prospectTemplates,renderPremiumProspect} from '../jarvis/prospect-brief.mjs';
 const $=id=>document.getElementById(id),form=$('brief'),frame=$('preview'),status=$('status'),review=$('review'),fields=form.elements;
-let epoch=0,prepared=null,registry=null;
+let epoch=0,prepared=null,registry=null,previewUrl=null;
 for(const [id,label] of Object.entries(prospectTemplates)){const o=document.createElement('option');o.value=id;o.textContent=label;fields.template.append(o)}
 function clearPreview(){
- epoch++;prepared=null;frame.hidden=true;frame.removeAttribute('srcdoc');review.checked=false;review.disabled=true;$('html').disabled=$('json').disabled=true;$('facts-label').textContent='Noch kein Entwurf.';
+ epoch++;prepared=null;frame.hidden=true;frame.removeAttribute('src');if(previewUrl!==null){URL.revokeObjectURL(previewUrl);previewUrl=null;}review.checked=false;review.disabled=true;$('html').disabled=$('json').disabled=true;$('facts-label').textContent='Noch kein Entwurf.';
 }
 function applyMode(){const research=fields.mode.value==='public-source';$('sources').hidden=!research;fields.officialUrl.required=fields.checkedOn.required=research}
 function readBrief(){
@@ -36,7 +36,7 @@ form.onsubmit=async e=>{
  const fonts=[...new Set(html.match(/https:\/\/maschine-os-portfolio-preview\.onrender\.com\/design-engine\/fonts\/[\w.-]+\.woff2/g)||[])];
  for(const url of fonts){const response=await get(url);const data=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=reject;response.blob().then(x=>reader.readAsDataURL(x)).catch(reject)});html=html.replaceAll(url,data);if(ticket!==epoch)return;}
  if(ticket!==epoch)return;
- frame.srcdoc=html;frame.hidden=false;prepared=result;review.disabled=false;
+ // A srcdoc document inherits the parent URL as its fallback base, so fragment links\n // can navigate to the public Studio instead of the private draft. A sandboxed Blob\n // document has its own URL; its existing CSP, scripts and opaque origin stay intact.\n previewUrl=URL.createObjectURL(new Blob([html],{type:'text/html;charset=utf-8'}));\n frame.src=previewUrl;frame.hidden=false;prepared=result;review.disabled=false;
  $('facts-label').textContent=result.facts.name+' · '+prospectTemplates[result.facts.template]+' · '+(result.facts.mode==='synthetic'?'Fiktives Muster':'Öffentlich recherchierte Angaben – fachlich prüfen')+' · Designquelle '+result.designSource.commit.slice(0,12);
  status.textContent=input.template==='isle-thorne'?'Shop-Designstudie erzeugt. Test-Anfragekorb ist lokal funktionsfähig, keine Bestellung oder Zahlung.':'Native animierte Designstudie erzeugt. Leistungen, räumlicher Scroll-Effekt und lokaler Testfall sind verfügbar; kein Versand. Nach Prüfung kann der Entwurf lokal exportiert werden.';
  }catch(err){if(ticket===epoch){clearPreview();status.textContent=String(err.message||'Entwurf fehlgeschlagen.').slice(0,180)}}
