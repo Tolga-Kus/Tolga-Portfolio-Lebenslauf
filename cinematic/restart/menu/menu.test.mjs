@@ -92,3 +92,14 @@ test('bento widths never leave a single orphan card in a row', async () => {
     assert.equal(total % 12, 0, `n=${n}`)
   }
 })
+
+test('the 260px drawer never scrolls sideways: header wraps, long German words break', async () => {
+  const { readFileSync } = await import('node:fs')
+  const css = readFileSync(new URL('./assets/menu.css', import.meta.url), 'utf8')
+  // Wordmark + "Menü schließen ×" (nowrap) are wider than the drawer; the close button must drop to its own row.
+  assert.match(css, /#mos-sidebar\.mx-menu \.mx-head\{[^}]*flex-wrap:wrap/)
+  // Grid text columns must be allowed to shrink below a compound word's width (Wirtschaftlichkeitsrechner).
+  assert.match(css, /\.mx-txt\{[^}]*grid-template-columns:minmax\(0,1fr\)/)
+  assert.match(css, /\.mx-sub span\{[^}]*grid-template-columns:minmax\(0,1fr\)/)
+  assert.match(css, /\.mx-txt b\{[^}]*overflow-wrap:anywhere/)
+})

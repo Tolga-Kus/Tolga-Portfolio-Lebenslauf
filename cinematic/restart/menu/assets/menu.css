@@ -7,10 +7,10 @@
 /* ---------- slide-in menu ---------- */
 #mos-sidebar.mx-menu{font-family:var(--mx-sans);background:linear-gradient(180deg,#0b0f16f7,#07090df7);gap:6px;padding:16px 12px 22px}
 #mos-sidebar.mx-menu.mos-open{width:min(452px,calc(100vw - 18px));box-shadow:30px 0 80px #000a}
-#mos-sidebar.mx-menu .mx-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:2px 2px 12px;border-bottom:1px solid var(--mx-line)}
+#mos-sidebar.mx-menu .mx-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:2px 2px 12px;border-bottom:1px solid var(--mx-line)}
 #mos-sidebar.mx-menu .side-brand{font-family:var(--mx-wide);font-size:15px;letter-spacing:.02em;padding:6px 4px;border:0}
 #mos-sidebar.mx-menu .side-brand span{color:var(--mx-lime)}
-#mos-sidebar.mx-menu .side-close{font:600 12px var(--mx-sans);padding:8px 11px;border-color:var(--mx-line-hi);border-radius:999px;white-space:nowrap}
+#mos-sidebar.mx-menu .side-close{margin-left:auto;font:600 12px var(--mx-sans);padding:8px 11px;border-color:var(--mx-line-hi);border-radius:999px;white-space:nowrap}
 #mos-sidebar.mx-menu .side-close:hover{border-color:var(--mx-lime);color:var(--mx-lime)}
 #mos-sidebar.mx-menu .side-label{font:600 10px/1 var(--mx-sans);letter-spacing:.16em;color:var(--mx-lime);opacity:.85;margin:16px 6px 4px;display:flex;align-items:center;gap:8px}
 #mos-sidebar.mx-menu .side-label:after{content:"";flex:1;height:1px;background:var(--mx-line)}
@@ -25,8 +25,9 @@
 #mos-sidebar.mx-menu a.mx-item[aria-current=page]{border-color:#c8ff0066}
 .mx-thumb{width:64px;height:44px;object-fit:cover;border-radius:8px;display:block;background:#111925;filter:saturate(.7) brightness(.86);transition:filter .25s,transform .35s var(--mx-ease)}
 #mos-sidebar.mx-menu a.mx-item:hover .mx-thumb,#mos-sidebar.mx-menu summary:hover .mx-thumb{filter:none;transform:scale(1.04)}
-.mx-txt{display:grid;gap:2px;min-width:0}
-.mx-txt b{font-weight:650;font-size:14px;line-height:1.25;color:var(--mx-ink)}
+.mx-txt{display:grid;grid-template-columns:minmax(0,1fr);gap:2px;min-width:0}
+/* Long German compounds (Wirtschaftlichkeitsrechner) must break inside the 260px drawer, not widen it. */
+.mx-txt b{font-weight:650;font-size:14px;line-height:1.25;color:var(--mx-ink);hyphens:auto;overflow-wrap:anywhere}
 .mx-txt small{font-size:12px;line-height:1.35;color:var(--mx-muted);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 #mos-sidebar.mx-menu a.mx-feature{grid-template-columns:1fr;position:relative;padding:0;overflow:hidden;border-color:var(--mx-line-hi);margin-top:6px;min-height:118px}
 #mos-sidebar.mx-menu a.mx-feature .mx-thumb{position:absolute;inset:0;width:100%;height:100%;border-radius:0;filter:brightness(.5) saturate(.6)}
@@ -44,7 +45,8 @@ details[open]>summary .mx-count{transform:rotate(-8deg)}
 #mos-sidebar.mx-menu a.mx-sub{display:grid;grid-template-columns:24px minmax(0,1fr);gap:8px;margin:0;padding:8px 8px;border-radius:9px;color:var(--mx-ink)}
 #mos-sidebar.mx-menu a.mx-sub:hover,#mos-sidebar.mx-menu a.mx-sub[aria-current=page]{background:var(--mx-raise);color:var(--mx-ink)}
 .mx-sub i{font:600 10px/1.9 var(--mx-sans);font-style:normal;color:var(--mx-lime);opacity:.8}
-.mx-sub span{display:grid;gap:1px;min-width:0}
+.mx-sub span{display:grid;grid-template-columns:minmax(0,1fr);gap:1px;min-width:0}
+.mx-sub b{hyphens:auto;overflow-wrap:anywhere}
 .mx-sub b{font-weight:600;font-size:13px;line-height:1.3}
 .mx-sub small{font-size:11.5px;line-height:1.35;color:var(--mx-muted)}
 #mos-sidebar.mx-menu .side-contact{font-family:var(--mx-sans);border-radius:12px;padding:15px;margin-top:18px;font-size:14px;position:sticky;bottom:0;box-shadow:0 -14px 30px #07090d}
