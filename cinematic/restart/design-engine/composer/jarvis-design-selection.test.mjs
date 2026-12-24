@@ -66,3 +66,40 @@ test('missing optional entries disappear and a customer draft never passes the l
  assert.doesNotMatch(html,/<details\b/);
  assert.throws(()=>render({...brief,mode:'live'},registry,templates),/live.*not ready|Entwurf.*Freigabe/);
 });
+
+test('all native preview fonts embed with bounded parallelism and reuse successful same-site loads', async()=>{
+ const {createPreviewFontEmbedder}=await import('../studio/preview-fonts.mjs');
+ const calls=new Map();let active=0,peak=0;
+ const embed=createPreviewFontEmbedder(async url=>{
+   calls.set(url,(calls.get(url)||0)+1);active++;peak=Math.max(peak,active);
+   await new Promise(resolve=>setImmediate(resolve));active--;
+   return 'data:font/woff2;base64,d09GMg==';
+ });
+ const origin='https://maschine-os-portfolio-preview.onrender.com/design-engine/';
+ const fonts=new Set();
+ for(const {id} of registry.templates){
+   const {html}=mixedPreview(base,registry,templates,id,origin);
+   const urls=html.match(/https:\/\/maschine-os-portfolio-preview\.onrender\.com\/design-engine\/fonts\/[\w.-]+\.woff2/g)||[];
+   urls.forEach(url=>fonts.add(url));
+   const result=await embed(html);
+   assert.equal(result,html.replace(/https:\/\/maschine-os-portfolio-preview\.onrender\.com\/design-engine\/fonts\/[\w.-]+\.woff2/g,'data:font/woff2;base64,d09GMg=='),id);
+ }
+ assert(fonts.size>90);
+ assert.equal(calls.size,fonts.size);
+ assert([...calls.values()].every(n=>n===1));
+ assert(peak>1 && peak<=6, 'bounded parallel font loading');
+});
+
+test('preview font loading retries a failed asset without fetching unpinned addresses', async()=>{
+ const {createPreviewFontEmbedder}=await import('../studio/preview-fonts.mjs');
+ const origin='https://maschine-os-portfolio-preview.onrender.com/design-engine/fonts/';
+ let attempts=0;const embed=createPreviewFontEmbedder(async url=>{
+   assert.equal(url,origin+'known.woff2');
+   if(++attempts===1)throw Error('fixture failure');
+   return 'data:font/woff2;base64,d09GMg==';
+ });
+ await assert.rejects(embed(origin+'known.woff2'),/fixture failure/);
+ const foreign='https://example.com/font.woff2';
+ assert.equal(await embed(origin+'known.woff2 '+foreign),'data:font/woff2;base64,d09GMg== '+foreign);
+ assert.equal(attempts,2);
+});

@@ -90,6 +90,8 @@ const selectText=(f,i)=>f.services[i]?.label||'Weitere Angaben offen';
 function premiumSlot(f,anchor,slot,hero,contact){
  if(slot.startsWith('a'))return 'Eigenes abstraktes Designmotiv, kein Unternehmensfoto';
  const n=Number(slot.slice(1)),tr=(value)=>({T:f.name,N:f.name,D:'Unabhängige Designstudie: '+f.name+'. Leistungen aus dem Briefing, keine offizielle Website.',C:'Kontaktablauf ansehen',F:'Beispielgestaltung – keine bestätigte Zusage.',S1:selectText(f,0),S2:selectText(f,1),S3:selectText(f,2)})[value]??value;
+ // Sillage's seven animated glyphs are literal lettering, not N/D placeholder tokens.
+ if(anchor===hero&&f.template==='sillage'&&n>=2&&n<=8)return [...'DESIGN·'][n-2];
  if(anchor===hero)return tr(heroSlots[f.template]?.[n-1]??neutral[(n-1)%neutral.length]);
  if(anchor===contact)return 'Kontaktweg ansehen';
  if(anchor==='shades'){if(n===1)return 'Leistungen im Überblick';if(n===2)return 'Öffentliche Fakten bzw. gekennzeichnete Testwerte.';const i=Math.floor((n-3)/4),k=(n-3)%4;return [i< f.services.length?'Leistung':'Offen',selectText(f,i),'Illustratives Motiv','Preis offen'][k]}
@@ -116,6 +118,11 @@ export function renderPremiumProspect(input,registry,templates,assetBase='/desig
  let scenes=heroMarkup.replace(/<!--[\s\S]*?-->/g,'').replace(/<img\b[^>]*>/gi,(tag,i)=>tag.replace(/\ssrcset="[^"]*"/gi,'').replace(/\ssrc="[^"]*"/i,' src="'+ownArt(r.report.theme,i)+'"').replace(/\salt="[^"]*"/i,' alt="Abstraktes Designmotiv – kein Unternehmensfoto"'))
  .replace(/<a\b[^>]*>/gi,tag=>tag.replace(/\shref="[^"]*"/i,' href="#mos-kontakt"'))
  .replace(/<form\b[\s\S]*?<\/form>/gi,'').replace(/\sdata-(?:value|label)="[^"]*"/gi,'');
+ if(f.template==='sillage'){
+  const observed=[];
+  scenes=scenes.replace(/(<span class="m-mark__ink" data-glyph=")[^"]+(">)([DESIGN·])(<\/span>)/g,(_match,open,mid,glyph,close)=>{observed.push(glyph);return open+glyph+mid+glyph+close});
+  if(observed.join('')!=='DESIGN·')throw Error('Sillage Designschrift nicht eindeutig.');
+ }
  const safeBody=fallback.html.match(/<section class="mos-prospect-sources"[\s\S]*?<\/section>/)?.[0],mock=fallback.html.match(/<details class="mos-prospect-mock"[\s\S]*?<\/details>/)?.[0];
  const theme=r.report.theme;
  const csp='<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'sha256-wGe8WoQJ+IOH7k2H+nSx+foQF5Cgz2PByca7qS6Rarw=\' \'sha256-5XKanKGy/CSlovfmS8geYZfGSdAOcR1PIzfYJIq+CkA=\'; style-src \'unsafe-inline\'; img-src data:; font-src https://maschine-os-portfolio-preview.onrender.com data:; connect-src \'none\'; form-action \'none\'; base-uri \'none\'; object-src \'none\'">';

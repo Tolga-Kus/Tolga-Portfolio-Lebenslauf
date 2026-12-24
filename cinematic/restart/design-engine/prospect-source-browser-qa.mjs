@@ -36,5 +36,35 @@ try{
    assert.deepEqual(requests,[]);assert.deepEqual(errors,[]);
   }finally{await context.close()}
  }
+ // Independent browser check of the actual newly rendered Sillage fixture. This is HTML-only,
+ // not evidence of a stored ZIP or a real customer's consent/QA. Preserve the existing ZIP check above.
+ const sillageDesign={id:'sillage',registryVersion:1,commit:'87a71f0886b10cd090e8caf43d8f53c9a1d3c2dd',kind:'native-8b',origin:'8bsite/creative-agency-website-template',license:'MIT',registryReviewCommit:prospectDesign.registryReviewCommit};
+ const canon=v=>Array.isArray(v)?'['+v.map(canon).join(',')+']':v!==null&&typeof v==='object'?'{'+Object.keys(v).sort().map(k=>JSON.stringify(k)+':'+canon(v[k])).join(',')+'}':JSON.stringify(v);
+ const data={...prospectSource,brief:{...prospectSource.brief,template:'sillage'}};delete data.sourceBriefHash;
+ const sillageSource={...data,sourceBriefHash:'sha256:'+sha256(canon(data))};
+ const study=await renderPrivateSourcedProspect({schemaVersion:1,context:prospectScope,design:sillageDesign,sourceBriefHash:sillageSource.sourceBriefHash},prospectScope,sillageSource.conversation,async()=>sillageSource);
+ assert.equal(sha256(study.html),study.contentHash);
+ for(const width of [375,768,1440])for(const reducedMotion of ['no-preference','reduce']){
+  const context=await browser.newContext({viewport:{width,height:900},reducedMotion,serviceWorkers:'block'}),requests=[],errors=[];
+  try{
+   await context.route('**/*',async route=>{requests.push(route.request().url());await route.abort()});
+   const page=await context.newPage();page.on('pageerror',e=>errors.push(e.message));await page.setContent(study.html,{waitUntil:'load'});
+   await page.locator('h1').waitFor({state:'visible'});
+   assert.equal(await page.locator('h1 .u-hidden').textContent(),'Muster Studio Nord');
+   assert.deepEqual(await page.locator('h1 .m-mark__ink').allTextContents(),[...'DESIGN·']);
+   assert.deepEqual(await page.locator('h1 .m-mark__ink').evaluateAll(nodes=>nodes.map(e=>e.getAttribute('data-glyph'))),[...'DESIGN·']);
+   assert.equal(await page.locator('meta[name=mos-prospect-source-brief-hash]').getAttribute('content'),sillageSource.sourceBriefHash);
+   const bounds=await page.evaluate(()=>({width:window.innerWidth,scrollWidth:document.documentElement.scrollWidth}));
+   assert.ok(bounds.scrollWidth<=bounds.width,`Sillage overflow ${width}/${reducedMotion}: ${JSON.stringify(bounds)}`);
+   assert.equal(await page.locator('form,iframe,object,embed').count(),0);
+   await page.getByText('Kontaktablauf mit Testwerten öffnen',{exact:true}).click();
+   await page.getByLabel('Leistung für den Test').selectOption({label:'Damenhaarschnitt'});
+   assert.equal(await page.getByRole('button',{name:'Anfrage senden (deaktiviert)'}).isDisabled(),true);
+   await page.getByRole('button',{name:'Testfall lokal prüfen'}).click();
+   assert.match(await page.locator('[data-mos-result]').innerText(),/Keine Buchung, kein Versand; fachliche Freigabe offen/);
+   assert.deepEqual(requests,[]);assert.deepEqual(errors,[]);
+  }finally{await context.close()}
+ }
+ console.log(JSON.stringify({check:'sillage-sourced-prospect-render-browser',html_sha256:study.contentHash,sourceBriefHash:sillageSource.sourceBriefHash,viewport_motion_cases:6,verdict:'pass',scope:'synthetic-fixture-only',render_only:true,network_requests:0,external_actions:false,published:false}));
  console.log(JSON.stringify({check:'private-sourced-prospect-archive-browser',artifact_sha256:archiveHash,html_sha256:metadata.contentHash,sourceBriefHash:prospectSource.sourceBriefHash,viewport_motion_cases:6,verdict:'pass',scope:'synthetic-fixture-only',network_requests:0,external_actions:false,published:false}));
 }finally{await browser.close()}

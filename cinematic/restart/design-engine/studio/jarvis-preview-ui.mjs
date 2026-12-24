@@ -2,6 +2,7 @@ import { parseTemplate } from './template.mjs';
 import { receiveDraft } from './jarvis-preview.mjs';
 import { renderOwnerDisplay } from './owner-display.mjs';
 import { matchDesign, mixedPreview, editPreview } from './jarvis-design-selection.mjs';
+import { createPreviewFontEmbedder } from './preview-fonts.mjs';
 const status=document.querySelector('#status'), frame=document.querySelector('#preview'), select=document.querySelector('#template');
 const root=new URL('../../design-engine/',location.href);
 const niches={friseur:'Friseur', 'bau-handwerk':'Bau & Handwerk',kreativagentur:'Kreativagentur',designstudio:'Designstudio',saas:'SaaS & KI',kanzlei:'Kanzlei',restaurant:'Gastronomie',nagelstudio:'Nagelstudio',logopaedie:'Logopädie',podologie:'Podologie',fahrschule:'Fahrschule',autopflege:'Autopflege'};
@@ -10,6 +11,17 @@ const editor=document.querySelector('#editor'), field=document.querySelector('#c
 const revisions=[];
 let preferredDesign='auto';
 const cache=new Map();
+const embedFonts=createPreviewFontEmbedder(async url=>{
+  const response=await fetch(url,{credentials:'omit',redirect:'error',signal:AbortSignal.timeout(8000)});
+  if(!response.ok)throw Error('Design-Schrift fehlt');
+  const data=await response.arrayBuffer();
+  const magic=new Uint8Array(data,0,Math.min(4,data.byteLength));
+  if(data.byteLength>262144||String.fromCharCode(...magic)!=='wOF2')throw Error('Ungültige Design-Schrift');
+  return new Promise((resolve,reject)=>{
+    const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=reject;
+    reader.readAsDataURL(new Blob([data],{type:'font/woff2'}));
+  });
+});
 async function get(path){const res=await fetch(new URL(path,root),{credentials:'omit',cache:'no-store'});if(!res.ok)throw Error('Design-Engine nicht erreichbar');return res}
 async function load(id){
   if(!cache.has(id)){
@@ -30,14 +42,9 @@ async function renderPreview(preferred){
     const ids=[match.id];
     const templates=new Map(await Promise.all(ids.map(async id=>[id,await load(id)])));
     let {html,report}=mixedPreview(draft,registry,templates,match.id,root.href);
-    // Embed same-site fonts, since an opaque-origin sandbox may not load them by CORS.
-    const fonts=[...new Set(html.match(/https:\/\/maschine-os-portfolio-preview\.onrender\.com\/design-engine\/fonts\/[\w.-]+\.woff2/g)||[])];
-    for(const url of fonts){
-      const response=await fetch(url,{credentials:'omit'});
-      if(!response.ok)throw Error('Design-Schrift fehlt');
-      const data=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=reject;response.blob().then(x=>reader.readAsDataURL(x)).catch(reject)});
-      html=html.replaceAll(url,data);
-    }
+    // Bounded parallel loading and a per-tab cache keep even the two
+    // 80+ subset templates responsive without changing their design.
+    html=await embedFonts(html);
     await new Promise((resolve,reject)=>{
       const timer=setTimeout(()=>reject(Error('Vorschau nicht geladen')),10000);
       frame.addEventListener('load',()=>{clearTimeout(timer);resolve()},{once:true});

@@ -43,7 +43,13 @@ try{
   assert.equal(actualRegistry.templates.length,12);
   for(const t of actualRegistry.templates){
     await popup.locator('#template').selectOption(t.id);
-    await popup.waitForFunction(id=>document.querySelector('#preview').dataset.template===id&&!document.querySelector('#preview').hidden,t.id,{timeout:20000});
+    try{
+      await popup.waitForFunction(id=>document.querySelector('#preview').dataset.template===id&&!document.querySelector('#preview').hidden,t.id,{timeout:20000});
+    }catch(error){
+      const observed=await popup.locator('#preview').getAttribute('data-template');
+      throw new Error('Jarvis template '+t.id+' did not render; displayed='+observed+'; status='+await popup.locator('#status').textContent(),{cause:error});
+    }
+    console.log('Jarvis native template verified:',t.id);
     const frame=popup.frameLocator('#preview');
     assert.equal(await frame.locator('title').textContent(),draft.hero.headline);
     const hook=t.sections.find(s=>s.role==='hook'&&s.anchor);

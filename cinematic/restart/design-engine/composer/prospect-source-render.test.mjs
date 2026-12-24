@@ -19,3 +19,17 @@ test('fails closed on forged or incomplete profile source, foreign scope/convers
  await assert.rejects(()=>render(request,prospectScope,prospectSource.conversation,{...prospectSource,brief:{...prospectSource.brief,name:'Manipulated'}}),/PROSPECT_SOURCE_HASH_INVALID/);
  for(const source of [resign({...prospectSource,authority:'PUBLISHED'}),resign({...prospectSource,ref:{...prospectSource.ref,version:2}}),resign({...prospectSource,source_page_hashes:prospectSource.source_page_hashes.slice(0,1)}),resign({...prospectSource,source_page_hashes:[...prospectSource.source_page_hashes,{url:'https://evil.example/',sha256:'1'.repeat(64)}]}),resign({...prospectSource,source_page_hashes:[...prospectSource.source_page_hashes.slice(0,1),{url:'https://example.com/leistungen?token=secret',sha256:'1'.repeat(64)}]})])await assert.rejects(()=>render({...request,sourceBriefHash:source.sourceBriefHash},prospectScope,source.conversation,source),/PROSPECT_SOURCE/);
 });
+
+test('Sillage preserves seven single-letter animated DESIGN glyphs and an accessible business name',async()=>{
+ const selected=engine.registry.templates.find(t=>t.id==='sillage');
+ const design={id:selected.id,registryVersion:1,commit:selected.source.commit,kind:'native-8b',origin:selected.source.repo,license:selected.source.license,registryReviewCommit:prospectDesign.registryReviewCommit};
+ const source=resign({...prospectSource,brief:{...prospectSource.brief,template:'sillage'}});
+ const r=await renderPrivateSourcedProspect({schemaVersion:1,context:prospectScope,design,sourceBriefHash:source.sourceBriefHash},prospectScope,source.conversation,async()=>source,engine);
+ const heading=r.html.match(/<h1 class="hero__title">([\s\S]*?)<\/h1>/)?.[1];
+ assert(heading,'Sillage native title missing');
+ assert.match(heading,/<span class="u-hidden">Muster Studio Nord<\/span>/);
+ const glyphs=[...heading.matchAll(/<span class="m-mark__ink" data-glyph="([^"]+)">([^<]+)<\/span>/g)].map(m=>[m[1],m[2]]);
+ assert.deepEqual(glyphs,[...'DESIGN·'].map(g=>[g,g]));
+ assert.equal(r.receipt.browserQa,'not_run');
+ assert.equal(r.receipt.published,false);
+});
