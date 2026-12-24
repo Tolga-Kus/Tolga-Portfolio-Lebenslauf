@@ -96,6 +96,9 @@ try{
   await popup.getByRole('button',{name:'Animierten Entwurf erzeugen'}).click();
   await popup.locator('#status').filter({hasText:'Shop-Designstudie erzeugt'}).waitFor({timeout:30000});
   const shop=popup.frameLocator('#preview');
+  // The host announces HTML generation before the sandbox navigation completes.
+  // Wait for this exact new document, then assert real card count and controls.
+  await shop.getByRole('heading',{name:'Muster Shop Nord',exact:true}).waitFor({timeout:30000});
   assert.equal(await shop.locator('[data-product]').count(),2);
   assert.equal(await shop.locator('form').count(),0);
   await shop.locator('[data-add]').first().click();
@@ -114,6 +117,7 @@ try{
   await popup.locator('[name=name]').fill('Muster Shop Süd');
   await popup.getByRole('button',{name:'Animierten Entwurf erzeugen'}).click();
   await popup.locator('#status').filter({hasText:'Shop-Designstudie erzeugt'}).waitFor({timeout:30000});
+  await shop.getByRole('heading',{name:'Muster Shop Süd',exact:true}).waitFor({timeout:30000});
   assert.equal(await shop.locator('#cart-count').textContent(),'0');
   assert.equal(await shop.locator('main').getByText('Muster Shop Nord',{exact:true}).count(),0);
   console.log('Isle Thorne adapter: shared registry, 375/1440, local cart add/duplicate/remove/reset, no checkout and cross-customer isolation verified.');
