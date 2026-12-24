@@ -12,6 +12,7 @@
 import {createHash} from 'node:crypto';
 import {loadEngine} from './compose.mjs';
 import {normalizeProspect,prospectDesignRegistry,renderPremiumProspect} from './prospect-brief.mjs';
+import {renderOwnerCommerceStudy} from './commerce-prospect.mjs';
 
 export const PRIVATE_RENDER_SCHEMA=1;
 export const REGISTRY_REVIEW_COMMIT='51c2e885a697e3e7839011328b92d527c852e18c';
@@ -88,6 +89,63 @@ export function renderPrivateStudio(request,trustedScope,engine){
  const receiptBase={status:'rendered_private',renderVersion:1,browserQa:'not_run',storage:'none',publicationRequiresReview:true,published:false,externalActions:false,contentHash,bytes:metrics.bytes,runtimeScripts:metrics.runtimeScripts,designSourceVersion:selected.commit,registryReviewCommit:REGISTRY_REVIEW_COMMIT,registryManifestSha256:REGISTRY_MANIFEST_SHA256,scope:{...scope},declaredFactsOnly:true,nativeScenes:[...rendered.premium.nativeScenes],spatial:rendered.premium.spatial,motionReducedFallback:rendered.premium.reducedMotion};
  // Receipt binds exact content to this independently authenticated request scope.
  // It is an integrity digest, not a signature, approval, storage record or QA attestation.
+ const receipt={...receiptBase,receiptHash:sha256(JSON.stringify({schemaVersion:PRIVATE_RENDER_SCHEMA,context:scope,design:selected,receipt:receiptBase}))};
+ return {schemaVersion:PRIVATE_RENDER_SCHEMA,context:scope,design:selected,contentHash,html,receipt};
+}
+
+const canon=v=>{
+ if(v===null||typeof v==='string'||typeof v==='boolean')return JSON.stringify(v);
+ if(typeof v==='number'&&Number.isFinite(v))return JSON.stringify(v);
+ if(Array.isArray(v))return '['+v.map(canon).join(',')+']';
+ if(plain(v))return '{'+Object.keys(v).sort().map(k=>JSON.stringify(k)+':'+canon(v[k])).join(',')+'}';
+ fail('OWNER_BRIEF_HASH_INVALID');
+};
+const HASH_TAG=/^sha256:[0-9a-f]{64}$/;
+const uuid=/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i;
+const bounded=(x,n,empty=false)=>typeof x==='string'&&(empty||x.trim().length>0)&&x.length<=n&&!/[<>\u0000-\u0008\u000b-\u001f\u007f]/.test(x);
+function exactOwnerContent(content,scope,expectedHash){
+ if(!exact(content,['schemaVersion','mode','scope','sources','name','headline','description','benefits','targetAudience','proposedPrice','currency','factsLabel','reviewRequired','claimsVerified','published','externalActions','briefHash'])||
+    content.schemaVersion!==1||content.mode!=='owner-draft'||content.briefHash!==expectedHash||!HASH_TAG.test(content.briefHash)||
+    content.reviewRequired!==true||content.claimsVerified!==false||content.published!==false||content.externalActions!==false||
+    !exact(content.scope,['ownerId','missionId','stepIndex'])||content.scope.ownerId!==scope.ownerId||!uuid.test(scope.ownerId)||content.scope.missionId!==scope.missionId||content.scope.stepIndex!==scope.stepIndex||
+    !bounded(content.name,80)||!bounded(content.headline,90)||!bounded(content.description,800)||!Array.isArray(content.benefits)||content.benefits.length>4||!content.benefits.every(x=>bounded(x,100))||
+    (content.targetAudience!==null&&!bounded(content.targetAudience,200))||!['EUR','USD','GBP','CHF','TRY'].includes(content.currency)||
+    (content.proposedPrice!==null&&(!Number.isFinite(content.proposedPrice)||content.proposedPrice<=0||content.proposedPrice>1_000_000))||
+    content.factsLabel!=='Inhalte aus intern bestätigten Entwürfen; noch keine veröffentlichten Verkaufsangaben.'||
+    !exact(content.sources,['product','landing','funnel']))fail('OWNER_BRIEF_INVALID');
+ const refs=[content.sources.product,content.sources.landing,content.sources.funnel];
+ const capabilities=['product.offer_draft.generate','landing_page.draft.generate','funnel.draft.generate'];
+ for(let i=0;i<3;i++){
+  const r=refs[i];
+  if(!exact(r,['step_index','capability_id','artifact_id','version_id','version','content_hash','envelope_hash'])||
+    r.step_index!==scope.stepIndex-3+i||r.capability_id!==capabilities[i]||!uuid.test(r.artifact_id)||!uuid.test(r.version_id)||!Number.isSafeInteger(r.version)||r.version<1||
+    !HASH_TAG.test(r.content_hash)||!HASH_TAG.test(r.envelope_hash))fail('OWNER_BRIEF_SOURCE_MISMATCH');
+ }
+ if(new Set(refs.map(x=>x.version_id)).size!==3||new Set(refs.map(x=>x.artifact_id)).size!==3)fail('OWNER_BRIEF_SOURCE_MISMATCH');
+ const {briefHash,...data}=content;
+ if('sha256:'+sha256(canon(data))!==briefHash)fail('OWNER_BRIEF_HASH_INVALID');
+ return content;
+}
+/** Dedicated private owner-product pilot, server-only. Caller authenticates the scope and
+ * the loader must independently read and verify the current immutable draft versions.
+ * Request contains ONLY expected identity; never raw client content, credentials, or URL.
+ * Rendering is not approval, storage, browser QA, a Shop item, or a publication. */
+export async function renderPrivateOwnerStudio(request,trustedScope,loadVerifiedOwnerContent,engine){
+ if(!exact(request,['schemaVersion','context','design','briefHash'])||request.schemaVersion!==PRIVATE_RENDER_SCHEMA||!HASH_TAG.test(request.briefHash)||typeof loadVerifiedOwnerContent!=='function')fail('OWNER_RENDER_REQUEST_INVALID');
+ const asked=context(request.context),scope=context(trustedScope);
+ if(scope.tenantKind!=='owner'||contextKeys.some(k=>asked[k]!==scope[k]))fail('RENDER_SCOPE_MISMATCH');
+ engine??=loadEngine();
+ const manifest=prospectDesignRegistry(engine.registry);
+ if(sha256(JSON.stringify(manifest))!==REGISTRY_MANIFEST_SHA256)fail('RENDER_REGISTRY_MISMATCH');
+ const selected=design(request.design,manifest);
+ if(selected.id!=='isle-thorne'||selected.kind!=='mit-static-adapter')fail('OWNER_RENDER_DESIGN_NOT_READY');
+ // Trusted loader performs its own authority/version proof; the expected hash is not permission.
+ const loaded=await loadVerifiedOwnerContent(scope);
+ const content=exactOwnerContent(loaded,scope,request.briefHash);
+ const rendered=renderOwnerCommerceStudy(content);
+ if(rendered.designSource.template!==selected.id||rendered.designSource.commit!==selected.commit||rendered.published!==false||rendered.externalActions!==false)fail('RENDER_PROVENANCE_MISMATCH');
+ const html=retainLicense(offline(rendered.html),selected),metrics=inspectHtml(html),contentHash=sha256(html);
+ const receiptBase={status:'rendered_private',renderVersion:1,browserQa:'not_run',storage:'none',publicationRequiresReview:true,published:false,externalActions:false,contentHash,bytes:metrics.bytes,runtimeScripts:metrics.runtimeScripts,designSourceVersion:selected.commit,registryReviewCommit:REGISTRY_REVIEW_COMMIT,registryManifestSha256:REGISTRY_MANIFEST_SHA256,scope:{...scope},declaredFactsOnly:true,nativeScenes:[...rendered.premium.nativeScenes],spatial:rendered.premium.spatial,motionReducedFallback:rendered.premium.reducedMotion};
  const receipt={...receiptBase,receiptHash:sha256(JSON.stringify({schemaVersion:PRIVATE_RENDER_SCHEMA,context:scope,design:selected,receipt:receiptBase}))};
  return {schemaVersion:PRIVATE_RENDER_SCHEMA,context:scope,design:selected,contentHash,html,receipt};
 }

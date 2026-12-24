@@ -67,3 +67,31 @@ test('wrong design pin, schema, source drift and malformed evidence fail closed'
   assert.throws(()=>renderPrivateStudio({...q,brief:nasty},scope,engine),e=>e.message==='RENDER_BRIEF_INVALID');
  }
 });
+
+test('private owner-product pilot uses trusted exact content, rejects spoofed sources and never changes public route',async()=>{
+ const {renderPrivateOwnerStudio}=await import('./private-renderer.mjs')
+ const {ownerFixture,ownerScope}=await import('./owner-product-fixture.mjs')
+ const t=manifest.templates.find(x=>x.id==='isle-thorne')
+ const q={schemaVersion:1,context:ownerScope,design:request(t,ownerScope).design,briefHash:ownerFixture.briefHash}
+ let reads=0
+ const load=async scope=>{reads++;assert.deepEqual(scope,ownerScope);return structuredClone(ownerFixture)}
+ const r=await renderPrivateOwnerStudio(q,ownerScope,load,engine)
+ assert.equal(reads,1);assert.deepEqual(r,await renderPrivateOwnerStudio(q,ownerScope,load,engine))
+ assert.equal(r.receipt.contentHash,sha256(r.html))
+ assert.equal(r.receipt.runtimeScripts,1);assert.equal(r.receipt.browserQa,'not_run');assert.equal(r.receipt.storage,'none')
+ assert.equal(r.receipt.published,false);assert.equal(r.receipt.externalActions,false)
+ assert.match(r.html,/Interne Produktvorschau/);assert.match(r.html,/19,90/);assert.match(r.html,/Checkout deaktiviert/)
+ assert.match(r.html,/Permission is hereby granted/);assert.ok(r.html.includes(ownerFixture.briefHash));assert.ok(r.html.includes(ownerFixture.name))
+ assert.ok(!r.html.includes(ownerScope.ownerId));assert.ok(!r.html.includes(ownerFixture.sources.product.artifact_id))
+ assert.doesNotMatch(r.html,/<(?:form|iframe|object|embed)\b/i)
+ assert.doesNotMatch(r.html,/<a\b[^>]*\bhref="(?!#)/i)
+ await assert.rejects(()=>renderPrivateOwnerStudio({...q,content:ownerFixture},ownerScope,load,engine),/OWNER_RENDER_REQUEST_INVALID/)
+ await assert.rejects(()=>renderPrivateOwnerStudio({...q,briefHash:'sha256:'+'1'.repeat(64)},ownerScope,load,engine),/OWNER_BRIEF_INVALID/)
+ await assert.rejects(()=>renderPrivateOwnerStudio(q,{...ownerScope,ownerId:'77777777-7777-4777-8777-777777777777',tenantId:'77777777-7777-4777-8777-777777777777'},load,engine),/RENDER_SCOPE_MISMATCH/)
+ for(const bad of [{...ownerFixture,name:'<script>test</script>'},{...ownerFixture,proposedPrice:99},{...ownerFixture,externalActions:true},{...ownerFixture,sources:{...ownerFixture.sources,landing:{...ownerFixture.sources.landing,version:99}}}]){
+  await assert.rejects(()=>renderPrivateOwnerStudio(q,ownerScope,async()=>bad,engine),/OWNER_BRIEF/)
+ }
+ const other=request(manifest.templates[0],ownerScope)
+ await assert.rejects(()=>renderPrivateOwnerStudio({...q,design:other.design},ownerScope,load,engine),/OWNER_RENDER_DESIGN_NOT_READY/)
+ assert.throws(()=>renderPrivateStudio({...request(t,ownerScope),brief:{mode:'owner-draft',template:t.id,name:ownerFixture.name,officialUrl:'',checkedOn:'',services:[{label:'Test',sourceUrl:''}]}},ownerScope,engine),/RENDER_BRIEF_INVALID/)
+})
