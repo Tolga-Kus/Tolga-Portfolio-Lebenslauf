@@ -170,6 +170,7 @@ export function install(publicDir) {
   for (const f of ['render.mjs', 'compile.mjs', 'template.mjs', 'theme.mjs', 'intake.mjs', 'offer.mjs', 'jarvis-preview.mjs', 'jarvis-design-selection.mjs', 'branch-content.mjs', 'draft-contract.mjs', 'prospect-brief.mjs','commerce-prospect.mjs','owner-display.mjs']) cpSync(join(HERE, 'composer', f), join(jarvis, f));
   cpSync(join(STUDIO, 'jarvis-preview.html'), join(jarvis, 'index.html'));
   cpSync(join(STUDIO, 'jarvis-preview-ui.mjs'), join(jarvis, 'jarvis-preview-ui.mjs'));
+  cpSync(join(STUDIO, 'preview-fonts.mjs'), join(jarvis, 'preview-fonts.mjs'));
   const prospect = join(studio, 'prospect');
   mkdirSync(prospect, { recursive: true });
   cpSync(join(STUDIO, 'prospect.html'), join(prospect, 'index.html'));
