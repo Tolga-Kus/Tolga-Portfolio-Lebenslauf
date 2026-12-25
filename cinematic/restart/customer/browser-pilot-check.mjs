@@ -196,8 +196,11 @@ try{
  assert.equal(nativeExchanges.length,2);assert.ok(!JSON.stringify(exportedProject).includes(qaA));
  console.log('V128 native website handoff PASS: confirmed fixture, actual HTML and project downloads, no extra native calls.');
 
- await native.getByRole('button',{name:'Jarvis-Verlauf abrufen'}).click();
+ // The prior result remains visible while history is fetched. Wait for this read and the account-wide lock to settle before saving a distinct draft.
+ const [refreshedHistory]=await Promise.all([page.waitForResponse(r=>r.url()===gateway+'/account/native-jarvis/history'&&r.request().method()==='POST'&&r.status()===200),native.getByRole('button',{name:'Jarvis-Verlauf abrufen'}).click()]);
+ assert.ok(refreshedHistory.ok());
  await native.getByText('QA native Landingpage A',{exact:true}).waitFor();
+ await page.waitForFunction(()=>!document.getElementById('tenant').disabled);
  await page.locator('#aq-goal').fill('Neuer QA-Entwurf');await page.locator('#aq-panel').getByRole('button',{name:'Beratungsauftrag dauerhaft speichern'}).click();await text('#aq-list','Neuer QA-Entwurf');
  const newOrder=page.locator('[data-queue-order="'+qaNew+'"]');
  page.once('dialog',d=>d.accept());await newOrder.getByRole('button',{name:'Entwurf abbrechen',exact:true}).click();
