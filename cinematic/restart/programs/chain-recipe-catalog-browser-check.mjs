@@ -2,23 +2,26 @@
 import assert from 'node:assert/strict';
 import {createServer} from 'node:http';
 import {readFile} from 'node:fs/promises';
-import {resolve} from 'node:path';
+import {resolve,extname,sep} from 'node:path';
 import {pathToFileURL} from 'node:url';
 const {chromium}=await import(pathToFileURL(process.env.PLAYWRIGHT_MODULE).href);
-const allowed={'index.html':'text/html','programs.css':'text/css','programs.mjs':'text/javascript','program-logic.mjs':'text/javascript','chain-recipe-catalog.html':'text/html','chain-recipe-catalog.css':'text/css','chain-recipe-catalog.mjs':'text/javascript','chain-recipe-catalog-ui.mjs':'text/javascript'};
+const root=resolve('public'),types={'.html':'text/html','.mjs':'text/javascript','.js':'text/javascript','.css':'text/css','.json':'application/json','.svg':'image/svg+xml','.png':'image/png','.jpg':'image/jpeg','.webp':'image/webp','.avif':'image/avif','.woff2':'font/woff2'};
 const server=createServer(async(req,res)=>{try{
- const name=new URL(req.url,'http://localhost').pathname.slice(1);
- if(!Object.hasOwn(allowed,name))throw Error();
- const body=await readFile(resolve('public/programs',name));res.writeHead(200,{'Content-Type':allowed[name]});res.end(body);
-}catch{res.writeHead(404);res.end();}});
+ const pathname=decodeURIComponent(new URL(req.url,'http://localhost').pathname);
+ const path=resolve(root,'.'+pathname+(pathname.endsWith('/')?'index.html':''));
+ if(!path.startsWith(root+sep))throw Error('Outside fixture public root');
+ // Read before committing HTTP status; a missing file must produce one 404, never ERR_HTTP_HEADERS_SENT.
+ const body=await readFile(path);res.writeHead(200,{'Content-Type':types[extname(path)]||'application/octet-stream'});res.end(body);
+}catch{if(!res.headersSent)res.writeHead(404);res.end();}});
 await new Promise(r=>server.listen(0,'127.0.0.1',r));const base='http://127.0.0.1:'+server.address().port;let browser;
 try{
+ assert.equal((await fetch(base+'/programs/__missing-catalog-fixture__.mjs')).status,404);
  browser=await chromium.launch({headless:true,...(process.env.CHROMIUM_EXECUTABLE_PATH?{executablePath:process.env.CHROMIUM_EXECUTABLE_PATH}:{})});
  for(const width of [375,1440]){
   const context=await browser.newContext({viewport:{width,height:900},acceptDownloads:true});
   const external=[],errors=[];await context.route('**/*',r=>r.request().url().startsWith(base+'/')?r.continue():(external.push(r.request().url()),r.abort()));
   const page=await context.newPage();page.on('pageerror',e=>errors.push(e.message));
-  assert.equal((await page.goto(base+'/index.html')).status(),200);
+  assert.equal((await page.goto(base+'/programs/')).status(),200);
   await page.getByRole('link',{name:'Kettenkatalog öffnen'}).click();
   await page.locator('#results button').first().waitFor();
   assert.match(await page.locator('#catalog-stats').textContent(),/10\.000/);
