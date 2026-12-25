@@ -175,6 +175,29 @@ test('V110 generated public tools execute the exact shared calculation functions
   const qrRaw=JSON.stringify(qrProject,null,2),qrDigest='sha256:'+createHash('sha256').update(qrRaw).digest('hex');
   assert.throws(()=>automation.readWorkflow(qrRaw),'legacy raw QR project is not a workflow');
   const qrPacket=await qrReview.buildTouchpointReview(qrRaw);assert.equal(qrPacket.source_project_json,qrRaw);assert.equal(qrPacket.source_sha256,qrDigest);
+
+{
+const project={schema:'mos-qr-touchpoint-v1',status:'local_draft',idea_id:71,brand:'Musterlager & Co',headline:'Rampen-Anmeldung vorbereiten',target_url:'https://example.invalid/rampen-anmeldung',theme:'dark',external_effect:false,publish_authorized:false};
+const raw=JSON.stringify(project,null,2),idea={id:71,category:'Lager, Logistik & Industrie',title:'Rampen-Anmeldung',format:'Tor-Schild',experience:'Anlieferart und Slot sicher anfragen, keine Buchung ohne Prüfung',measure:'Vollständige Rampenanfragen',demo_url:'https://example.invalid/fixture'};
+const lookup=id=>id===idea.id?idea:null;
+const matrix='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 29 29" shape-rendering="crispEdges" aria-label="QR-Code"><rect width="100%" height="100%" fill="white"/><path fill="black" d="M4 4h1v1h-1zM5 5h1v1h-1z"/></svg>';
+const qrFor=url=>{assert.equal(url,project.target_url);return matrix;};
+const svg=qrReview.renderTouchpointPilotSvg(raw,matrix,idea.title),packet=await qrReview.buildTouchpointPilot(raw,svg,lookup,qrFor);
+const digest=s=>'sha256:'+createHash('sha256').update(s).digest('hex');
+assert.equal(packet.source_sha256,digest(raw));assert.equal(packet.svg_sha256,digest(svg));assert.ok(/^sha256:[a-f0-9]{64}$/.test(packet.idea_sha256));
+assert.equal(packet.external_effect,false);assert.equal(packet.publish_authorized,false);assert.equal(packet.execution_authorized,false);
+assert.ok(packet.html.includes(svg));assert.ok(packet.html.includes(packet.source_sha256));assert.ok(packet.html.includes(packet.svg_sha256));
+assert.match(packet.html,/Musterlager &amp; Co/);assert.match(packet.html,/90 × 150 mm/);assert.match(packet.html,/Vollständige Rampenanfragen/);assert.match(packet.html,/Anlieferart und Slot sicher anfragen/);
+assert.match(packet.html,/Kein physischer Scan/);assert.match(packet.html,/Preis: nach Abstimmung/);assert.match(packet.html,/Keine Messwerte/);assert.match(packet.html,/Zieladresse im QR \(nur Text, kein Link\)/);
+assert.doesNotMatch(packet.html,/<a\b|<form\b|<script\b|<iframe\b|\shref=|\ssrc=|https:\/\/example\.invalid\/fixture/i);
+for(const changed of [{brand:'Neuer Betrieb'},{headline:'Neue Aufschrift'},{theme:'warm'},{unexpected:true},{publish_authorized:true},{target_url:'https://example.invalid/abc?utm_source=tracking'},{target_url:'https://example.invalid/abc#token'},{target_url:'https://example.invalid/test%40example.invalid'},{brand:'test@example.invalid'},{headline:'Telefon +49 123 456789'}])await assert.rejects(qrReview.buildTouchpointPilot(JSON.stringify({...project,...changed},null,2),svg,lookup,qrFor));
+await assert.rejects(qrReview.buildTouchpointPilot(raw+' ',svg,lookup,qrFor));
+await assert.rejects(qrReview.buildTouchpointPilot(raw,svg+'<script>alert(1)</script>',lookup,qrFor));
+await assert.rejects(qrReview.buildTouchpointPilot(raw,svg,id=>({...idea,id:id+1}),qrFor));
+await assert.rejects(qrReview.buildTouchpointPilot(raw,svg,lookup,()=>matrix.replace('M4 4','M5 4')));
+assert.throws(()=>qrReview.renderTouchpointPilotSvg(raw,matrix.replace('</svg>','<image href="https://evil.invalid"/></svg>'),idea.title));
+}
+
   const qrInput=await qrReview.readTouchpointReview(JSON.stringify(qrPacket)),qrWorkflow=qrInput.workflow;
   assert.deepEqual(qrInput.project,qrProject);assert.deepEqual(qrWorkflow.steps.map(s=>s.type),['review','review','review','report']);
   assert.deepEqual(automation.readWorkflow(JSON.stringify(qrWorkflow)),qrWorkflow);

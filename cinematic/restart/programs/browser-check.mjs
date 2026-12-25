@@ -68,6 +68,40 @@ try{
   const qrProject=JSON.parse(await readFile(await (await qrProjectDownload).path(),'utf8'));
   assert.equal(qrProject.idea_id,35);assert.equal(qrProject.target_url,'https://example.com/angebot?x=1&y=2');
   assert.equal(qrProject.external_effect,false);assert.equal(qrProject.publish_authorized,false);
+
+  // The new client-readable pilot rejects possible parameter/fragment tracking;
+  // the existing SVG/JSON exports above remain unchanged.
+  assert.equal(await page.locator('#pilot-export').isDisabled(),true);
+  assert.match(await page.locator('#pilot-status').textContent(),/URL-Parameter und Fragment entfernen/);
+  await page.selectOption('#sector','Lager, Logistik & Industrie');await page.selectOption('#idea','71');
+  await page.fill('#brand','Musterlager Nord');await page.fill('#headline','Rampen-Anmeldung vorbereiten');await page.fill('#url','https://example.invalid/rampen-anmeldung');await page.selectOption('#theme','dark');
+  assert.equal(await page.locator('#pilot-export').isEnabled(),true);
+  const exactSvgDownload=page.waitForEvent('download');await page.click('#export');const exactSvg=await readFile(await(await exactSvgDownload).path(),'utf8');
+  const exactProjectDownload=page.waitForEvent('download');await page.click('#project');const exactProject=await readFile(await(await exactProjectDownload).path(),'utf8');
+  const pilotDownload=page.waitForEvent('download');await page.click('#pilot-export');
+  const pilotFile=await pilotDownload,pilotHtml=await readFile(await pilotFile.path(),'utf8');
+  assert.equal(pilotFile.suggestedFilename(),'MASCHINE_OS_QR_Pilotmappe.html');
+  assert.ok(pilotHtml.includes(exactSvg));assert.ok(pilotHtml.includes('sha256:'+createHash('sha256').update(exactProject).digest('hex')));
+  assert.ok(pilotHtml.includes('sha256:'+createHash('sha256').update(exactSvg).digest('hex')));
+  assert.match(pilotHtml,/Vollständige Rampenanfragen/);assert.match(pilotHtml,/Anlieferart und Slot sicher anfragen/);assert.match(pilotHtml,/Preis: nach Abstimmung/);assert.match(pilotHtml,/Kein physischer Scan/);assert.match(pilotHtml,/Keine Messwerte/);
+  assert.doesNotMatch(pilotHtml,/<a\b|<form\b|<script\b|<iframe\b|\shref=|\ssrc=/i);
+  const pilotPage=await context.newPage();pilotPage.on('pageerror',e=>errors.push(e.message));await pilotPage.setContent(pilotHtml);
+  await pilotPage.getByRole('heading',{name:'QR-Pilotmappe | Musterlager Nord'}).waitFor();
+  assert.equal(await pilotPage.locator('.poster > svg').getAttribute('width'),'90mm');assert.equal(await pilotPage.locator('.poster > svg').getAttribute('height'),'150mm');
+  assert.equal(await pilotPage.locator('.poster svg svg path').getAttribute('d'),await page.locator('#qr svg path').getAttribute('d'));
+  assert.equal(await pilotPage.getByRole('link').count(),0);assert.ok(await pilotPage.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'QR pilot map overflows viewport');
+  await pilotPage.close();
+  // Exact current snapshot: modifying the project during hash rejects old output.
+  await page.evaluate(()=>{const original=crypto.subtle.digest.bind(crypto.subtle);crypto.subtle.digest=(...args)=>new Promise(resolve=>{const first=window.releaseQrPilot; if(first){window.releaseQrPilot=async()=>{await first();resolve(await original(...args));};}else{window.releaseQrPilot=async()=>{crypto.subtle.digest=original;resolve(await original(...args));};}});});
+  const oldPilot=[],trackPilot=d=>oldPilot.push(d);page.on('download',trackPilot);
+  await page.click('#pilot-export');await page.waitForFunction(()=>typeof window.releaseQrPilot==='function');
+  await page.fill('#headline','Geänderter QR-Aufsteller');
+  await page.evaluate(async()=>{await window.releaseQrPilot();await new Promise(r=>setTimeout(r,80));});
+  assert.equal(oldPilot.length,0);page.off('download',trackPilot);assert.equal(await page.locator('#pilot-export').isEnabled(),true);
+  await page.fill('#url','https://example.invalid/rampen-anmeldung#test');assert.equal(await page.locator('#pilot-export').isDisabled(),true);assert.equal(await page.locator('#export').isEnabled(),true);
+  await page.fill('#url','https://example.invalid/rampen-anmeldung');await page.fill('#brand','test@example.invalid');await page.click('#pilot-export');
+  await page.waitForFunction(()=>document.querySelector('#pilot-status').textContent.includes('Kontakt-/Personendaten'));
+  console.log('QR pilot dossier PASS',viewport.width,'px: exact 90×150 SVG, actual local matrix, source hashes, no remote links, privacy and stale checks');
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1));
   assert.deepEqual(errors,[]);assert.deepEqual(unexpected,[]);
   console.log('Touchpoint Studio browser PASS',viewport.width,'px: 100 ideas, selection, QR validation, actual SVG/JSON downloads, local-only simulation.');
