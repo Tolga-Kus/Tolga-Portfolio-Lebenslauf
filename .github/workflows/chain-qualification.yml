@@ -25,6 +25,8 @@ jobs:
       - name: Test visitor OCR and advisor handoff lifecycle
         run: node --test cinematic/restart/visitor-ai/vision.test.mjs cinematic/restart/visitor-ai/advisor-handoff.test.mjs
       - run: bash build.sh
+      - name: Test CRM kickoff and deterministic chain catalog contracts
+        run: node --test cinematic/restart/programs/crm-kickoff.test.mjs cinematic/restart/programs/chain-recipe-catalog.test.mjs
       - name: Install isolated browser tools
         run: |
           npm install --prefix "$RUNNER_TEMP/chain-browser" --no-save --ignore-scripts playwright@1.56.1
@@ -33,6 +35,8 @@ jobs:
         run: |
           export PLAYWRIGHT_MODULE="$RUNNER_TEMP/chain-browser/node_modules/playwright/index.mjs"
           node cinematic/restart/programs/chain-browser-check.mjs
+          node cinematic/restart/programs/crm-kickoff-browser-check.mjs
+          node cinematic/restart/programs/chain-recipe-catalog-browser-check.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:

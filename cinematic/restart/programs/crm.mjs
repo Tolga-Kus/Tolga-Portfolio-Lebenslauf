@@ -54,3 +54,29 @@ export function handoffPayload(rows,asOf){
  if(!open.length)throw Error('Keine offenen Vorgänge für Nachfass-Entwürfe.');
  return {goal:'Nachfass-Entwürfe für '+open.length+' offene CRM-Vorgänge vorbereiten (nur Entwurf, kein Versand).',input:{asOf,metrics:m,records:open.slice(0,40).map(r=>({id:r.id,company:r.company,service:r.service,stage:r.stage,netCents:r.netCents,followUp:r.followUp,due:r.followUp!==''&&r.followUp<=asOf}))}};
 }
+
+// A manually won CRM entry is not an order. This portable internal checklist
+// binds exactly the normalized source snapshot and keeps authority denied.
+export const KICKOFF_GATES=Object.freeze({
+ scope:'Leistungsumfang und Abnahmekriterien separat abstimmen',
+ access:'Zugänge, Datenrechte und Ansprechpartner separat klären',
+ commercial:'Auftrag, Konditionen und Freigabe separat prüfen',
+ delivery:'Starttermin und Übergabeweg separat abstimmen'
+});
+export function kickoffSource(row){
+ const r=validateRecord(row);if(r.stage!=='won')throw Error('Nur manuell gewonnene Vorgänge können für eine Projektübergabe vorbereitet werden.');
+ return JSON.stringify(Object.fromEntries(['id','company','service','stage','netCents','costCents','followUp','note'].map(k=>[k,r[k]])),null,2);
+}
+export async function kickoffDraft(row,reviewed=[]){
+ const source=kickoffSource(row);
+ if(!Array.isArray(reviewed)||reviewed.length>Object.keys(KICKOFF_GATES).length||new Set(reviewed).size!==reviewed.length||
+  !reviewed.every(k=>typeof k==='string'&&Object.hasOwn(KICKOFF_GATES,k)))throw Error('Lokale Prüfmarkierungen ungültig.');
+ const marked=new Set(reviewed);
+ const bytes=await globalThis.crypto.subtle.digest('SHA-256',new TextEncoder().encode(source));
+ return {schemaVersion:1,kind:'mos.customer.project_kickoff_draft',status:'DRAFT_ONLY',
+  sourceRecordJson:source,sourceSha256:'sha256:'+Array.from(new Uint8Array(bytes),b=>b.toString(16).padStart(2,'0')).join(''),
+  readiness:Object.entries(KICKOFF_GATES).map(([id,label])=>({id,label,operatorReviewed:marked.has(id)})),
+  allChecksMarked:marked.size===Object.keys(KICKOFF_GATES).length,
+  authority:'none',executionAuthorized:false,effects:{orderCreated:false,invoiceCreated:false,paymentReceived:false,projectStarted:false,sent:false},
+  notice:'Interner lokaler Übergabeentwurf. Der manuelle CRM-Status und Prüfmarkierungen sind kein Vertrags-, Umsatz- oder Auftragsnachweis. Keine Ausführung oder externe Wirkung.'};
+}

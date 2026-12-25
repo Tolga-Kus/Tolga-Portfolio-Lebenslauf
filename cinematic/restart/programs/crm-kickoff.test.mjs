@@ -1,0 +1,20 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {createHash} from 'node:crypto';
+import {demo,kickoffSource,kickoffDraft,KICKOFF_GATES} from '../../../public/programs/crm.mjs';
+test('won-only kickoff is exact-source local draft; no legal or execution authority', async()=>{
+ const [proposal,qualified,won]=demo();
+ for(const row of [proposal,qualified,{...won,stage:'lead'},{...won,stage:'lost'},{...won,executionAuthorized:true}])await assert.rejects(kickoffDraft(row));
+ const draft=await kickoffDraft(won,['scope']);
+ assert.equal(draft.sourceRecordJson,kickoffSource(won));
+ assert.deepEqual(JSON.parse(draft.sourceRecordJson),won);
+ assert.equal(draft.sourceSha256,'sha256:'+createHash('sha256').update(draft.sourceRecordJson).digest('hex'));
+ assert.deepEqual(draft.readiness.map(x=>[x.id,x.operatorReviewed]),[['scope',true],['access',false],['commercial',false],['delivery',false]]);
+ assert.equal(draft.allChecksMarked,false);
+ const all=await kickoffDraft(won,Object.keys(KICKOFF_GATES));
+ assert.equal(all.allChecksMarked,true);assert.equal(all.sourceSha256,draft.sourceSha256);
+ assert.equal(all.status,'DRAFT_ONLY');assert.equal(all.authority,'none');assert.equal(all.executionAuthorized,false);
+ assert.deepEqual(all.effects,{orderCreated:false,invoiceCreated:false,paymentReceived:false,projectStarted:false,sent:false});
+ for(const marks of [['scope','scope'],['__proto__'],['unknown'],null])await assert.rejects(kickoffDraft(won,marks));
+ assert.notEqual((await kickoffDraft({...won,netCents:won.netCents+1})).sourceSha256,draft.sourceSha256);
+});

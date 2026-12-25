@@ -10,12 +10,20 @@ test('V110 generated public tools execute the exact shared calculation functions
  const dir=await mkdtemp(join(tmpdir(),'mos-programs-'));
  try{
   await buildPrograms(dir);
-  assert.deepEqual((await readdir(dir)).sort(),['THIRD_PARTY_NOTICES.txt','automation-studio-ui.mjs','automation-studio.html','automation-studio.mjs','cinematic-barber-master.mjs','cinematic-media.mjs','cinematic-scenes.mjs','controlling-ui.mjs','controlling.html','controlling.mjs','crm-ui.mjs','crm.html','crm.mjs','daisyui-MIT.txt','index.html','local-store.mjs','logistics-workbench-ui.mjs','logistics-workbench.html','logistics-workbench.mjs','mos-handoff-ui.mjs','mos-handoff.mjs','program-logic.mjs','programs.css','programs.mjs','ramp-register-ui.mjs','ramp-register.html','ramp-register.mjs','sections-studio-ui.mjs','sections-studio.html','sections-studio.mjs','touchpoint-review.mjs','touchpoint-studio.css','touchpoint-studio.html','touchpoint-studio.js','website-builder-ui.mjs','website-builder.html','website-builder.mjs','website-handoff.mjs','website-offer-factory.mjs']);
+  assert.deepEqual((await readdir(dir)).sort(),['THIRD_PARTY_NOTICES.txt','automation-studio-ui.mjs','automation-studio.html','automation-studio.mjs','chain-recipe-catalog-ui.mjs','chain-recipe-catalog.css','chain-recipe-catalog.html','chain-recipe-catalog.mjs','cinematic-barber-master.mjs','cinematic-media.mjs','cinematic-scenes.mjs','controlling-ui.mjs','controlling.html','controlling.mjs','crm-ui.mjs','crm.html','crm.mjs','daisyui-MIT.txt','index.html','local-store.mjs','logistics-workbench-ui.mjs','logistics-workbench.html','logistics-workbench.mjs','mos-handoff-ui.mjs','mos-handoff.mjs','program-logic.mjs','programs.css','programs.mjs','ramp-register-ui.mjs','ramp-register.html','ramp-register.mjs','sections-studio-ui.mjs','sections-studio.html','sections-studio.mjs','touchpoint-review.mjs','touchpoint-studio.css','touchpoint-studio.html','touchpoint-studio.js','website-builder-ui.mjs','website-builder.html','website-builder.mjs','website-handoff.mjs','website-offer-factory.mjs']);
   const logic=await readFile(join(dir,'program-logic.mjs'),'utf8');
   assert.doesNotMatch(logic,/node:|process\.env|fetch\(|https?:\/\/|customer_private|createHash/);
   const html=await readFile(join(dir,'index.html'),'utf8');
   assert.match(html,/form-action 'none'/);assert.match(html,/connect-src|default-src 'none'/);
   assert.match(html,/href="\.\/touchpoint-studio\.html"/);
+  assert.match(html,/href="\.\/chain-recipe-catalog\.html"/);
+  const catalogPage=await readFile(join(dir,'chain-recipe-catalog.html'),'utf8');
+  assert.match(catalogPage,/default-src 'none'; script-src 'self'; style-src 'self'/);
+  assert.match(catalogPage,/form-action 'none'/);
+  const catalogLogic=await readFile(join(dir,'chain-recipe-catalog.mjs'),'utf8');
+  assert.doesNotMatch(catalogLogic,/\bfetch\(|\bWebSocket\b|\bXMLHttpRequest\b|process\.env|node:/);
+  const {summarize:catalogSummary}=await import(pathToFileURL(join(dir,'chain-recipe-catalog.mjs')).href);
+  assert.deepEqual(catalogSummary(),{total:10000,eligible:6535,blocked:3465,nativeVerified:0});
   const touchpoint=await readFile(join(dir,'touchpoint-studio.html'),'utf8');
   assert.match(touchpoint,/script-src 'self'; style-src 'self'/);
   assert.match(touchpoint,/connect-src 'none'/);assert.match(touchpoint,/form-action 'none'/);
