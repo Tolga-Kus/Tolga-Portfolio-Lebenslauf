@@ -73,7 +73,7 @@ try{
   const context=await browser.newContext({viewport:{width,height:900},reducedMotion,serviceWorkers:'block'}),requests=[],errors=[];
   try{
    await context.route('**/*',async route=>{requests.push(route.request().url());await route.abort()});
-   for(const name of ['multiplexo-preview.html','multiplexo-invoice-preview.html','kuwezu-preview.html','alpine-preview.html','ceogpt-preview.html','europamaut-preview.html','cesarz-preview.html','contective-preview.html','webstra-preview.html','genup-preview.html','westermann-preview.html','sherpa-preview.html','erfolgsazubi-preview.html','onedot-preview.html','synatix-preview.html','nextstrategy-preview.html']){
+   for(const name of ['multiplexo-preview.html','multiplexo-invoice-preview.html','kuwezu-preview.html','alpine-preview.html','ceogpt-preview.html','europamaut-preview.html','cesarz-preview.html','contective-preview.html','webstra-preview.html','genup-preview.html','westermann-preview.html','sherpa-preview.html','erfolgsazubi-preview.html','onedot-preview.html','synatix-preview.html','nextstrategy-preview.html','welo-preview.html']){
     const page=await context.newPage();page.on('pageerror',e=>errors.push(e.message));
     await page.setContent(readFileSync(new URL('./studio/'+name,import.meta.url),'utf8'),{waitUntil:'load'});
     assert.match(await page.locator('meta[name=robots]').getAttribute('content'),/^noindex, nofollow(?:, noarchive)?$/);
@@ -212,11 +212,20 @@ try{
      await page.locator('[data-case=B]').click();await page.locator('#analyze').click();assert.match(await page.locator('#issues').innerText(),/Soll fehlt/);assert.equal(await page.locator('#approve').isDisabled(),true);
      await page.locator('[data-case=C]').click();await page.locator('#analyze').click();assert.match(await page.locator('#issues').innerText(),/mehrfach/);assert.equal(await page.locator('#export').isDisabled(),true);
      await page.locator('#reset').click();assert.equal(await page.locator('#expected').innerText(),'–');
+    }else if(name==='welo-preview.html'){
+     assert.equal(await page.locator('#download').isDisabled(),true);await page.locator('#scan').click();assert.equal(await page.locator('#results .pass').count(),4);
+     for(const key of ['fact','recency','evidence','scope'])await page.locator('#'+key).selectOption('Stimmig');
+     await page.locator('#decision').selectOption('Akzeptieren');await page.locator('#reason').fill('Bestätigte Quelle S2 und Lagerplatz A geprüft.');await page.locator('#ref-S2').check();
+     await page.locator('#review').click();const [download]=await Promise.all([page.waitForEvent('download'),page.locator('#download').click()]);
+     assert.equal(download.suggestedFilename(),'MASCHINE_OS_German_Search_Quality_Report.json');const report=JSON.parse(readFileSync(await download.path(),'utf8'));assert.equal(report.expectedSource,'S2');assert.equal(report.variant.claim.quantity,21);assert.equal(report.externalEffects,false);assert.ok(report.rules.every(r=>r.pass));
+     await page.locator('#reason').fill('Geänderte Prüfanmerkung');assert.equal(await page.locator('#download').isDisabled(),true);
+     for(const variant of ['stale','wrong','scope']){await page.locator('#variant').selectOption(variant);await page.locator('#scan').click();assert.ok(await page.locator('#results .fail').count()>0);for(const key of ['fact','recency','evidence','scope'])await page.locator('#'+key).selectOption('Stimmig');await page.locator('#decision').selectOption('Akzeptieren');await page.locator('#reason').fill('Bestätigte Quelle S2 und Lagerplatz A geprüft.');await page.locator('#ref-S2').check();assert.equal(await page.locator('#review').isDisabled(),true);await page.locator('#decision').selectOption('Überarbeiten');assert.equal(await page.locator('#review').isDisabled(),false);}
+     await page.locator('#reset').click();assert.equal(await page.locator('#download').isDisabled(),true);
     }
     await page.close();
    }
    assert.deepEqual(requests,[]);assert.deepEqual(errors,[]);
   }finally{await context.close()}
  }
- console.log(JSON.stringify({check:'direct-work-sample-preview-browser',viewport_motion_cases:96,network_requests:0,external_actions:false,verdict:'pass'}));
+ console.log(JSON.stringify({check:'direct-work-sample-preview-browser',viewport_motion_cases:102,network_requests:0,external_actions:false,verdict:'pass'}));
 }finally{await browser.close()}

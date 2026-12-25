@@ -115,7 +115,7 @@ test('Direct-link previews are non-indexed, offline and unlisted', async () => {
   const {createHash}=await import('node:crypto');
   const installer=readFileSync(join(HERE,'install.mjs'),'utf8');
   const studio=readFileSync(join(HERE,'studio','index.template.html'),'utf8');
-  for(const name of ['multiplexo-preview.html','multiplexo-invoice-preview.html','kuwezu-preview.html','alpine-preview.html','ceogpt-preview.html','europamaut-preview.html','cesarz-preview.html','contective-preview.html','webstra-preview.html','genup-preview.html','westermann-preview.html','sherpa-preview.html','erfolgsazubi-preview.html','onedot-preview.html','synatix-preview.html','nextstrategy-preview.html']){
+  for(const name of ['multiplexo-preview.html','multiplexo-invoice-preview.html','kuwezu-preview.html','alpine-preview.html','ceogpt-preview.html','europamaut-preview.html','cesarz-preview.html','contective-preview.html','webstra-preview.html','genup-preview.html','westermann-preview.html','sherpa-preview.html','erfolgsazubi-preview.html','onedot-preview.html','synatix-preview.html','nextstrategy-preview.html','welo-preview.html']){
     const html=readFileSync(join(HERE,'studio',name),'utf8');
     assert.match(html,/<meta name="robots" content="noindex, nofollow(?:, noarchive)?">/);
     assert.match(html,/connect-src 'none'/);assert.match(html,/form-action 'none'/);
