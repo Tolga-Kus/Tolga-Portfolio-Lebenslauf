@@ -74,3 +74,22 @@ assert.match(await pilotCrmPreview(noRoi,now+1),/Keine Modellrechnung/);assert.e
 
 
 });
+
+test('QR pilot imports exact Studio receipt as local reference without target, price or authority',async()=>{
+ const qr=await import('../programs/touchpoint-review.mjs'),web=await import('../programs/website-handoff.mjs'),p=await import('./pilot-qr-reference.mjs');
+ const source=JSON.stringify({schema:'mos-qr-touchpoint-v1',status:'local_draft',idea_id:71,brand:'Musterlager Nord',headline:'Rampen-Anmeldung vorbereiten',target_url:'https://example.invalid/rampen-anmeldung',theme:'dark',external_effect:false,publish_authorized:false},null,2);
+ const idea={id:71,category:'Lager, Logistik & Industrie',title:'Rampen-Anmeldung',format:'Tor-Schild',experience:'Anlieferart und Slot sicher anfragen, keine Buchung ohne Prüfung',measure:'Vollständige Rampenanfragen'};
+ const original=await qr.buildTouchpointWebsite(source,()=>idea),receipt=await web.createQrFunnelReviewReceipt(JSON.stringify(original,null,2),original.page,'Lagerleitung',false,true),raw=JSON.stringify(receipt,null,2);
+ const accepted=await p.readQrPilotReceipt(raw);assert.deepEqual(accepted,receipt);
+ const formatted=p.formatQrPilotReference(accepted);assert.match(formatted,/Vollständige Rampenanfragen/);assert.match(formatted,/Keine gemessene Wirkung/);assert.match(formatted,/Nur Datei-Integrität, keine Signatur/);
+ assert.ok(formatted.includes(receipt.source_project_sha256));assert.ok(formatted.includes(receipt.integrity_sha256));assert.doesNotMatch(formatted,/example\.invalid|https?:\/\/|Musterlager Nord/);
+ await assert.rejects(p.readQrPilotReceipt(JSON.stringify({...receipt,execution_authorized:true},null,2)));
+ await assert.rejects(p.readQrPilotReceipt(JSON.stringify({...receipt,source_project_sha256:'sha256:'+'a'.repeat(64)},null,2)));
+ await assert.rejects(p.readQrPilotReceipt(JSON.stringify(receipt)));
+ const changed=structuredClone(receipt);changed.native_preview_input.input.steps[3].note='Verbindlich 790 EUR';
+ const sha=async v=>'sha256:'+Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify(v)))),b=>b.toString(16).padStart(2,'0')).join('');
+ changed.native_preview_input_sha256=await sha(changed.native_preview_input);const {integrity_sha256,...body}=changed;changed.integrity_sha256=await sha(body);
+ await assert.rejects(p.readQrPilotReceipt(JSON.stringify(changed,null,2)));
+ const minor=await web.createQrFunnelReviewReceipt(JSON.stringify(original,null,2),original.page,'Kinder und Jugendliche',true,true);
+ assert.match(p.formatQrPilotReference(await p.readQrPilotReceipt(JSON.stringify(minor,null,2))),/Minderjährige einbezogen/);
+});
