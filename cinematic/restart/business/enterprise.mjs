@@ -5,16 +5,18 @@ import {wireAdvisorHandoff} from '../visitor-ai/advisor.mjs';
 import {wireQrPilotReceipt} from './pilot-qr-reference.mjs';
 import {pilotClientSource,createPilotClientReport} from './pilot-client-report.mjs';
 import {wirePilotScope,formatPilotScope} from './pilot-scope.mjs';
+import {wirePilotObservations} from './pilot-observations.mjs';
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 if(window.gsap&&window.Flip&&window.ScrollTrigger&&!reduced.matches&&matchMedia('(min-width:851px)').matches){gsap.registerPlugin(Flip,ScrollTrigger);for(const el of document.querySelectorAll('[data-expand-1]')){const img=el.querySelector('img');img.decode().catch(()=>{}).then(()=>{new ExpandImageEffect(el);document.documentElement.dataset.imageExpansion='ready'}).catch(e=>console.warn('image expansion fallback',e))}}
 const form=document.querySelector('#pilot-form');if(form){const q=new URLSearchParams(location.search);for(const k of ['branche','projekt'])if(q.has(k)&&[...form.elements[k].options].some(o=>o.value===q.get(k)))form.elements[k].value=q.get(k);
  const result=document.querySelector('#pilot-result'),brief=document.querySelector('#brief'),status=document.querySelector('#brief-status');
  const copy=document.querySelector('#brief-copy'),download=document.querySelector('#brief-download'),transfer=document.querySelector('#brief-crm-transfer');
  const report=document.querySelector('#brief-report'),reportStatus=document.querySelector('#brief-report-status');
- let saved=null,revision=0;
+ let saved=null,revision=0,observations=null;
  const currentRoi=wirePilotRoi(form,document,invalidate);
  const currentQr=wireQrPilotReceipt(form,document,invalidate);
  const currentScope=wirePilotScope(form,document,invalidate);
+ observations=wirePilotObservations(document,result,currentClientSource,()=>verified()!==null);
  let currentAdvisor=()=>null;try{currentAdvisor=wireAdvisorHandoff(form,document,q,sessionStorage,invalidate)}catch{}
  function currentBrief(){
   const f=form.elements,selected=k=>f[k].selectedOptions[0]?.value?f[k].selectedOptions[0].textContent:'Noch offen';
@@ -29,7 +31,7 @@ const form=document.querySelector('#pilot-form');if(form){const q=new URLSearchP
  }
  function invalidate(){
   const hadBrief=saved!==null;
-  saved=null;revision++;brief.value='';result.hidden=true;copy.disabled=true;download.disabled=true;if(transfer)transfer.disabled=true;if(report)report.disabled=true;if(reportStatus)reportStatus.textContent='';
+  saved=null;revision++;observations?.clear();brief.value='';result.hidden=true;copy.disabled=true;download.disabled=true;if(transfer)transfer.disabled=true;if(report)report.disabled=true;if(reportStatus)reportStatus.textContent='';
   if(hadBrief)status.textContent='Eingaben geändert. Bitte Projektbrief neu erstellen.';
  }
  function verified(){
@@ -49,6 +51,7 @@ const form=document.querySelector('#pilot-form');if(form){const q=new URLSearchP
   saved=next;revision++;brief.value=next;result.hidden=false;copy.disabled=false;download.disabled=false;
   if(transfer)transfer.disabled=!currentCrmSource();
   if(report){report.disabled=!currentClientSource();reportStatus.textContent=report.disabled?'Für die Kundenfassung Branche, Projekt sowie Ausgangslage und Ziel (je 1–400 Zeichen, ohne Kontaktangaben) prüfen. Der technische TXT-Entwurf bleibt verfügbar.':'Kundenfassung als HTML öffnen und im Browser drucken oder als PDF speichern.';}
+  observations.load(currentClientSource());
   status.textContent='Projektbrief lokal erstellt. Noch nicht versendet.'+(transfer?.disabled?' Für CRM-Übernahme Branche, Projektbereich und gültige begrenzte Werte wählen.':'');
   result.scrollIntoView({block:'start',behavior:reduced.matches?'auto':'smooth'});
  });

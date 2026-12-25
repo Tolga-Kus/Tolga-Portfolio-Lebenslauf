@@ -73,5 +73,5 @@ for p in [root/'index.html',root/'gallery/index.html',root/'showcase/index.html'
     s=p.read_text();prefix='./' if p.parent==root else '../'
     s=s.replace('</body>','<a class="mos-photo-credits" href="'+prefix+'business/bildquellen.html">Symbolbilder / Bildquellen</a><style>.mos-photo-credits{display:block;position:relative;z-index:3;padding:10px 18px;font:11px system-ui;color:inherit;text-decoration:underline}</style></body>',1)
     p.write_text(s)
-for name in ['expand.mjs','enterprise.mjs','pilot-crm-transfer.mjs','pilot-qr-reference.mjs','pilot-client-report.mjs','pilot-scope.mjs','Codrops-Expansion-LICENSE.txt']:shutil.copyfile(src/name,out/name)
+for name in ['expand.mjs','enterprise.mjs','pilot-crm-transfer.mjs','pilot-qr-reference.mjs','pilot-client-report.mjs','pilot-scope.mjs','pilot-observations.mjs','Codrops-Expansion-LICENSE.txt']:shutil.copyfile(src/name,out/name)
 print('V46: self-hosted photos',sum(r['available'] for r in records),'of',len(records),'; six industry pages, local pilot brief, credited media, ten project image reveals',flush=True)
