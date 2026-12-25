@@ -18,6 +18,22 @@ try{
   if(await page.locator("#ss-list .ss-item").count()!==10)throw Error(name+": Practice template");
   await page.locator("#ss-template").selectOption("craft");await page.locator("#ss-load-template").click();
   if(await page.locator("#ss-list .ss-item").count()!==9)throw Error(name+": Handwerk template");
+  const craftFrame=page.frameLocator("#ss-frame");
+  await craftFrame.getByRole("heading",{name:"Ihr Raum. Ihre Idee.",exact:true}).waitFor();
+  if(await craftFrame.locator('h1').count()!==1)throw Error(name+": one semantic main title");
+  const hero=craftFrame.locator('#block-1 a');
+  if(await hero.getAttribute('href')!=='#block-2')throw Error(name+": hero CTA target");
+  const background=await craftFrame.locator('#block-1').evaluate(el=>getComputedStyle(el).backgroundColor);
+  if(background!=="rgb(24, 59, 50)")throw Error(name+": hero background is not applied");
+  await hero.click();
+  await craftFrame.locator('#block-2:target').waitFor();
+  const details=craftFrame.locator('#block-2 details');await details.locator('summary').click();
+  if(!await details.locator('.detail').isVisible())throw Error(name+": real detail disclosure");
+  if(await craftFrame.locator('#block-9 a').getAttribute('href')!=='#block-1')throw Error(name+": footer return target");
+  await craftFrame.locator('#block-9 a').click();
+  await craftFrame.locator('#block-1:target').waitFor();
+  if(await craftFrame.locator('script,form').count())throw Error(name+": unsafe navigation content");
+
   await page.locator("#ss-library button").filter({hasText:"Hero · Editorial"}).click();
   if(await page.locator("#ss-list .ss-item").count()!==10)throw Error(name+": insert");
   await page.locator("#ss-title").fill("QA Studio Entwurf");
