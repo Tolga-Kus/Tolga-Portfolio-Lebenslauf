@@ -40,6 +40,9 @@ export const SKIP_PREFIXES = Object.freeze([
 export const SKIP_PAGES = Object.freeze([
   'index.html', 'frozen.html', 'frontend-studio/index.html', 'design/architecture-night-city.html',
   'site-factory/barber.html', 'site-factory/handwerk.html', 'site-factory/praxis.html',
+  // Exact independent cinematic bundle pages: keep their reviewed HTML and local asset manifest intact.
+  'frontend-studio/prospect/avelune/index.html', 'frontend-studio/prospect/avelune/leistungen.html',
+  'frontend-studio/prospect/avelune/beratung.html', 'frontend-studio/prospect/avelune/ergebnis.html',
 ]);
 // Rollout scope, page families in the order they were brought onto the skin (one wave per commit).
 export const SCOPE = Object.freeze(['business/', 'uebersicht.html', 'overview.html', 'funnel-v52.html', 'functions/', 'programs/', 'design/',

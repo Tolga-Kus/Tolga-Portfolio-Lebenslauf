@@ -228,4 +228,69 @@ try{
   }finally{await context.close()}
  }
  console.log(JSON.stringify({check:'direct-work-sample-preview-browser',viewport_motion_cases:102,network_requests:0,external_actions:false,verdict:'pass'}));
+
+ // Actual built-site multi-page acceptance: only the eight exact local assets may load.
+ const aveluneRoot='http://127.0.0.1:8080/frontend-studio/prospect/avelune/';
+ const allowedAssets=new Set(['index.html','leistungen.html','beratung.html','ergebnis.html','style.css','app.js','motion.js','crew.js','portrait.svg']);
+ // Build pipeline integrity: generic menu/scroll/skin passes must never modify these manifest assets.
+ for(const name of allowedAssets){
+  const source=readFileSync(new URL('./studio/avelune/'+name,import.meta.url));
+  const built=readFileSync(new URL('../../../public/frontend-studio/prospect/avelune/'+name,import.meta.url));
+  assert.deepEqual(built,source,'Avelune built asset differs from reviewed source: '+name);
+ }
+ for(const width of [375,768,1440])for(const reducedMotion of ['no-preference','reduce']){
+  const mobile=width===375;
+  const context=await browser.newContext({viewport:{width,height:900},reducedMotion,serviceWorkers:'block',hasTouch:mobile,isMobile:mobile}),blocked=[],errors=[];
+  try{
+   await context.route('**/*',async route=>{
+    const url=new URL(route.request().url()),root=new URL(aveluneRoot);
+    if(url.origin===root.origin&&url.pathname.startsWith(root.pathname)&&allowedAssets.has(url.pathname.slice(root.pathname.length)))await route.continue();
+    else {blocked.push(url.href);await route.abort();}
+   });
+   const page=await context.newPage();page.on('pageerror',e=>errors.push(e.message));
+   const errorsCsp=[];page.on('console',m=>{if(m.type()==='error'&&/Content Security Policy|integrity/i.test(m.text()))errorsCsp.push(m.text())});
+   const shape=async name=>{
+    assert.equal(new URL(page.url()).pathname,new URL(name,aveluneRoot).pathname);
+    assert.equal(await page.locator('meta[name=robots]').getAttribute('content'),'noindex, nofollow, noarchive');
+    assert.equal(await page.locator('nav a[aria-current=page]').count(),1);
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),name+' overflow '+width+'/'+reducedMotion);
+    assert.equal(await page.locator('form,iframe,object,embed').count(),0);
+    if(reducedMotion==='reduce'){assert.equal(await page.locator('.motion-legend').isVisible(),false);assert.equal(await page.locator('body.motion-enabled').count(),0);}
+    else assert.equal(await page.locator('.motion-legend').isVisible(),true);
+   };
+   await page.goto(aveluneRoot+'index.html');await shape('index.html');
+   assert.equal(await page.locator('img[src="portrait.svg"]').evaluate(e=>e.complete&&e.naturalWidth>0),true);
+   await page.keyboard.press('Tab');assert.equal(await page.evaluate(()=>document.activeElement.getAttribute('href')),'#main-content');
+   if(!mobile&&reducedMotion==='no-preference'){await page.locator('nav a[href="leistungen.html"]').hover();assert.equal(await page.locator('.role-cue').getAttribute('data-role'),'Navigation');}
+   assert.equal(await page.locator('#crewOrbit .crew-pointer').count(),20);
+   if(reducedMotion==='reduce'){assert.equal(await page.locator('#crewOrbit').isVisible(),false);assert.equal(await page.locator('#crewMobile').isVisible(),false);assert.equal(await page.locator('#crewControls').isVisible(),false);assert.equal(await page.getByText('Alle 20 Rollennamen',{exact:true}).isVisible(),true);}
+   else if(width>=900){assert.equal(await page.locator('#crewOrbit').isVisible(),true);assert.equal(await page.locator('#crewMobile').isVisible(),false);await page.locator('#crewToggle').click();assert.equal(await page.locator('#crewToggle').getAttribute('aria-pressed'),'true');await page.locator('#crewToggle').click();assert.equal(await page.locator('#crewToggle').getAttribute('aria-pressed'),'false');}
+   else {assert.equal(await page.locator('#crewMobile').isVisible(),true);assert.equal(await page.locator('#crewOrbit').isVisible(),false);await page.locator('#crewToggle').click();const crewNames=new Set();for(let i=0;i<5;i++){assert.equal(await page.locator('#crewMobileList .crew-pointer').count(),4);for(const name of await page.locator('#crewMobileList .crew-pointer').evaluateAll(nodes=>nodes.map(n=>n.dataset.role)))crewNames.add(name);await page.locator('#crewNext').click();}assert.equal(crewNames.size,20);}
+   await page.locator('nav a[href="leistungen.html"]').click();await shape('leistungen.html');
+   await page.locator('[data-filter=color]').click();assert.equal(await page.locator('[data-category]:visible').count(),1);
+   if(reducedMotion==='no-preference')assert.equal(await page.locator('.motion-state').textContent(),'Leistungen gefiltert');
+   await page.locator('[data-filter=all]').click();assert.equal(await page.locator('[data-category]:visible').count(),3);
+   await page.locator('[data-category=color] a[href="beratung.html?service=color"]').click();await shape('beratung.html');
+   assert.equal(await page.locator('#bookService').innerText(),'Nuance & Color');assert.equal(await page.locator('#confirmBooking').isDisabled(),true);assert.match(await page.locator('#checkSlot').innerText(),/offen/);
+   if(mobile)await page.locator('[data-goal][data-value=soft]').tap();else await page.locator('[data-goal][data-value=soft]').click();
+   await page.locator('[data-day][data-value=d2]').click();await page.locator('[data-slot][data-value="13:30"]').click();
+   await page.locator('#confirmBooking').click();assert.match(await page.locator('#confirmation').innerText(),/Nichts wurde gesendet oder gebucht/);assert.match(await page.locator('#checkConfirmation').innerText(),/erzeugt/);
+   if(reducedMotion==='no-preference')assert.equal(await page.locator('.motion-state').textContent(),'Testreservierung simuliert');
+   await page.locator('[data-day][data-value=d3]').click();assert.equal(await page.locator('#confirmBooking').isDisabled(),true);assert.equal(await page.locator('#resultLink').isVisible(),false);assert.match(await page.locator('#checkSlot').innerText(),/offen/);
+   await page.locator('[data-day][data-value=d2]').click();await page.locator('[data-slot][data-value="13:30"]').click();await page.locator('#confirmBooking').click();
+   await page.locator('#resultLink').click();await shape('ergebnis.html');assert.equal(await page.getByRole('heading',{name:'Vom Testablauf zum Salon-Pilot.'}).isVisible(),true);assert.match(await page.locator('#bookingReadback').innerText(),/Nuance & Color.*Muster-Donnerstag.*13:30/);
+   await page.locator('#calculate').click();assert.equal(await page.locator('#hours').innerText(),'6 h');assert.equal(await page.locator('#net').innerText(),'147 €');assert.equal(await page.locator('#export').isDisabled(),true);
+   if(reducedMotion==='no-preference')assert.equal(await page.locator('.motion-state').textContent(),'Szenario berechnet');
+   await page.locator('#approve').click();const [download]=await Promise.all([page.waitForEvent('download'),page.locator('#export').click()]);
+   assert.equal(download.suggestedFilename(),'salon-szenario.json');const report=JSON.parse(readFileSync(await download.path(),'utf8'));assert.deepEqual(report.results,{hours:6,value:192,net:147,payback:450/147});assert.equal(report.synthetic,true);assert.equal(report.externalEffects,false);assert.equal(report.reviewedLocally,true);
+   if(reducedMotion==='no-preference')assert.equal(await page.locator('.motion-state').textContent(),'Download angefordert');
+   await page.locator('#after').fill('9');assert.equal(await page.locator('#export').isDisabled(),true);await page.locator('#calculate').click();assert.match(await page.locator('#calcStatus').innerText(),/Ungültiger Bereich/);assert.equal(await page.locator('#approve').isDisabled(),true);
+   await page.locator('#resetCalc').click();assert.equal(await page.locator('#metrics').isVisible(),false);
+   for(const invalid of ['service=color&goal=soft&day=d2&slot=13%3A30&slot=16%3A00','service=color&goal=soft&day=d2&slot=bad','service=color&goal=soft&day=d2&slot=13%3A30&extra=foo']){
+    await page.goto(aveluneRoot+'ergebnis.html?'+invalid);assert.match(await page.locator('#bookingReadback').innerText(),/Keine gültige/);
+   }
+   assert.deepEqual(blocked,[]);assert.deepEqual(errors,[]);assert.deepEqual(errorsCsp,[]);
+  }finally{await context.close()}
+ }
+ console.log(JSON.stringify({check:'avelune-four-page-built-site',viewport_motion_cases:6,pages:4,external_requests:0,external_effects:false,verdict:'pass'}));
 }finally{await browser.close()}

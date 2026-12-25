@@ -144,3 +144,38 @@ test('Direct-link previews are non-indexed, offline and unlisted', async () => {
     assert.ok(installer.includes(name));assert.ok(!studio.includes(name));
   }
 });
+
+// Avelune is deliberately a separate, four-page exact allowlist; the single-document gate above stays unchanged.
+test('Avelune direct-link routes and assets are exact, offline and accessible', async()=>{
+ const {createHash}=await import('node:crypto');
+ const root=join(HERE,'studio','avelune');
+ const manifest=JSON.parse(readFileSync(join(root,'manifest.json'),'utf8'));
+ const pages=['index.html','leistungen.html','beratung.html','ergebnis.html'];
+ const names=[...pages,'style.css','app.js','motion.js','crew.js','portrait.svg'];
+ assert.equal(manifest.route,'/frontend-studio/prospect/avelune/');
+ assert.deepEqual(Object.keys(manifest.assets).sort(),[...names].sort());
+ assert.deepEqual(readdirSync(root).sort(),[...names,'manifest.json'].sort());
+ const read=name=>readFileSync(join(root,name),'utf8');
+ const digest=(s,enc='hex')=>createHash('sha256').update(s).digest(enc);
+ const sri=name=>'sha256-'+digest(read(name),'base64');
+ for(const name of names){const bytes=readFileSync(join(root,name));assert.equal(manifest.assets[name].sha256,digest(bytes));assert.equal(manifest.assets[name].bytes,bytes.byteLength);}
+ const allowedLinks=new Set([...pages,'#main-content','beratung.html?service=cut','beratung.html?service=color','beratung.html?service=ritual']);
+ for(const name of pages){
+  const html=read(name);assert.match(html,/<meta name="robots" content="noindex, nofollow, noarchive">/);
+  assert.match(html,/<meta name="referrer" content="no-referrer">/);
+  const csp=html.match(/<meta http-equiv="Content-Security-Policy" content="([^"]+)"/)[1];
+  for(const rule of ["default-src 'none'","connect-src 'none'","form-action 'none'","base-uri 'none'","object-src 'none'","style-src 'self'","img-src 'self'"])assert.ok(csp.includes(rule));
+  assert.ok(csp.includes("script-src '"+sri('app.js')+"' '"+sri('motion.js')+"'"+(name==='index.html'?" '"+sri('crew.js')+"'":"")));assert.doesNotMatch(csp,/script-src[^;]*unsafe-inline/);
+  assert.doesNotMatch(html,/<(?:form|iframe|object|embed)\b|\sstyle=|\son[a-z]+=|<(?:a|script|link|img)\b[^>]*(?:src|href)="(?:https?:|mailto:|tel:)/i);
+  assert.equal((html.match(/aria-current="page"/g)||[]).length,1);
+  assert.match(html,/<a[^>]*href="#main-content"[^>]*>/);assert.match(html,/<main[^>]*id="main-content"/);
+  for(const link of html.matchAll(/<a\b[^>]*href="([^"]+)"[^>]*>/gi))assert.ok(allowedLinks.has(link[1]),name+' '+link[1]);
+  assert.deepEqual([...html.matchAll(/<script src="([^"]+)" integrity="([^"]+)"><\/script>/g)].map(m=>[m[1],m[2]]),[['app.js',sri('app.js')],['motion.js',sri('motion.js')],...(name==='index.html'?[['crew.js',sri('crew.js')]]:[])]);
+  assert.match(html,/<link rel="stylesheet" href="style.css" integrity="[^"]+">/);assert.deepEqual([...html.matchAll(/<link\b[^>]*href="([^"]+)"[^>]*>/g)].map(m=>m[1]),['style.css','portrait.svg']);assert.ok(html.includes('integrity="'+sri('style.css')+'"'));
+  const images=[...html.matchAll(/<img[^>]*src="([^"]+)"/g)].map(m=>m[1]);assert.deepEqual(images,name==='index.html'?['portrait.svg']:[]);
+ }
+ assert.match(read('index.html'),/Alle 20 Rollennamen/);assert.match(read('crew.js'),/Rollen pausieren/);assert.match(read('leistungen.html'),/Das konkrete Problem/);assert.match(read('beratung.html'),/id="checkConfirmation"/);assert.match(read('ergebnis.html'),/Abnahme mit konkreten Fällen/);assert.match(read('ergebnis.html'),/Stoppbedingungen/);
+ const css=read('style.css');assert.doesNotMatch(css,/url\(|@import/i);assert.match(css,/prefers-reduced-motion/);
+ assert.doesNotMatch(read('portrait.svg'),/<(?:script|foreignObject|image|use)\b|\bon[a-z]+=|(?:href|src)="[^"]*"/i);
+ assert.ok(!readFileSync(join(HERE,'studio','index.template.html'),'utf8').includes('avelune'));
+});
