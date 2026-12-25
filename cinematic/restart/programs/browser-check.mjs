@@ -336,6 +336,7 @@ try{
   await exported.close();
   await page.goto(origin+'/programs/automation-studio.html');
   assert.equal(await page.locator('#flow-expert').isHidden(),true);
+  assert.equal(await page.locator('#flow-print').isDisabled(),true);
   assert.equal(await page.locator('#flow-goals button').count(),5);
   await page.locator('[data-goal="earnings"]').click();
   assert.equal(await page.locator('#flow-run').isDisabled(),true);
@@ -344,10 +345,28 @@ try{
   await page.locator('#flow-run').click();await result('flow-status',/Freigabe erforderlich/);
   assert.match(await page.locator('#flow-results').innerText(),/Ergebnis vor Steuern: 60,00/);
   assert.equal(await page.locator('#flow-results pre').first().isHidden(),true);
-  assert.equal(await page.locator('#flow-report').isDisabled(),true);
+  assert.equal(await page.locator('#flow-report').isDisabled(),true);assert.equal(await page.locator('#flow-print').isDisabled(),true);
+  page.once('dialog',d=>d.dismiss());await page.locator('#flow-approve').click();assert.equal(await page.locator('#flow-print').isDisabled(),true);
   page.once('dialog',d=>d.accept());await page.locator('#flow-approve').click();await result('flow-status',/Abgeschlossen/);
-  const guidedDownload=page.waitForEvent('download');await page.locator('#flow-report').click();const guidedProof=JSON.parse(await readFile(await (await guidedDownload).path(),'utf8'));
+  const guidedSourceDownload=page.waitForEvent('download');await page.locator('#flow-save').click();const guidedSource=await readFile(await (await guidedSourceDownload).path(),'utf8');
+  const guidedDownload=page.waitForEvent('download');await page.locator('#flow-report').click();const guidedRaw=await readFile(await (await guidedDownload).path(),'utf8'),guidedProof=JSON.parse(guidedRaw);
   assert.equal(guidedProof.results[0].output.resultBeforeTaxCents,6000);assert.equal(guidedProof.results.at(-1).output.externalExecution,false);
+  const printDownload=page.waitForEvent('download');await page.locator('#flow-print').click();
+  const printFile=await printDownload,printHtml=await readFile(await printFile.path(),'utf8');assert.equal(printFile.suggestedFilename(),'workflow-ergebnis.html');
+  assert.ok(printHtml.includes('sha256:'+createHash('sha256').update(guidedSource).digest('hex')));
+  assert.ok(printHtml.includes('sha256:'+createHash('sha256').update(guidedRaw).digest('hex')));
+  assert.match(printHtml,/Ergebnis vor Steuern.*60,00/);assert.doesNotMatch(printHtml,/<script\b|<form\b|<iframe\b/);
+  const printPage=await context.newPage();printPage.on('pageerror',e=>errors.push(e.message));await printPage.setContent(printHtml);
+  await printPage.getByRole('heading',{name:'Ertrag berechnen'}).waitFor();assert.match(await printPage.locator('header').innerText(),/Keine externe Ausführung/);
+  await printPage.emulateMedia({media:'print'});assert.ok(await printPage.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'print result overflow');await printPage.close();
+  // Both source/result hashes are pending. A new guided selection and cancel
+  // must invalidate this old completed result rather than download it.
+  await page.evaluate(()=>{const original=crypto.subtle.digest.bind(crypto.subtle);window.pendingPrintHashes=[];crypto.subtle.digest=(...args)=>new Promise(resolve=>window.pendingPrintHashes.push(async()=>resolve(await original(...args))));window.releasePrintHashes=async()=>{crypto.subtle.digest=original;for(const release of window.pendingPrintHashes)await release();};});
+  const stalePrints=[],trackPrint=d=>stalePrints.push(d);page.on('download',trackPrint);
+  await page.locator('#flow-print').click();await page.waitForFunction(()=>window.pendingPrintHashes.length===2);
+  await page.locator('[data-goal="delivery"]').click();await page.locator('#flow-guide-cancel').click();
+  await page.evaluate(async()=>{await window.releasePrintHashes();await new Promise(r=>setTimeout(r,50));});
+  assert.equal(stalePrints.length,0);page.off('download',trackPrint);assert.equal(await page.locator('#flow-print').isDisabled(),true);
   await page.locator('#flow-expert-toggle').click();assert.equal(await page.locator('#flow-expert').isVisible(),true);
   page.once('dialog',d=>d.accept());await page.locator('#flow-demo').click();await result('flow-status',/Beispiel geladen/);
   await page.locator('#flow-run').click();await result('flow-status',/Freigabe erforderlich/);
@@ -357,11 +376,11 @@ try{
   const proof=JSON.parse(await readFile(await flowResult.path(),'utf8'));assert.equal(proof.status,'completed');assert.equal(proof.results.at(-1).output.externalExecution,false);
   const condition=page.getByRole('textbox',{name:'Eingaben grenze',exact:true});
   await condition.fill(JSON.stringify({source:'lieferung',field:'averageWait',operator:'gte',value:31}));
-  assert.equal(await page.locator('#flow-run').isDisabled(),true);
+  assert.equal(await page.locator('#flow-run').isDisabled(),true);assert.equal(await page.locator('#flow-print').isDisabled(),true);
   await condition.locator('xpath=../..').getByRole('button',{name:'Eingaben übernehmen',exact:true}).click();
   await page.locator('#flow-run').click();await result('flow-status',/Bedingung nicht erfüllt/);
   assert.equal(await page.locator('#flow-approve').isVisible(),false);
-  assert.equal(await page.locator('#flow-report').isDisabled(),true);
+  assert.equal(await page.locator('#flow-report').isDisabled(),true);assert.equal(await page.locator('#flow-print').isDisabled(),true);
   const [workflowDownload]=await Promise.all([page.waitForEvent('download'),page.locator('#flow-save').click()]);
   const workflowRaw=await readFile(await workflowDownload.path(),'utf8');assert.equal(JSON.parse(workflowRaw).steps[1].input.value,31);
   page.once('dialog',d=>d.accept());await page.locator('#flow-import').setInputFiles({name:'workflow.json',mimeType:'application/json',buffer:Buffer.from(workflowRaw)});

@@ -89,11 +89,13 @@ try{
     await page.waitForFunction(()=>document.querySelector('#flow-status').textContent.includes('QR-Prüfworkflow importiert'));
     assert.match(await page.locator('#flow-name').inputValue(),/^QR-Prüfung/);assert.equal(await page.locator('#flow-steps > section').count(),4);
     await page.locator('#flow-run').click();assert.equal(await page.locator('#flow-report').isDisabled(),true);
-    for(let i=0;i<3;i++){await page.locator('#flow-approve').waitFor({state:'visible'});page.once('dialog',dialog=>dialog.accept());await page.locator('#flow-approve').click();}
+    for(let i=0;i<3;i++){assert.equal(await page.locator('#flow-print').isDisabled(),true);await page.locator('#flow-approve').waitFor({state:'visible'});page.once('dialog',dialog=>dialog.accept());await page.locator('#flow-approve').click();}
     await page.waitForFunction(()=>!document.querySelector('#flow-report').disabled);
     const reviewReport=page.waitForEvent('download');await page.locator('#flow-report').click();
     const report=JSON.parse(await readFile(await (await reviewReport).path(),'utf8'));
     assert.equal(report.status,'completed');assert.equal(report.results.at(-1).output.externalExecution,false);assert.ok(report.results.at(-1).output.records.every(r=>r.output.note.includes(digest)));
+    const qrPrint=page.waitForEvent('download');await page.locator('#flow-print').click();const qrHtml=await readFile(await (await qrPrint).path(),'utf8');
+    assert.ok(qrHtml.includes(digest));assert.match(qrHtml,/3 lokale Prüfschritte wurden selbst markiert/);assert.match(qrHtml,/kein Nachweis echter Scans/);assert.doesNotMatch(qrHtml,/<a\b|<script\b|<form\b/);
     await page.locator('#flow-expert-toggle').click();
     page.once('dialog',dialog=>dialog.accept());await page.locator('#flow-demo').click();await page.waitForFunction(()=>document.querySelector('#flow-status').textContent.includes('Beispiel geladen'));
     row.checks.push('QR exact source SHA-bound local import rejects byte changes; three manual gates and report without external effect; changed QR creates new digest');
