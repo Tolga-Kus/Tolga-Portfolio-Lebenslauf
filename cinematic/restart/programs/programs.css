@@ -25,3 +25,17 @@ body:has(#flow-steps) main{width:100%;min-width:0;overflow-wrap:anywhere}body:ha
 /* Generated editor forms (automotive/fashion): fieldsets default to min-width:min-content and push 375px pages sideways. */
 fieldset{min-width:0;max-width:100%}
 fieldset input,fieldset select,fieldset textarea{max-width:100%}
+
+/* Guided local automation: scoped, plain-language task cards and visible steps. */
+#flow-goals{grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr))}
+#flow-goals button{text-align:left;align-self:stretch;background:#1f3850;color:#eaf1fa;line-height:1.55;border-color:#7893ab}
+#flow-goals button:hover{border-color:#9bdfff;background:#294c68}
+#flow-goals button strong{display:block;color:#9bdfff;font-size:1.05rem}
+#flow-goals button br{display:none}
+#flow-guide{margin-top:20px;padding:14px;border:1px solid #64748b;border-radius:12px}
+#flow-guide-form{display:grid;grid-template-columns:1fr}
+#flow-guide-fields{min-width:0;width:100%}
+#flow-guide-fields label input,#flow-guide-fields label select{width:100%;min-width:0}
+#flow-plan li{padding:.75rem 0;border-bottom:1px solid #354760}
+#flow-plan li p{margin:.4rem 0}
+#flow-results section p{margin:.4rem 0}
