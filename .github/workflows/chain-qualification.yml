@@ -22,6 +22,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - name: Test visitor OCR source and consent lifecycle
+        run: node --test cinematic/restart/visitor-ai/vision.test.mjs
       - run: bash build.sh
       - name: Install isolated browser tools
         run: |
