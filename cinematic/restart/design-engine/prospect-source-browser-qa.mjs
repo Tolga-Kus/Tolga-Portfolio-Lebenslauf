@@ -73,7 +73,7 @@ try{
   const context=await browser.newContext({viewport:{width,height:900},reducedMotion,serviceWorkers:'block'}),requests=[],errors=[];
   try{
    await context.route('**/*',async route=>{requests.push(route.request().url());await route.abort()});
-   for(const name of ['multiplexo-preview.html','multiplexo-invoice-preview.html','kuwezu-preview.html']){
+   for(const name of ['multiplexo-preview.html','multiplexo-invoice-preview.html','kuwezu-preview.html','alpine-preview.html','ceogpt-preview.html','europamaut-preview.html','cesarz-preview.html','contective-preview.html']){
     const page=await context.newPage();page.on('pageerror',e=>errors.push(e.message));
     await page.setContent(readFileSync(new URL('./studio/'+name,import.meta.url),'utf8'),{waitUntil:'load'});
     assert.match(await page.locator('meta[name=robots]').getAttribute('content'),/^noindex, nofollow(?:, noarchive)?$/);
@@ -94,18 +94,46 @@ try{
      await page.locator('button[data-key=B]').click();await page.locator('#reviewed').check();
      assert.equal(await page.locator('#approve').isDisabled(),true);
      await page.locator('#gross').fill('95.20');assert.equal(await page.locator('#reviewed').isChecked(),false);
-    }else{
+    }else if(name==='kuwezu-preview.html'){
      await page.locator('#generate').click();assert.match(await page.locator('#entry-info').innerText(),/Zeitfenster/);
      await page.locator('#timeline').selectOption({value:'4-6 Wochen'});await page.locator('#scope').fill('Drei Hauptseiten, eine Kontaktstrecke, kein Versand.');
      await page.locator('#generate').click();assert.match(await page.locator('#sheet-data').innerText(),/Webentwicklung/);
      assert.equal(await page.locator('#export').isDisabled(),true);await page.locator('#reviewed').check();await page.locator('#approve').click();
      assert.equal(await page.locator('#export').isDisabled(),false);await page.locator('#scope').fill('Geänderter Testumfang');
      assert.equal(await page.locator('#export').isDisabled(),true);assert.equal(await page.locator('#reviewed').isDisabled(),true);
+    }else if(name==='alpine-preview.html'){
+     assert.equal(await page.locator('#export').isDisabled(),true);await page.locator('#validate').click();
+     assert.equal(await page.locator('#missing').innerText(),'7');assert.equal(await page.locator('#damaged').innerText(),'3');
+     assert.equal(await page.locator('#coverage').innerText(),'88,6 %');assert.equal(await page.locator('#export').isDisabled(),true);
+     await page.locator('#review').check();assert.equal(await page.locator('#export').isDisabled(),false);
+     await page.locator('[data-index="0"][data-key="actual"]').fill('23');assert.equal(await page.locator('#export').isDisabled(),true);
+     await page.locator('#errorDemo').click();assert.equal(await page.locator('#review').isDisabled(),true);
+     assert.ok(await page.locator('[aria-invalid=true]').count()>0);await page.locator('#reset').click();await page.locator('#validate').click();
+     assert.equal(await page.locator('#missing').innerText(),'7');
+    }else if(name==='ceogpt-preview.html'){
+     assert.equal(await page.locator('#runTests').isDisabled(),true);for(const key of ['wissen','mail','kalender','crm'])await page.locator('#src-'+key).selectOption('ready');
+     await page.locator('#runTests').click();assert.equal(await page.locator('#testCount').innerText(),'4/4');assert.equal(await page.locator('#makeHandoff').isDisabled(),true);
+     for(const box of await page.locator('input[type=checkbox]').all())await box.check();await page.locator('#makeHandoff').click();assert.equal(await page.locator('#export').isDisabled(),false);
+     await page.locator('#src-mail').selectOption('blocked');assert.equal(await page.locator('#export').isDisabled(),true);await page.locator('#reset').click();assert.equal(await page.locator('#sourceCount').innerText(),'0/4');
+    }else if(name==='europamaut-preview.html'){
+     assert.equal(await page.locator('#export').isDisabled(),true);await page.locator('#analyze').click();assert.equal(await page.locator('#flagged').innerText(),'3');assert.equal(await page.locator('#review').isDisabled(),true);
+     for(const select of await page.locator('#dispositions select').all())await select.selectOption('INTERNAL_CORRECTION');await page.locator('#review').check();assert.equal(await page.locator('#export').isDisabled(),false);
+     await page.locator('#rows [data-key=ref]').first().fill('DEMO-99');assert.equal(await page.locator('#export').isDisabled(),true);
+     await page.locator('#clean').click();await page.locator('#analyze').click();assert.equal(await page.locator('#flagged').innerText(),'0');
+    }else if(name==='cesarz-preview.html'){
+     assert.equal(await page.locator('#score').innerText(),'100/100');assert.equal(await page.locator('#draft').isDisabled(),true);await page.locator('#reviewed').check();await page.locator('#draft').click();assert.equal(await page.locator('#count-drafts').innerText(),'1');assert.equal(await page.locator('#count-sent').innerText(),'0');
+     await page.locator('button[data-key=D]').click();assert.equal(await page.locator('#score').innerText(),'100/100');assert.equal(await page.locator('#draft').isDisabled(),true);assert.equal(await page.locator('#reviewed').isDisabled(),true);
+     await page.locator('#reset-all').click();assert.equal(await page.locator('#export').isDisabled(),true);
+    }else{
+     assert.equal(await page.locator('#export').isDisabled(),true);await page.locator('#briefing button[type=submit]').click();assert.equal(await page.locator('#count').innerText(),'0 / 3');
+     for(let i=0;i<3;i++){await page.locator('#variants button').nth(i).click();await page.locator('#review').check();if(i<2)assert.equal(await page.locator('#export').isDisabled(),true);}
+     assert.equal(await page.locator('#count').innerText(),'3 / 3');assert.equal(await page.locator('#export').isDisabled(),false);
+     await page.locator('#product').fill('Geändertes Testprodukt');assert.equal(await page.locator('#export').isDisabled(),true);assert.equal(await page.locator('#review').isDisabled(),true);
     }
     await page.close();
    }
    assert.deepEqual(requests,[]);assert.deepEqual(errors,[]);
   }finally{await context.close()}
  }
- console.log(JSON.stringify({check:'direct-work-sample-preview-browser',viewport_motion_cases:18,network_requests:0,external_actions:false,verdict:'pass'}));
+ console.log(JSON.stringify({check:'direct-work-sample-preview-browser',viewport_motion_cases:48,network_requests:0,external_actions:false,verdict:'pass'}));
 }finally{await browser.close()}

@@ -115,11 +115,14 @@ test('Direct-link previews are non-indexed, offline and unlisted', async () => {
   const {createHash}=await import('node:crypto');
   const installer=readFileSync(join(HERE,'install.mjs'),'utf8');
   const studio=readFileSync(join(HERE,'studio','index.template.html'),'utf8');
-  for(const name of ['multiplexo-preview.html','multiplexo-invoice-preview.html','kuwezu-preview.html']){
+  for(const name of ['multiplexo-preview.html','multiplexo-invoice-preview.html','kuwezu-preview.html','alpine-preview.html','ceogpt-preview.html','europamaut-preview.html','cesarz-preview.html','contective-preview.html']){
     const html=readFileSync(join(HERE,'studio',name),'utf8');
     assert.match(html,/<meta name="robots" content="noindex, nofollow(?:, noarchive)?">/);
-    assert.match(html,/connect-src 'none'; form-action 'none'/);
-    assert.doesNotMatch(html,/<(?:form|iframe|object|embed)\b|<(?:script|img|link)\b[^>]*(?:src|href)="https?:/i);
+    assert.match(html,/connect-src 'none'/);assert.match(html,/form-action 'none'/);
+    assert.doesNotMatch(html,/<(?:iframe|object|embed)\b|<(?:script|img|link)\b[^>]*(?:src|href)="https?:/i);
+    const forms=[...html.matchAll(/<form\b[^>]*>/gi)].map(m=>m[0]);
+    assert.deepEqual(forms,name==='contective-preview.html'?['<form id="briefing">']:[]);
+    if(forms.length)assert.match(html,/addEventListener\('submit',e=>\{\s*e.preventDefault\(\)/);
     assert.doesNotMatch(html,/<a\b[^>]*href="(?:https?:|mailto:|tel:)/i);
     const policy=html.match(/<meta http-equiv="Content-Security-Policy" content="([^"]+)"/)[1];
     const scripts=[...html.matchAll(/<script[^>]*>([\s\S]*?)<\/script>/g)];
