@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {mkdtemp,readFile,rm,readdir} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
+import {createHash} from 'node:crypto';
 import {join} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {buildPrograms} from './build.mjs';
@@ -9,7 +10,7 @@ test('V110 generated public tools execute the exact shared calculation functions
  const dir=await mkdtemp(join(tmpdir(),'mos-programs-'));
  try{
   await buildPrograms(dir);
-  assert.deepEqual((await readdir(dir)).sort(),['THIRD_PARTY_NOTICES.txt','automation-studio-ui.mjs','automation-studio.html','automation-studio.mjs','cinematic-barber-master.mjs','cinematic-media.mjs','cinematic-scenes.mjs','controlling-ui.mjs','controlling.html','controlling.mjs','crm-ui.mjs','crm.html','crm.mjs','daisyui-MIT.txt','index.html','local-store.mjs','logistics-workbench-ui.mjs','logistics-workbench.html','logistics-workbench.mjs','mos-handoff-ui.mjs','mos-handoff.mjs','program-logic.mjs','programs.css','programs.mjs','ramp-register-ui.mjs','ramp-register.html','ramp-register.mjs','sections-studio-ui.mjs','sections-studio.html','sections-studio.mjs','touchpoint-studio.css','touchpoint-studio.html','touchpoint-studio.js','website-builder-ui.mjs','website-builder.html','website-builder.mjs','website-handoff.mjs','website-offer-factory.mjs']);
+  assert.deepEqual((await readdir(dir)).sort(),['THIRD_PARTY_NOTICES.txt','automation-studio-ui.mjs','automation-studio.html','automation-studio.mjs','cinematic-barber-master.mjs','cinematic-media.mjs','cinematic-scenes.mjs','controlling-ui.mjs','controlling.html','controlling.mjs','crm-ui.mjs','crm.html','crm.mjs','daisyui-MIT.txt','index.html','local-store.mjs','logistics-workbench-ui.mjs','logistics-workbench.html','logistics-workbench.mjs','mos-handoff-ui.mjs','mos-handoff.mjs','program-logic.mjs','programs.css','programs.mjs','ramp-register-ui.mjs','ramp-register.html','ramp-register.mjs','sections-studio-ui.mjs','sections-studio.html','sections-studio.mjs','touchpoint-review.mjs','touchpoint-studio.css','touchpoint-studio.html','touchpoint-studio.js','website-builder-ui.mjs','website-builder.html','website-builder.mjs','website-handoff.mjs','website-offer-factory.mjs']);
   const logic=await readFile(join(dir,'program-logic.mjs'),'utf8');
   assert.doesNotMatch(logic,/node:|process\.env|fetch\(|https?:\/\/|customer_private|createHash/);
   const html=await readFile(join(dir,'index.html'),'utf8');
@@ -161,6 +162,21 @@ test('V110 generated public tools execute the exact shared calculation functions
   const automation=await import(pathToFileURL(join(dir,'automation-studio.mjs')).href);
   const workflow=automation.demoWorkflow();
   assert.deepEqual(automation.readWorkflow(JSON.stringify(workflow)),workflow);
+  const qrReview=await import(pathToFileURL(join(dir,'touchpoint-review.mjs')).href);
+  const qrProject={schema:'mos-qr-touchpoint-v1',status:'local_draft',idea_id:92,brand:'Muster Agentur',headline:'Interaktive Angebotsmappe',target_url:'https://example.invalid/angebot',theme:'dark',external_effect:false,publish_authorized:false};
+  const qrRaw=JSON.stringify(qrProject,null,2),qrDigest='sha256:'+createHash('sha256').update(qrRaw).digest('hex');
+  assert.throws(()=>automation.readWorkflow(qrRaw),'legacy raw QR project is not a workflow');
+  const qrPacket=await qrReview.buildTouchpointReview(qrRaw);assert.equal(qrPacket.source_project_json,qrRaw);assert.equal(qrPacket.source_sha256,qrDigest);
+  const qrInput=await qrReview.readTouchpointReview(JSON.stringify(qrPacket)),qrWorkflow=qrInput.workflow;
+  assert.deepEqual(qrInput.project,qrProject);assert.deepEqual(qrWorkflow.steps.map(s=>s.type),['review','review','review','report']);
+  assert.deepEqual(automation.readWorkflow(JSON.stringify(qrWorkflow)),qrWorkflow);
+  for(const changed of [{source_project_json:qrRaw+' '},{extra:true},{publish_authorized:true},{execution_authorized:true},{external_effect:true},{authority:'operator'}])await assert.rejects(()=>qrReview.readTouchpointReview(JSON.stringify({...qrPacket,...changed})));
+  for(const changed of [{target_url:'javascript:alert(1)'},{target_url:'https://user:pass@example.invalid/'},{unexpected:true},{publish_authorized:true},{theme:'weird'}]){
+   const raw=JSON.stringify({...qrProject,...changed},null,2);await assert.rejects(()=>qrReview.buildTouchpointReview(raw));
+   await assert.rejects(()=>qrReview.readTouchpointReview(JSON.stringify({...qrPacket,source_project_json:raw,source_sha256:'sha256:'+createHash('sha256').update(raw).digest('hex')})));
+  }
+  assert.equal(automation.runWorkflow(qrWorkflow).status,'awaiting_review');assert.equal(automation.runWorkflow(qrWorkflow,['qr-ziel']).status,'awaiting_review');assert.equal(automation.runWorkflow(qrWorkflow,['qr-ziel','qr-druck']).status,'awaiting_review');
+  const qrRun=automation.runWorkflow(qrWorkflow,['qr-ziel','qr-druck','qr-pilot']);assert.equal(qrRun.status,'completed');assert.equal(qrRun.results.at(-1).output.externalExecution,false);assert.ok(qrRun.results.at(-1).output.records.every(r=>r.output.note.includes(qrDigest)));
   const pending=automation.runWorkflow(workflow);assert.equal(pending.status,'awaiting_review');assert.equal(pending.results.length,4);
   assert.equal(pending.results[0].output.averageWait,30);assert.equal(pending.results[2].output.paybackMonths,0.79);
   const completed=automation.runWorkflow(workflow,['pruefung']);assert.equal(completed.status,'completed');

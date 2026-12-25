@@ -1,6 +1,7 @@
 // Real built-site acceptance. Synthetic input; external requests are blocked.
 import assert from 'node:assert/strict';
 import {createServer} from 'node:http';
+import {createHash} from 'node:crypto';
 import {readFile,mkdir,writeFile} from 'node:fs/promises';
 import {resolve,extname,sep} from 'node:path';
 import {pathToFileURL} from 'node:url';
@@ -53,9 +54,9 @@ try{
    assert.equal(await page.locator('#headline').inputValue(),'Mängelmeldung');
    await page.fill('#search','Friseur');assert.equal(await page.locator('#catalog .idea').count(),10);
    await page.fill('#search','');assert.equal(await page.locator('#catalog .idea').count(),100);
-   await page.fill('#url','javascript:alert(1)');assert.equal(await page.locator('#export').isDisabled(),true);
+   await page.fill('#url','javascript:alert(1)');assert.equal(await page.locator('#export').isDisabled(),true);assert.equal(await page.locator('#review-export').isDisabled(),true);
    assert.equal(await page.locator('#qr svg').count(),0);
-   await page.fill('#url','https://user:pass@example.com/');assert.equal(await page.locator('#export').isDisabled(),true);
+   await page.fill('#url','https://user:pass@example.com/');assert.equal(await page.locator('#export').isDisabled(),true);assert.equal(await page.locator('#review-export').isDisabled(),true);
    await page.fill('#url','https://example.com/angebot?x=1&y=2');assert.equal(await page.locator('#export').isEnabled(),true);
    assert.ok((await page.locator('#qr svg path').getAttribute('d')).length>400);
    await page.click('#choose');assert.match(await page.locator('#result').textContent(),/nur lokal/);
@@ -64,10 +65,37 @@ try{
    const qrFile=await qrDownload,qrBody=await readFile(await qrFile.path(),'utf8');
    assert.match(qrBody,/width="90mm" height="150mm"/);assert.match(qrBody,/https:\/\/example\.com\/angebot\?x=1&amp;y=2/);
    const qrProjectDownload=page.waitForEvent('download');await page.click('#project');
-   const qrProject=JSON.parse(await readFile(await (await qrProjectDownload).path(),'utf8'));
+   const qrProjectRaw=await readFile(await (await qrProjectDownload).path(),'utf8'),qrProject=JSON.parse(qrProjectRaw);
    assert.equal(qrProject.idea_id,35);assert.equal(qrProject.target_url,'https://example.com/angebot?x=1&y=2');assert.equal(qrProject.external_effect,false);assert.equal(qrProject.publish_authorized,false);
    await fit('touchpoint studio');await page.screenshot({path:out+`/touchpoint-${width}.png`});
    row.checks.push('Touchpoint Studio: 100 ideas, search, HTTPS validation, QR SVG and local project download, no effect');
+   // Import a distinct version-bound QR review artifact, not the legacy raw project. Human gates only.
+   if(width===1440){
+    const packetDownload=page.waitForEvent('download');await page.click('#review-export');
+    const packetRaw=await readFile(await (await packetDownload).path(),'utf8'),packet=JSON.parse(packetRaw);
+    const digest='sha256:'+createHash('sha256').update(qrProjectRaw).digest('hex');
+    assert.equal(packet.source_project_json,qrProjectRaw);assert.equal(packet.source_sha256,digest);assert.equal(packet.execution_authorized,false);
+    await page.fill('#headline','Neuer synthetischer QR-Aufsteller');
+    const nextDownload=page.waitForEvent('download');await page.click('#review-export');
+    const nextPacket=JSON.parse(await readFile(await (await nextDownload).path(),'utf8'));assert.notEqual(nextPacket.source_sha256,digest);
+    assert.equal((await page.goto(base+'/programs/automation-studio.html')).status(),200);
+    const flowName=await page.locator('#flow-name').inputValue();
+    await page.locator('#flow-import').setInputFiles({name:'invalid-qr.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify({...packet,source_project_json:packet.source_project_json+' '}))});
+    await page.waitForFunction(()=>document.querySelector('#flow-status').textContent.includes('Import ungültig'));
+    assert.equal(await page.locator('#flow-name').inputValue(),flowName);
+    page.once('dialog',dialog=>{assert.match(dialog.message(),/QR-Prüfworkflow/);assert.ok(dialog.message().includes(digest));void dialog.accept()});
+    await page.locator('#flow-import').setInputFiles({name:'qr-review.json',mimeType:'application/json',buffer:Buffer.from(packetRaw)});
+    await page.waitForFunction(()=>document.querySelector('#flow-status').textContent.includes('QR-Prüfworkflow importiert'));
+    assert.match(await page.locator('#flow-name').inputValue(),/^QR-Prüfung/);assert.equal(await page.locator('#flow-steps > section').count(),4);
+    await page.locator('#flow-run').click();assert.equal(await page.locator('#flow-report').isDisabled(),true);
+    for(let i=0;i<3;i++){await page.locator('#flow-approve').waitFor({state:'visible'});page.once('dialog',dialog=>dialog.accept());await page.locator('#flow-approve').click();}
+    await page.waitForFunction(()=>!document.querySelector('#flow-report').disabled);
+    const reviewReport=page.waitForEvent('download');await page.locator('#flow-report').click();
+    const report=JSON.parse(await readFile(await (await reviewReport).path(),'utf8'));
+    assert.equal(report.status,'completed');assert.equal(report.results.at(-1).output.externalExecution,false);assert.ok(report.results.at(-1).output.records.every(r=>r.output.note.includes(digest)));
+    page.once('dialog',dialog=>dialog.accept());await page.locator('#flow-demo').click();await page.waitForFunction(()=>document.querySelector('#flow-status').textContent.includes('Beispiel geladen'));
+    row.checks.push('QR exact source SHA-bound local import rejects byte changes; three manual gates and report without external effect; changed QR creates new digest');
+   }
   }
   assert.equal((await page.goto(base+'/')).status(),200);
   await page.waitForFunction(()=>document.documentElement.dataset.funnelReady==='true');
