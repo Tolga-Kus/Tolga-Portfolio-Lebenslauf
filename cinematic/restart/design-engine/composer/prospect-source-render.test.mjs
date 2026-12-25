@@ -144,6 +144,9 @@ for(const template of ['sillage','onda','fellgate'])for(const mode of ['syntheti
  }
  if(template==='sillage'){
   assert.equal([...hero.matchAll(/data-glyph="([^"]+)"/g)].map(m=>m[1]).join(''),'DESIGN·');
+  assert.match(hero,/<div class="hero__info mos-sillage-hero-info">/);
+  assert.match(r.html,/#hero \.mos-sillage-hero-info\{grid-template-columns:minmax\(0,1fr\) minmax\(0,2fr\)/);
+  assert.match(r.html,/#hero \.mos-sillage-hero-info \.mos-hero-actions\{grid-column:1\/-1;justify-self:start;width:100%/);
  }
  assert.equal(r.premium.pinnedRuntime,true);assert.equal(r.published,false);
  const legacy=renderPremiumProspect(input,registry,templates,undefined,false);

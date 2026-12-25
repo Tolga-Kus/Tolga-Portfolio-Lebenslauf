@@ -243,8 +243,22 @@ try{
       }
     };
     await checkHero();
+    if(template==='sillage'){
+      for(const width of [1440,1350,1100]){
+        await popup.setViewportSize({width,height:900});
+        const geometry=await nav.evaluate(el=>({width:el.getBoundingClientRect().width,viewport:innerWidth,doc:document.documentElement.scrollWidth,media:document.querySelector('#hero .hero__media').getBoundingClientRect().height,links:[...el.querySelectorAll('a')].map(a=>{const r=a.getBoundingClientRect();return {w:r.width,h:r.height};})}));
+        assert(geometry.width>=120,JSON.stringify(geometry));
+        assert(geometry.doc<=geometry.viewport+1&&geometry.media>=60,JSON.stringify(geometry));
+        assert(geometry.links.every(r=>r.w>=120&&r.h>=44&&r.h<=100),JSON.stringify(geometry));
+        await checkHero();
+      }
+    }
     await popup.setViewportSize({width:375,height:812});
     await popup.getByRole('button',{name:'Mobil 375 px'}).click();
+    if(template==='sillage'){
+      const g=await nav.evaluate(el=>({width:el.getBoundingClientRect().width,viewport:innerWidth,doc:document.documentElement.scrollWidth,media:document.querySelector('#hero .hero__media').getBoundingClientRect().height,links:[...el.querySelectorAll('a')].map(a=>{const r=a.getBoundingClientRect();return {w:r.width,h:r.height};})}));
+      assert(g.width>=120&&g.doc<=g.viewport+1&&g.media>=60&&g.links.every(r=>r.w>=120&&r.h>=44&&r.h<=100),JSON.stringify(g));
+    }
     await checkHero();
     await premium.locator('.mos-prospect-mock summary').click();
     await premium.locator('.mos-prospect-mock select').nth(0).selectOption({label:service});
