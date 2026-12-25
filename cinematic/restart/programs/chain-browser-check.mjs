@@ -291,6 +291,36 @@ try{
   await faultPage.reload();assert.match(await faultPage.locator('#'+status).textContent(),/Lokal gespeicherte/);
   row.checks.push(name+' discloses persistent browser storage, reports quota failure, recovers, and reloads saved data');
  }
+ assert.equal((await faultPage.goto(base+'/programs/automation-studio.html')).status(),200);
+ await faultPage.locator('#flow-name').fill('Synthetische Speicherprüfung');
+ assert.match(await faultPage.locator('#flow-status').textContent(),/Lokales Speichern fehlgeschlagen.*nur in diesem Tab/);
+ assert.equal(await faultPage.evaluate(()=>window.dispatchEvent(new Event('beforeunload',{cancelable:true}))),false);
+ await faultPage.evaluate(()=>{window.testStorageBlocked=false;});
+ await faultPage.locator('#flow-name').fill('Synthetische Speicherprüfung gültig');
+ assert.doesNotMatch(await faultPage.locator('#flow-status').textContent(),/Lokales Speichern fehlgeschlagen/);
+ assert.equal(await faultPage.evaluate(()=>window.dispatchEvent(new Event('beforeunload',{cancelable:true}))),true);
+ const dirtyField=faultPage.getByRole('textbox',{name:'Eingaben grenze'});
+ await dirtyField.fill('{"source":"lieferung","field":"averageWait","operator":"gte","value":45}');
+ assert.equal(await faultPage.locator('#flow-save').isDisabled(),true);
+ assert.equal(await faultPage.evaluate(()=>window.dispatchEvent(new Event('beforeunload',{cancelable:true}))),false);
+ await faultPage.locator('.flow-step').filter({has:dirtyField}).getByRole('button',{name:'Änderung verwerfen'}).click();
+ assert.equal(await faultPage.evaluate(()=>window.dispatchEvent(new Event('beforeunload',{cancelable:true}))),true);
+ await faultPage.reload();assert.equal(await faultPage.locator('#flow-name').inputValue(),'Synthetische Speicherprüfung gültig');
+ const race=await faultPage.evaluate(async()=>{
+  window.testStorageBlocked=false;
+  const field=document.querySelector('#flow-name'),picker=document.querySelector('#flow-import');
+  const base=JSON.parse(localStorage.getItem('mos.program.automation-studio.v1'));
+  let release;
+  const raw=JSON.stringify({...base,name:'Ältere Testdatei'});
+  Object.defineProperty(picker,'files',{configurable:true,value:[{size:raw.length,text:()=>new Promise(r=>{release=r;})}]});
+  picker.dispatchEvent(new Event('change',{bubbles:true}));
+  field.value='Neuere synthetische Eingabe';field.dispatchEvent(new Event('input',{bubbles:true}));
+  release(raw);await Promise.resolve();await Promise.resolve();
+  return {name:field.value,status:document.querySelector('#flow-status').textContent};
+ });
+ assert.equal(race.name,'Neuere synthetische Eingabe');assert.match(race.status,/Daten geändert – Datei nicht übernommen/);
+ row.checks.push('automation studio warns on quota and unapplied JSON, recovers, and reloads last valid workflow');
+ row.checks.push('automation studio refuses delayed import after newer local edit');
  await faultContext.close();
   }
   assert.deepEqual(row.errors,[]);

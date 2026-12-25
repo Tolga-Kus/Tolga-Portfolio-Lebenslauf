@@ -5,10 +5,15 @@ const store=makeStore('automation-studio',validateWorkflow);
 import {demoRows} from './ramp-register.mjs';
 import {demo} from './logistics-workbench.mjs';
 const $=id=>document.getElementById(id);
-let draft=demoWorkflow(),approved=[],result=null,revision=0,dirty=null,saved=true;
+let draft=demoWorkflow(),approved=[],result=null,revision=0,importGeneration=0,dirty=null,saved=true,storageWarning="",actionStatus="";
 // Only valid workflows are persisted; an invalid intermediate state keeps the last valid copy.
-const persist=()=>{saved=store.save(draft).ok;};
-const status=t=>{$('flow-status').textContent=t;};
+const persist=()=>{
+ try{validateWorkflow(draft);const r=store.save(draft);saved=r.ok;storageWarning=r.ok?"":r.error+" Aktuelle Änderungen sind nur in diesem Tab. Bitte gültigen Workflow als Datei sichern.";}
+ catch{saved=false;storageWarning="Workflow ungültig – zuletzt gültige Sicherung bleibt erhalten. Bitte Eingaben prüfen.";}
+ showStatus();
+};
+const showStatus=()=>{$('flow-status').textContent=[actionStatus,storageWarning].filter(Boolean).join(" ");};
+const status=t=>{actionStatus=t;showStatus();};
 const states={completed:'Abgeschlossen',awaiting_review:'Freigabe erforderlich',condition_stopped:'Bedingung nicht erfüllt – gestoppt',failed:'Fehler – gestoppt'};
 function clearResult(){revision++;approved=[];result=null;$('flow-results').replaceChildren();$('flow-approve').hidden=true;$('flow-report').disabled=true;}
 function apply(next){draft=next;dirty=null;clearResult();render();}
@@ -77,7 +82,7 @@ function download(name,data){const url=URL.createObjectURL(new Blob([JSON.string
 $('flow-save').addEventListener('click',()=>{try{download('workflow.json',validateWorkflow(draft));}catch{status('Workflow ungültig. Kein Export.');}});
 $('flow-report').addEventListener('click',()=>{if(result?.status==='completed')download('workflow-ergebnis.json',result);});
 $('flow-demo').addEventListener('click',()=>{if(confirm('Workflow durch synthetisches Beispiel ersetzen?')){apply(demoWorkflow());status('Beispiel geladen.');}});
-$('flow-import').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{if(f.size>250000)throw Error();const next=readWorkflow(await f.text());if(confirm('Workflow ersetzen?')){apply(next);status('Workflow importiert. Keine Freigaben übernommen.');}}catch{status('Import ungültig. Bestehender Workflow unverändert.');}finally{e.target.value='';}});
+$('flow-import').addEventListener('change',async e=>{const f=e.target.files[0],ticket=revision;if(!f)return;const generation=++importGeneration;try{if(f.size>250000)throw Error();const raw=await f.text();if(generation!==importGeneration)return;if(ticket!==revision){status('Daten geändert – Datei nicht übernommen. Bestehender Workflow unverändert.');return;}const next=readWorkflow(raw);if(confirm('Workflow und noch nicht übernommene Eingaben ersetzen?')){apply(next);status('Workflow importiert. Keine Freigaben übernommen.');}}catch{if(generation===importGeneration)status('Import ungültig. Bestehender Workflow unverändert.');}finally{if(generation===importGeneration)e.target.value='';}});
 {const l=store.load();if(l.value)draft=l.value;render();status(l.ok?(l.value?'Lokal gespeicherten Workflow geladen.':''):l.error);}
-window.addEventListener('beforeunload',e=>{if(!saved){e.preventDefault();e.returnValue='';}});
+window.addEventListener('beforeunload',e=>{if(!saved||dirty!==null){e.preventDefault();e.returnValue='';}});
 mountHandoff({program:'automation-studio',collect:()=>{if(dirty!==null)throw Error('Bitte zuerst die geänderten Eingaben übernehmen.');return handoffPayload(draft,result);}});
