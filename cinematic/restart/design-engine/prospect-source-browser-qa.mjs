@@ -73,7 +73,7 @@ try{
   const context=await browser.newContext({viewport:{width,height:900},reducedMotion,serviceWorkers:'block'}),requests=[],errors=[];
   try{
    await context.route('**/*',async route=>{requests.push(route.request().url());await route.abort()});
-   for(const name of ['multiplexo-preview.html','multiplexo-invoice-preview.html','kuwezu-preview.html','alpine-preview.html','ceogpt-preview.html','europamaut-preview.html','cesarz-preview.html','contective-preview.html','webstra-preview.html']){
+   for(const name of ['multiplexo-preview.html','multiplexo-invoice-preview.html','kuwezu-preview.html','alpine-preview.html','ceogpt-preview.html','europamaut-preview.html','cesarz-preview.html','contective-preview.html','webstra-preview.html','genup-preview.html','westermann-preview.html','sherpa-preview.html','erfolgsazubi-preview.html']){
     const page=await context.newPage();page.on('pageerror',e=>errors.push(e.message));
     await page.setContent(readFileSync(new URL('./studio/'+name,import.meta.url),'utf8'),{waitUntil:'load'});
     assert.match(await page.locator('meta[name=robots]').getAttribute('content'),/^noindex, nofollow(?:, noarchive)?$/);
@@ -150,11 +150,44 @@ try{
      for(let i=0;i<3;i++){await page.locator('#variants button').nth(i).click();await page.locator('#review').check();if(i<2)assert.equal(await page.locator('#export').isDisabled(),true);}
      assert.equal(await page.locator('#count').innerText(),'3 / 3');assert.equal(await page.locator('#export').isDisabled(),false);
      await page.locator('#product').fill('Geändertes Testprodukt');assert.equal(await page.locator('#export').isDisabled(),true);assert.equal(await page.locator('#review').isDisabled(),true);
+    }else if(name==='genup-preview.html'){
+     assert.equal(await page.locator('#export').isDisabled(),true);
+     for(const [key,value] of Object.entries({campaign:'focus',audience:'young',channel:'social',objective:'interest'}))await page.locator('#'+key).selectOption(value);
+     await page.locator('#days').fill('7');await page.locator('#build').click();await page.locator('#cta').click();assert.match(await page.locator('#mockResult').innerText(),/Kein Formular/);
+     await page.locator('#qaButton').click();assert.equal(await page.locator('#qaList .pass').count(),5);
+     for(const checkbox of await page.locator('input[type=checkbox]').all())await checkbox.check();await page.locator('#review').click();
+     const [download]=await Promise.all([page.waitForEvent('download'),page.locator('#export').click()]);
+     const report=JSON.parse(readFileSync(await download.path(),'utf8'));assert.equal(report.synthetic,true);assert.equal(report.public_release,false);assert.equal(report.external_effects,false);assert.equal(report.qa.length,5);
+     await page.locator('#days').fill('8');assert.equal(await page.locator('#export').isDisabled(),true);
+    }else if(name==='westermann-preview.html'){
+     for(const [i,v] of ['-2','3','0'].entries())await page.locator('#diff'+i).fill(v);
+     await page.locator('#check').click();assert.match(await page.locator('#feedback').innerText(),/3 von 3/);
+     await page.locator('#level').selectOption('advanced');for(const [i,v] of ['-4','4','0','-4'].entries())await page.locator('#diff'+i).fill(v);
+     await page.locator('#check').click();assert.match(await page.locator('#feedback').innerText(),/4 von 4/);
+     await page.locator('#teacherMode').click();assert.equal(await page.locator('#teacher').isVisible(),true);
+     const [download]=await Promise.all([page.waitForEvent('download'),page.locator('#download').click()]);
+     assert.equal(download.suggestedFilename(),'Inventur_Lernblatt_und_Loesung_advanced.html');
+     const packet=readFileSync(await download.path(),'utf8');assert.match(packet,/Lagerbehälter/);assert.doesNotMatch(packet,/<script\\b/i);
+    }else if(name==='sherpa-preview.html'){
+     assert.equal(await page.locator('#export').isDisabled(),true);
+     await page.locator('#theme').selectOption('night');await page.locator('#viewport').selectOption('mobile');await page.locator('#run-qa').click();
+     assert.match(await page.locator('#notice').innerText(),/6 von 6/);assert.equal(await page.locator('#export').isDisabled(),true);
+     await page.locator('#reviewed').check();await page.locator('#approve').click();
+     const [download]=await Promise.all([page.waitForEvent('download'),page.locator('#export').click()]);
+     const report=JSON.parse(readFileSync(await download.path(),'utf8'));assert.equal(report.synthetic,true);assert.equal(report.externalEffects,false);assert.equal(report.published,false);assert.equal(report.checks.length,6);assert.ok(report.notVerified.includes('actual_browser_visual'));
+     await page.locator('#layout').selectOption('stacked');assert.equal(await page.locator('#export').isDisabled(),true);
+    }else if(name==='erfolgsazubi-preview.html'){
+     assert.equal(await page.locator('#download').isDisabled(),true);
+     await page.locator('#options input').nth(0).check();await page.locator('#check').click();assert.match(await page.locator('#feedback').innerText(),/Noch nicht richtig/);assert.equal(await page.locator('#next').isDisabled(),true);
+     for(const i of [1,0,2,1]){await page.locator('#options input').nth(i).check();await page.locator('#check').click();await page.locator('#next').click();}
+     const [download]=await Promise.all([page.waitForEvent('download'),page.locator('#download').click()]);
+     const report=JSON.parse(readFileSync(await download.path(),'utf8'));assert.equal(report.caseId,'A');assert.equal(report.completed,4);assert.equal(report.firstTryCorrect,3);assert.equal(report.personalDataCollected,false);assert.equal(report.externalEffects,false);
+     await page.locator('#practice').click();assert.equal(await page.locator('#case-title').innerText(),'Wareneingang B');assert.equal(await page.locator('#download').isDisabled(),true);
     }
     await page.close();
    }
    assert.deepEqual(requests,[]);assert.deepEqual(errors,[]);
   }finally{await context.close()}
  }
- console.log(JSON.stringify({check:'direct-work-sample-preview-browser',viewport_motion_cases:54,network_requests:0,external_actions:false,verdict:'pass'}));
+ console.log(JSON.stringify({check:'direct-work-sample-preview-browser',viewport_motion_cases:78,network_requests:0,external_actions:false,verdict:'pass'}));
 }finally{await browser.close()}

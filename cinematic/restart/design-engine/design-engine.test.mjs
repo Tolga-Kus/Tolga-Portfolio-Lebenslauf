@@ -115,7 +115,7 @@ test('Direct-link previews are non-indexed, offline and unlisted', async () => {
   const {createHash}=await import('node:crypto');
   const installer=readFileSync(join(HERE,'install.mjs'),'utf8');
   const studio=readFileSync(join(HERE,'studio','index.template.html'),'utf8');
-  for(const name of ['multiplexo-preview.html','multiplexo-invoice-preview.html','kuwezu-preview.html','alpine-preview.html','ceogpt-preview.html','europamaut-preview.html','cesarz-preview.html','contective-preview.html','webstra-preview.html']){
+  for(const name of ['multiplexo-preview.html','multiplexo-invoice-preview.html','kuwezu-preview.html','alpine-preview.html','ceogpt-preview.html','europamaut-preview.html','cesarz-preview.html','contective-preview.html','webstra-preview.html','genup-preview.html','westermann-preview.html','sherpa-preview.html','erfolgsazubi-preview.html']){
     const html=readFileSync(join(HERE,'studio',name),'utf8');
     assert.match(html,/<meta name="robots" content="noindex, nofollow(?:, noarchive)?">/);
     assert.match(html,/connect-src 'none'/);assert.match(html,/form-action 'none'/);
@@ -131,6 +131,10 @@ test('Direct-link previews are non-indexed, offline and unlisted', async () => {
     for(const script of scripts)assert.ok(!visibleMarkup.includes(script[1]),name+' must not duplicate script source into visible markup');
     for(const button of html.matchAll(/<button\b[^>]*>([\s\S]*?)<\/button>/gi))assert.ok(button[1].length<=200,name+' must have a bounded readable label');
     if(name==='ceogpt-preview.html')assert.match(html,/<button id="export" type="button">JSON lokal herunterladen<\/button>/);
+    if(['genup-preview.html','sherpa-preview.html','erfolgsazubi-preview.html'].includes(name)){
+      const styles=[...visibleMarkup.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g)];
+      assert.equal(styles.length,1);assert.ok(policy.includes("'sha256-"+createHash('sha256').update(styles[0][1]).digest('base64')+"'"));
+    }
     if(name==='webstra-preview.html'){
       assert.match(html,/<button type="button" id="download" class="primary">JSON lokal herunterladen<\/button>/);
       const styles=[...html.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g)];
