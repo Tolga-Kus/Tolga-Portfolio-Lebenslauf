@@ -20,12 +20,14 @@ export async function readHostedReleasePair(getStatic,getGateway,expected,reques
   }catch{return null;}
  };
  const [staticVersion,gatewayHealth]=await Promise.all([read(getStatic,true),read(getGateway)]);
- if(gatewayHealth?.commit!==expected)return {status:503,json:async()=>null};
+ const sha=value=>typeof value==='string'&&/^[a-f0-9]{40}$/.test(value)?value:null;
+ const unavailable={status:503,json:async()=>null,observedGateway:sha(gatewayHealth?.commit),observedStatic:sha(staticVersion?.commit)};
+ if(gatewayHealth?.commit!==expected)return unavailable;
  // Do not wait/retry away a security violation on the exact gateway release,
  // even if the static artifact has not yet caught up. The caller must enforce
  // these flags and staticCommit before any account acceptance checks.
  if(gatewayHealth.access!=='invite_only'||gatewayHealth.available!==false)
   return {status:200,json:async()=>({...gatewayHealth,staticCommit:staticVersion?.commit??null})};
- if(staticVersion?.commit!==expected)return {status:503,json:async()=>null};
+ if(staticVersion?.commit!==expected)return unavailable;
  return {status:200,json:async()=>({...gatewayHealth,staticCommit:staticVersion.commit})};
 }
