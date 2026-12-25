@@ -15,6 +15,7 @@ export const PROGRAM_CAPABILITIES=Object.freeze({
 });
 export const HANDOFF_KIND='mos.program.handoff';
 export const MAX_REQUEST_BYTES=16384;
+export const FUNNEL_LOCAL_NOTICE='Funnel-Übergabe ist noch nicht angebunden. Funnel lokal als HTML oder Projekt sichern; hier können nur Landingpage-Entwurfsanfragen vorbereitet werden.';
 export const STATUS_PREPARED='Verbindung vorbereitet – Freigabe durch Betreiber nötig';
 const MAX_DEPTH=8,MAX_GOAL=1500,MAX_STRING=4000,MAX_ITEMS=300;
 const uuid=/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i;
@@ -57,6 +58,8 @@ export async function buildHandoffRequest({program,goal,input,now,requestId}){
  if(!Number.isSafeInteger(now)||now<=0)deny('ungültige Zeit');
  if(typeof requestId!=='string'||!uuid.test(requestId))deny('ungültige Anfrage-ID');
  if(input===null||typeof input!=='object'||Array.isArray(input))deny('Programmdaten fehlen');
+ // A four-step funnel is not a landing page. V2 signing currently accepts landing drafts only.
+ if(program==='website-builder'&&input?.design?.layout==='funnel')deny(FUNNEL_LOCAL_NOTICE);
  const body={version:2,kind:HANDOFF_KIND,program,capabilityId:PROGRAM_CAPABILITIES[program],mode:'draft_only',effect:'none',goal:goal.trim(),input:cleanValue(input,0),issuedAt:new Date(now).toISOString(),requestId:requestId.toLowerCase()};
  const canonical=canonicalJson(body);
  if(new TextEncoder().encode(canonical).length>MAX_REQUEST_BYTES)deny('Daten zu groß für eine Übergabe (max. 16 KB)');

@@ -220,3 +220,21 @@ test('section layout does not invent business claims; explicit optional briefing
  assert.deepEqual(JSON.parse(signed.requestRaw).input,input);
  assert.equal(await h.verifyHandoffRequest(await h.buildHandoffRequest({program:'sections-studio',...web.sectionsHandoff({...project,briefing}),now:NOW,requestId:RID})),true);
 });
+
+
+test('local four-step funnel cannot silently become a landing-page handoff',async()=>{
+ const h=await load('mos-handoff.mjs'),w=await load('website-handoff.mjs'),wb=await load('website-builder.mjs');
+ const page={...wb.example(),layout:'funnel',audience:'Fiktive Lagerleitung'};
+ assert.match(wb.generatePage(page),/Schritt 4 von 4/);
+ assert.equal(wb.importProject(wb.exportProject(page)).layout,'funnel');
+ assert.throws(()=>w.websiteBuilderHandoff(page),/Funnel.*lokal/);
+ const legitimate=w.websiteBuilderHandoff({...page,layout:'service'});
+ const wrong={...legitimate,input:{...legitimate.input,design:{...legitimate.input.design,layout:'funnel'}}};
+ await assert.rejects(h.buildHandoffRequest({program:'website-builder',...wrong,now:NOW,requestId:RID}),/Funnel.*lokal/);
+ const original=await h.buildHandoffRequest({program:'website-builder',...legitimate,now:NOW,requestId:RID});
+ const legacy={...original,goal:wrong.goal,input:wrong.input};
+ const {integrity,...unsigned}=legacy;
+ legacy.integrity='sha256:'+createHash('sha256').update(h.canonicalJson(unsigned)).digest('hex');
+ await assert.rejects(h.verifyHandoffRequest(legacy),/Funnel.*lokal/);
+ assert.equal(await h.verifyHandoffRequest(original),true);
+});

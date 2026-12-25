@@ -301,7 +301,8 @@ test('confirmed website audience survives all design directions, project exports
  for(const variant of proposal.variants){
   assert.equal(variant.page.audience,brief.audience);
   assert.equal(web.importBuilderProject(variant.project).page.audience,brief.audience);
-  assert.equal(websiteBuilderHandoff(variant.page).input.landingDraft.audience,brief.audience);
+  if(variant.page.layout==='funnel')assert.throws(()=>websiteBuilderHandoff(variant.page),/Funnel.*lokal/);
+  else assert.equal(websiteBuilderHandoff(variant.page).input.landingDraft.audience,brief.audience);
  }
  const pack=JSON.parse(exportProductionPackage(brief,'cinematic'));assert.ok(pack.artifacts.every(v=>v.project.page.audience===brief.audience));assert.equal(pack.executionAuthorized,false);
  const pixel='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZkAAAAASUVORK5CYII=';

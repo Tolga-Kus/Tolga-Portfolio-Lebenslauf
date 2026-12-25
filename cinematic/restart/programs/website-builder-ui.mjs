@@ -39,8 +39,8 @@ function render(){try{const next=collect(),markup=generatePage(next,media);inval
 function download(name,data,type){const url=URL.createObjectURL(new Blob([data],{type}));const a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
 form.addEventListener('submit',e=>{e.preventDefault();render();});form.addEventListener('input',()=>{invalidate();status('Eingaben geändert. Bitte neu erzeugen.');});
 $('load-page-demo').addEventListener('click',()=>{if(!confirm('Eingaben durch Beispiel ersetzen?'))return;fill(example());render();});
-$('download-html').addEventListener('click',()=>{if(current)download('landingpage-entwurf.html',html,'text/html;charset=utf-8');});
-$('download-project').addEventListener('click',()=>{if(current)download('landingpage-projekt.json',media?exportMediaProject(current,media):exportProject(current),'application/json');});
+$('download-html').addEventListener('click',()=>{if(current)download(current.layout==='funnel'?'funnel-entwurf.html':'landingpage-entwurf.html',html,'text/html;charset=utf-8');});
+$('download-project').addEventListener('click',()=>{if(current)download(current.layout==='funnel'?'funnel-projekt.json':'landingpage-projekt.json',media?exportMediaProject(current,media):exportProject(current),'application/json');});
 $('import-project').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{if(f.size>6*1024*1024)throw Error();const v=importBuilderProject(await f.text());await checkMediaDimensions(v.media);if(!confirm('Eingaben durch Projekt ersetzen?'))return;fill(v.page,v.media);render();}catch{status('Projektdatei ungültig. Eingaben unverändert.');}finally{e.target.value='';}});
 $('load-media').addEventListener('click',async()=>{
  const ticket=++mediaGeneration;
