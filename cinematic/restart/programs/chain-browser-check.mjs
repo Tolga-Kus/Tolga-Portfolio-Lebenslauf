@@ -466,7 +466,12 @@ try{
   assert.equal(await page.locator('#pilot-qr-apply').isDisabled(),true);assert.match(await page.locator('#pilot-qr-status').textContent(),/Eingaben geändert/);
   await page.locator('#pilot-qr-file').setInputFiles(qrFile(qrRaw));await page.waitForFunction(()=>!document.querySelector('#pilot-qr-apply').disabled);
   assert.match(await page.locator('#pilot-qr-review').textContent(),/Lagerleitung/);
-  await page.locator('#pilot-qr-apply').click();assert.equal(await page.locator('#brief-download').isDisabled(),true);
+  // Exercise an unchanged deferred commit explicitly, then retain the real
+  // focused-field -> Apply click sequence that exposed the browser defect.
+  await pilotForm.locator('[name=problem]').evaluate(el=>el.dispatchEvent(new Event('change',{bubbles:true})));
+  assert.equal(await page.locator('#pilot-qr-apply').isEnabled(),true,'unchanged deferred field commit must preserve reviewed QR file');
+  await page.locator('#pilot-qr-apply').click();
+  assert.match(await page.locator('#pilot-qr-status').textContent(),/QR-Konzept lokal übernommen/);assert.equal(await page.locator('#brief-download').isDisabled(),true);
   assert.equal(await pilotForm.locator('[name=volumen]').inputValue(),'1200');assert.equal(await pilotForm.locator('[name=minuten]').inputValue(),'12');
   await pilotForm.locator('button[type=submit]').click();await page.locator('#pilot-result').waitFor({state:'visible'});
   const qrBrief=await page.locator('#brief').inputValue();assert.match(qrBrief,/QR-Konzept – getrennte/);assert.match(qrBrief,/Vollständige Rampenanfragen/);assert.match(qrBrief,/Keine gemessene Wirkung/);
@@ -474,6 +479,12 @@ try{
   const qrBriefDownload=page.waitForEvent('download');await page.locator('#brief-download').click();assert.equal(await readFile(await(await qrBriefDownload).path(),'utf8'),qrBrief);
   await fit('QR pilot review and brief');
   await page.locator('#pilot-qr-remove').click();assert.equal(await page.locator('#brief-download').isDisabled(),true);await pilotForm.locator('button[type=submit]').click();assert.doesNotMatch(await page.locator('#brief').inputValue(),/QR-Konzept – getrennte/);
+  // A real changed field even without an input/change event must revoke the
+  // pending review when Apply rechecks the captured state.
+  await page.locator('#pilot-qr-file').setInputFiles(qrFile(qrRaw));await page.waitForFunction(()=>!document.querySelector('#pilot-qr-apply').disabled);
+  await pilotForm.locator('[name=problem]').evaluate(el=>{el.value='Synthetische Prüfung neu';});
+  await page.locator('#pilot-qr-apply').click();assert.equal(await page.locator('#pilot-qr-apply').isDisabled(),true);assert.match(await page.locator('#pilot-qr-status').textContent(),/Eingaben geändert/);
+  assert.equal(await page.locator('#pilot-qr-applied').textContent(),'');
   // Keep the accepted QR context when checking the original CRM handoff below;
   // source free text and target never cross into the CRM draft.
   await page.locator('#pilot-qr-file').setInputFiles(qrFile(qrRaw));await page.waitForFunction(()=>!document.querySelector('#pilot-qr-apply').disabled);await page.locator('#pilot-qr-apply').click();

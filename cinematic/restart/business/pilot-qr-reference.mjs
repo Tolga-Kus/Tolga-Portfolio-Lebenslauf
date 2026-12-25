@@ -44,21 +44,25 @@ export function formatQrPilotReference(p){
 export function wireQrPilotReceipt(form,root,onChange=()=>{}){
  const [file,review,apply,remove,status,applied]=['pilot-qr-file','pilot-qr-review','pilot-qr-apply','pilot-qr-remove','pilot-qr-status','pilot-qr-applied'].map(id=>root.getElementById(id));
  if(!form||[file,review,apply,remove,status,applied].some(x=>!x))return ()=>null;
- let pending=null,accepted=null,revision=0,checking=false;
- function clearPending(){pending=null;checking=false;review.textContent='';apply.disabled=true;}
- function cancelPending(){if(pending||checking){revision++;clearPending();status.textContent='Eingaben geändert. QR-Datei erneut prüfen.';}}
+ let pending=null,accepted=null,revision=0,checking=false,baseline=null;
+ // A previously focused input can emit a native deferred change when the user
+ // clicks Apply. Only an actual change to a manual pilot field revokes the
+ // pending review, never a no-op commit of the same captured editor state.
+ const manualState=()=>JSON.stringify(['branche','projekt','volumen','minuten','problem','ziel'].map(key=>form.elements.namedItem(key)?.value??null));
+ function clearPending(){pending=null;checking=false;baseline=null;review.textContent='';apply.disabled=true;}
+ function cancelPending(){if((pending||checking)&&manualState()!==baseline){revision++;clearPending();status.textContent='Eingaben geändert. QR-Datei erneut prüfen.';return true}return false;}
  file.addEventListener('change',async()=>{
   const version=++revision;clearPending();const chosen=file.files?.[0];file.value='';
   if(!chosen){status.textContent='Keine Datei ausgewählt.';return}
   if(chosen.size>12000){status.textContent='QR-Datei zu groß (maximal 12 KB).';return}
-  checking=true;status.textContent='QR-Prüfbeleg wird lokal geprüft …';let packet=null;
+  baseline=manualState();checking=true;status.textContent='QR-Prüfbeleg wird lokal geprüft …';let packet=null;
   try{packet=await readQrPilotReceipt(await chosen.text());}catch{}
-  if(version!==revision)return;
+  if(version!==revision||cancelPending())return;
   checking=false;
   if(!packet){status.textContent='QR-Prüfbeleg ungültig. Bisherige Angaben bleiben unverändert.';return}
   pending=packet;review.textContent=formatQrPilotReference(packet);apply.disabled=false;status.textContent='Datei-Integrität geprüft. Erst ausdrücklich als Entwurfsreferenz übernehmen.';
  });
- apply.addEventListener('click',()=>{if(!pending)return;accepted=pending;applied.textContent=formatQrPilotReference(accepted);remove.disabled=false;clearPending();onChange();status.textContent='QR-Konzept lokal übernommen. Projektbrief neu erstellen; keine Felder automatisch geändert.';});
+ apply.addEventListener('click',()=>{if(!pending||cancelPending())return;accepted=pending;applied.textContent=formatQrPilotReference(accepted);remove.disabled=false;clearPending();onChange();status.textContent='QR-Konzept lokal übernommen. Projektbrief neu erstellen; keine Felder automatisch geändert.';});
  function clearAccepted(){if(accepted){accepted=null;applied.textContent='';remove.disabled=true;onChange();}}
  remove.addEventListener('click',()=>{clearAccepted();revision++;clearPending();status.textContent='QR-Konzept entfernt. Manuelle Angaben bleiben erhalten.';});
  for(const type of ['input','change'])form.addEventListener(type,e=>{if(e.target!==file)cancelPending();});
