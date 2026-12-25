@@ -84,6 +84,15 @@ try{
   };
   await waitNativePreview('Muster Salon Nord');
   assert.equal(await premium.locator('form').count(),0);
+  const assertSalonServices=async(labels)=>{
+    assert.deepEqual(await premium.locator('#shades .shades__strip h3').allTextContents(),labels);
+    assert.deepEqual(await premium.locator('#cut .cut__item h3').allTextContents(),labels);
+    assert.deepEqual(await premium.locator('#opening .opening__tone dd').allTextContents(),labels.slice(0,2));
+    assert.equal(await premium.locator('#shades .shades__strip img').count(),labels.length);
+    assert.equal(await premium.locator('main').getByRole('heading',{name:'Weitere Angaben offen',exact:true}).count(),0);
+  };
+  await assertSalonServices(['Fiktiver Haarschnitt','Fiktive Pflege']);
+
   const firstPreviewDocument=await popup.locator('#preview').getAttribute('srcdoc');
   assert.ok(firstPreviewDocument);
   assert.equal(await popup.locator('#preview').getAttribute('src'),null);
@@ -114,6 +123,16 @@ try{
   await assertLocalAnchor('Kontakt-Demo','#mos-kontakt','Muster Salon Nord');
   await premium.locator('[data-mos-check]').click();
   assert.ok((await premium.locator('[data-mos-result]').textContent()).includes('Keine Buchung, kein Versand'));
+  await assertSalonServices(['Fiktiver Haarschnitt','Fiktive Pflege']);
+  const longLabel='Fiktive Beratung zur individuellen Pflege für lange und empfindliche Haare';
+  await popup.locator('[name=services]').fill(longLabel);
+  await popup.getByRole('button',{name:'Animierten Entwurf erzeugen'}).click();
+  await premium.locator('#shades .shades__strip h3').filter({hasText:longLabel}).waitFor({state:'visible',timeout:15000});
+  await assertSalonServices([longLabel]);
+  const labelBounds=await premium.locator('#shades .shades__strip h3').evaluate(el=>({width:el.getBoundingClientRect().width,scroll:el.scrollWidth,client:el.clientWidth,whiteSpace:getComputedStyle(el).whiteSpace}));
+  assert.ok(labelBounds.width>0&&labelBounds.scroll<=labelBounds.client+2&&labelBounds.whiteSpace==='normal','Long label must fit a mobile service card');
+  await assertLocalAnchor('Kontakt-Demo','#mos-kontakt','Muster Salon Nord');
+  console.log('Undertone: exact cards and hero labels, bounded long mobile text, local navigation verified.');
   await popup.locator('[name=template]').selectOption('ashlar');
   await popup.locator('[name=name]').fill('Muster Handwerk Süd');
   await popup.locator('[name=services]').fill('Fiktive Sanierung');

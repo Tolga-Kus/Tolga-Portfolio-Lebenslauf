@@ -123,6 +123,26 @@ function ashlarServiceStyle(count){
   }).join('');
  return '<style data-mos-ashlar-service-count>@media(prefers-reduced-motion:no-preference) and (scripting:enabled){@supports(animation-timeline:view()) and (order:sibling-index()){'+rules+'}}</style>';
 }
+// The salon template's static gallery has six strips, the cut list four,
+// and the hero's badges two. Omit unfilled slots in all three views.
+function undertoneServiceCount(markup,count){
+ const trim=(pattern,rowPattern,expected,limit,fixed=false)=>{
+  const match=markup.match(pattern),rows=match?.[2].match(rowPattern);
+  if(rows?.length!==expected)throw Error('Undertone Leistungsdarstellung nicht eindeutig.');
+  const open=fixed?match[1].replace('data-8b-fixed="6"','data-8b-fixed="'+limit+'"'):match[1];
+  markup=markup.replace(match[0],open+rows.slice(0,limit).join('\n')+match[3]);
+ };
+ trim(/(<dl class="opening__tones">)([\s\S]*?)(<\/dl>)/,/<div class="opening__tone">[\s\S]*?<\/div>/g,2,Math.min(2,count));
+ trim(/(<ul class="shades__row"[^>]*>)([\s\S]*?)(<\/ul>)/,/<li class="shades__strip"[^>]*>[\s\S]*?<\/li>/g,6,count,true);
+ trim(/(<ul class="cut__list"[^>]*>)([\s\S]*?)(<\/ul>)/,/<li class="cut__item">[\s\S]*?<\/li>/g,4,count);
+ return markup;
+}
+function undertoneServiceStyle(count){
+ // Responsive cards must hold arbitrary bounded service labels. Desktop
+ // preserves the native stacked-strip choreography; mobile uses a flowing
+ // list and a bounded reveal so tall cards never get clipped in a sticky stage.
+ return '<style data-mos-undertone-service-count>#shades .shades__row{grid-template-columns:repeat('+count+',minmax(0,1fr))}#shades .shades__strip{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto auto;min-width:0}#shades .shades__photo{grid-column:1;grid-row:1;margin:8px}#shades .shades__name{grid-column:1;grid-row:2;writing-mode:horizontal-tb;transform:none;white-space:normal;overflow-wrap:anywhere;justify-self:start;padding:8px 12px;font-size:clamp(17px,2.2vw,32px)}#shades .shades__meta{grid-column:1;grid-row:3}#shades .shades__tone{left:18px}#cut .cut__list{grid-template-columns:repeat('+Math.min(2,count)+',minmax(0,1fr))}#cut .cut__item h3{overflow-wrap:anywhere}@media(max-width:900px){#shades .shades__row{grid-template-columns:repeat('+Math.min(2,count)+',minmax(0,1fr))}#shades{height:auto}#shades .shades__stage{position:relative;min-height:0;height:auto}#shades .shades__strip{grid-template-rows:auto auto auto}#shades .shades__name{padding:8px 7px;font-size:17px}#cut .cut__list{grid-template-columns:1fr}#shades .shades__row>.shades__strip{animation:none;translate:none;rotate:none}#shades .shades__photo>img{animation:none;filter:none}}@media(max-width:900px) and (prefers-reduced-motion:no-preference){@supports(animation-timeline:view()){#shades .shades__row>.shades__strip{animation:mos-salon-reveal linear both;animation-timeline:view();animation-range:entry 0% cover 25%}}}@keyframes mos-salon-reveal{from{transform:translateY(30px);opacity:.4}to{transform:none;opacity:1}}</style>';
+}
 function ownArt(theme,i){
  const {paper,ink,accent}=theme,angle=(i*17)%90;
  const svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 1400"><defs><linearGradient id="a" x2="1" y2="1"><stop stop-color="'+paper+'"/><stop offset="1" stop-color="'+ink+'"/></linearGradient><radialGradient id="b"><stop stop-color="'+accent+'"/><stop offset=".6" stop-color="'+ink+'"/><stop offset="1" stop-color="'+paper+'"/></radialGradient></defs><rect width="1200" height="1400" fill="url(#a)"/><g transform="translate(600 700) rotate('+angle+')"><ellipse rx="420" ry="545" fill="url(#b)"/>'+Array.from({length:18},(_,j)=>'<ellipse rx="'+(120+20*j)+'" ry="'+(230+18*j)+'" fill="none" stroke="'+paper+'" opacity="'+(.15+j*.025)+'" stroke-width="2" transform="rotate('+j*4+')"/>').join('')+'<path d="M-485 250L0-560 485 250 0 540Z" fill="none" stroke="'+accent+'" stroke-width="9"/></g></svg>';
@@ -142,6 +162,7 @@ export function renderPremiumProspect(input,registry,templates,assetBase='/desig
  .replace(/<a\b[^>]*>/gi,tag=>tag.replace(/\shref="[^"]*"/i,' href="#mos-kontakt"'))
  .replace(/<form\b[\s\S]*?<\/form>/gi,'').replace(/\sdata-(?:value|label)="[^"]*"/gi,'');
  if(f.template==='ashlar')scenes=ashlarServiceCount(scenes,f.services.length);
+ if(f.template==='undertone')scenes=undertoneServiceCount(scenes,f.services.length);
  if(f.template==='sillage'){
   const observed=[];
   scenes=scenes.replace(/(<span class="m-mark__ink" data-glyph=")[^"]+(">)([DESIGN·])(<\/span>)/g,(_match,open,mid,glyph,close)=>{observed.push(glyph);return open+glyph+mid+glyph+close});
@@ -154,7 +175,7 @@ export function renderPremiumProspect(input,registry,templates,assetBase='/desig
  const flowScript='<script data-mos-local-flow>(()=>{const box=document.querySelector("#mos-kontakt details"),btn=box?.querySelector("[data-mos-check]"),out=box?.querySelector("[data-mos-result]");if(!box||!btn||!out)return;const selections=[...box.querySelectorAll("select")];selections.forEach(select=>select.addEventListener("change",()=>{out.textContent="Auswahl geändert – bitte erneut prüfen."}));btn.addEventListener("click",()=>{if(selections[0].selectedIndex===0){out.textContent="Bitte eine Leistung wählen.";return}out.textContent="Testfall vorbereitet: "+selections.map(x=>x.options[x.selectedIndex].textContent).join(" · ")+". Keine Buchung, kein Versand; fachliche Freigabe offen.";});})();</script>';
  const interactiveMock=mock.replace('</details>','<button type="button" data-mos-check>Testfall lokal prüfen</button><p role="status" aria-live="polite" data-mos-result>Noch kein Testfall vorbereitet.</p></details>');
  const body='<body><aside class="mos-banner"><strong>Unabhängiger MASCHINE-OS-Prototyp · keine offizielle Unternehmenswebsite · nicht beauftragt.</strong><p><a href="#mos-fakten">Fakten und Quellen</a> · <a href="#mos-kontakt">Kontakt-Demo</a> · abstrakte Originalgrafiken, keine Aufnahmen des Unternehmens.</p></aside><main id="main">'+scenes+'<section class="mos-premium" id="mos-fakten"><p>01 / Leistungen</p><h2>'+esc(f.name)+'</h2><p>'+ (f.mode==='synthetic'?'Fiktive Leistungsbeispiele.':'Aus öffentlich recherchierten Angaben; fachlich zu prüfen.')+'</p><div class="stage"><ul>'+f.services.map(v=>'<li>'+esc(v.label)+'</li>').join('')+'</ul></div><p>Räumlicher Scroll-Effekt (CSS-Perspektive), kein WebGL-Modell. Ohne unterstützte Scrollanimation bleiben alle Inhalte sichtbar.</p></section><section class="mos-premium" id="mos-kontakt"><p>02 / Kontaktprozess</p><h2>Ein möglicher Ablauf.</h2>'+interactiveMock+'</section>'+safeBody+'</main><p class="mos-banner">Design-Grundlage: 8B / MIT. Unabhängige Studie, nicht veröffentlicht.</p>'+templates.get(f.template).runtime+flowScript+'</body></html>';
- let html=r.html.split(/<body[^>]*>/)[0].replace('<head>','<head>'+csp).replace('</head>',css+(f.template==='ashlar'?ashlarServiceStyle(f.services.length):'')+'</head>')+body;
+ let html=r.html.split(/<body[^>]*>/)[0].replace('<head>','<head>'+csp).replace('</head>',css+(f.template==='ashlar'?ashlarServiceStyle(f.services.length):f.template==='undertone'?undertoneServiceStyle(f.services.length):'')+'</head>')+body;
  // Only one audited pinned runtime, no network-capable form, frame or external link.
  const scripts=[...html.matchAll(/<script\b[\s\S]*?<\/script>/gi)].map(m=>m[0]);if(scripts.length!==2||scripts[0]!==templates.get(f.template).runtime||scripts[1]!==flowScript||/<(?:form|iframe|object|embed)\b/i.test(html)||/<a\b[^>]*\bhref="(?!#)/i.test(html)||/<img\b[^>]*\bsrc="(?!data:)/i.test(html))throw Error('Native Vorschau enthält unerwartete Aktion oder Ressource.');
  return {...fallback,html,report:r.report,premium:{nativeScenes:selected.filter(a=>a!==contact),pinnedRuntime:true,spatial:'css-perspective',reducedMotion:true}};
