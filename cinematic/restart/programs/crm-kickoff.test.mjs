@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
-import {demo,kickoffSource,kickoffDraft,KICKOFF_GATES,kickoffReportHtml} from '../../../public/programs/crm.mjs';
+import {demo,kickoffSource,kickoffDraft,KICKOFF_GATES,kickoffReportHtml,offerSource,reviewOfferDraft,printOfferHtml} from '../../../public/programs/crm.mjs';
 test('won-only kickoff is exact-source local draft; no legal or execution authority', async()=>{
  const [proposal,qualified,won]=demo();
  for(const row of [proposal,qualified,{...won,stage:'lead'},{...won,stage:'lost'},{...won,executionAuthorized:true}])await assert.rejects(kickoffDraft(row));
@@ -33,6 +33,27 @@ const all=await kickoffDraft(won,Object.keys(KICKOFF_GATES));const complete=awai
 assert.match(complete,/4 von 4/);assert.match(complete,/Alle Punkte lokal markiert/);assert.match(complete,/kein Freigabenachweis/i);
 assert.equal((complete.match(/class="status reviewed">Als geprüft markiert/g)||[]).length,4);
 for(const v of [{...partial,sourceRecordJson:partial.sourceRecordJson+' '},{...partial,sourceSha256:'sha256:'+'1'.repeat(64)},{...partial,executionAuthorized:true},{...partial,allChecksMarked:true},{...partial,effects:{...partial.effects,projectStarted:true}},{...partial,unknown:true},{...partial,readiness:[...partial.readiness,{id:'extra',label:'extra',operatorReviewed:true}]},{...partial,readiness:partial.readiness.map((x,i)=>i===0?{...x,label:'falscher Text'}:x)}])await assert.rejects(kickoffReportHtml(v));
+
+
+});
+
+test('print offer exact selected source, scope, no internal data or authority, and stale/tamper safety', async()=>{
+const [proposal,qualified,won]=demo();
+const row={...proposal,company:'Muster <script>alert("x")</script> & Co',service:'A & B <img src=x>',note:'INTERNE_NOTIZ_NICHT_EXPORTIEREN',costCents:123456};
+const source=offerSource(row);
+await assert.rejects(reviewOfferDraft(row,'Keine Freigabe',false,source));
+for(const invalid of [{...row,stage:'lead'},{...row,stage:'lost'},won])assert.throws(()=>offerSource(invalid));
+const packet=await reviewOfferDraft(row,'Pilot <svg onload=alert(1)>\nUmfang abstimmen',true,source);
+assert.equal(packet.sourceSha256,'sha256:'+createHash('sha256').update(source).digest('hex'));
+assert.equal(packet.priceConfirmed,false);assert.equal(packet.executionAuthorized,false);assert.ok(Object.values(packet.effects).every(x=>x===false));
+assert.doesNotMatch(JSON.stringify(packet),/INTERNE_NOTIZ_NICHT_EXPORTIEREN|123456|costCents/);
+const html=await printOfferHtml(row,packet,source);assert.match(html,/Unverbindlicher Angebotsentwurf/);assert.match(html,/Muster &lt;script&gt;alert\(&quot;x&quot;\)&lt;\/script&gt; &amp; Co/);
+assert.match(html,/790,00/);assert.match(html,/Preis noch nicht bestätigt/);assert.match(html,/&lt;svg onload=alert\(1\)&gt;/);assert.match(html,/Kein Vertrag/);assert.match(html,/Keine Rechnung, keine Bestellung/);
+assert.ok(html.includes(packet.sourceSha256));assert.ok(html.includes(packet.reviewSha256));assert.doesNotMatch(html,/<script\b|<form\b|<img\b|<svg\b|INTERNE_NOTIZ_NICHT_EXPORTIEREN|123456|Deckungsbeitrag|variable Kosten/i);
+const blank=await reviewOfferDraft(qualified,'',true,offerSource(qualified));assert.match(await printOfferHtml(qualified,blank,offerSource(qualified)),/Leistungsumfang noch abzustimmen/);
+for(const changed of [{...packet,scope:'nachträglich verändert'},{...packet,reviewSha256:'sha256:'+'1'.repeat(64)},{...packet,priceConfirmed:true},{...packet,executionAuthorized:true},{...packet,netCents:1},{...packet,reviewed:false},{...packet,sourceSha256:'sha256:'+'1'.repeat(64)},{...packet,extra:true}])await assert.rejects(printOfferHtml(row,changed,source));
+await assert.rejects(printOfferHtml({...row,netCents:row.netCents+100},packet,source));await assert.rejects(printOfferHtml({...row,note:'changed'},packet,source));
+await assert.rejects(reviewOfferDraft(row,'x'.repeat(301),true,source));await assert.rejects(reviewOfferDraft(row,'1\n2\n3\n4',true,source));
 
 
 });

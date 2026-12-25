@@ -109,3 +109,39 @@ export async function kickoffReportHtml(packet){
  '<section><h2>Nächster sinnvoller Schritt</h2><p>'+escapeHtml(verified.allChecksMarked?'Die Prüfmarkierungen gemeinsam abgleichen, einen konkreten Leistungsumfang festhalten und notwendige separate Entscheidungen einholen. Kein automatischer Start.':'Zuerst die offenen Punkte abstimmen und dokumentieren; danach den aktuellen Stand erneut prüfen. Keine Verpflichtung eingehen.')+'</p></section>'+
  '<footer><p class="source"><strong>Quellversion (lokaler SHA-256):</strong> '+escapeHtml(verified.sourceSha256)+'</p><p class="source">Der Hash bindet nur den normalisierten lokalen CRM-Snapshot; kein Nachweis einer Unterschrift, Freigabe, echten Kundenbestellung oder externen Ausführung. Intern aufbewahren. Nicht automatisch weiterleiten.</p></footer></main></body></html>';
 }
+
+// Reviewed one-page offer draft for an exact open CRM case. Internal costs and
+// notes remain in the version fingerprint only, never in the printable material.
+export function offerSource(row){
+ const r=validateRecord(row);
+ if(!['qualified','proposal'].includes(r.stage))throw Error('Druckangebot nur für qualifizierte offene Vorgänge oder Angebotsentwürfe.');
+ return JSON.stringify(Object.fromEntries(['id','company','service','stage','netCents','costCents','followUp','note'].map(k=>[k,r[k]])),null,2);
+}
+function validatedScope(scope){
+ if(typeof scope!=='string'||scope.length>300||scope.split('\n').length>3||scope.split('\n').some(line=>line.length>150)||/[\x00-\x09\x0b-\x1f\x7f]/.test(scope))throw Error('Leistungsumfang prüfen: maximal drei kurze Zeilen, keine Steuerzeichen.');
+ return scope.trim();
+}
+export async function reviewOfferDraft(row,scope,reviewed,sourceSnapshot){
+ const r=validateRecord(row),source=offerSource(r),text=validatedScope(scope);
+ if(reviewed!==true||sourceSnapshot!==source)throw Error('Aktuellen Angebotsentwurf zuerst lokal prüfen.');
+ const bytes=await globalThis.crypto.subtle.digest('SHA-256',new TextEncoder().encode(source));
+ const sourceSha256='sha256:'+Array.from(new Uint8Array(bytes),b=>b.toString(16).padStart(2,'0')).join('');
+ const body={schemaVersion:1,kind:'mos.customer.printable_offer_draft',status:'DRAFT_ONLY',sourceSha256,
+  id:r.id,company:r.company,service:r.service,netCents:r.netCents,scope:text,reviewed:true,
+  priceConfirmed:false,authority:'none',executionAuthorized:false,effects:{sent:false,contractCreated:false,invoiceCreated:false,orderCreated:false,paymentReceived:false}};
+ const reviewBytes=await globalThis.crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify(body)));
+ return {...body,reviewSha256:'sha256:'+Array.from(new Uint8Array(reviewBytes),b=>b.toString(16).padStart(2,'0')).join('')};
+}
+export async function printOfferHtml(row,packet,sourceSnapshot){
+ if(!packet||typeof packet!=='object'||Array.isArray(packet))throw Error('Angebotsentwurf fehlt.');
+ const verified=await reviewOfferDraft(row,packet.scope,packet.reviewed,sourceSnapshot);
+ if(JSON.stringify(packet)!==JSON.stringify(verified))throw Error('Angebotsentwurf wurde verändert.');
+ const scope=verified.scope?'<p>Vom Bearbeiter eingetragene Beschreibung; noch abzustimmen:</p><ul>'+verified.scope.split('\n').filter(line=>line.trim()).map(line=>'<li>'+escapeHtml(line.trim())+'</li>').join('')+'</ul>':'<p>Leistungsumfang noch abzustimmen.</p>';
+ return '<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; base-uri \'none\'; form-action \'none\'; connect-src \'none\'"><title>Unverbindlicher Angebotsentwurf – '+escapeHtml(verified.id)+'</title><style>'+
+ ':root{font:16px/1.5 system-ui,sans-serif;color:#14243a;background:#edf2f7}*{box-sizing:border-box}body{margin:0}main{max-width:760px;margin:20px auto;background:#fff;padding:clamp(16px,5vw,36px);border:1px solid #b1c2d5}header{border-top:5px solid #186f73;padding-top:12px}h1{font-size:clamp(25px,4vw,36px);line-height:1.13;margin:6px 0 12px}h2{font-size:21px;margin:20px 0 6px}p,dd,li{overflow-wrap:anywhere;margin:6px 0}dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:10px}dl div{border:1px solid #c0cfd9;padding:10px}dt{font-weight:600}dd{margin:5px 0 0}.price{border:2px solid #186f73;background:#e8f4f3;padding:12px;margin:16px 0}.amount{font-size:1.9rem;font-weight:650;color:#144a4b;font-variant-numeric:tabular-nums}.warning{border-left:4px solid #a85824;background:#fff1df;padding:10px;color:#653516}footer{border-top:1px solid #b1c2d5;margin-top:18px;padding-top:8px;font-size:12px}.source{overflow-wrap:anywhere}@media print{:root{background:white;color:black;font-size:10.5pt;line-height:1.35}main{margin:0;max-width:none;padding:0;border:0}h1{font-size:24pt}h2{font-size:14pt;margin:12px 0 4px}p,li{margin:4px 0}.price{background:white;padding:8px}.warning{background:white}header,section,footer{break-inside:avoid}@page{size:A4;margin:14mm}}'+
+ '</style></head><body><main><header><p>MASCHINE OS · Interner Entwurf · Nicht versenden</p><h1>Unverbindlicher Angebotsentwurf</h1><p>Für '+escapeHtml(verified.company)+' · Vorgang '+escapeHtml(verified.id)+'</p><p class="warning">Lokale Textprüfung abgeschlossen – kein Angebot freigegeben. Kein Vertrag und keine Beauftragung.</p></header>'+
+ '<section><h2>Vorgesehene Leistung</h2><p><strong>'+escapeHtml(verified.service)+'</strong></p>'+scope+'<p>Konkrete Leistungen, Abnahmekriterien, Termine und Voraussetzungen vor externer Verwendung separat festlegen.</p></section>'+
+ '<section class="price"><h2>Kalkulierter Nettopreis</h2><div class="amount">'+escapeHtml(euro(verified.netCents))+'</div><p>Preis noch nicht bestätigt. Steuern, Zahlungsbedingungen, Gültigkeit und vollständige Anbieter-/Empfängerangaben separat klären.</p></section>'+
+ '<section><h2>Nächster Schritt</h2><p>Leistungsumfang und Konditionen gemeinsam abstimmen, vollständige Angaben prüfen und erforderliche Freigaben einholen. Keine Rechnung, keine Bestellung, keine Zahlung und kein automatischer Versand.</p></section>'+
+ '<footer><p class="source"><strong>Quellversion des CRM-Vorgangs:</strong> '+escapeHtml(verified.sourceSha256)+'</p><p>Prüfversion des Textentwurfs: '+escapeHtml(verified.reviewSha256)+'</p><p>Lokale SHA-256-Prüfsummen des CRM-Quellstands und der lokalen Textprüfung. Kein Unterschrifts- oder Freigabenachweis. Ausschließlich interner Entwurf mit Beispiel- oder ausdrücklich erlaubten Daten.</p></footer></main></body></html>';
+}
