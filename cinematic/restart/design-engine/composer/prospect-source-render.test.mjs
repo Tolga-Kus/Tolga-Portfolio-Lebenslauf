@@ -157,3 +157,29 @@ test('Onda accessible company name is escaped without altering the five-glyph vi
  assert.match(r.html,/id="hero-title" aria-label="Muster &quot;Design&quot; Nord – Designstudie" style="--len:5"/);
  assert.match(r.html,/<span class="hero__glyphs">Hallo<\/span>/);
 });
+
+for(const [template,company,service,label,choices] of [
+ ['hwaro','Muster Küche Nord','Mittagstisch','Beispiel-Anliegen',['Speisekarte / Angebot erfragen','Tischwunsch vorbereiten (Beispiel)']],
+ ['glaze','Muster Nails Nord','Maniküre','Beispiel-Anliegen',['Leistungsdetails erfragen','Terminwunsch vorbereiten (Beispiel)']],
+ ['pipit','Muster Logopädie Nord','Sprachtherapie','Beispiel-Anliegen',['Erstkontakt vorbereiten','Fragen zum Ablauf sammeln']],
+ ['two-buckets','Muster Autopflege Nord','Innenraumreinigung','Fahrzeuggröße (Beispiel)',['Kleinwagen','Mittelklasse','SUV / Van']]
+])test(template+' has sector-specific public inquiry choices, without real action',()=>{
+ const input={mode:'synthetic',template,name:company,officialUrl:'',checkedOn:'',services:[{label:service,sourceUrl:''}]};
+ const r=renderPremiumProspect(input,registry,templates);
+ const mock=r.html.match(/<details class="mos-prospect-mock">[\s\S]*?<\/details>/)?.[0];assert(mock);
+ assert(mock.includes('<label>'+label+' <select>'));
+ for(const choice of choices)assert(mock.includes('<option>'+choice+'</option>'));
+ assert.doesNotMatch(mock,/<option>Erstberatung<\/option>/);
+ assert.match(mock,/<button disabled type="button">Anfrage senden \(deaktiviert\)<\/button>/);
+ assert.doesNotMatch(mock,/<input|<form|<textarea/);
+ assert.equal(r.premium.pinnedRuntime,true);assert.equal(r.published,false);
+ const legacy=renderPremiumProspect(input,registry,templates,undefined,false);
+ assert.match(legacy.html,/<option>Erstberatung<\/option>/);
+ if(template==='hwaro'){
+  assert.match(r.html,/<h1[^>]*id="opening-title"[^>]*>Muster Küche Nord<\/h1>/);
+  assert.match(r.html,/<strong>Anfrageweg<\/strong><span>Test – keine Reservierung<\/span>/);
+ }
+ if(template==='two-buckets'){
+  assert.match(r.html,/<h1[^>]*id="wash-title" aria-label="Muster Autopflege Nord – Designstudie"/);
+ }
+})

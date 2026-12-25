@@ -268,6 +268,37 @@ try{
     assert.equal(await premium.locator('form').count(),0);
     console.log('Hero local CTAs verified desktop/mobile:',template);
   }
+  for(const [template,company,service,choice] of [
+    ['hwaro','Muster Küche Nord','Mittagstisch','Tischwunsch vorbereiten (Beispiel)'],
+    ['glaze','Muster Nails Nord','Maniküre','Terminwunsch vorbereiten (Beispiel)'],
+    ['pipit','Muster Logopädie Nord','Sprachtherapie','Fragen zum Ablauf sammeln'],
+    ['two-buckets','Muster Autopflege Nord','Innenraumreinigung','SUV / Van']
+  ]){
+    await popup.setViewportSize({width:1350,height:900});
+    await popup.getByRole('button',{name:'Desktop',exact:true}).click();
+    await popup.locator('[name=template]').selectOption(template);
+    await popup.locator('[name=name]').fill(company);
+    await popup.locator('[name=services]').fill(service);
+    await popup.getByRole('button',{name:'Animierten Entwurf erzeugen'}).click();
+    await premium.locator('#mos-fakten h2').filter({hasText:company}).waitFor({state:'visible',timeout:30000});
+    if(template==='hwaro')assert.equal(await premium.locator('#opening-title').textContent(),company);
+    if(template==='two-buckets')assert.equal(await premium.locator('#wash-title').getAttribute('aria-label'),company+' – Designstudie');
+    for(const mobile of [false,true]){
+      if(mobile){await popup.setViewportSize({width:375,height:812});await popup.getByRole('button',{name:'Mobil 375 px'}).click();}
+      await premium.getByRole('link',{name:'Kontaktablauf ansehen',exact:true}).click();
+      assert.equal(await premium.locator('#mos-kontakt').evaluate(el=>document.activeElement===el),true);
+      const details=premium.locator('.mos-prospect-mock');
+      if(!await details.evaluate(el=>el.open))await details.locator('summary').click();
+      await details.locator('select').nth(0).selectOption({label:service});
+      await details.locator('select').nth(1).selectOption({label:choice});
+      await premium.locator('[data-mos-check]').click();
+      const output=await premium.locator('[data-mos-result]').textContent();
+      assert(output.includes(service+' · '+choice));assert(output.includes('Keine Buchung, kein Versand'));
+      assert.equal(await premium.locator('.mos-prospect-mock button[disabled]').count(),1);
+      assert.equal(await premium.locator('form').count(),0);
+    }
+    console.log('Sector local flow verified desktop/mobile:',template);
+  }
   const manifest=await (await fetch('http://127.0.0.1:8080/design-engine/prospect-registry.json')).json();
   assert.equal(manifest.templates.length,13);
   await popup.locator('[name=template]').selectOption('isle-thorne');
