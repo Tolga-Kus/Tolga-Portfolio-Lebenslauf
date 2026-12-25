@@ -269,6 +269,20 @@ try{
   row.checks.push('website offer audience transfers to editor and local draft envelope; legacy reset clears audience');
 
   if(width===1440&&mode==='normal'){
+  assert.equal((await page.goto(base+'/design/media-studio.html')).status(),200);
+  await page.getByRole('combobox',{name:'Studio'}).selectOption('architecture');
+  const mediaSubject='Fiktive helle Produktionshalle mit Teststationen',mediaStyle='Helles Tageslicht, warme neutrale Materialien, keine Nachtaufnahme';
+  await page.getByRole('textbox',{name:'Motiv'}).fill(mediaSubject);
+  await page.getByRole('textbox',{name:'Art Direction'}).fill(mediaStyle);
+  await page.getByRole('button',{name:'Bildaufträge vorbereiten'}).click();
+  const plan=JSON.parse(await page.locator('#media-plan-output').textContent());
+  assert.equal(plan.version,2);assert.equal(plan.assets.length,3);assert.equal(plan.executionAuthorized,false);assert.equal(plan.provider,null);
+  assert.ok(plan.assets.every(a=>a.prompt.includes(mediaSubject)&&a.prompt.includes(mediaStyle)&&!a.prompt.includes('blue-hour city lighting')&&a.status==='not_generated'));
+  const mediaDownload=page.waitForEvent('download');await page.locator('#media-plan-download').click();
+  assert.deepEqual(JSON.parse(await readFile(await (await mediaDownload).path(),'utf8')),plan);
+  await page.getByRole('textbox',{name:'Motiv'}).fill('Neue synthetische Eingabe');
+  assert.equal(await page.locator('#media-plan-download').isDisabled(),true);
+  row.checks.push('media studio follows explicit light direction, exports exact local plan and invalidates stale export');
  // Dedicated isolated browser context with a simulated quota failure. No real user data.
  const faultContext=await browser.newContext({viewport:{width:1024,height:900}});
  await faultContext.route('**/*',route=>{const url=route.request().url();if(url.startsWith(base+'/'))return route.continue();row.externalRequests.push(url);return route.abort();});
