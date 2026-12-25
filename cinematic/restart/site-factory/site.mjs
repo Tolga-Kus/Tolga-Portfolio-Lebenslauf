@@ -26,7 +26,7 @@ section{padding:clamp(3.5rem,2.5rem + 5vw,8rem) 0;border-top:1px solid var(--lin
 .steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:1.5rem;counter-reset:s;padding:0;list-style:none}
 .steps li{counter-increment:s;padding-top:1rem;border-top:2px solid var(--accent)}.steps li::before{content:counter(s,decimal-leading-zero);display:block;font:700 2.4rem/1 var(--display);color:var(--accent);margin-bottom:.6rem}
 details{border-bottom:1px solid var(--line);padding:1rem 0}summary{cursor:pointer;font-weight:700}details p{color:var(--muted)}
-.contact{display:grid;grid-template-columns:1fr 1fr;gap:2rem;align-items:start}.note{color:var(--muted);font-size:.9rem}
+.contact{display:grid;grid-template-columns:1fr 1fr;gap:2rem;align-items:start}.demo-service{background:var(--surface);padding:1rem 1.2rem;border:1px solid var(--line);border-radius:var(--radius);margin-bottom:.65rem;overflow-wrap:anywhere}.demo-service summary{min-height:44px;display:flex;align-items:center;gap:.45rem}.demo-service summary::before{content:"+";color:var(--accent);font-weight:700}.demo-service[open] summary::before{content:"−"}.demo-service ol{padding-left:1.2rem;color:var(--muted)}.note{color:var(--muted);font-size:.9rem}
 footer{padding:2rem 0;border-top:1px solid var(--line);color:var(--muted);font-size:.9rem;display:flex;justify-content:space-between;flex-wrap:wrap;gap:1rem}
 @media (max-width:820px){.hero,.contact{grid-template-columns:1fr}}@media (max-width:600px){.top nav a:not(:last-child){display:none}}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.cta{transition:none}}`;
@@ -44,12 +44,12 @@ function services(id,list){
 }
 function body(id,c){
  return `<header class="wrap top"><a class="brand" href="#start">${esc(c.brand)}</a><nav aria-label="Hauptnavigation"><a href="#leistungen">Leistungen</a><a href="#ablauf">Ablauf</a><a href="#fragen">Fragen</a><a href="#kontakt">Kontakt</a></nav></header>
-<main id="start"><div class="wrap hero"><div><p class="label">${esc(c.label)}</p><h1>${esc(c.headline)}</h1><p class="lead">${esc(c.lead)}</p><a class="cta" href="#kontakt">${esc(c.cta)}</a></div>${appIntakeHtml({initial:c.initial,widgets:c.widgets})}</div>
+<main id="start"><div class="wrap hero"><div><p class="label">${esc(c.label)}</p><h1>${esc(c.headline)}</h1><p class="lead">${esc(c.lead)}</p><a class="cta" href="#kontakt">${esc(c.cta)} · Demo</a></div>${appIntakeHtml({initial:c.initial,widgets:c.widgets})}</div>
 <section id="leistungen"><div class="wrap"><h2>Leistungen</h2>${services(id,c.services)}</div></section>
 <section id="ablauf"><div class="wrap"><h2>So läuft es ab</h2><ol class="steps">${c.steps.map(s=>`<li>${esc(s)}</li>`).join('')}</ol></div></section>
 <section id="fragen"><div class="wrap"><h2>Häufige Fragen</h2>${c.faq.map(([q,a])=>`<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('')}</div></section>
-<section id="kontakt"><div class="wrap contact"><div><h2>Kontakt</h2><p class="lead">Beispieltext: Schreib kurz, worum es geht — wir melden uns.</p></div><div><p><a class="cta" href="#kontakt">${esc(c.cta)}</a></p><p class="note">Kontaktweg, Adresse und Öffnungszeiten kommen vom Kunden. Diese Vorlage enthält keine echten Angaben.</p></div></div></section></main>
-<footer class="wrap"><span>${esc(c.brand)} · Designvorlage aus der MASCHINE OS Website-Fabrik</span><a href="#impressum">Impressum</a></footer>`;
+<section id="kontakt"><div class="wrap contact"><div><p class="label">INTERAKTIVE DESIGNSTUDIE</p><h2>Kontakt-Demo</h2><p class="lead">Wähle eine Beispielleistung, um den vorgesehenen Ablauf zu sehen. Keine Buchung, kein Versand und keine Dateneingabe.</p><p class="note">Kontaktweg, Adresse und Öffnungszeiten kommen später vom Kunden. Bitte keine persönlichen oder vertraulichen Angaben eingeben.</p></div><div aria-label="Beispielleistung auswählen">${c.services.map(([name])=>`<details class="demo-service" name="demo-service"><summary>${esc(name)}</summary><p>Beispielauswahl: <strong>${esc(name)}</strong></p><ol>${c.steps.map(step=>`<li>${esc(step)}</li>`).join('')}</ol><p class="note">Nur Ablaufvorschau – es wurde nichts angefragt oder reserviert.</p></details>`).join('')}</div></div></section></main>
+<footer class="wrap"><span>${esc(c.brand)} · Designvorlage aus der MASCHINE OS Website-Fabrik</span><a href="#vorlagenhinweis">Vorlagenhinweis</a><p class="note" id="vorlagenhinweis">Fiktive Designvorlage, kein realer Betrieb. Anbieterkennzeichnung, Datenschutzinformationen und echte Kontaktdaten müssen vor einem Kundeneinsatz ergänzt werden.</p><a href="./">Alle Vorlagen</a></footer>`;
 }
 
 export function renderSite(id,content=EXAMPLES[id]){

@@ -28,6 +28,24 @@ try{
    await page.keyboard.press('Tab');await page.keyboard.press('Tab');
    const reached=await page.evaluate(()=>[...document.querySelectorAll('a')].indexOf(document.activeElement)>=0);
    assert.ok(reached,`${id} keyboard focus missing`);
+   const anchors=await page.evaluate(()=>[...document.querySelectorAll('a[href^="#"]')].map(a=>({href:a.hash,targets:[...document.querySelectorAll('[id]')].filter(e=>e.id===a.hash.slice(1)).length})));
+   assert.ok(anchors.every(link=>link.targets===1),`${id} broken or ambiguous fragment`);
+   await page.locator('.hero .cta').click();
+   await page.waitForURL(/#kontakt$/);
+   const services=page.locator('#kontakt details.demo-service');
+   assert.equal(await services.count(),4);
+   await services.nth(0).locator('summary').focus();await page.keyboard.press('Enter');
+   assert.equal(await services.nth(0).getAttribute('open'),'');
+   assert.match(await services.nth(0).textContent(),/Beispielauswahl/);
+   assert.match(await services.nth(0).textContent(),/nichts angefragt oder reserviert/);
+   await services.nth(1).locator('summary').click();
+   assert.equal(await services.nth(1).getAttribute('open'),'');
+   assert.equal(await services.nth(0).getAttribute('open'),null);
+   assert.equal(await page.locator('form,input,textarea').count(),0);
+   await page.getByRole('link',{name:'Vorlagenhinweis'}).click();
+   await page.waitForURL(/#vorlagenhinweis$/);
+   assert.match(await page.locator('#vorlagenhinweis').textContent(),/kein realer Betrieb/);
+   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true,`${id} contact overflow`);
    if(shots)await page.screenshot({path:`${shots}/${id}-${width}.png`,fullPage:true});
    assert.deepEqual(foreign,[],`${id} external requests`);
    await ctx.close();
@@ -39,5 +57,5 @@ try{
   assert.equal(await p.locator('.intake-tile').first().isVisible(),false,`${id} reduced motion tiles hidden`);
   await rm.close();
  }
- console.log('SITE FACTORY BROWSER PASS: 3 branches × 390/768/1440, no overflow, offline only, intake → dashboard, reduced motion, keyboard.');
+ console.log('SITE FACTORY BROWSER PASS: 3 branches × 390/768/1440, no overflow, offline only, intake → dashboard, reduced motion, keyboard, selectable local request flow and valid fragments.');
 }finally{await browser.close();}
