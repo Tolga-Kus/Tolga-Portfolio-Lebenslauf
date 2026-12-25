@@ -73,7 +73,7 @@ try{
   const context=await browser.newContext({viewport:{width,height:900},reducedMotion,serviceWorkers:'block'}),requests=[],errors=[];
   try{
    await context.route('**/*',async route=>{requests.push(route.request().url());await route.abort()});
-   for(const name of ['multiplexo-preview.html','multiplexo-invoice-preview.html','kuwezu-preview.html','alpine-preview.html','ceogpt-preview.html','europamaut-preview.html','cesarz-preview.html','contective-preview.html']){
+   for(const name of ['multiplexo-preview.html','multiplexo-invoice-preview.html','kuwezu-preview.html','alpine-preview.html','ceogpt-preview.html','europamaut-preview.html','cesarz-preview.html','contective-preview.html','webstra-preview.html']){
     const page=await context.newPage();page.on('pageerror',e=>errors.push(e.message));
     await page.setContent(readFileSync(new URL('./studio/'+name,import.meta.url),'utf8'),{waitUntil:'load'});
     assert.match(await page.locator('meta[name=robots]').getAttribute('content'),/^noindex, nofollow(?:, noarchive)?$/);
@@ -125,7 +125,27 @@ try{
      assert.equal(await page.locator('#score').innerText(),'100/100');assert.equal(await page.locator('#draft').isDisabled(),true);await page.locator('#reviewed').check();await page.locator('#draft').click();assert.equal(await page.locator('#count-drafts').innerText(),'1');assert.equal(await page.locator('#count-sent').innerText(),'0');
      await page.locator('button[data-key=D]').click();assert.equal(await page.locator('#score').innerText(),'100/100');assert.equal(await page.locator('#draft').isDisabled(),true);assert.equal(await page.locator('#reviewed').isDisabled(),true);
      await page.locator('#reset-all').click();assert.equal(await page.locator('#export').isDisabled(),true);
-    }else{
+    }else if(name==='webstra-preview.html'){
+     assert.equal(await page.locator('#download').innerText(),'JSON lokal herunterladen');
+     assert.equal(await page.locator('#review').isDisabled(),true);assert.equal(await page.locator('#download').isDisabled(),true);
+     await page.locator('#variant').focus();await page.keyboard.press('ArrowDown');assert.equal(await page.locator('#variant').inputValue(),'vase-terracotta');
+     await page.locator('#quantity').fill('2');await page.locator('#add').focus();await page.keyboard.press('Enter');assert.match(await page.locator('#total').innerText(),/84,00/);
+     await page.locator('#quantity').fill('2');await page.locator('#add').click();assert.match(await page.locator('#status').innerText(),/Testbestand/);assert.match(await page.locator('#total').innerText(),/84,00/);
+     await page.locator('#quantity').fill('1.5');await page.locator('#add').click();assert.match(await page.locator('#status').innerText(),/ganze Stückzahl/);
+     await page.locator('#variant').selectOption('vase-moss');assert.equal(await page.locator('#add').isDisabled(),true);
+     await page.locator('#variant').selectOption('tray-moss');await page.locator('#quantity').fill('2');await page.locator('#add').click();assert.match(await page.locator('#total').innerText(),/146,00/);
+     await page.locator('#review').click();assert.equal(await page.locator('#download').isDisabled(),false);
+     const [download]=await Promise.all([page.waitForEvent('download'),page.locator('#download').click()]);
+     assert.equal(download.suggestedFilename(),'MASCHINE_OS_Webstra_Warenkorb_Pruefbericht.json');
+     const report=JSON.parse(readFileSync(await download.path(),'utf8'));assert.equal(report.total_cents,14600);assert.equal(report.items.length,2);
+     assert.equal(report.checkout,false);assert.equal(report.external_effects,false);assert.equal(report.synthetic,true);
+     assert.equal(report.items.reduce((sum,item)=>sum+item.quantity*item.unit_price_cents,0),report.total_cents);
+     const minus=page.getByRole('button',{name:'Ein Stück Atelier Vase · Terrakotta entfernen',exact:true});await minus.focus();await page.keyboard.press('Enter');
+     assert.equal(await page.locator('#download').isDisabled(),true);assert.match(await page.locator('#total').innerText(),/104,00/);
+     assert.equal(await page.evaluate(()=>document.activeElement.getAttribute('aria-label')),'Ein Stück Atelier Vase · Terrakotta entfernen');
+     await page.locator('#runQA').click();assert.match(await page.locator('#qaCount').innerText(),/7\/7/);assert.match(await page.locator('#total').innerText(),/104,00/);
+     await page.locator('#clear').click();assert.equal(await page.locator('#review').isDisabled(),true);
+    }else if(name==='contective-preview.html'){
      assert.equal(await page.locator('#export').isDisabled(),true);await page.locator('#briefing button[type=submit]').click();assert.equal(await page.locator('#count').innerText(),'0 / 3');
      for(let i=0;i<3;i++){await page.locator('#variants button').nth(i).click();await page.locator('#review').check();if(i<2)assert.equal(await page.locator('#export').isDisabled(),true);}
      assert.equal(await page.locator('#count').innerText(),'3 / 3');assert.equal(await page.locator('#export').isDisabled(),false);
@@ -136,5 +156,5 @@ try{
    assert.deepEqual(requests,[]);assert.deepEqual(errors,[]);
   }finally{await context.close()}
  }
- console.log(JSON.stringify({check:'direct-work-sample-preview-browser',viewport_motion_cases:48,network_requests:0,external_actions:false,verdict:'pass'}));
+ console.log(JSON.stringify({check:'direct-work-sample-preview-browser',viewport_motion_cases:54,network_requests:0,external_actions:false,verdict:'pass'}));
 }finally{await browser.close()}
