@@ -199,3 +199,24 @@ test('blocked localStorage getter is treated as an unavailable local store, not 
   assert.equal(local.load().ok,false);assert.equal(local.save([]).ok,false);
  }finally{if(prior)Object.defineProperty(globalThis,'localStorage',prior);else delete globalThis.localStorage;}
 });
+
+test('section layout does not invent business claims; explicit optional briefing survives signer validation',async()=>{
+ const h=await load('mos-handoff.mjs'),web=await load('website-handoff.mjs'),ss=await load('sections-studio.mjs');
+ const project={version:1,color:'#183b32',sections:ss.SECTION_TEMPLATES.craft.sections.map(id=>ss.createSection(id))};
+ const layout=web.sectionsHandoff(project).input;
+ assert.deepEqual(layout.landingDraft,{topic:project.sections[0].title,pageGoal:'lead'});
+ assert.equal(layout.structure.length,project.sections.length);
+ const briefing={audience:'Bauleitung',problem:'Klärfälle werden manuell erfasst.',solution:'Anfragen strukturiert übergeben.',offer:'Pilot nach Abstimmung.',benefits:['Status klar anzeigen','Rückfragen dokumentieren','Übergaben vorbereiten']};
+ assert.deepEqual(web.validateSectionsProject({...project,briefing}),{...project,briefing});
+ assert.deepEqual(web.validateSectionsProject({...project,briefing:{audience:' '}}),project);
+ assert.throws(()=>web.validateSectionsProject({...project,briefing:{privateData:'x'}}));
+ assert.throws(()=>web.validateSectionsProject({...project,briefing:{benefits:['eins','zwei']}}));
+ const input=web.sectionsHandoff({...project,briefing}).input.landingDraft;
+ assert.deepEqual(input,{topic:project.sections[0].title,...briefing,pageGoal:'lead'});
+ const tenantId=randomUUID(),orderId=randomUUID(),approvalId=randomUUID(),userId=randomUUID(),goal='Landingpage-Entwurf',capabilityId='landing_page.draft.generate';
+ const canonical=JSON.stringify(Object.fromEntries(Object.keys(input).sort().map(k=>[k,input[k]])));
+ const step={requestId:randomUUID(),tenantId,orderId,approvalId,inputHash:'sha256:'+createHash('sha256').update(canonical).digest('hex')};
+ const signed=prepareJournalRequest({order:{id:orderId,tenantId,goal,capabilityId,mode:'draft_only'},approval:{id:approvalId,userId,tenantId,orderId,goal,capabilityId,approved:true,expiresAt:NOW+60000,mode:'draft_only'},capability:{capabilityId,tenantId,tenantScoped:true,availability:'verfügbar',evidenceFresh:true,riskClass:'draft_only'},step,input,now:NOW,secret:'a'.repeat(64)});
+ assert.deepEqual(JSON.parse(signed.requestRaw).input,input);
+ assert.equal(await h.verifyHandoffRequest(await h.buildHandoffRequest({program:'sections-studio',...web.sectionsHandoff({...project,briefing}),now:NOW,requestId:RID})),true);
+});

@@ -60,6 +60,24 @@ try{
   await exportPage.locator('#block-9 a').click();await exportPage.locator('#block-1:target').waitFor();
   if(await exportPage.locator('h1').count()!==1||await exportPage.locator('script,form').count())throw Error(name+": exported semantics");
   await exportPage.close();
+  // Business facts are only explicit, optional briefing fields, never inferred from design labels.
+  const make=page.locator('#mos-handoff-build'),store=page.locator('#mos-handoff-download');
+  await make.click();await store.waitFor({state:'visible'});
+  const grab=async()=>{await page.waitForFunction(()=>!document.querySelector('#mos-handoff-download').disabled);const ready=page.waitForEvent('download');await store.click();return JSON.parse(await fs.readFile(await (await ready).path(),'utf8'));};
+  const designOnly=await grab();
+  if(Object.keys(designOnly.input.landingDraft).some(k=>['problem','solution','offer','benefits','audience'].includes(k)))throw Error(name+": invented business facts");
+  await page.locator('#ss-brief-audience').fill('Bauleitung');
+  await page.waitForFunction(()=>document.querySelector('#mos-handoff-download').disabled);
+  await page.locator('#ss-brief-problem').fill('Klärfälle werden manuell erfasst.');
+  await page.locator('#ss-brief-solution').fill('Anfragen strukturiert übergeben.');
+  await page.locator('#ss-brief-offer').fill('Pilot nach Abstimmung.');
+  await page.locator('#ss-brief-benefits').fill('Status klar anzeigen\nRückfragen dokumentieren\nÜbergaben vorbereiten');
+  await make.click();const confirmed=await grab();
+  if(confirmed.input.landingDraft.audience!=='Bauleitung'||confirmed.input.landingDraft.problem!=='Klärfälle werden manuell erfasst.'||confirmed.input.landingDraft.benefits.length!==3||confirmed.effect!=='none'||confirmed.mode!=='draft_only')throw Error(name+": explicit briefing not preserved");
+  await page.reload();await page.getByRole("heading",{name:"Seite aus Bausteinen"}).waitFor();
+  if(await page.locator('#ss-brief-audience').inputValue()!=='Bauleitung')throw Error(name+": briefing not persisted");
+  page.once('dialog',dialog=>dialog.accept());await page.locator('#ss-load-template').click();
+  if(await page.locator('#ss-brief-audience').inputValue()!=='')throw Error(name+": previous customer briefing not cleared");
   if(!await page.evaluate(()=>matchMedia("(prefers-reduced-motion: reduce)").matches))throw Error(name+": reduced motion preference");
   page.off("request",observer);
   await context.close();
