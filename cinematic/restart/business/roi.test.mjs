@@ -18,3 +18,33 @@ test('fractional costs and time produce currency precision; sub-cent net never i
  assert.ok(Math.abs(result.hours-.1)<1e-10);assert.equal(result.net,1.75);assert.equal(result.payback,1);
  assert.deepEqual(calculateRoi({volume:1,before:1,after:0,rate:.01,monthly:0,setup:1}),{hours:1/60,net:0,payback:null});
 });
+
+test('local handoff contains only assumptions with no authority, and recalculates exact result',async()=>{
+ const roi=await import('./roi.mjs');
+ assert.equal(typeof roi.createRoiBriefing,'function','missing local ROI export');
+ const packet=roi.createRoiBriefing(base);
+ assert.deepEqual(packet,{protocol:'mos_roi_briefing_v1',authority:'none',effect:'none',input:base});
+ const loaded=roi.parseRoiBriefing(JSON.stringify(packet));
+ assert.deepEqual(loaded,packet);
+ assert.deepEqual(roi.calculateRoi(loaded.input),{hours:45,net:1320,payback:2});
+ assert.match(roi.formatRoiBriefing(loaded),/Modellrechnung/);
+ assert.match(roi.formatRoiBriefing(loaded),/1\.320,00/);
+ assert.match(roi.formatRoiBriefing(loaded),/keine garantierte Einsparung/i);
+});
+test('reject altered envelope, fabricated results, missing fields, excessive or invalid numbers',async()=>{
+ const roi=await import('./roi.mjs');
+ assert.equal(typeof roi.parseRoiBriefing,'function');
+ const packet=roi.createRoiBriefing(base);
+ for(const bad of [{...packet,authority:'approved'},{...packet,effect:'send'},{...packet,results:{net:999999}},{...packet,protocol:'other'},{...packet,input:{...base,volume:1.5}},{...packet,input:{...base,before:12.123}},{...packet,input:{...base,rate:-1}},{...packet,input:{...base,monthly:1.123}},{...packet,input:{...base,setup:1e90}},{...packet,input:{...base,person:'private'}},{...packet,input:{...base,after:null}}])assert.equal(roi.parseRoiBriefing(JSON.stringify(bad)),null);
+ assert.equal(roi.parseRoiBriefing('x'.repeat(2049)),null);
+ assert.equal(roi.parseRoiBriefing('not json'),null);
+});
+test('negative result stays a model and no payback is invented',async()=>{
+ const roi=await import('./roi.mjs');
+ assert.equal(typeof roi.createRoiBriefing,'function');
+ const packet=roi.createRoiBriefing({...base,after:15});
+ const text=roi.formatRoiBriefing(packet);
+ assert.match(text,/-45/);
+ assert.match(text,/-1\.560,00/);
+ assert.match(text,/Kein positiver rechnerischer Rückfluss/);
+});
