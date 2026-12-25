@@ -4,6 +4,7 @@ import {PILOT_CRM_KEY,pilotCrmProjection,makePilotCrmReceipt} from './pilot-crm-
 import {wireAdvisorHandoff} from '../visitor-ai/advisor.mjs';
 import {wireQrPilotReceipt} from './pilot-qr-reference.mjs';
 import {pilotClientSource,createPilotClientReport} from './pilot-client-report.mjs';
+import {wirePilotScope,formatPilotScope} from './pilot-scope.mjs';
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 if(window.gsap&&window.Flip&&window.ScrollTrigger&&!reduced.matches&&matchMedia('(min-width:851px)').matches){gsap.registerPlugin(Flip,ScrollTrigger);for(const el of document.querySelectorAll('[data-expand-1]')){const img=el.querySelector('img');img.decode().catch(()=>{}).then(()=>{new ExpandImageEffect(el);document.documentElement.dataset.imageExpansion='ready'}).catch(e=>console.warn('image expansion fallback',e))}}
 const form=document.querySelector('#pilot-form');if(form){const q=new URLSearchParams(location.search);for(const k of ['branche','projekt'])if(q.has(k)&&[...form.elements[k].options].some(o=>o.value===q.get(k)))form.elements[k].value=q.get(k);
@@ -13,6 +14,7 @@ const form=document.querySelector('#pilot-form');if(form){const q=new URLSearchP
  let saved=null,revision=0;
  const currentRoi=wirePilotRoi(form,document,invalidate);
  const currentQr=wireQrPilotReceipt(form,document,invalidate);
+ const currentScope=wirePilotScope(form,document,invalidate);
  let currentAdvisor=()=>null;try{currentAdvisor=wireAdvisorHandoff(form,document,q,sessionStorage,invalidate)}catch{}
  function currentBrief(){
   const f=form.elements,selected=k=>f[k].selectedOptions[0]?.value?f[k].selectedOptions[0].textContent:'Noch offen';
@@ -22,8 +24,8 @@ const form=document.querySelector('#pilot-form');if(form){const q=new URLSearchP
    if(field.value!==''&&(!Number.isFinite(field.valueAsNumber)||field.valueAsNumber<0||
        (key==='volumen'&&!Number.isSafeInteger(field.valueAsNumber))))return null;
   }
-  const calculation=currentRoi(),advisorNote=currentAdvisor(),qrNote=currentQr();
-  return ['MASCHINE OS – Unverbindlicher Pilotbrief','Branche: '+selected('branche'),'Projekt: '+selected('projekt'),'Vorgänge/Monat: '+(f.volumen.value||'Noch zu messen'),'Minuten/Vorgang: '+(f.minuten.value||'Noch zu messen'),'Ausgangsproblem: '+(f.problem.value.trim()||'Noch zu definieren'),'Ziel: '+(f.ziel.value.trim()||'Noch zu definieren'),...(calculation?[calculation]:[]),...(!calculation&&advisorNote?[advisorNote]:[]),...(qrNote?[qrNote]:[]),'Nächster Schritt: Testdaten, Verantwortlichkeiten, Erfolgskriterien und Freigaben gemeinsam festlegen.'].join('\n\n');
+  const calculation=currentRoi(),advisorNote=currentAdvisor(),qrNote=currentQr(),scopeNote=formatPilotScope(currentScope());
+  return ['MASCHINE OS – Unverbindlicher Pilotbrief','Branche: '+selected('branche'),'Projekt: '+selected('projekt'),'Vorgänge/Monat: '+(f.volumen.value||'Noch zu messen'),'Minuten/Vorgang: '+(f.minuten.value||'Noch zu messen'),'Ausgangsproblem: '+(f.problem.value.trim()||'Noch zu definieren'),'Ziel: '+(f.ziel.value.trim()||'Noch zu definieren'),...(calculation?[calculation]:[]),...(!calculation&&advisorNote?[advisorNote]:[]),...(qrNote?[qrNote]:[]),...(scopeNote?[scopeNote]:[]),'Nächster Schritt: Testdaten, Verantwortlichkeiten, Erfolgskriterien und Freigaben gemeinsam festlegen.'].join('\n\n');
  }
  function invalidate(){
   const hadBrief=saved!==null;
@@ -36,7 +38,7 @@ const form=document.querySelector('#pilot-form');if(form){const q=new URLSearchP
   return saved;
  }
  function currentCrmSource(){try{const f=form.elements;return pilotCrmProjection({sector:f.branche.value,project:f.projekt.value,volume:f.volumen.value===''?null:f.volumen.valueAsNumber,before:f.minuten.value===''?null:f.minuten.valueAsNumber,roi:currentRoi.packet?.()??null});}catch{return null;}}
- function currentClientSource(){try{const f=form.elements;return pilotClientSource({sector:f.branche.value,project:f.projekt.value,volume:f.volumen.value===''?null:f.volumen.valueAsNumber,before:f.minuten.value===''?null:f.minuten.valueAsNumber,roi:currentRoi.packet?.()??null,problem:f.problem.value.trim(),goal:f.ziel.value.trim(),qr:currentQr.raw?.()??null});}catch{return null;}}
+ function currentClientSource(){try{const f=form.elements;return pilotClientSource({sector:f.branche.value,project:f.projekt.value,volume:f.volumen.value===''?null:f.volumen.valueAsNumber,before:f.minuten.value===''?null:f.minuten.valueAsNumber,roi:currentRoi.packet?.()??null,problem:f.problem.value.trim(),goal:f.ziel.value.trim(),qr:currentQr.raw?.()??null,scope:currentScope()});}catch{return null;}}
  const onEdit=e=>{if(!['pilot-roi-file','pilot-qr-file'].includes(e.target.id))invalidate();};
  form.addEventListener('input',onEdit);
  form.addEventListener('change',onEdit);

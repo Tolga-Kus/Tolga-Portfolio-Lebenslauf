@@ -110,3 +110,19 @@ test('client pilot brief is concise local A4 from exact manual baseline, optiona
  for(const wrong of [{...base,problem:'test@example.invalid'},{...base,goal:'x'.repeat(401)},{...base,problem:''},{...base,sector:'unknown'},{...base,volume:901,roi},{...base,qr:qr.replace('local_review_draft','changed')}])await assert.rejects(p.createPilotClientReport(wrong));
  const unknown=await p.createPilotClientReport({...base,volume:null,before:null});assert.match(unknown.html,/Noch zu messen/);
 });
+
+test('all existing project areas provide three distinct proposed local tests and preserve selected scope',async()=>{
+ const p=await import('./pilot-scope.mjs'),r=await import('./pilot-client-report.mjs'),{PILOT_CRM_PROJECTS}=await import('./pilot-crm-transfer.mjs');
+ assert.deepEqual(Object.keys(p.PILOT_TESTS).sort(),Object.keys(PILOT_CRM_PROJECTS).sort());
+ for(const key of Object.keys(PILOT_CRM_PROJECTS)){
+  const tests=p.PILOT_TESTS[key];assert.equal(tests.length,3);assert.equal(new Set(tests.map(x=>x[0])).size,3);
+  const scope=p.pilotScope(key,[tests[2][0],tests[0][0]]);assert.deepEqual(scope.selected,[tests[0][0],tests[2][0]]);
+  assert.equal(p.pilotScopeTests(scope).length,2);assert.match(p.formatPilotScope(scope),/noch nicht durchgeführt/);
+  assert.throws(()=>p.pilotScope(key,['unknown']));assert.throws(()=>p.pilotScope(key,[tests[0][0],tests[0][0]]));
+ }
+ const input={sector:'industrie',project:'logistik',volume:24,before:12,roi:null,problem:'Wareneingang prüfen.',goal:'Soll-Ist-Abgleich.',qr:null,scope:{project:'logistik',selected:['wareneingang','uebergabe']}};
+ const report=await r.createPilotClientReport(input);assert.match(report.html,/Wareneingang abstimmen/);assert.match(report.html,/Schichtübergabe strukturieren/);assert.doesNotMatch(report.html,/Bestandsabweichung prüfen/);assert.match(report.html,/noch nicht durchgeführt/);assert.match(report.html,/keine Buchung/);
+ const blank=await r.createPilotClientReport({...input,scope:null});assert.notEqual(blank.sourceHash,report.sourceHash);assert.doesNotMatch(blank.html,/Wareneingang abstimmen/);
+ await assert.rejects(r.createPilotClientReport({...input,project:'web'}));await assert.rejects(r.createPilotClientReport({...input,scope:{project:'logistik',selected:['wareneingang','invalid']}}));
+ assert.equal(report.execution_authorized,false);assert.equal(report.external_effect,false);
+});
