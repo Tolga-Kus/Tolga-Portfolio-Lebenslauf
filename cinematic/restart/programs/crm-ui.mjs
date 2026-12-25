@@ -1,16 +1,16 @@
-import {STAGES,validateRecord,validateList,upsert,metrics,quote,offer,exportBackup,importBackup,demo,euro,pipelineCsv,handoffPayload,KICKOFF_GATES,kickoffSource,kickoffDraft,kickoffReportHtml} from './crm.mjs';
+import {STAGES,validateRecord,validateList,upsert,metrics,quote,offer,exportBackup,importBackup,demo,euro,pipelineCsv,handoffPayload,KICKOFF_GATES,kickoffSource,kickoffDraft,kickoffReportHtml,offerSource,reviewOfferDraft,printOfferHtml} from './crm.mjs';
 import {makeStore} from './local-store.mjs';
 import {mountHandoff} from './mos-handoff-ui.mjs';
 const store=makeStore('crm',validateList);
 const $=id=>document.getElementById(id),form=$('crm-form');
 let rows=[],editing=null,revision=0,saved=true,storageWarning='';
-let kickoff=null,kickoffTicket=0;
+let kickoff=null,kickoffTicket=0,offerReview=null,offerTicket=0;
 const disableKickoffExports=value=>{$('crm-kickoff-export').disabled=value;$('crm-kickoff-print').disabled=value;};
 function kickoffSummary(){const n=$('crm-kickoff-gates').querySelectorAll('input:checked').length;$('crm-kickoff-summary').textContent=n+' von 4 lokal markiert. '+(n===4?'Kein Auftrags- oder Freigabenachweis.':'Offene Punkte vor Projektbeginn separat klären.');}
 function closeKickoff(){kickoffTicket++;kickoff=null;$('crm-kickoff').hidden=true;$('crm-kickoff-gates').replaceChildren();$('crm-kickoff-status').textContent='';$('crm-kickoff-summary').textContent='';disableKickoffExports(false);}
 function showKickoff(row){
  if(editing!==null){status('Bitte aktuelle Bearbeitung speichern oder abbrechen, bevor eine Projektübergabe vorbereitet wird.');return;}
- closeKickoff();kickoff={id:row.id,source:kickoffSource(row),revision};
+ closeOffer();closeKickoff();kickoff={id:row.id,source:kickoffSource(row),revision};
  $('crm-kickoff-source').textContent=row.id+' · '+row.company+' · '+row.service+' · kalkulierter Nettopreis '+euro(row.netCents);
  for(const [id,title] of Object.entries(KICKOFF_GATES)){
   const label=add('label','',$('crm-kickoff-gates')),input=add('input','',label);
@@ -39,6 +39,34 @@ async function exportKickoff(format){
 }
 $('crm-kickoff-export').addEventListener('click',()=>exportKickoff('json'));
 $('crm-kickoff-print').addEventListener('click',()=>exportKickoff('html'));
+function closeOffer(){offerTicket++;offerReview=null;$('crm-offer-print').hidden=true;$('crm-offer-scope').value='';$('crm-offer-reviewed').checked=false;$('crm-offer-download').disabled=true;$('crm-offer-status').textContent='';}
+function showOffer(row){
+ if(editing!==null){status('Bitte aktuelle Bearbeitung speichern oder abbrechen, bevor ein Druckangebot vorbereitet wird.');return;}
+ closeKickoff();closeOffer();offerReview={id:row.id,source:offerSource(row),revision};
+ $('crm-offer-source').textContent=row.id+' · '+row.company+' · '+row.service+' · kalkulierter Nettopreis '+euro(row.netCents)+' (noch nicht bestätigt)';
+ $('crm-offer-print').hidden=false;$('crm-offer-title').tabIndex=-1;$('crm-offer-title').focus();
+}
+$('crm-offer-close').addEventListener('click',closeOffer);
+$('crm-offer-scope').addEventListener('input',()=>{offerTicket++;$('crm-offer-reviewed').checked=false;$('crm-offer-download').disabled=true;$('crm-offer-status').textContent='Beschreibung geändert. Bitte erneut prüfen.';});
+$('crm-offer-reviewed').addEventListener('change',()=>{offerTicket++;$('crm-offer-download').disabled=!$('crm-offer-reviewed').checked;$('crm-offer-status').textContent='';});
+$('crm-offer-download').addEventListener('click',async()=>{
+ const snapshot=offerReview,ticket=++offerTicket,scope=$('crm-offer-scope').value;
+ if(!snapshot||editing!==null||!$('crm-offer-reviewed').checked)return;
+ $('crm-offer-download').disabled=true;
+ try{
+  const row=rows.find(r=>r.id===snapshot.id);
+  if(!row||revision!==snapshot.revision||offerSource(row)!==snapshot.source)throw Error('stale');
+  const packet=await reviewOfferDraft(row,scope,true,snapshot.source);
+  if(ticket!==offerTicket||offerReview!==snapshot)return;
+  const html=await printOfferHtml(row,packet,snapshot.source);
+  if(ticket!==offerTicket||offerReview!==snapshot)return;
+  const current=rows.find(r=>r.id===snapshot.id);
+  if(editing!==null||revision!==snapshot.revision||!current||offerSource(current)!==snapshot.source||$('crm-offer-scope').value!==scope||!$('crm-offer-reviewed').checked)throw Error('stale');
+  download(row.id+'-angebotsentwurf.html',html,'text/html');
+  $('crm-offer-status').textContent='Druckbarer Angebotsentwurf für die aktuelle CRM-Version gesichert. Nichts gesendet oder freigegeben.';
+ }catch{if(ticket===offerTicket)$('crm-offer-status').textContent='Druckangebot nicht erstellt. Beschreibung, aktuelle Daten und lokale Prüfumgebung prüfen (maximal drei kurze Zeilen).';}
+ finally{if(ticket===offerTicket)$('crm-offer-download').disabled=!$('crm-offer-reviewed').checked;}
+});
 const localToday=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};
 const status=t=>{$('crm-status').textContent=[t,storageWarning].filter(Boolean).join(' ');};
 function reset(){editing=null;form.reset();$('crm-submit').textContent='Vorgang hinzufügen';$('crm-cancel').hidden=true;}
@@ -46,6 +74,7 @@ const add=(tag,text,parent)=>{const e=document.createElement(tag);e.textContent=
 function download(name,text,type='text/plain'){const u=URL.createObjectURL(new Blob([text],{type}));const a=document.createElement('a');a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);}
 function render(){
  if(kickoff&&kickoff.revision!==revision)closeKickoff();
+ if(offerReview&&offerReview.revision!==revision)closeOffer();
  const m=metrics(rows,$('crm-date').value);
  $('crm-kpis').textContent='Vorgänge: '+m.count+' · Offen: '+m.openCount+' · Angebote: '+m.proposalCount+' · Gewonnen (manuell): '+m.wonCount+'\nOffenes Nettovolumen: '+euro(m.openNetCents)+' · Kalkulierter Deckungsbeitrag: '+euro(m.openContributionCents)+'\nManuell gewonnene Vorgänge: '+euro(m.wonNetCents)+' · Fällige Wiedervorlagen: '+m.dueCount;
  const body=$('crm-rows');body.replaceChildren();
@@ -54,7 +83,7 @@ function render(){
   const tr=add('tr','',body);
   for(const v of [r.id,r.company,r.service,STAGES[r.stage],euro(r.netCents),euro(quote(r).contributionCents),r.followUp||'–',r.note])add('td',v,tr);
   const td=add('td','',tr);
-  for(const [label,action] of [['Bearbeiten',()=>{closeKickoff();editing=r.id;for(const [k,v] of Object.entries(r))form.elements.namedItem(k).value=k.endsWith('Cents')?(v/100).toFixed(2):v;$('crm-submit').textContent='Änderung speichern';$('crm-cancel').hidden=false;form.elements.namedItem('id').focus();}],['Angebotsentwurf',()=>download(r.id+'-angebot.txt',offer(r))],...(r.stage==='won'?[['Projektübergabe',()=>showKickoff(r)]]:[]),['Entfernen',()=>{if(!confirm('Vorgang lokal entfernen?'))return;rows=rows.filter(x=>x.id!==r.id);revision++;if(editing===r.id)reset();render();status('Vorgang entfernt.');}]]){
+  for(const [label,action] of [['Bearbeiten',()=>{closeKickoff();closeOffer();editing=r.id;for(const [k,v] of Object.entries(r))form.elements.namedItem(k).value=k.endsWith('Cents')?(v/100).toFixed(2):v;$('crm-submit').textContent='Änderung speichern';$('crm-cancel').hidden=false;form.elements.namedItem('id').focus();}],['Angebotsentwurf',()=>download(r.id+'-angebot.txt',offer(r))],...(['qualified','proposal'].includes(r.stage)?[['Druckangebot',()=>showOffer(r)]]:[]),...(r.stage==='won'?[['Projektübergabe',()=>showKickoff(r)]]:[]),['Entfernen',()=>{if(!confirm('Vorgang lokal entfernen?'))return;rows=rows.filter(x=>x.id!==r.id);revision++;if(editing===r.id)reset();render();status('Vorgang entfernt.');}]]){
    const b=add('button',label,td);b.type='button';b.setAttribute('aria-label',label+' '+r.id);b.addEventListener('click',action);
   }
  }

@@ -90,7 +90,42 @@ try{
   const updatedPrint=page.waitForEvent('download');await page.locator('#crm-kickoff-print').click();const updatedHtml=await readFile(await(await updatedPrint).path(),'utf8');assert.ok(updatedHtml.includes(after.sourceSha256));assert.doesNotMatch(updatedHtml,new RegExp(packet.sourceSha256));assert.match(updatedHtml,/501,00/);
   await page.getByRole('button',{name:'Bearbeiten CRM-003'}).click();await page.locator('select[name="stage"]').selectOption('lost');await page.locator('#crm-submit').click();
   assert.equal(await page.locator('#crm-kickoff').isHidden(),true);assert.equal(await page.getByRole('button',{name:'Projektübergabe CRM-003'}).count(),0);
-  assert.deepEqual(external,[]);assert.deepEqual(errors,[]);console.log('CRM kickoff PASS '+width+'px');
+  // Print offer from an exact open CRM row, not a fictional customer's claims.
+  assert.equal(await page.getByRole('button',{name:'Druckangebot CRM-003'}).count(),0);
+  assert.equal(await page.getByRole('button',{name:'Druckangebot CRM-002'}).count(),1);
+  const crmBackup=page.waitForEvent('download');await page.locator('#crm-export').click();
+  const savedRecords=JSON.parse(await readFile(await (await crmBackup).path(),'utf8')).records;
+  const sourceRow=savedRecords.find(r=>r.id==='CRM-001');
+  const expectedSource='sha256:'+createHash('sha256').update(JSON.stringify(sourceRow,null,2)).digest('hex');
+  await page.getByRole('button',{name:'Druckangebot CRM-001'}).click();
+  assert.match(await page.locator('#crm-offer-source').textContent(),/CRM-001.*790,00/);
+  assert.equal(await page.locator('#crm-offer-download').isDisabled(),true);
+  await page.locator('#crm-offer-scope').fill('Gemeinsamen Pilotumfang abstimmen.');await page.locator('#crm-offer-reviewed').check();
+  const draftFile=page.waitForEvent('download');await page.locator('#crm-offer-download').click();const draftDownload=await draftFile;
+  const offerHtml=await readFile(await draftDownload.path(),'utf8');assert.equal(draftDownload.suggestedFilename(),'CRM-001-angebotsentwurf.html');
+  assert.match(offerHtml,/790,00/);assert.match(offerHtml,/Preis noch nicht bestätigt/);assert.ok(offerHtml.includes(expectedSource));assert.match(offerHtml,/Gemeinsamen Pilotumfang abstimmen/);
+  assert.doesNotMatch(offerHtml,/Pilotumfang klären|Deckungsbeitrag|variable Kosten|<script\b|<form\b/i);
+  const offerPage=await context.newPage();offerPage.on('pageerror',e=>errors.push(e.message));await offerPage.setContent(offerHtml);
+  await offerPage.getByRole('heading',{name:'Unverbindlicher Angebotsentwurf'}).waitFor();
+  assert.match(await offerPage.locator('.warning').textContent(),/Kein Vertrag/);
+  await offerPage.emulateMedia({media:'print'});const pdf=await offerPage.pdf({preferCSSPageSize:true,printBackground:true});
+  assert.equal((pdf.toString('latin1').match(/\/Type\s*\/Page\b/g)||[]).length,1,'A4 offer draft should fit one page');
+  await offerPage.close();
+  // Delay the revalidation digest, then change text. Old review cannot escape.
+  await page.evaluate(()=>{delete window.releaseOfferDigest;const original=crypto.subtle.digest.bind(crypto.subtle);let calls=0;
+   crypto.subtle.digest=(...args)=>{if(++calls<=2)return original(...args);return new Promise(resolve=>{window.releaseOfferDigest=async()=>{crypto.subtle.digest=original;resolve(await original(...args));};});};
+  });
+  const staleOffers=[],trackOffer=d=>staleOffers.push(d);page.on('download',trackOffer);
+  await page.locator('#crm-offer-download').click();await page.waitForFunction(()=>typeof window.releaseOfferDigest==='function');
+  await page.locator('#crm-offer-scope').fill('Neu zu prüfen');assert.equal(await page.locator('#crm-offer-reviewed').isChecked(),false);assert.equal(await page.locator('#crm-offer-download').isDisabled(),true);
+  await page.evaluate(async()=>{await window.releaseOfferDigest();await new Promise(r=>setTimeout(r,50));});assert.equal(staleOffers.length,0);page.off('download',trackOffer);
+  await page.getByRole('button',{name:'Bearbeiten CRM-001'}).click();assert.equal(await page.locator('#crm-offer-print').isHidden(),true);
+  await page.getByRole('button',{name:'Druckangebot CRM-001'}).click();assert.equal(await page.locator('#crm-offer-print').isHidden(),true);
+  await page.locator('input[name="netCents"]').fill('791.00');await page.locator('#crm-submit').click();
+  await page.getByRole('button',{name:'Druckangebot CRM-001'}).click();assert.equal(await page.locator('#crm-offer-scope').inputValue(),'');assert.equal(await page.locator('#crm-offer-reviewed').isChecked(),false);
+  await page.locator('#crm-offer-reviewed').check();const changedOffer=page.waitForEvent('download');await page.locator('#crm-offer-download').click();
+  const changedHtml=await readFile(await(await changedOffer).path(),'utf8');assert.match(changedHtml,/791,00/);assert.match(changedHtml,/Leistungsumfang noch abzustimmen/);assert.doesNotMatch(changedHtml,new RegExp(expectedSource));
+  assert.deepEqual(external,[]);assert.deepEqual(errors,[]);console.log('CRM kickoff and printable offer PASS '+width+'px');
   await context.close();
  }
 }finally{await browser?.close();await new Promise(r=>server.close(r));}
