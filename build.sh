@@ -165,6 +165,8 @@ tar -xzf "$tmp/gsap-3.13.0.tgz" -C "$tmp" package/dist/Flip.min.js
 cp "$tmp/package/dist/Flip.min.js" public/cinematic-assets/vendor/
 python3 cinematic/restart/business/build.py
 node --check public/business/business.mjs
+node --check public/business/roi.mjs
+node --test cinematic/restart/business/roi.test.mjs
 node --check public/business/flip.mjs
 node --check public/business/grid-motion.mjs
 
