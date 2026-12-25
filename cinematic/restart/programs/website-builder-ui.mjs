@@ -6,6 +6,7 @@ import {websiteBuilderHandoff,websiteFunnelPreviewInput} from './website-handoff
 import {mountHandoff} from './mos-handoff-ui.mjs';
 const $=id=>document.getElementById(id),form=$('page-form');
 let current=null,html='',previewUrl=null,media=null,mediaGeneration=0,editorRevision=0,importGeneration=0;
+const previewDocuments=new WeakSet();
 async function checkMediaDimensions(assets){if(!assets)return;for(const src of [assets.before,assets.after]){const img=new Image();img.src=src;await img.decode();if(!img.naturalWidth||!img.naturalHeight||img.naturalWidth*img.naturalHeight>16000000)throw Error('Auflösung ungültig.');}}
 function mediaStatus(text){$('media-status').textContent=text;}
 function setMedia(next){mediaGeneration++;media=next;$('media-before-file').value='';$('media-after-file').value='';mediaStatus(media?'Zwei lokale Bilder bereit.':'Keine eigenen Bilder geladen.');invalidate();}
@@ -24,28 +25,38 @@ function updateFunnelBrief(){
  try{currentFunnelBrief();$('download-funnel-brief').disabled=false;$('funnel-brief-status').textContent='Lokales Briefing prüfbar. Keine aktive native Verbindung.';}
  catch(e){$('funnel-brief-status').textContent=e instanceof Error?e.message:'Funnel-Briefing prüfen.';}
 }
-function invalidate(){editorRevision++;$('qr-website-binding').hidden=true;$('qr-website-binding').textContent='';resetFunnelBrief();current=null;html='';$('preview').removeAttribute('src');if(previewUrl){URL.revokeObjectURL(previewUrl);previewUrl=null;}$('download-html').disabled=$('download-project').disabled=true;}
+function invalidate(){editorRevision++;$('qr-website-binding').hidden=true;$('qr-website-binding').textContent='';resetFunnelBrief();current=null;html='';const frame=$('preview');frame.setAttribute('inert','');frame.setAttribute('aria-busy','true');delete frame.dataset.previewReady;frame.removeAttribute('src');if(previewUrl){URL.revokeObjectURL(previewUrl);previewUrl=null;}$('download-html').disabled=$('download-project').disabled=true;}
 // Only our escaped, CSP-restricted generated document is rendered. The iframe has
 // allow-same-origin solely so the trusted parent can handle internal anchors;
 // allow-scripts, allow-forms, popups and top navigation remain absent.
 $('preview').addEventListener('load',()=>{
- const frame=$('preview');
- if(!current||!previewUrl||frame.src!==previewUrl)return;
+ const frame=$('preview'),loadedUrl=previewUrl;
+ if(!current||!loadedUrl||frame.src!==loadedUrl)return;
  const doc=frame.contentDocument;
- if(!doc||doc.URL!==previewUrl)return;
+ // A placeholder about:blank or an old load event must not unlock a new preview.
+ if(!doc||doc.URL!==loadedUrl)return;
  const allowed=new Set(['start','problem','loesung','vorteile','angebot','transformation']);
- doc.addEventListener('click',event=>{
-  const link=event.target.closest?.('a[href]');
-  if(!link)return;
-  event.preventDefault();
-  const href=link.getAttribute('href');
-  if(!href?.startsWith('#')||!allowed.has(href.slice(1)))return;
-  const target=doc.getElementById(href.slice(1));
-  if(!target)return;
-  for(const old of doc.querySelectorAll('[data-preview-active]'))old.removeAttribute('data-preview-active');
-  target.setAttribute('data-preview-active','true');
-  target.scrollIntoView({block:'start',behavior:'instant'});
- });
+ if(!previewDocuments.has(doc)){
+  previewDocuments.add(doc);
+  doc.addEventListener('click',event=>{
+   const link=event.target.closest?.('a[href]');
+   if(!link)return;
+   event.preventDefault();
+   // Only the exact currently selected generated document may navigate.
+   if(!current||previewUrl!==loadedUrl||frame.src!==loadedUrl||frame.contentDocument!==doc||frame.dataset.previewReady!==loadedUrl)return;
+   const href=link.getAttribute('href');
+   if(!href?.startsWith('#')||!allowed.has(href.slice(1)))return;
+   const target=doc.getElementById(href.slice(1));
+   if(!target)return;
+   for(const old of doc.querySelectorAll('[data-preview-active]'))old.removeAttribute('data-preview-active');
+   target.setAttribute('data-preview-active','true');
+   target.scrollIntoView({block:'start',behavior:'instant'});
+  },true);
+ }
+ // The DOM may be visible before the iframe load event. Only allow interaction
+ // once this exact preview has its navigation guard, not just a rendered heading.
+ frame.dataset.previewReady=loadedUrl;
+ frame.setAttribute('aria-busy','false');frame.removeAttribute('inert');
 });
 function collect(){const data=Object.fromEntries(new FormData(form));data.benefits=data.benefits.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);return validatePage(data);}
 function fill(v,assets=null){setMedia(assets);form.elements.namedItem('audience').value=v.audience??'';for(const [k,val] of Object.entries(v))form.elements.namedItem(k).value=Array.isArray(val)?val.join('\n'):val;invalidate();}

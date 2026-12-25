@@ -150,7 +150,9 @@ try{
   assert.ok((await page.locator('#qr-website-binding').textContent()).includes(qrWebPacket.source_sha256));
   assert.equal(await page.locator('#page-form [name=layout]').inputValue(),'funnel');assert.equal(await page.locator('#page-form [name=brand]').inputValue(),'Musterlager Nord');
   const qrWebFrame=page.frameLocator('#preview');await qrWebFrame.getByRole('heading',{name:'Rampen-Anmeldung vorbereiten'}).waitFor();
-  await qrWebFrame.locator('#start a').click();await qrWebFrame.locator('#problem[data-preview-active="true"]').waitFor();
+  await page.waitForFunction(()=>{const f=document.querySelector('#preview');return !!f?.dataset.previewReady&&f.dataset.previewReady===f.src&&f.contentDocument?.URL===f.src&&!f.hasAttribute('inert')&&f.getAttribute('aria-busy')==='false';});
+  await qrWebFrame.locator('#start a').click();const qrProblem=qrWebFrame.locator('#problem[data-preview-active="true"]');await qrProblem.waitFor();
+  assert.equal(await qrProblem.evaluate(el=>{const r=el.getBoundingClientRect();return r.top<innerHeight&&r.bottom>0;}),true,'first QR funnel stage must actually be visible');
   await qrWebFrame.locator('#problem').getByRole('link',{name:'Weiter'}).click();await qrWebFrame.locator('#loesung[data-preview-active="true"]').waitFor();
   await qrWebFrame.locator('#loesung').getByRole('link',{name:'Weiter'}).click();await qrWebFrame.locator('#vorteile[data-preview-active="true"]').waitFor();
   await qrWebFrame.locator('#vorteile').getByRole('link',{name:'Weiter'}).click();await qrWebFrame.locator('#angebot[data-preview-active="true"]').waitFor();
@@ -159,6 +161,7 @@ try{
   assert.doesNotMatch(boundHtml,/example\.invalid|<form\b|<script\b/);assert.match(boundHtml,/Preis und Leistungsumfang nach Abstimmung/);
   const resultingProject=page.waitForEvent('download');await page.locator('#download-project').click();const resulting=JSON.parse(await readFile(await(await resultingProject).path(),'utf8'));assert.equal(resulting.version,1);assert.deepEqual(resulting.page,qrWebPacket.page);
   await page.locator('#page-form [name=headline]').fill('Bearbeiteter Entwurf');assert.equal(await page.locator('#qr-website-binding').isHidden(),true);
+  assert.equal(await page.locator('#preview').getAttribute('inert'),'');assert.equal(await page.locator('#preview').getAttribute('data-preview-ready'),null);assert.equal(await page.locator('#preview').getAttribute('aria-busy'),'true');
   await page.getByRole('button',{name:'HTML-Entwurf erzeugen'}).click();await qrWebFrame.getByRole('heading',{name:'Bearbeiteter Entwurf'}).waitFor();
   const changedHtmlDownload=page.waitForEvent('download');await page.locator('#download-html').click();const changedHtml=await readFile(await(await changedHtmlDownload).path(),'utf8');assert.doesNotMatch(changedHtml,/mos-qr-source-sha256|mos-qr-transfer-sha256/);
   assert.deepEqual(errors,[]);assert.deepEqual(unexpected,[]);
