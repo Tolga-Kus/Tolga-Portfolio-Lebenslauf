@@ -67,4 +67,45 @@ try{
  }
  console.log(JSON.stringify({check:'sillage-sourced-prospect-render-browser',html_sha256:study.contentHash,sourceBriefHash:sillageSource.sourceBriefHash,viewport_motion_cases:6,verdict:'pass',scope:'synthetic-fixture-only',render_only:true,network_requests:0,external_actions:false,published:false}));
  console.log(JSON.stringify({check:'private-sourced-prospect-archive-browser',artifact_sha256:archiveHash,html_sha256:metadata.contentHash,sourceBriefHash:prospectSource.sourceBriefHash,viewport_motion_cases:6,verdict:'pass',scope:'synthetic-fixture-only',network_requests:0,external_actions:false,published:false}));
+
+ // Actual render of the independently authored direct-link previews with synthetic inputs only.
+ for(const width of [375,768,1440])for(const reducedMotion of ['no-preference','reduce']){
+  const context=await browser.newContext({viewport:{width,height:900},reducedMotion,serviceWorkers:'block'}),requests=[],errors=[];
+  try{
+   await context.route('**/*',async route=>{requests.push(route.request().url());await route.abort()});
+   for(const name of ['multiplexo-preview.html','multiplexo-invoice-preview.html','kuwezu-preview.html']){
+    const page=await context.newPage();page.on('pageerror',e=>errors.push(e.message));
+    await page.setContent(readFileSync(new URL('./studio/'+name,import.meta.url),'utf8'),{waitUntil:'load'});
+    assert.match(await page.locator('meta[name=robots]').getAttribute('content'),/^noindex, nofollow(?:, noarchive)?$/);
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),name+' overflow '+width+'/'+reducedMotion);
+    if(name==='multiplexo-preview.html'){
+     await page.getByText('Kontaktablauf mit Testwerten öffnen',{exact:true}).click();
+     const selects=page.locator('#mos-kontakt details select');
+     await selects.nth(0).selectOption({label:'KI-Automatisierung'});
+     await selects.nth(1).selectOption({label:'Backoffice: wiederkehrenden Vorgang prüfen'});
+     await page.locator('[data-mos-check]').click();
+     assert.match(await page.locator('[data-mos-result]').innerText(),/Backoffice/);
+     await selects.nth(1).selectOption({label:'Marketing: Themenbriefing vorbereiten'});
+     assert.doesNotMatch(await page.locator('[data-mos-result]').innerText(),/Backoffice/);
+     assert.equal(await page.getByRole('button',{name:'Anfrage senden (deaktiviert)'}).isDisabled(),true);
+    }else if(name==='multiplexo-invoice-preview.html'){
+     await page.locator('#reviewed').check();await page.locator('#approve').click();
+     assert.equal(await page.locator('#approved-count').innerText(),'1');
+     await page.locator('button[data-key=B]').click();await page.locator('#reviewed').check();
+     assert.equal(await page.locator('#approve').isDisabled(),true);
+     await page.locator('#gross').fill('95.20');assert.equal(await page.locator('#reviewed').isChecked(),false);
+    }else{
+     await page.locator('#generate').click();assert.match(await page.locator('#entry-info').innerText(),/Zeitfenster/);
+     await page.locator('#timeline').selectOption({value:'4-6 Wochen'});await page.locator('#scope').fill('Drei Hauptseiten, eine Kontaktstrecke, kein Versand.');
+     await page.locator('#generate').click();assert.match(await page.locator('#sheet-data').innerText(),/Webentwicklung/);
+     assert.equal(await page.locator('#export').isDisabled(),true);await page.locator('#reviewed').check();await page.locator('#approve').click();
+     assert.equal(await page.locator('#export').isDisabled(),false);await page.locator('#scope').fill('Geänderter Testumfang');
+     assert.equal(await page.locator('#export').isDisabled(),true);assert.equal(await page.locator('#reviewed').isDisabled(),true);
+    }
+    await page.close();
+   }
+   assert.deepEqual(requests,[]);assert.deepEqual(errors,[]);
+  }finally{await context.close()}
+ }
+ console.log(JSON.stringify({check:'direct-work-sample-preview-browser',viewport_motion_cases:18,network_requests:0,external_actions:false,verdict:'pass'}));
 }finally{await browser.close()}

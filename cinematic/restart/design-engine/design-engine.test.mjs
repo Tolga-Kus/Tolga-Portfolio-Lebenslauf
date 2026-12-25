@@ -109,3 +109,22 @@ test('served effect copies get the overflow / dead-HMR patch once, vendor files 
     }
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
+
+// Independent, direct-link-only static work samples. Network effects are never permitted.
+test('Direct-link previews are non-indexed, offline and unlisted', async () => {
+  const {createHash}=await import('node:crypto');
+  const installer=readFileSync(join(HERE,'install.mjs'),'utf8');
+  const studio=readFileSync(join(HERE,'studio','index.template.html'),'utf8');
+  for(const name of ['multiplexo-preview.html','multiplexo-invoice-preview.html','kuwezu-preview.html']){
+    const html=readFileSync(join(HERE,'studio',name),'utf8');
+    assert.match(html,/<meta name="robots" content="noindex, nofollow(?:, noarchive)?">/);
+    assert.match(html,/connect-src 'none'; form-action 'none'/);
+    assert.doesNotMatch(html,/<(?:form|iframe|object|embed)\b|<(?:script|img|link)\b[^>]*(?:src|href)="https?:/i);
+    assert.doesNotMatch(html,/<a\b[^>]*href="(?:https?:|mailto:|tel:)/i);
+    const policy=html.match(/<meta http-equiv="Content-Security-Policy" content="([^"]+)"/)[1];
+    const scripts=[...html.matchAll(/<script[^>]*>([\s\S]*?)<\/script>/g)];
+    assert.ok(scripts.length>0);assert.doesNotMatch(policy,/script-src[^;]*unsafe-inline/);
+    for(const script of scripts)assert.ok(policy.includes("'sha256-"+createHash('sha256').update(script[1]).digest('base64')+"'"));
+    assert.ok(installer.includes(name));assert.ok(!studio.includes(name));
+  }
+});
