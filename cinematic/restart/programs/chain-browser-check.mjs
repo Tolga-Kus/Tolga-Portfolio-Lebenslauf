@@ -263,6 +263,23 @@ try{
   const localProjectFile=await localProject;
   assert.equal(localProjectFile.suggestedFilename(),'funnel-projekt.json');
   assert.equal(JSON.parse(await readFile(await localProjectFile.path(),'utf8')).page.layout,'funnel');
+  const funnelBrief=page.locator('#download-funnel-brief');
+  assert.equal(await funnelBrief.isDisabled(),true);
+  await page.locator('#funnel-minors').selectOption('no');
+  assert.equal(await funnelBrief.isDisabled(),false);
+  const funnelData=page.waitForEvent('download');await funnelBrief.click();
+  const funnelDataFile=await funnelData;
+  assert.equal(funnelDataFile.suggestedFilename(),'funnel-briefing.json');
+  const funnelPacket=JSON.parse(await readFile(await funnelDataFile.path(),'utf8'));
+  assert.equal(funnelPacket.protocol,'customer_funnel_preview_v1');
+  assert.equal(funnelPacket.capabilityId,'funnel.draft.generate');
+  assert.equal(funnelPacket.executionAuthorized,false);
+  assert.equal(funnelPacket.authority,'none');assert.equal(funnelPacket.effect,'none');
+  assert.equal(funnelPacket.input.minorsInvolved,false);
+  assert.equal(funnelPacket.input.audience,'Muster Lagerleitung');
+  assert.deepEqual(funnelPacket.input.steps.map(s=>s.stage),['problem','solution','benefits','offer']);
+  for(const key of ['requestId','signature','approvalId','jobId'])assert.equal(Object.hasOwn(funnelPacket,key),false);
+
   await pageLayout.selectOption('service');
   await page.getByRole('button',{name:'HTML-Entwurf erzeugen',exact:true}).click();
   await handoffMake.click();

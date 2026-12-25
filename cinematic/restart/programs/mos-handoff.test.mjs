@@ -238,3 +238,24 @@ test('local four-step funnel cannot silently become a landing-page handoff',asyn
  await assert.rejects(h.verifyHandoffRequest(legacy),/Funnel.*lokal/);
  assert.equal(await h.verifyHandoffRequest(original),true);
 });
+
+test('four-step funnel exports a separate local input packet, never a request or authority',async()=>{
+ const w=await load('website-handoff.mjs'),wb=await load('website-builder.mjs');
+ const page={...wb.example(),layout:'funnel',audience:'Fiktive Lagerleitung'};
+ const packet=w.websiteFunnelPreviewInput(page,false);
+ assert.equal(packet.protocol,'customer_funnel_preview_v1');
+ assert.equal(packet.kind,'mos.customer.funnel.preview_input');
+ assert.equal(packet.capabilityId,'funnel.draft.generate');
+ assert.equal(packet.mode,'draft_only');assert.equal(packet.effect,'none');
+ assert.equal(packet.authority,'none');assert.equal(packet.executionAuthorized,false);
+ assert.equal(packet.input.minorsInvolved,false);
+ assert.deepEqual(packet.input.steps.map(s=>s.stage),['problem','solution','benefits','offer']);
+ assert.deepEqual(packet.input.steps.map(s=>s.note),[page.problem,page.solution,page.benefits.join('; '),page.offer]);
+ assert.equal(packet.input.audience,page.audience);
+ for(const k of ['requestId','signature','approvalId','jobId'])assert.equal(Object.hasOwn(packet,k),false);
+ assert.throws(()=>w.websiteFunnelPreviewInput(page,undefined));
+ assert.throws(()=>w.websiteFunnelPreviewInput({...page,audience:''},false));
+ assert.throws(()=>w.websiteFunnelPreviewInput({...page,offer:'x'.repeat(300)},false));
+ assert.throws(()=>w.websiteFunnelPreviewInput({...page,cta:'test@example.com'},false));
+ assert.throws(()=>w.websiteFunnelPreviewInput({...page,audience:'Kinder und Jugendliche'},false),/Minderjährige/);
+});
