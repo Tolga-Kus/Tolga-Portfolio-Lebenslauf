@@ -41,4 +41,4 @@ try{
  const finalStatic=await readStaticReleaseVersion(staticVersion);
  check(finalStatic?.commit===expected,'Exact static release unchanged during acceptance');
  console.log('HOSTED HTTP PASS: '+passed+' checks. No login, write or native execution.');
-}catch(e){console.error('HOSTED HTTP FAIL: '+(e instanceof assert.AssertionError?e.message:(e instanceof Error&&e.message.startsWith('Exact deployed gateway commit not available within')?e.message:'Network, timeout, invalid response or unreachable deployment')));process.exitCode=1}
+}catch(e){console.error('HOSTED HTTP FAIL: '+(e instanceof assert.AssertionError?e.message:(e instanceof Error&&e.message.startsWith('Exact deployed release identity not available within')?e.message:'Network, timeout, invalid response or unreachable deployment')));process.exitCode=1}

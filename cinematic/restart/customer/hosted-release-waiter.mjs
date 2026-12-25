@@ -1,5 +1,5 @@
-// Read-only bounded gateway release identity check; never retries account gates.
-export async function waitForHostedRelease(getHealth,expected,{timeoutMs=120000,pollMs=5000,requestMs=15000,now=Date.now,sleep=ms=>new Promise(r=>setTimeout(r,ms))}={}){
+// Read-only bounded deployed release identity check; never retries account gates.
+export async function waitForHostedRelease(getHealth,expected,{timeoutMs=240000,pollMs=5000,requestMs=15000,now=Date.now,sleep=ms=>new Promise(r=>setTimeout(r,ms))}={}){
  if(typeof expected!=='string'||!(/^[a-f0-9]{40}$/).test(expected))throw Error('Exact expected release SHA required.');
  if(![timeoutMs,pollMs,requestMs].every(x=>Number.isSafeInteger(x)&&x>0))throw Error('Invalid release wait bounds.');
  const deadline=now()+timeoutMs;
@@ -20,5 +20,5 @@ export async function waitForHostedRelease(getHealth,expected,{timeoutMs=120000,
   const pause=Math.min(deadline-now(),pollMs);
   if(pause>0)await sleep(pause);
  }
- throw Error('Exact deployed gateway commit not available within the bounded release window: '+expected);
+ throw Error('Exact deployed release identity not available within the bounded '+Math.round(timeoutMs/1000)+'s release window: '+expected);
 }

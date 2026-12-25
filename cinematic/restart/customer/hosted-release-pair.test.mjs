@@ -39,3 +39,9 @@ test('production waiter combines static and gateway under one deadline, handles 
  result=await waitForHostedRelease(ms=>readHostedReleasePair(async()=>{calls++;return stat(old)},async()=>health(expected,200,{available:true,access:'public'}),expected,ms),expected,opts);
  assert.equal(calls,1);assert.equal(result.available,true);assert.equal(result.staticCommit,old);
 });
+
+test('default readiness window waits for static release after a slower separate deployment',async()=>{
+ let tick=0,calls=0;
+ const r=await waitForHostedRelease(ms=>readHostedReleasePair(async req=>{assert.equal(req,ms);assert.ok(req<=15000);calls++;return stat(tick>=125000?expected:old)},async req=>{assert.equal(req,ms);return health(tick>=80000?expected:old)},expected,ms),expected,{now:()=>tick,sleep:async x=>{tick+=x}});
+ assert.equal(r.commit,expected);assert.equal(r.staticCommit,expected);assert.equal(tick,125000);assert.equal(calls,26);
+});
