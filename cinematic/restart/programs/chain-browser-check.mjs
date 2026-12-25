@@ -455,6 +455,7 @@ try{
    return JSON.stringify(await web.createQrFunnelReviewReceipt(JSON.stringify(packet,null,2),packet.page,'Lagerleitung',false,true),null,2);
   });
   const qrPacket=JSON.parse(qrRaw),qrFile=raw=>({name:'qr-funnel-quellnachweis.json',mimeType:'application/json',buffer:Buffer.from(raw)});
+  assert.equal(qrPacket.integrity_sha256,'sha256:d34e7b653a2864d86f0aa74d68fab70319d21dba02ac0d8f7c649ce1c5c98d42','real built Studio receipt must match the source-stage golden fixture');
   assert.equal(await page.locator('#pilot-qr-apply').isDisabled(),true);
   await page.locator('#pilot-qr-file').setInputFiles(qrFile(JSON.stringify({...qrPacket,execution_authorized:true},null,2)));
   await page.waitForFunction(()=>document.querySelector('#pilot-qr-status').textContent.includes('ungültig'));
