@@ -262,22 +262,22 @@ try{
    else {assert.equal(await page.locator('#crewMobile').isVisible(),true);assert.equal(await page.locator('#crewOrbit').isVisible(),false);await page.locator('#crewToggle').click();const crewNames=new Set();for(let i=0;i<5;i++){assert.equal(await page.locator('#crewMobileList .crew-pointer').count(),4);for(const name of await page.locator('#crewMobileList .crew-pointer').evaluateAll(nodes=>nodes.map(n=>n.dataset.role)))crewNames.add(name);await page.locator('#crewNext').click();}assert.equal(crewNames.size,20);}
    await page.locator('nav a[href="leistungen.html"]').click();await shape('leistungen.html');
    await page.locator('[data-filter=color]').click();assert.equal(await page.locator('[data-category]:visible').count(),1);
-   if(reducedMotion==='no-preference')assert.equal(await page.locator('.motion-state').innerText(),'Leistungen gefiltert');
+   if(reducedMotion==='no-preference')assert.equal(await page.locator('.motion-state').textContent(),'Leistungen gefiltert');
    await page.locator('[data-filter=all]').click();assert.equal(await page.locator('[data-category]:visible').count(),3);
    await page.locator('[data-category=color] a[href="beratung.html?service=color"]').click();await shape('beratung.html');
    assert.equal(await page.locator('#bookService').innerText(),'Nuance & Color');assert.equal(await page.locator('#confirmBooking').isDisabled(),true);assert.match(await page.locator('#checkSlot').innerText(),/offen/);
    if(mobile)await page.locator('[data-goal][data-value=soft]').tap();else await page.locator('[data-goal][data-value=soft]').click();
    await page.locator('[data-day][data-value=d2]').click();await page.locator('[data-slot][data-value="13:30"]').click();
    await page.locator('#confirmBooking').click();assert.match(await page.locator('#confirmation').innerText(),/Nichts wurde gesendet oder gebucht/);assert.match(await page.locator('#checkConfirmation').innerText(),/erzeugt/);
-   if(reducedMotion==='no-preference')assert.equal(await page.locator('.motion-state').innerText(),'Testreservierung simuliert');
+   if(reducedMotion==='no-preference')assert.equal(await page.locator('.motion-state').textContent(),'Testreservierung simuliert');
    await page.locator('[data-day][data-value=d3]').click();assert.equal(await page.locator('#confirmBooking').isDisabled(),true);assert.equal(await page.locator('#resultLink').isVisible(),false);assert.match(await page.locator('#checkSlot').innerText(),/offen/);
    await page.locator('[data-day][data-value=d2]').click();await page.locator('[data-slot][data-value="13:30"]').click();await page.locator('#confirmBooking').click();
    await page.locator('#resultLink').click();await shape('ergebnis.html');assert.equal(await page.getByRole('heading',{name:'Vom Testablauf zum Salon-Pilot.'}).isVisible(),true);assert.match(await page.locator('#bookingReadback').innerText(),/Nuance & Color.*Muster-Donnerstag.*13:30/);
    await page.locator('#calculate').click();assert.equal(await page.locator('#hours').innerText(),'6 h');assert.equal(await page.locator('#net').innerText(),'147 €');assert.equal(await page.locator('#export').isDisabled(),true);
-   if(reducedMotion==='no-preference')assert.equal(await page.locator('.motion-state').innerText(),'Szenario berechnet');
+   if(reducedMotion==='no-preference')assert.equal(await page.locator('.motion-state').textContent(),'Szenario berechnet');
    await page.locator('#approve').click();const [download]=await Promise.all([page.waitForEvent('download'),page.locator('#export').click()]);
    assert.equal(download.suggestedFilename(),'salon-szenario.json');const report=JSON.parse(readFileSync(await download.path(),'utf8'));assert.deepEqual(report.results,{hours:6,value:192,net:147,payback:450/147});assert.equal(report.synthetic,true);assert.equal(report.externalEffects,false);assert.equal(report.reviewedLocally,true);
-   if(reducedMotion==='no-preference')assert.equal(await page.locator('.motion-state').innerText(),'Download angefordert');
+   if(reducedMotion==='no-preference')assert.equal(await page.locator('.motion-state').textContent(),'Download angefordert');
    await page.locator('#after').fill('9');assert.equal(await page.locator('#export').isDisabled(),true);await page.locator('#calculate').click();assert.match(await page.locator('#calcStatus').innerText(),/Ungültiger Bereich/);assert.equal(await page.locator('#approve').isDisabled(),true);
    await page.locator('#resetCalc').click();assert.equal(await page.locator('#metrics').isVisible(),false);
    for(const invalid of ['service=color&goal=soft&day=d2&slot=13%3A30&slot=16%3A00','service=color&goal=soft&day=d2&slot=bad','service=color&goal=soft&day=d2&slot=13%3A30&extra=foo']){
