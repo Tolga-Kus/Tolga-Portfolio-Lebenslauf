@@ -60,3 +60,34 @@ test('vision: changing beta aborts deferred check, invalidates consent and ignor
  calls[1].resolve({vision:true});await second;
  assert.match(get('#vision-status').textContent,/verfügbar/);
 });
+
+const visionElement=()=>({value:'',checked:false,disabled:false,dataset:{},files:[],textContent:'',removeAttribute(){},getContext(){return {fillRect(){},drawImage(){}}},toDataURL(){return 'data:image/png;base64,fixture'}});
+function visionFixture(t){
+ const map=new Map(),events=[];let clears=0,attached=false;
+ const root={querySelector(key){if(!map.has(key))map.set(key,visionElement());return map.get(key)},dispatchEvent(e){events.push(e);if(e.type==='mos-doc-clear'){clears++;attached=false}if(e.type==='mos-doc-ask')attached=true}};
+ const get=key=>root.querySelector(key);
+ t.mock.method(globalThis.URL,'createObjectURL',()=> 'blob:fixture');t.mock.method(globalThis.URL,'revokeObjectURL',()=>{});
+ globalThis.document={createElement:()=>visionElement()};
+ globalThis.Image=class {naturalWidth=128;naturalHeight=64;async decode(){}};
+ globalThis.window={Tesseract:{createWorker:async()=>({recognize:async()=>({data:{text:'QA 24 expected 22 received'}}),terminate:async()=>{}})}};
+ t.after(()=>{delete globalThis.document;delete globalThis.Image;delete globalThis.window});
+ mountVision(root);
+ return {get,events,attached:()=>attached,clears:()=>clears,async load(){const f=get('#vision-file');f.files=[{type:'image/png',size:128}];f.value='fixture.png';f.onchange();for(let i=0;i<5;i++)await Promise.resolve();assert.equal(get('#vision-ocr').disabled,false)}};
+}
+test('replacing image or page invalidates the previously selected local OCR context and per-image consent',async t=>{
+ const x=visionFixture(t),g=x.get;await x.load();await g('#vision-ocr').onclick();g('#vision-ask').onclick();assert.equal(x.attached(),true);
+ t.mock.method(globalThis,'fetch',async()=>({ok:true,json:async()=>({vision:true})}));
+ const code=g('#vision-beta');code.value='x'.repeat(32);code.oninput();await g('#vision-check').onclick();
+ // The beta check should not detach the selected local excerpt.
+ assert.equal(x.attached(),true);g('#vision-consent').checked=true;g('#vision-consent').onchange();assert.equal(g('#vision-online').disabled,false);
+ // Same load handler is used for new file and a PDF page change.
+ g('#vision-page').onchange();assert.equal(x.attached(),false);assert.equal(g('#vision-consent').checked,false);assert.equal(g('#vision-ask').disabled,true);assert.equal(g('#vision-online').disabled,true);
+});
+test('editing recognized text or rerunning OCR invalidates any queued prior excerpt',async t=>{
+ const x=visionFixture(t),g=x.get;await x.load();await g('#vision-ocr').onclick();g('#vision-ask').onclick();assert.equal(x.attached(),true);
+ g('#vision-text').value='Manual correction';g('#vision-text').oninput();assert.equal(x.attached(),false);
+ g('#vision-ask').onclick();assert.equal(x.attached(),true);await g('#vision-ocr').onclick();assert.equal(x.attached(),false);
+});
+test('empty image source cannot offer manually entered stale OCR context',t=>{
+ const x=visionFixture(t);x.get('#vision-text').value='stale';x.get('#vision-text').oninput();assert.equal(x.get('#vision-ask').disabled,true);
+});

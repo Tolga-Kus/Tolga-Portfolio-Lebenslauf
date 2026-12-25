@@ -21,10 +21,10 @@ async function raster(file,pageNo){
   const pdfjs=await import('./pdfjs/pdf.mjs');pdfjs.GlobalWorkerOptions.workerSrc=new URL('./pdfjs/pdf.worker.mjs',import.meta.url).href;
   const task=pdfjs.getDocument({data:new Uint8Array(await file.arrayBuffer()),isEvalSupported:false,enableXfa:false,disableFontFace:true,useSystemFonts:false,stopAtErrors:true,cMapUrl:new URL('./pdfjs/cmaps/',import.meta.url).href,cMapPacked:true,standardFontDataUrl:new URL('./pdfjs/standard_fonts/',import.meta.url).href});
   task.onPassword=()=>{task.destroy().catch(()=>{})};
-  try{const doc=await task.promise;if(!Number.isInteger(pageNo)||pageNo<1||pageNo>doc.numPages||pageNo>20)throw Error('PDF-Seite liegt außerhalb des unterstützten Bereichs (1–20).');
+  try{const doc=await task.promise;if(!Number.isInteger(pageNo)||pageNo<1||pageNo>Math.min(doc.numPages,20))throw Error('PDF-Seite liegt außerhalb des verfügbaren Bereichs (1–'+Math.min(doc.numPages,20)+').');
    const page=await doc.getPage(pageNo),natural=page.getViewport({scale:1}),size=scaledSize(natural.width,natural.height,1800);
    const viewport=page.getViewport({scale:size.width/natural.width});canvas.width=Math.ceil(viewport.width);canvas.height=Math.ceil(viewport.height);
-   await page.render({canvasContext:ctx,viewport}).promise;return {canvas,source:'PDF-Seite '+pageNo+'/'+doc.numPages};
+   await page.render({canvasContext:ctx,viewport}).promise;return {canvas,source:'PDF-Seite '+pageNo+'/'+doc.numPages,pageLimit:Math.min(doc.numPages,20)};
   }finally{try{await task.destroy()}catch{}}
  }
  const url=URL.createObjectURL(file);
@@ -34,19 +34,20 @@ const endpoint='https://maschine-os-jarvis-api.onrender.com';
 export function mountVision(root){
  const $=s=>root.querySelector(s),box=$('#vision'),file=$('#vision-file'),page=$('#vision-page'),preview=$('#vision-preview'),status=$('#vision-status'),text=$('#vision-text'),q=$('#vision-question'),ocr=$('#vision-ocr'),ask=$('#vision-ask'),consent=$('#vision-consent'),check=$('#vision-check'),online=$('#vision-online'),result=$('#vision-result'),clear=$('#vision-clear'),code=$('#vision-beta');
  let image=null,worker=null,controller=null,revision=0,busy=false,available=false,verifiedBeta=null;
- function controls(){ocr.disabled=!image||busy;ask.disabled=!text.value.trim()||busy;online.disabled=!image||!available||code.value!==verifiedBeta||!consent.checked||busy||code.value.length<32;check.disabled=busy||code.value.length<32;clear.disabled=!image&&!file.value&&!busy;file.disabled=busy;page.disabled=busy||file.files?.[0]?.type!=='application/pdf'}
+ function controls(){ocr.disabled=!image||busy;ask.disabled=!image||!text.value.trim()||busy;online.disabled=!image||!available||code.value!==verifiedBeta||!consent.checked||busy||code.value.length<32;check.disabled=busy||code.value.length<32;clear.disabled=!image&&!file.value&&!busy;file.disabled=busy;page.disabled=busy||file.files?.[0]?.type!=='application/pdf'}
  async function terminate(){const w=worker;worker=null;if(w)try{await w.terminate()}catch{}}
- function invalidate(){revision++;controller?.abort();controller=null;void terminate();image=null;busy=false;available=false;verifiedBeta=null;file.value='';page.value='1';preview.removeAttribute('src');preview.hidden=true;text.value='';q.value='';result.textContent='';consent.checked=false;code.value='';root.dispatchEvent(new CustomEvent('mos-doc-clear'));status.textContent='Keine Datei geladen.';controls()}
+ function detachText(){root.dispatchEvent(new CustomEvent('mos-doc-clear'))}
+ function invalidate(){revision++;controller?.abort();controller=null;void terminate();image=null;busy=false;available=false;verifiedBeta=null;file.value='';page.value='1';page.max='20';preview.removeAttribute('src');preview.hidden=true;text.value='';q.value='';result.textContent='';consent.checked=false;code.value='';detachText();status.textContent='Keine Datei geladen.';controls()}
  async function load(){
   const selected=file.files?.[0];if(!selected)return;
-  revision++;const id=revision;image=null;text.value='';result.textContent='';preview.hidden=true;preview.removeAttribute('src');busy=true;controls();status.textContent='Vorschau wird lokal erzeugt …';
-  try{const r=await raster(selected,Number(page.value));if(id!==revision)return;image=r.canvas;preview.src=image.toDataURL('image/png');preview.hidden=false;status.textContent=r.source+' · lokale Vorschau bereit.'}
+  revision++;const id=revision;image=null;text.value='';detachText();consent.checked=false;result.textContent='';preview.hidden=true;preview.removeAttribute('src');busy=true;controls();status.textContent='Vorschau wird lokal erzeugt …';
+  try{const r=await raster(selected,Number(page.value));if(id!==revision)return;image=r.canvas;if(r.pageLimit)page.max=String(r.pageLimit);preview.src=image.toDataURL('image/png');preview.hidden=false;status.textContent=r.source+' · lokale Vorschau bereit.'}
   catch(e){if(id===revision)status.textContent=String(e?.message||'Datei nicht lesbar.').slice(0,180)}
   finally{if(id===revision){busy=false;controls()}}
  }
- file.onchange=()=>{page.value='1';void load()};page.onchange=()=>void load();clear.onclick=invalidate;text.oninput=controls;consent.onchange=controls;code.oninput=()=>{available=false;verifiedBeta=null;consent.checked=false;result.textContent='';if(controller){revision++;controller.abort();controller=null;busy=false;}controls();status.textContent='Beta-Zugang geändert. Zustimmung zurückgesetzt; erneut prüfen.'};
+ file.onchange=()=>{page.value='1';page.max='20';void load()};page.onchange=()=>void load();clear.onclick=invalidate;text.oninput=()=>{detachText();controls()};consent.onchange=controls;code.oninput=()=>{available=false;verifiedBeta=null;consent.checked=false;result.textContent='';if(controller){revision++;controller.abort();controller=null;busy=false;}controls();status.textContent='Beta-Zugang geändert. Zustimmung zurückgesetzt; erneut prüfen.'};
  ocr.onclick=async()=>{
-  if(ocr.disabled)return;const id=++revision,canvas=image;busy=true;text.value='';result.textContent='';controls();status.textContent='OCR wird geladen …';let timeout,expired=false,localWorker=null;
+  if(ocr.disabled)return;const id=++revision,canvas=image;busy=true;text.value='';detachText();result.textContent='';controls();status.textContent='OCR wird geladen …';let timeout,expired=false,localWorker=null;
   try{
    const task=(async()=>{const t=await loadOCR();const w=await t.createWorker($('#vision-lang').value==='eng'?'eng':'deu',1,{workerPath:new URL('./ocr/worker.min.js',import.meta.url).href,corePath:new URL('./ocr/core/',import.meta.url).href,langPath:new URL('./ocr/lang/',import.meta.url).href,workerBlobURL:false,cacheMethod:'none',logger:m=>{if(id===revision&&!expired)status.textContent='OCR · '+Math.round((Number(m.progress)||0)*100)+' %'}});
    localWorker=w;if(id!==revision||expired){await w.terminate();throw Error('OCR abgebrochen.')}worker=w;return w.recognize(canvas)})();
