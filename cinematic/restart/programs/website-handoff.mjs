@@ -1,6 +1,7 @@
 // MASCHINE OS draft handoff mappings for the two website programs (landing_page.draft.generate).
 import {landingDraftInput,FUNNEL_LOCAL_NOTICE} from './mos-handoff.mjs';
 import {SECTION_CATALOG} from './sections-studio.mjs';
+import {validatePage} from './website-builder.mjs';
 const MAX_SECTIONS=60;
 const str=(v,max)=>typeof v==='string'&&v.length<=max&&!/[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]/.test(v);
 const BRIEF_BOUNDS=Object.freeze({audience:120,problem:700,solution:900,offer:600});
@@ -41,4 +42,21 @@ export function websiteBuilderHandoff(page){
  return {goal:'Landingpage-Entwurf für „'+String(page.brand).slice(0,80)+'“ aus dem Webseiten-Builder vorbereiten (nur Entwurf, keine Veröffentlichung).',input:{
   landingDraft:landingDraftInput({topic:page.headline||page.brand,audience:page.audience,problem:page.problem,solution:page.solution,offer:page.offer,benefits:page.benefits,pageGoal:'lead'}),
   design:{brand:String(page.brand).slice(0,120),theme:page.theme,layout:page.layout,cta:String(page.cta).slice(0,120)}}};
+}
+
+
+// Local DATA-ONLY projection for a separately reviewed future native funnel preview.
+// This is not a V2 handoff, request, approval, signature, job or transport envelope.
+const funnelText=(v,n)=>typeof v==='string'&&v.trim()===v&&v.length>0&&v.length<=n&&!/[<>\x00-\x1f\x7f]/.test(v)&&!/(?:https?:\/\/|[\w.+%-]+@[\w.-]+\.[a-z]{2,})/i.test(v);
+export function websiteFunnelPreviewInput(page,minorsInvolved){
+ const p=validatePage(page);
+ if(p.layout!=='funnel'||typeof minorsInvolved!=='boolean')throw Error('Funnel-Layout und Zielgruppenangabe zu Minderjährigen ausdrücklich prüfen.');
+ const mentionsMinors=/(?<![\p{L}])(?:kinder\p{L}*|jugendlich\p{L}*|kids?|teenager|teens?|schüler\p{L}*|minderjährig\p{L}*|unter\s+1[4-8])(?![\p{L}])/iu;
+ if(!minorsInvolved&&mentionsMinors.test(p.headline+' '+p.audience))throw Error('Die Zielgruppenangabe verweist auf Minderjährige. Diese Angabe vor dem Export bestätigen.');
+ const steps=[{stage:'problem',title:'Ausgangslage',note:p.problem},{stage:'solution',title:'Lösung',note:p.solution},{stage:'benefits',title:'Nutzen',note:p.benefits.join('; ')},{stage:'offer',title:'Angebot',note:p.offer}];
+ if(!funnelText(p.headline,90)||!funnelText(p.audience,120)||!funnelText(p.cta,100)||!steps.every(s=>funnelText(s.title,120)&&funnelText(s.note,300))||
+    (p.offer+' CTA „'+p.cta+'“ – nur Vorschau, keine Kontaktaufnahme.').length>300)throw Error('Funnel-Briefing prüfen: Zielgruppe, Überschrift bis 90, Schritttexte bis 300 Zeichen inklusive CTA; keine Kontaktdaten oder Links. Nichts wird gekürzt.');
+ return {schemaVersion:1,kind:'mos.customer.funnel.preview_input',protocol:'customer_funnel_preview_v1',capabilityId:'funnel.draft.generate',mode:'draft_only',effect:'none',authority:'none',executionAuthorized:false,
+  input:{topic:p.headline,audience:p.audience,minorsInvolved,cta:p.cta,steps},
+  notice:'Nur lokale Briefing-Daten. Keine native Verbindung aktiv, keine Freigabe, kein Versand und keine Veröffentlichung.'};
 }

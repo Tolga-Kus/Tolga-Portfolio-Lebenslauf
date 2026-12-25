@@ -2,7 +2,7 @@ import {createWebsiteProposal,exportProductionPackage} from './website-offer-fac
 import {cinematicPresets,cinematicExample} from './cinematic-scenes.mjs';
 import {readRaster} from './cinematic-media.mjs';
 import {generatePage,validatePage,example,exportProject,exportMediaProject,importBuilderProject} from './website-builder.mjs';
-import {websiteBuilderHandoff} from './website-handoff.mjs';
+import {websiteBuilderHandoff,websiteFunnelPreviewInput} from './website-handoff.mjs';
 import {mountHandoff} from './mos-handoff-ui.mjs';
 const $=id=>document.getElementById(id),form=$('page-form');
 let current=null,html='',previewUrl=null,media=null,mediaGeneration=0;
@@ -10,7 +10,21 @@ async function checkMediaDimensions(assets){if(!assets)return;for(const src of [
 function mediaStatus(text){$('media-status').textContent=text;}
 function setMedia(next){mediaGeneration++;media=next;$('media-before-file').value='';$('media-after-file').value='';mediaStatus(media?'Zwei lokale Bilder bereit.':'Keine eigenen Bilder geladen.');invalidate();}
 const status=t=>{$('builder-status').textContent=t};
-function invalidate(){current=null;html='';$('preview').removeAttribute('src');if(previewUrl){URL.revokeObjectURL(previewUrl);previewUrl=null;}$('download-html').disabled=$('download-project').disabled=true;}
+function resetFunnelBrief(){$('funnel-briefing').hidden=true;$('funnel-minors').value='';$('download-funnel-brief').disabled=true;$('funnel-brief-status').textContent='';}
+function currentFunnelBrief(){
+ if(!current||current.layout!=='funnel')throw Error('Zuerst einen vierstufigen Funnel erzeugen.');
+ const minors=$('funnel-minors').value;
+ if(!['no','yes'].includes(minors))throw Error('Angabe zu Minderjährigen ausdrücklich auswählen.');
+ return websiteFunnelPreviewInput(current,minors==='yes');
+}
+function updateFunnelBrief(){
+ $('funnel-briefing').hidden=current?.layout!=='funnel';
+ $('download-funnel-brief').disabled=true;
+ if($('funnel-briefing').hidden)return;
+ try{currentFunnelBrief();$('download-funnel-brief').disabled=false;$('funnel-brief-status').textContent='Lokales Briefing prüfbar. Keine aktive native Verbindung.';}
+ catch(e){$('funnel-brief-status').textContent=e instanceof Error?e.message:'Funnel-Briefing prüfen.';}
+}
+function invalidate(){resetFunnelBrief();current=null;html='';$('preview').removeAttribute('src');if(previewUrl){URL.revokeObjectURL(previewUrl);previewUrl=null;}$('download-html').disabled=$('download-project').disabled=true;}
 // Only our escaped, CSP-restricted generated document is rendered. The iframe has
 // allow-same-origin solely so the trusted parent can handle internal anchors;
 // allow-scripts, allow-forms, popups and top navigation remain absent.
@@ -35,8 +49,10 @@ $('preview').addEventListener('load',()=>{
 });
 function collect(){const data=Object.fromEntries(new FormData(form));data.benefits=data.benefits.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);return validatePage(data);}
 function fill(v,assets=null){setMedia(assets);form.elements.namedItem('audience').value=v.audience??'';for(const [k,val] of Object.entries(v))form.elements.namedItem(k).value=Array.isArray(val)?val.join('\n'):val;invalidate();}
-function render(){try{const next=collect(),markup=generatePage(next,media);invalidate();current=next;html=markup;previewUrl=URL.createObjectURL(new Blob([markup],{type:'text/html;charset=utf-8'}));$('preview').src=previewUrl;$('download-html').disabled=$('download-project').disabled=false;status('HTML-Entwurf erstellt. Vorschau und Dateien verfügbar. Nicht veröffentlicht.');}catch{invalidate();status('Eingaben prüfen: Textgrenzen und drei bis fünf Vorteile beachten.');}}
+function render(){try{const next=collect(),markup=generatePage(next,media);invalidate();current=next;html=markup;previewUrl=URL.createObjectURL(new Blob([markup],{type:'text/html;charset=utf-8'}));$('preview').src=previewUrl;$('download-html').disabled=$('download-project').disabled=false;status('HTML-Entwurf erstellt. Vorschau und Dateien verfügbar. Nicht veröffentlicht.');updateFunnelBrief();}catch{invalidate();status('Eingaben prüfen: Textgrenzen und drei bis fünf Vorteile beachten.');}}
 function download(name,data,type){const url=URL.createObjectURL(new Blob([data],{type}));const a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
+$('funnel-minors').addEventListener('change',updateFunnelBrief);
+$('download-funnel-brief').addEventListener('click',()=>{try{download('funnel-briefing.json',JSON.stringify(currentFunnelBrief(),null,2),'application/json')}catch{updateFunnelBrief();}});
 form.addEventListener('submit',e=>{e.preventDefault();render();});form.addEventListener('input',()=>{invalidate();status('Eingaben geändert. Bitte neu erzeugen.');});
 $('load-page-demo').addEventListener('click',()=>{if(!confirm('Eingaben durch Beispiel ersetzen?'))return;fill(example());render();});
 $('download-html').addEventListener('click',()=>{if(current)download(current.layout==='funnel'?'funnel-entwurf.html':'landingpage-entwurf.html',html,'text/html;charset=utf-8');});
