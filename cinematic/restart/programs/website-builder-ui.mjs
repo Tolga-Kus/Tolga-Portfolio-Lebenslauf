@@ -1,4 +1,4 @@
-import {createWebsiteProposal,exportProductionPackage} from './website-offer-factory.mjs';
+import {createWebsiteProposal,exportProductionPackage,createWebsiteDossier} from './website-offer-factory.mjs';
 import {cinematicPresets,cinematicExample} from './cinematic-scenes.mjs';
 import {readRaster} from './cinematic-media.mjs';
 import {generatePage,validatePage,example,exportProject,exportMediaProject,importBuilderProject} from './website-builder.mjs';
@@ -100,17 +100,17 @@ fill(example());render();
 
 
 const factoryForm=$('factory-form'),factoryVariant=$('factory-variant'),factoryApply=$('factory-apply'),factoryOffer=$('factory-offer');
-const factoryPackage=$('factory-package');
-let factoryResult=null,factoryBrief=null,factoryMedia=null;
+const factoryPackage=$('factory-package'),factoryDossier=$('factory-dossier');
+let factoryResult=null,factoryBrief=null,factoryMedia=null,factoryGeneration=0;
 for(const preset of cinematicPresets){const o=document.createElement('option');o.value=preset.id;o.textContent=preset.label;$('factory-sector').append(o)}
-function clearFactory(){factoryResult=null;factoryBrief=null;factoryMedia=null;factoryPackage.disabled=true;factoryVariant.replaceChildren();factoryVariant.disabled=factoryApply.disabled=factoryOffer.disabled=true;$('factory-offer-preview').textContent='';}
-factoryForm.addEventListener('input',()=>{clearFactory();$('factory-status').textContent='Briefing geändert – neu erzeugen.'});
+function clearFactory(){factoryGeneration++;factoryDossier.disabled=true;$('factory-dossier-status').textContent='';factoryResult=null;factoryBrief=null;factoryMedia=null;factoryPackage.disabled=true;factoryVariant.replaceChildren();factoryVariant.disabled=factoryApply.disabled=factoryOffer.disabled=true;$('factory-offer-preview').textContent='';}
+for(const event of ['input','change','reset'])factoryForm.addEventListener(event,()=>{clearFactory();$('factory-status').textContent='Briefing geändert – neu erzeugen.'});
 factoryForm.addEventListener('submit',e=>{e.preventDefault();clearFactory();try{
  const brief=Object.fromEntries(new FormData(factoryForm));brief.benefits=brief.benefits.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
  const mediaBrief=$('factory-use-media').checked?{media:structuredClone(media),source:$('factory-media-source').value,rightsDeclared:$('factory-media-rights').checked}:null;
  factoryResult=createWebsiteProposal(brief,mediaBrief);factoryBrief=structuredClone(brief);factoryMedia=mediaBrief;
  for(const v of factoryResult.variants){const o=document.createElement('option');o.value=v.id;o.textContent=v.label;factoryVariant.append(o)}
- factoryVariant.disabled=factoryApply.disabled=factoryOffer.disabled=factoryPackage.disabled=false;
+ factoryVariant.disabled=factoryApply.disabled=factoryOffer.disabled=factoryPackage.disabled=factoryDossier.disabled=false;
  $('factory-offer-preview').textContent=factoryResult.offer.subject+'\n\n'+factoryResult.offer.body+'\n\n'+factoryResult.offer.notice;
  $('factory-status').textContent='Drei lokale Entwürfe und ein Angebot erstellt. Nicht veröffentlicht oder versendet.';
  }catch{$('factory-status').textContent='Briefing prüfen: drei bis fünf Vorteile; bei Bildnutzung zwei übernommene Bilder, Herkunft und Rechtebestätigung erforderlich.'}
@@ -119,4 +119,17 @@ factoryApply.addEventListener('click',()=>{const v=factoryResult?.variants.find(
 factoryOffer.addEventListener('click',()=>{if(factoryResult)download('website-angebotsentwurf.txt',factoryResult.offer.subject+'\n\n'+factoryResult.offer.body+'\n\n'+factoryResult.offer.notice,'text/plain;charset=utf-8')});
 
 factoryPackage.addEventListener('click',()=>{if(factoryResult&&factoryBrief)download('website-produktionspaket.json',exportProductionPackage(factoryBrief,factoryVariant.value,factoryMedia),'application/json')});
+for(const event of ['input','change'])factoryVariant.addEventListener(event,()=>{factoryGeneration++;factoryDossier.disabled=!factoryResult;$('factory-dossier-status').textContent='';});
+factoryDossier.addEventListener('click',async()=>{
+ if(!factoryResult||!factoryBrief||factoryDossier.disabled)return;
+ const snapshot=factoryResult,briefSnapshot=factoryBrief,mediaSnapshot=factoryMedia,selected=factoryVariant.value,ticket=++factoryGeneration;
+ factoryDossier.disabled=true;
+ try{
+  const result=await createWebsiteDossier(briefSnapshot,selected,mediaSnapshot,snapshot);
+  if(ticket!==factoryGeneration||snapshot!==factoryResult||briefSnapshot!==factoryBrief||mediaSnapshot!==factoryMedia||selected!==factoryVariant.value)return;
+  download('website-kundenkonzept.html',result.html,'text/html;charset=utf-8');
+  $('factory-dossier-status').textContent='Aktuelle, offline anklickbare Konzeptmappe gesichert. Nichts gesendet oder veröffentlicht.';
+ }catch(e){if(ticket===factoryGeneration)$('factory-dossier-status').textContent=e instanceof Error?e.message:'Konzeptmappe nicht erstellt. Briefing und Prüfumgebung kontrollieren.';}
+ finally{if(ticket===factoryGeneration)factoryDossier.disabled=!factoryResult;}
+});
 mountHandoff({program:'website-builder',collect:()=>websiteBuilderHandoff(current)});

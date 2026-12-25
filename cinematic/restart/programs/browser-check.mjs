@@ -260,6 +260,63 @@ try{
   const [packageDownload]=await Promise.all([page.waitForEvent('download'),page.locator('#factory-package').click()]);
   const production=JSON.parse(await readFile(await packageDownload.path(),'utf8'));
   assert.equal(production.artifacts.length,3);assert.equal(production.executionAuthorized,false);assert.equal(production.effects.sent,false);
+
+  // Export one actual offline dossier from the exact selected package. The three
+  // srcdoc documents are the real factory artifacts with only fragment-local adaptation.
+  await page.locator('#factory-variant').selectOption('funnel');
+  const currentPackage=page.waitForEvent('download');await page.locator('#factory-package').click();
+  const currentPackageRaw=await readFile(await(await currentPackage).path(),'utf8'),currentProduction=JSON.parse(currentPackageRaw);
+  const dossierDownload=page.waitForEvent('download');await page.locator('#factory-dossier').click();
+  const dossierFile=await dossierDownload,dossierHtml=await readFile(await dossierFile.path(),'utf8');
+  assert.equal(dossierFile.suggestedFilename(),'website-kundenkonzept.html');
+  assert.match(dossierHtml,/Website-Konzept für Test Atelier/);assert.match(dossierHtml,/1490 EUR/);assert.match(dossierHtml,/Keine Auswahl wird übertragen/);
+  assert.ok(dossierHtml.includes('sha256:'+createHash('sha256').update(currentPackageRaw).digest('hex')));
+  const dossierPage=await context.newPage();dossierPage.on('pageerror',e=>errors.push(e.message));await dossierPage.setContent(dossierHtml);
+  await dossierPage.getByRole('heading',{name:'Website-Konzept für Test Atelier'}).waitFor();
+  assert.equal(await dossierPage.locator('iframe').count(),3);assert.equal(await dossierPage.locator('form').count(),0);
+  assert.equal(await dossierPage.getByRole('radio',{name:'Funnel – geführter Kundenweg'}).isChecked(),true);
+  assert.equal(await dossierPage.locator('#design-funnel').getAttribute('open'),'');
+  for(const a of currentProduction.artifacts){
+   const el=dossierPage.locator('#design-'+a.id+' iframe');assert.equal(await el.getAttribute('sandbox'),'');
+   const preview=await el.getAttribute('srcdoc');assert.equal(preview,a.html.replace(/href="(#(?:start|problem|loesung|vorteile|angebot|transformation))"/g,'href="about:srcdoc$1"'));
+   assert.ok(dossierHtml.includes('sha256:'+createHash('sha256').update(a.html).digest('hex')));
+   assert.ok(dossierHtml.includes('sha256:'+createHash('sha256').update(preview).digest('hex')));
+  }
+  const dossierFunnel=dossierPage.frameLocator('#design-funnel iframe');
+  await dossierFunnel.getByRole('heading',{name:'Individuelle Modeberatung',exact:true}).waitFor();
+  await dossierFunnel.locator('#start a').click();
+  await dossierFunnel.locator('#problem:target').waitFor();
+  await dossierFunnel.locator('#problem').getByRole('link',{name:'Weiter'}).click();await dossierFunnel.locator('#loesung:target').waitFor();
+  await dossierFunnel.locator('#loesung').getByRole('link',{name:'Weiter'}).click();await dossierFunnel.locator('#vorteile:target').waitFor();
+  await dossierFunnel.locator('#vorteile').getByRole('link',{name:'Weiter'}).click();await dossierFunnel.locator('#angebot:target').waitFor();
+  await dossierPage.locator('#design-cinematic summary').click();const dossierCinematic=dossierPage.frameLocator('#design-cinematic iframe');
+  await dossierCinematic.locator('.fashion-collection').waitFor();await dossierCinematic.getByLabel('Ansicht B').check();
+  await dossierCinematic.locator('.art-b').evaluate(el=>Promise.all(el.getAnimations().map(a=>a.finished.catch(()=>{}))));
+  assert.equal(await dossierCinematic.locator('.art-b').evaluate(el=>getComputedStyle(el).opacity),'1');
+  await dossierPage.locator('#design-editorial summary').click();const dossierEditorial=dossierPage.frameLocator('#design-editorial iframe');
+  await dossierEditorial.getByRole('heading',{name:'Individuelle Modeberatung',exact:true}).waitFor();
+  await dossierEditorial.locator('#start a').click();await dossierEditorial.locator('#angebot:target').waitFor();
+  await dossierPage.getByRole('radio',{name:'Editorial – klare Leistungsseite'}).check();
+  assert.equal(await dossierPage.getByRole('radio',{name:'Editorial – klare Leistungsseite'}).isChecked(),true);
+  assert.ok(await dossierPage.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'offline dossier overflows viewport');
+  await dossierPage.close();
+  // Selection or brief change during asynchronous exact hashing suppresses stale downloads.
+  await page.evaluate(()=>{const original=crypto.subtle.digest.bind(crypto.subtle);crypto.subtle.digest=(...args)=>new Promise(resolve=>{window.releaseDossier=async()=>{crypto.subtle.digest=original;resolve(await original(...args));};});});
+  const oldDossiers=[],trackDossier=d=>oldDossiers.push(d);page.on('download',trackDossier);
+  await page.locator('#factory-dossier').click();await page.waitForFunction(()=>typeof window.releaseDossier==='function');
+  await page.locator('#factory-variant').selectOption('editorial');
+  await page.evaluate(async()=>{await window.releaseDossier();await new Promise(r=>setTimeout(r,80));});
+  assert.equal(oldDossiers.length,0);assert.equal(await page.locator('#factory-dossier').isEnabled(),true);
+  await page.evaluate(()=>{delete window.releaseDossier;const original=crypto.subtle.digest.bind(crypto.subtle);crypto.subtle.digest=(...args)=>new Promise(resolve=>{window.releaseDossier=async()=>{crypto.subtle.digest=original;resolve(await original(...args));};});});
+  await page.locator('#factory-dossier').click();await page.waitForFunction(()=>typeof window.releaseDossier==='function');
+  await page.locator('#factory-form [name=brand]').fill('Geändertes Atelier');
+  assert.equal(await page.locator('#factory-dossier').isDisabled(),true);
+  await page.evaluate(async()=>{await window.releaseDossier();await new Promise(r=>setTimeout(r,80));});
+  assert.equal(oldDossiers.length,0);page.off('download',trackDossier);
+  await page.locator('#factory-form [name=brand]').fill('Test Atelier');await page.locator('#factory-form button[type=submit]').click();
+  await result('factory-status',/Drei lokale Entwürfe/);
+  console.log('Offline three-design dossier PASS',viewport.width,'px: exact package, sandboxed local anchor navigation, scene comparison, local selection, stale export blocked');
+
   await page.locator('#factory-variant').selectOption('cinematic');
   page.once('dialog',d=>d.accept());await page.locator('#factory-apply').click();
   await result('builder-status',/HTML-Entwurf erstellt/);
@@ -278,7 +335,7 @@ try{
   await page.emulateMedia({reducedMotion:'no-preference'});
   console.log('Fashion editorial browser PASS',viewport.width,'px: five-piece collection, palette switch, responsive and reduced motion.');
   await page.locator('#factory-form [name=brand]').fill('Geändertes Atelier');
-  assert.equal(await page.locator('#factory-offer').isDisabled(),true);assert.equal(await page.locator('#factory-package').isDisabled(),true);
+  assert.equal(await page.locator('#factory-offer').isDisabled(),true);assert.equal(await page.locator('#factory-package').isDisabled(),true);assert.equal(await page.locator('#factory-dossier').isDisabled(),true);
   page.once('dialog',d=>d.accept());await page.locator('#load-page-demo').click();
   await result('builder-status',/HTML-Entwurf erstellt/);
   const preview=page.frameLocator('#preview');
