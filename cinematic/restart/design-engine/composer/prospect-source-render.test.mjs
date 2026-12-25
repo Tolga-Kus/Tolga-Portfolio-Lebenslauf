@@ -34,7 +34,7 @@ test('Sillage preserves seven single-letter animated DESIGN glyphs and an access
  assert.equal(r.receipt.published,false);
 });
 
-import {renderPremiumProspect} from './prospect-brief.mjs';
+import {renderPremiumProspect,prospectPackage} from './prospect-brief.mjs';
 const {registry,templates}=engine;
 const services=['Dachsanierung','Dachabdichtung','Dämmarbeiten','Dachfenster'];
 for(const mode of ['synthetic','public-source'])for(const count of [1,2,3,4])test('Ashlar '+mode+' '+count+' services, no placeholder scenes',()=>{
@@ -183,3 +183,49 @@ for(const [template,company,service,label,choices] of [
   assert.match(r.html,/<h1[^>]*id="wash-title" aria-label="Muster Autopflege Nord – Designstudie"/);
  }
 })
+
+// Public commerce preview regression from real browser export. Keep the old private receipt bytes.
+{
+const services=['Notizbuch aus Papier','Aufbewahrungsbox','Schreibtisch-Organizer'].map(label=>({label,sourceUrl:''}));
+const input={mode:'synthetic',template:'isle-thorne',name:'Muster Atelier Nord',officialUrl:'',checkedOn:'',services};
+test('real shop demo capabilities appear in the export, not generic service copy',()=>{
+ const pkg=prospectPackage(input);
+ assert.match(pkg.draft.problem,/Produkt/);
+ assert.match(pkg.draft.solution,/lokale[mn]? Test-Anfragekorb/);
+ assert.doesNotMatch(pkg.draft.solution,/strukturierte Leistungen/);
+ assert.match(pkg.draft.how_it_works.join(' '),/Menge/);
+ assert.match(pkg.draft.cta,/Test-Anfragekorb/);
+ assert.ok(pkg.offer.scope.some(x=>/Test-Anfragekorb.*(?:Menge|Anzahl)/.test(x)));
+ assert.ok(pkg.offer.scope.some(x=>/Desktop.*Mobil/.test(x)));
+ assert.equal(pkg.published,false);assert.equal(pkg.offer.externalActions,false);
+ assert.equal(pkg.reviewRequired,true);assert.equal(pkg.offer.status,'proposal_not_sent');
+ const r=renderPremiumProspect(input,registry,templates);
+ for(const label of services.map(x=>x.label))assert.ok(r.html.includes(label));
+ for(const item of pkg.offer.scope)assert.ok(r.html.includes(item));
+ assert.match(r.html,/Checkout deaktiviert/);
+ assert.match(r.html,/keine Speicherung, Bestellung oder Zahlung/);
+});
+test('public-source mode preserves only the supplied products and does not imply real prices, buyers or a live shop',()=>{
+ const data={mode:'public-source',template:input.template,name:'Test Atelier',officialUrl:'https://example.com/',checkedOn:'2026-12-25',services:services.slice(0,2).map((v,i)=>({...v,sourceUrl:'https://example.com/katalog/'+i}))};
+ const pkg=prospectPackage(data);
+ assert.deepEqual(pkg.facts.services,data.services);
+ assert.equal(pkg.published,false);assert.equal(pkg.offer.externalActions,false);
+ assert.match(pkg.draft.faq[0].answer,/kein(?:e|en)? (?:Live-Shop|Bestellung|Zahlung)/i);
+ assert.ok(pkg.offer.open.some(x=>/Preis und Bestand/.test(x)));
+ assert.doesNotMatch(pkg.draft.solution,/\d+\s*(?:€|%|Euro)/);
+});
+test('ordinary service offers retain existing service semantics and do not inherit shop copy',()=>{
+ const pkg=prospectPackage({...input,template:'undertone',name:'Muster Salon Nord',services:[{label:'Haarschnitt',sourceUrl:''}]});
+ assert.match(pkg.draft.solution,/strukturierte Leistungen/);
+ assert.doesNotMatch(pkg.draft.solution,/Test-Anfragekorb/);
+ assert.deepEqual(pkg.offer.scope,['Responsive Website mit der gewählten Studio-Designsprache','Leistungsübersicht und klarer Anfrageweg','Fachliche Abnahme sowie spätere technische Anbindung nach separater Vereinbarung']);
+});
+
+
+test('historical private render keeps the pre-change commerce result bytes',()=>{
+ const legacy=renderPremiumProspect(input,registry,templates,undefined,false);
+ assert.equal(sha256(legacy.html),'53541ece5be1c877fd9a7c0c49f2e7cd1a51797ac66111913d65f02dec1f7276');
+ assert.match(legacy.draft.solution,/strukturierte Leistungen/);
+});
+
+}
