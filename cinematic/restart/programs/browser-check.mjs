@@ -231,7 +231,14 @@ try{
   await qrDossier.getByLabel('Ausgangslage und tatsächlichen Bedarf bestätigen.').check();
   assert.ok(await qrDossier.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'QR dossier overflow');
   const qrPdf=await qrDossier.pdf({preferCSSPageSize:true,printBackground:true});
-  assert.equal((qrPdf.toString('latin1').match(/\/Type\s*\/Page\b/g)||[]).length,1,'QR customer discussion overview should fit A4 one page');
+  const qrPages=(qrPdf.toString('latin1').match(/\/Type\s*\/Page\b/g)||[]).length;
+  if(qrPages!==1){
+   // Report actual computed print geometry for diagnosis without changing the
+   // PDF, hiding proof/content or relaxing the one-page contract.
+   await qrDossier.emulateMedia({media:'print'});
+   console.log('QR A4 print geometry',JSON.stringify(await qrDossier.evaluate(()=>({viewport:{w:innerWidth,h:innerHeight},documentHeight:document.documentElement.scrollHeight,blocks:[...document.querySelectorAll('main>*,.check-grid,.grid,footer .hash')].map(e=>{const r=e.getBoundingClientRect(),c=getComputedStyle(e);return {tag:e.tagName,class:e.className,y:r.y,h:r.height,w:r.width,display:c.display,font:c.fontSize,line:c.lineHeight,marginTop:c.marginTop,marginBottom:c.marginBottom,breakInside:c.breakInside}})}))));
+  }
+  assert.equal(qrPages,1,'QR customer discussion overview should fit A4 one page');
   assert.deepEqual(qrDossierRequests,[]);await qrDossier.close();
   await page.locator('#qr-funnel-audience').fill('test@example.invalid');await page.locator('#qr-funnel-reviewed').check();assert.equal(await page.locator('#download-funnel-brief').isDisabled(),true);
   await page.locator('#qr-funnel-audience').fill('Lagerleitung');await page.locator('#qr-funnel-reviewed').check();
