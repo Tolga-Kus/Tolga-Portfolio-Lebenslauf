@@ -45,3 +45,19 @@ test('default readiness window waits for static release after a slower separate 
  const r=await waitForHostedRelease(ms=>readHostedReleasePair(async req=>{assert.equal(req,ms);assert.ok(req<=15000);calls++;return stat(tick>=125000?expected:old)},async req=>{assert.equal(req,ms);return health(tick>=80000?expected:old)},expected,ms),expected,{now:()=>tick,sleep:async x=>{tick+=x}});
  assert.equal(r.commit,expected);assert.equal(r.staticCommit,expected);assert.equal(tick,125000);assert.equal(calls,26);
 });
+
+test('timeout identifies stale gateway and exact static using only validated SHA strings',async()=>{
+ let tick=0;
+ const opts={timeoutMs:100,pollMs:20,requestMs:15,now:()=>tick,sleep:async x=>{tick+=x;}};
+ await assert.rejects(waitForHostedRelease(ms=>readHostedReleasePair(async()=>stat(expected),async()=>health(old),expected,ms),expected,opts),e=>{
+  assert.match(e.message,new RegExp('gateway='+old+' static='+expected));
+  return true;
+ });
+ assert.equal(tick,100);
+ tick=0;
+ await assert.rejects(waitForHostedRelease(ms=>readHostedReleasePair(async()=>stat('untrusted secret\nline'),async()=>health('invalid sensitive text'),expected,ms),expected,opts),e=>{
+  assert.match(e.message,/gateway=unknown static=unknown/);
+  assert.doesNotMatch(e.message,/secret|sensitive/);
+  return true;
+ });
+});
