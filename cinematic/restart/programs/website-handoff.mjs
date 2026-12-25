@@ -1,5 +1,5 @@
 // MASCHINE OS draft handoff mappings for the two website programs (landing_page.draft.generate).
-import {landingDraftInput} from './mos-handoff.mjs';
+import {landingDraftInput,FUNNEL_LOCAL_NOTICE} from './mos-handoff.mjs';
 import {SECTION_CATALOG} from './sections-studio.mjs';
 const MAX_SECTIONS=60;
 const str=(v,max)=>typeof v==='string'&&v.length<=max&&!/[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]/.test(v);
@@ -37,6 +37,7 @@ export function sectionsHandoff(project){
 }
 export function websiteBuilderHandoff(page){
  if(!page||typeof page!=='object')throw Error('Bitte zuerst den HTML-Entwurf erzeugen.');
+ if(page.layout==='funnel')throw Error(FUNNEL_LOCAL_NOTICE);
  return {goal:'Landingpage-Entwurf für „'+String(page.brand).slice(0,80)+'“ aus dem Webseiten-Builder vorbereiten (nur Entwurf, keine Veröffentlichung).',input:{
   landingDraft:landingDraftInput({topic:page.headline||page.brand,audience:page.audience,problem:page.problem,solution:page.solution,offer:page.offer,benefits:page.benefits,pageGoal:'lead'}),
   design:{brand:String(page.brand).slice(0,120),theme:page.theme,layout:page.layout,cta:String(page.cta).slice(0,120)}}};
