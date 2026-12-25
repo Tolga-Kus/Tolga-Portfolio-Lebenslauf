@@ -8,7 +8,7 @@ const $=id=>document.getElementById(id);
 const list=[],library=$("ss-library"),listNode=$("ss-list"),editor=$("ss-editor"),frame=$("ss-frame");
 let selected=-1,frameUrl=null;
 function status(message){$("ss-status").textContent=message;}
-function preview(){const saved=store.save(project());if(!saved.ok)status(saved.error);const markup=renderSite(list,$("ss-color").value);if(frameUrl)URL.revokeObjectURL(frameUrl);frameUrl=URL.createObjectURL(new Blob([markup],{type:"text/html;charset=utf-8"}));frame.src=frameUrl;}
+function preview(){const saved=store.save(project());if(!saved.ok)status(saved.error);const markup=renderSite(list,$("ss-color").value,{preview:true});if(frameUrl)URL.revokeObjectURL(frameUrl);frameUrl=URL.createObjectURL(new Blob([markup],{type:"text/html;charset=utf-8"}));frame.src=frameUrl;}
 function renderList(){
  listNode.replaceChildren();
  list.forEach((section,index)=>{

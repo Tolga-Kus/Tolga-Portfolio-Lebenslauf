@@ -336,5 +336,8 @@ test('section exports have one main heading and no self-link CTAs',async()=>{
   assert.match(html,/<section[^>]*id="block-1"[^>]*>.*?href="#block-2"/s);
   assert.match(html,/<section[^>]*id="block-2"[^>]*>.*?<details[^>]*><summary>/s);
   assert.match(html,new RegExp('id="block-'+template.sections.length+'"[^>]*>.*?href="#block-1"','s'));
+  const preview=renderSite(template.sections.map(id=>createSection(id)),"#183b32",{preview:true});
+  assert.doesNotMatch(preview,/href="#block-/);
+  assert.match(preview,/Im HTML-Export führt diese Schaltfläche zu/);
  }
 });
