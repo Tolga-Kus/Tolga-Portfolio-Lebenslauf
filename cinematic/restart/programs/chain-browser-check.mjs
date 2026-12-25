@@ -635,7 +635,10 @@ try{
   assert.deepEqual(ci.sourceOrigins,{ramp:'missing',logistics:'missing',crm:'imported_unverified'});
   assert.equal(ci.crm.openNetCents,199000);assert.equal(ci.crm.wonNetCents,50000);assert.equal(ci.crm.dueCount,2);
   assert.equal(ci.verifiedRevenue,false);assert.equal(ci.fundingVerified,false);assert.equal(ci.availableBudgetCents,null);
-  await page.locator('#clear-crm').click();assert.equal(await page.locator('#control-export').isDisabled(),true);
+  const management=page.waitForEvent('download');await page.locator('#control-print').click();const managementHtml=await readFile(await(await management).path(),'utf8');
+  assert.match(managementHtml,/1 von 3 Quellen/);assert.match(managementHtml,/Importiert \(nicht extern verifiziert\)/);assert.match(managementHtml,/1\.990,00/);assert.match(managementHtml,/2 fällige Wiedervorlagen/);assert.doesNotMatch(managementHtml,/Musterlogistik|Gesamtwartezeit.*115 min/);
+  assert.equal(await page.locator('#control-next li').count(),2);
+  await page.locator('#clear-crm').click();assert.equal(await page.locator('#control-export').isDisabled(),true);assert.equal(await page.locator('#control-print').isDisabled(),true);
   await page.waitForFunction(()=>document.querySelector('#mos-handoff-download').disabled);
   row.checks.push('CRM actual exported file to controlling, partial provenance, follow-up-only date and no inferred budget');
 

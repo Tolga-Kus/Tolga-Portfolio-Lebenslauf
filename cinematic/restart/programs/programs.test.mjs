@@ -258,6 +258,34 @@ test('V110 generated public tools execute the exact shared calculation functions
   assert.equal(control.calculateReport({...control.emptySources(),ramp:[]},'2026-12-15').delivery.averageWait,null);
   assert.throws(()=>control.readSource('crm','{}'));assert.throws(()=>control.readSource('unknown','{}'));
   assert.throws(()=>control.calculateReport(control.demoSources(),'2026-02-30'));
+
+ {
+const labels={ramp:'Synthetische Beispieldaten',logistics:'Synthetische Beispieldaten',crm:'Synthetische Beispieldaten'};
+const sources=control.demoSources(), packet=await control.createManagementReport(sources,'2026-12-15',labels);
+assert.equal(packet.report.delivery.totalWait,115);assert.equal(packet.report.logistics.urgentOpen,1);assert.equal(packet.report.crm.openNetCents,199000);
+assert.deepEqual(packet.actions.map(a=>a.id),['shift','returns','delivery','crm']);
+assert.equal(packet.authority,'none');assert.equal(packet.executionAuthorized,false);assert.equal(packet.verifiedRevenue,false);
+assert.ok(/^sha256:[a-f0-9]{64}$/.test(packet.sourceSha256));assert.ok(/^sha256:[a-f0-9]{64}$/.test(packet.reportSha256));
+const html=await control.printManagementReport(sources,'2026-12-15',labels,packet);
+assert.match(html,/Management-Übersicht/);assert.match(html,/3 von 3 Quellen/);assert.match(html,/115 min/);assert.match(html,/66,67/);assert.match(html,/1\.990,00/);assert.match(html,/1\.340,00/);
+assert.match(html,/Stichtag gilt nur für CRM-Wiedervorlagen/);assert.match(html,/Kein bestätigter Umsatz/);assert.match(html,/Synthetische Beispieldaten/);
+assert.ok(html.includes(packet.sourceSha256));assert.ok(html.includes(packet.reportSha256));assert.doesNotMatch(html,/Musterlogistik|Musterbetrieb|Pilotumfang klären|<script\b|<form\b|<iframe\b/);
+const changed={...sources,crm:sources.crm.map((r,i)=>i===0?{...r,note:'Privat <svg onload=alert(1)>'}:r)};
+const changedPacket=await control.createManagementReport(changed,'2026-12-15',labels);
+assert.deepEqual(changedPacket.report,packet.report);assert.notEqual(changedPacket.sourceSha256,packet.sourceSha256);
+await assert.rejects(control.printManagementReport(changed,'2026-12-15',labels,packet));await assert.rejects(control.printManagementReport(sources,'2026-12-16',labels,packet));
+assert.doesNotMatch(await control.printManagementReport(changed,'2026-12-15',labels,changedPacket),/Privat|<svg\b/);
+const partial={...control.emptySources(),crm:sources.crm},partialLabels={ramp:'Nicht geladen',logistics:'Nicht geladen',crm:'Importiert (nicht extern verifiziert)'};
+const partialPacket=await control.createManagementReport(partial,'2026-12-25',partialLabels);assert.deepEqual(partialPacket.actions.map(a=>a.id),['crm','coverage']);
+const partialHtml=await control.printManagementReport(partial,'2026-12-25',partialLabels,partialPacket);
+assert.match(partialHtml,/1 von 3 Quellen/);assert.match(partialHtml,/Nicht geladen/);assert.match(partialHtml,/Unbekannt/);assert.match(partialHtml,/2 fällige Wiedervorlagen/);
+for(const bad of [{...packet,sourceSha256:'sha256:'+'1'.repeat(64)},{...packet,executionAuthorized:true},{...packet,actions:[]},{...packet,report:{...packet.report,verifiedRevenue:true}},{...packet,extra:true}])await assert.rejects(control.printManagementReport(sources,'2026-12-15',labels,bad));
+await assert.rejects(control.createManagementReport(control.emptySources(),'2026-12-15',{ramp:'Nicht geladen',logistics:'Nicht geladen',crm:'Nicht geladen'}));
+await assert.rejects(control.createManagementReport(sources,'2026-12-15',{...labels,crm:'Nicht geladen'}));
+await assert.rejects(control.createManagementReport(sources,'2026-12-15',{...labels,crm:'<script>'}));
+
+ }
+
  }finally{await rm(dir,{recursive:true,force:true})}
 });
 

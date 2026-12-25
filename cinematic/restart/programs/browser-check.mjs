@@ -419,12 +419,33 @@ try{
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
   await gotoAfterLocalWork('/programs/controlling.html');
   await result('control-sources',/0 von 3/);
-  assert.equal(await page.locator('#control-export').isDisabled(),true);
+  assert.equal(await page.locator('#control-export').isDisabled(),true);assert.equal(await page.locator('#control-print').isDisabled(),true);
   await page.locator('#control-demo').click();await result('control-sources',/3 von 3/);
   await result('control-delivery',/Gesamtwartezeit: 115 min/);
   await result('control-logistics',/Offene Schichtaufgaben: 1/);
   await result('control-crm',/Fällige Wiedervorlagen: 1/);
+
+  assert.equal(await page.locator('#control-next li').count(),4);await result('control-next',/1 offene Schichtaufgaben/);
+  const managementDownload=page.waitForEvent('download');await page.locator('#control-print').click();
+  const managementFile=await managementDownload,managementHtml=await readFile(await managementFile.path(),'utf8');
+  assert.equal(managementFile.suggestedFilename(),'controlling-management-uebersicht.html');
+  assert.match(managementHtml,/3 von 3 Quellen geladen/);assert.match(managementHtml,/115 min/);assert.match(managementHtml,/66,67/);assert.match(managementHtml,/1\.990,00/);assert.match(managementHtml,/Nächste sinnvolle Prüfungen/);
+  assert.match(managementHtml,/Kein bestätigter Umsatz/);assert.doesNotMatch(managementHtml,/Musterlogistik|Musterbetrieb|Pilotumfang klären|<script\b|<form\b/);
+  const managementPage=await context.newPage();managementPage.on('pageerror',e=>errors.push(e.message));await managementPage.setContent(managementHtml);
+  await managementPage.getByRole('heading',{name:'Management-Übersicht'}).waitFor();assert.equal(await managementPage.locator('ol li').count(),4);
+  await managementPage.emulateMedia({media:'print'});assert.ok(await managementPage.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'management overview overflows viewport');
+  const mgmtPdf=await managementPage.pdf({preferCSSPageSize:true,printBackground:true});
+  assert.equal((mgmtPdf.toString('latin1').match(/\/Type\s*\/Page\b/g)||[]).length,1,'management overview should fit A4 one page');
+  await managementPage.close();
+  // Source removal during hashing invalidates the in-flight full report.
+  await page.evaluate(()=>{const original=crypto.subtle.digest.bind(crypto.subtle);crypto.subtle.digest=(...args)=>new Promise(resolve=>{window.releaseManagement=async()=>{crypto.subtle.digest=original;resolve(await original(...args));};});});
+  const staleMgmt=[],trackMgmt=d=>staleMgmt.push(d);page.on('download',trackMgmt);
+  await page.locator('#control-print').click();await page.waitForFunction(()=>typeof window.releaseManagement==='function');
   await page.locator('#clear-crm').click();await result('control-sources',/2 von 3/);
+  await page.evaluate(async()=>{await window.releaseManagement();await new Promise(r=>setTimeout(r,50));});assert.equal(staleMgmt.length,0);page.off('download',trackMgmt);
+  const partialManagement=page.waitForEvent('download');await page.locator('#control-print').click();
+  const partialManagementHtml=await readFile(await(await partialManagement).path(),'utf8');assert.match(partialManagementHtml,/2 von 3 Quellen/);assert.match(partialManagementHtml,/Unbekannt/);assert.match(partialManagementHtml,/1 fehlende Quelle/);assert.doesNotMatch(partialManagementHtml,/1\.990,00/);
+
   await result('control-crm',/Keine Quelle geladen/);
   await page.locator('#import-crm').setInputFiles({name:'crm.json',mimeType:'application/json',buffer:Buffer.from(crmRaw)});
   await result('control-sources',/3 von 3/);await result('source-crm',/Importiert/);
