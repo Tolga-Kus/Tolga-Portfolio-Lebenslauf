@@ -1,9 +1,10 @@
 import {STAGES,validateRecord,validateList,upsert,metrics,quote,offer,exportBackup,importBackup,demo,euro,pipelineCsv,handoffPayload,KICKOFF_GATES,kickoffSource,kickoffDraft,kickoffReportHtml,offerSource,reviewOfferDraft,printOfferHtml} from './crm.mjs';
 import {makeStore} from './local-store.mjs';
+import {takePilotCrmReceipt,pilotCrmPreview,pilotCrmDraft} from '../business/pilot-crm-transfer.mjs';
 import {mountHandoff} from './mos-handoff-ui.mjs';
 const store=makeStore('crm',validateList);
 const $=id=>document.getElementById(id),form=$('crm-form');
-let rows=[],editing=null,revision=0,saved=true,storageWarning='';
+let rows=[],editing=null,revision=0,formRevision=0,saved=true,storageWarning='';
 let kickoff=null,kickoffTicket=0,offerReview=null,offerTicket=0;
 const disableKickoffExports=value=>{$('crm-kickoff-export').disabled=value;$('crm-kickoff-print').disabled=value;};
 function kickoffSummary(){const n=$('crm-kickoff-gates').querySelectorAll('input:checked').length;$('crm-kickoff-summary').textContent=n+' von 4 lokal markiert. '+(n===4?'Kein Auftrags- oder Freigabenachweis.':'Offene Punkte vor Projektbeginn separat klären.');}
@@ -67,6 +68,7 @@ $('crm-offer-download').addEventListener('click',async()=>{
  }catch{if(ticket===offerTicket)$('crm-offer-status').textContent='Druckangebot nicht erstellt. Beschreibung, aktuelle Daten und lokale Prüfumgebung prüfen (maximal drei kurze Zeilen).';}
  finally{if(ticket===offerTicket)$('crm-offer-download').disabled=!$('crm-offer-reviewed').checked;}
 });
+form.addEventListener('input',()=>formRevision++);form.addEventListener('change',()=>formRevision++);form.addEventListener('reset',()=>formRevision++);
 const localToday=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};
 const status=t=>{$('crm-status').textContent=[t,storageWarning].filter(Boolean).join(' ');};
 function reset(){editing=null;form.reset();$('crm-submit').textContent='Vorgang hinzufügen';$('crm-cancel').hidden=true;}
@@ -103,3 +105,45 @@ $('crm-import').addEventListener('change',async e=>{const f=e.target.files[0],ti
 window.addEventListener('beforeunload',e=>{if(!saved){e.preventDefault();e.returnValue='';}});
 {$('crm-date').value=localToday();const l=store.load();if(l.value)rows=l.value;render();status(l.ok?(l.value?'Lokal gespeicherte Vorgänge geladen ('+l.value.length+').':''):l.error);}
 mountHandoff({program:'crm',collect:()=>handoffPayload(rows,$('crm-date').value)});
+
+// Same-tab, one-use reviewed pilot projection. Never mutate the CRM list here.
+let pilotPending=null,pilotGeneration=0;
+function discardPilot(message){
+ pilotGeneration++;pilotPending=null;$('crm-pilot-apply').disabled=true;$('crm-pilot-preview').textContent='';$('crm-pilot-status').textContent=message;
+}
+$('crm-pilot-discard').addEventListener('click',()=>{$('crm-pilot-review').hidden=true;discardPilot('Pilotentwurf verworfen. Keine CRM-Daten geändert.');});
+$('crm-pilot-apply').addEventListener('click',async()=>{
+ const pending=pilotPending,ticket=++pilotGeneration;if(!pending)return;$('crm-pilot-apply').disabled=true;
+ try{
+  if(editing!==null||kickoff||offerReview||pending.revision!==revision||pending.formRevision!==formRevision)throw Error('changed');
+  const next=await pilotCrmDraft(pending.receipt);
+  if(ticket!==pilotGeneration||pending!==pilotPending)return;
+  if(editing!==null||kickoff||offerReview||pending.revision!==revision||pending.formRevision!==formRevision||Date.now()-pending.receipt.createdAt>120000||rows.some(r=>r.id===next.id))throw Error('changed');
+  for(const [key,value] of Object.entries(next))form.elements.namedItem(key).value=value;
+  formRevision++;discardPilot('Neuer Interessent vorbefüllt; noch nicht gespeichert. Unternehmen, Preis und Kosten selbst ergänzen und dann bewusst speichern.');$('crm-pilot-review').hidden=true;
+  status('Pilot als neuer, ungespeicherter Interessent vorbereitet. Unternehmen und Preis/Kosten selbst festlegen; kein bestehender CRM-Vorgang geändert.');
+  form.elements.namedItem('company').focus();
+ }catch{if(ticket===pilotGeneration)discardPilot('Übernahme nicht möglich: CRM/Formular geändert, Prüfansicht offen oder Übergabe abgelaufen. Einen neuen Pilotbrief vorbereiten. Bestehende Daten unverändert.');}
+});
+{
+ const ids=new URLSearchParams(location.search).getAll('pilot');
+ if(ids.length){
+  $('crm-pilot-review').hidden=false;$('crm-pilot-status').textContent='Pilot-Übergabe wird lokal verifiziert …';
+  const originalRevision=revision,originalFormRevision=formRevision,ticket=++pilotGeneration;
+  // Remove opaque token from address immediately; no user or commercial data in URL.
+  try{const clean=new URL(location.href);clean.searchParams.delete('pilot');history.replaceState(null,'',clean.href);}catch{}
+  void (async()=>{
+   try{
+    if(ids.length!==1)throw Error('ambiguous');
+    const receipt=await takePilotCrmReceipt(sessionStorage,ids[0]);
+    if(!receipt)throw Error('invalid');
+    const preview=await pilotCrmPreview(receipt);
+    if(ticket!==pilotGeneration)return;
+    if(originalRevision!==revision||originalFormRevision!==formRevision||editing!==null||Date.now()-receipt.createdAt>120000)throw Error('changed');
+    pilotPending={receipt,revision:originalRevision,formRevision:originalFormRevision};$('crm-pilot-preview').textContent=preview;
+    $('crm-pilot-apply').disabled=false;$('crm-pilot-status').textContent='Strukturierte Teilversion geprüft. Erst ausdrücklich übernehmen; es wird nichts automatisch gespeichert.';
+    $('crm-pilot-title').tabIndex=-1;$('crm-pilot-title').focus();
+   }catch{if(ticket===pilotGeneration)discardPilot('Keine gültige aktuelle Pilot-Übergabe. Bestehende CRM-Daten unverändert; bitte Pilotbrief erneut vorbereiten.');}
+  })();
+ }
+}
