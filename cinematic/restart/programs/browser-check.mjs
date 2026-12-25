@@ -433,7 +433,14 @@ try{
   assert.match(managementHtml,/Kein bestätigter Umsatz/);assert.doesNotMatch(managementHtml,/Musterlogistik|Musterbetrieb|Pilotumfang klären|<script\b|<form\b/);
   const managementPage=await context.newPage();managementPage.on('pageerror',e=>errors.push(e.message));await managementPage.setContent(managementHtml);
   await managementPage.getByRole('heading',{name:'Management-Übersicht'}).waitFor();assert.equal(await managementPage.locator('ol li').count(),4);
-  await managementPage.emulateMedia({media:'print'});assert.ok(await managementPage.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'management overview overflows viewport');
+  const managementLayout=async mode=>{
+   const layout=await managementPage.evaluate(()=>({viewport:innerWidth,scrollWidth:document.documentElement.scrollWidth,overflow:[...document.querySelectorAll('main,header,section,dl,dl div,dt,dd,ol,li,footer')].flatMap(e=>{
+     const r=e.getBoundingClientRect();return r.right>innerWidth+0.5||r.left< -0.5||e.scrollWidth>e.clientWidth+1?[{tag:e.tagName,text:e.textContent.slice(0,80),left:r.left,right:r.right,scroll:e.scrollWidth,client:e.clientWidth}]:[];
+   })}));
+   assert.ok(layout.scrollWidth<=layout.viewport,'management '+mode+' overview overflows viewport: '+JSON.stringify(layout));
+  };
+  await managementLayout('screen');
+  await managementPage.emulateMedia({media:'print'});await managementLayout('print');
   const mgmtPdf=await managementPage.pdf({preferCSSPageSize:true,printBackground:true});
   assert.equal((mgmtPdf.toString('latin1').match(/\/Type\s*\/Page\b/g)||[]).length,1,'management overview should fit A4 one page');
   await managementPage.close();
