@@ -7,6 +7,8 @@ const browser=await chromium.launch();
 const context=await browser.newContext();
 const page=await context.newPage();
 const foreign=[];
+let observeProspectResources=false,probeTemplateStarted=false,probeRegistryOverlap=false,releaseRegistry=null,failOneFont=true,failedFontPath=null;
+const prospectFontGets=new Map();
 await context.route('**/*',async route=>{
   const url=new URL(route.request().url());
   if(url.origin===CORE&&url.pathname==='/'){
@@ -14,6 +16,24 @@ await context.route('**/*',async route=>{
     return;
   }
   if(url.origin===STUDIO){
+    if(observeProspectResources){
+      if(url.pathname.endsWith('/jarvis/sources/undertone.txt')){
+        probeTemplateStarted=true;
+        if(releaseRegistry)releaseRegistry();
+      }
+      if(url.pathname==='/design-engine/registry.json'){
+        if(!probeTemplateStarted){
+          let timer;
+          await new Promise(resolve=>{releaseRegistry=resolve;timer=setTimeout(resolve,3000)});
+          clearTimeout(timer);releaseRegistry=null;
+        }
+        probeRegistryOverlap=probeTemplateStarted;
+      }
+      if(/^\/design-engine\/fonts\/[\w.-]+\.woff2$/.test(url.pathname)&&route.request().resourceType()==='fetch'){
+        prospectFontGets.set(url.pathname,(prospectFontGets.get(url.pathname)||0)+1);
+        if(failOneFont){failOneFont=false;failedFontPath=url.pathname;await route.fulfill({status:503,body:'Synthetic one-time font error'});return;}
+      }
+    }
     const res=await route.fetch({url:'http://127.0.0.1:8080'+url.pathname+url.search});
     await route.fulfill({response:res});
     return;
@@ -60,9 +80,13 @@ try{
 
   // Open the integrated Prospect Studio, exercise an actual sandboxed native-motion preview.
   await popup.goto(STUDIO+'/frontend-studio/prospect/');
+  observeProspectResources=true;
   await popup.locator('[name=template]').selectOption('undertone');
   await popup.locator('[name=name]').fill('Muster Salon Nord');
   await popup.locator('[name=services]').fill('Fiktiver Haarschnitt\nFiktive Pflege');
+  await popup.getByRole('button',{name:'Animierten Entwurf erzeugen'}).click();
+  await popup.locator('#status').filter({hasText:'Designquelle nicht geladen'}).waitFor({timeout:30000});
+  assert.equal(await popup.locator('#preview').isVisible(),false);
   await popup.getByRole('button',{name:'Animierten Entwurf erzeugen'}).click();
   await popup.locator('#status').filter({hasText:'Native animierte Designstudie erzeugt'}).waitFor({timeout:30000});
   const premium=popup.frameLocator('#preview');
@@ -83,6 +107,11 @@ try{
     assert.equal(await premium.locator('main > section[data-8b-section]').count(),3);
   };
   await waitNativePreview('Muster Salon Nord');
+  assert.equal(probeRegistryOverlap,true,'Template request must start before registry response releases');
+  assert(prospectFontGets.size>0,'Expected at least one pinned font fetch for the native preview');
+  assert(failedFontPath&&prospectFontGets.get(failedFontPath)===2,'Only the failed font should be re-fetched');
+  assert([...prospectFontGets.entries()].every(([path,count])=>path===failedFontPath?count===2:count===1));
+  const firstFontGets=[...prospectFontGets.entries()];
   assert.equal(await premium.locator('form').count(),0);
   const assertSalonServices=async(labels)=>{
     assert.deepEqual(await premium.locator('#shades .shades__strip h3').allTextContents(),labels);
@@ -129,6 +158,9 @@ try{
   await popup.getByRole('button',{name:'Animierten Entwurf erzeugen'}).click();
   await premium.locator('#shades .shades__strip h3').filter({hasText:longLabel}).waitFor({state:'visible',timeout:15000});
   await assertSalonServices([longLabel]);
+  assert.deepEqual([...prospectFontGets.entries()],firstFontGets,'Same-template regeneration must not refetch public fonts');
+  observeProspectResources=false;
+  console.log('Prospect resource IO: parallel registry/template, same-session font reuse, no new origin.');
   const labelBounds=await premium.locator('#shades .shades__strip h3').evaluate(el=>({width:el.getBoundingClientRect().width,scroll:el.scrollWidth,client:el.clientWidth,whiteSpace:getComputedStyle(el).whiteSpace}));
   assert.ok(labelBounds.width>0&&labelBounds.scroll<=labelBounds.client+2&&labelBounds.whiteSpace==='normal','Long label must fit a mobile service card');
   await assertLocalAnchor('Kontakt-Demo','#mos-kontakt','Muster Salon Nord');
@@ -267,6 +299,43 @@ try{
     assert.equal(await premium.locator('.mos-prospect-mock button[disabled]').count(),1);
     assert.equal(await premium.locator('form').count(),0);
     console.log('Hero local CTAs verified desktop/mobile:',template);
+  }
+  for(const [template,company,service,choice] of [
+    ['hwaro','Muster Küche Nord','Mittagstisch','Tischwunsch vorbereiten (Beispiel)'],
+    ['glaze','Muster Nails Nord','Maniküre','Terminwunsch vorbereiten (Beispiel)'],
+    ['pipit','Muster Logopädie Nord','Sprachtherapie','Fragen zum Ablauf sammeln'],
+    ['two-buckets','Muster Autopflege Nord','Innenraumreinigung','SUV / Van']
+  ]){
+    await popup.setViewportSize({width:1350,height:900});
+    await popup.getByRole('button',{name:'Desktop',exact:true}).click();
+    await popup.locator('[name=template]').selectOption(template);
+    await popup.locator('[name=name]').fill(company);
+    await popup.locator('[name=services]').fill(service);
+    await popup.getByRole('button',{name:'Animierten Entwurf erzeugen'}).click();
+    try{
+      await popup.locator('#status').filter({hasText:'Native animierte Designstudie erzeugt'}).waitFor({timeout:30000});
+      await premium.locator('#mos-fakten h2').filter({hasText:company}).waitFor({state:'visible',timeout:15000});
+    }catch(error){
+      console.error('Sector preview diagnostic:',template,await popup.locator('#status').textContent());
+      throw error;
+    }
+    if(template==='hwaro')assert.equal(await premium.locator('#opening-title').textContent(),company);
+    if(template==='two-buckets')assert.equal(await premium.locator('#wash-title').getAttribute('aria-label'),company+' – Designstudie');
+    for(const mobile of [false,true]){
+      if(mobile){await popup.setViewportSize({width:375,height:812});await popup.getByRole('button',{name:'Mobil 375 px'}).click();}
+      await premium.getByRole('link',{name:'Kontaktablauf ansehen',exact:true}).click();
+      assert.equal(await premium.locator('#mos-kontakt').evaluate(el=>document.activeElement===el),true);
+      const details=premium.locator('.mos-prospect-mock');
+      if(!await details.evaluate(el=>el.open))await details.locator('summary').click();
+      await details.locator('select').nth(0).selectOption({label:service});
+      await details.locator('select').nth(1).selectOption({label:choice});
+      await premium.locator('[data-mos-check]').click();
+      const output=await premium.locator('[data-mos-result]').textContent();
+      assert(output.includes(service+' · '+choice));assert(output.includes('Keine Buchung, kein Versand'));
+      assert.equal(await premium.locator('.mos-prospect-mock button[disabled]').count(),1);
+      assert.equal(await premium.locator('form').count(),0);
+    }
+    console.log('Sector local flow verified desktop/mobile:',template);
   }
   const manifest=await (await fetch('http://127.0.0.1:8080/design-engine/prospect-registry.json')).json();
   assert.equal(manifest.templates.length,13);

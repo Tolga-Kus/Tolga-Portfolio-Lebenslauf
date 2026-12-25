@@ -117,6 +117,7 @@ function premiumSlot(f,anchor,slot,hero,contact,enhanceServiceScenes){
  if(enhanceServiceScenes&&anchor===hero&&f.template==='merge')return mergeSlot(f,n);
  if(enhanceServiceScenes&&anchor===hero&&f.template==='footnote'&&n===1)return f.name;
  if(enhanceServiceScenes&&anchor===hero&&f.template==='onda'&&n===2)return 'Hallo';
+ if(enhanceServiceScenes&&anchor===hero&&f.template==='hwaro'){if(n===2)return f.name;if(n===4)return 'Anfrageweg';if(n===5)return 'Test – keine Reservierung';}
  if(anchor===hero)return tr(heroSlots[f.template]?.[n-1]??neutral[(n-1)%neutral.length]);
  if(anchor===contact)return 'Kontaktweg ansehen';
  if(anchor==='shades'){if(n===1)return 'Leistungen im Überblick';if(n===2)return 'Öffentliche Fakten bzw. gekennzeichnete Testwerte.';const i=Math.floor((n-3)/4),k=(n-3)%4;return [i< f.services.length?'Leistung':'Offen',selectText(f,i),'Illustratives Motiv','Preis offen'][k]}
@@ -234,6 +235,11 @@ export function renderPremiumProspect(input,registry,templates,assetBase='/desig
  if(enhanceServiceScenes&&f.template==='murmur')scenes=personalizeMurmurScene(scenes);
  if(enhanceServiceScenes&&f.template==='footnote')scenes=footnoteServiceCount(scenes,f.services.length);
  if(enhanceServiceScenes&&['sillage','onda','fellgate'].includes(f.template))scenes=restoreLocalHeroActions(scenes,f);
+ if(enhanceServiceScenes&&f.template==='two-buckets'){
+  const title='<h1 class="m-text-2" id="wash-title">';
+  if(!scenes.includes(title))throw Error('Autopflege-Titel nicht eindeutig.');
+  scenes=scenes.replace(title,'<h1 class="m-text-2" id="wash-title" aria-label="'+esc(f.name)+' – Designstudie">');
+ }
  if(f.template==='sillage'){
   const observed=[];
   scenes=scenes.replace(/(<span class="m-mark__ink" data-glyph=")[^"]+(">)([DESIGN·])(<\/span>)/g,(_match,open,mid,glyph,close)=>{observed.push(glyph);return open+glyph+mid+glyph+close});
@@ -244,7 +250,20 @@ export function renderPremiumProspect(input,registry,templates,assetBase='/desig
  const csp='<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'sha256-wGe8WoQJ+IOH7k2H+nSx+foQF5Cgz2PByca7qS6Rarw=\' \'sha256-5XKanKGy/CSlovfmS8geYZfGSdAOcR1PIzfYJIq+CkA=\'; style-src \'unsafe-inline\'; img-src data:; font-src https://maschine-os-portfolio-preview.onrender.com data:; connect-src \'none\'; form-action \'none\'; base-uri \'none\'; object-src \'none\'">';
  const css='<style>.mos-banner,.mos-premium,.mos-prospect-sources{font:1rem/1.5 system-ui,sans-serif;background:'+theme.paper+';color:'+theme.ink+';padding:clamp(1rem,5vw,4rem);overflow-wrap:anywhere}.mos-banner{padding:1rem;position:relative;z-index:10;border-bottom:1px solid currentColor}.mos-premium h2{font-size:clamp(2rem,7vw,5rem);line-height:1.04;letter-spacing:-.06em}.mos-premium nav{display:flex;flex-wrap:wrap;gap:12px}.mos-premium a,.mos-banner a{color:inherit;text-decoration:underline}.mos-premium .stage{perspective:1000px;display:grid;place-items:center;min-height:clamp(260px,50vw,600px);overflow:clip;background:'+theme.ink+';color:'+theme.paper+';padding:2rem}.mos-premium .stage ul{width:min(90%,560px);list-style:none;padding:0;display:grid;gap:1rem;transform-style:preserve-3d}.mos-premium .stage li{padding:clamp(1rem,4vw,2rem);border:1px solid currentColor;background:'+theme.ink+';box-shadow:0 12px 40px #0005;font-size:clamp(1rem,3vw,2.4rem);border-left:6px solid '+theme.accent+'}.mos-premium label{display:grid;gap:6px;margin:12px 0}.mos-premium button,.mos-premium select{font:inherit;padding:12px;max-width:100%;border:1px solid currentColor;color:inherit;background:transparent}.mos-premium button:disabled{opacity:.6}.mos-premium details{max-width:720px}.mos-premium summary{cursor:pointer;padding:12px 0}.mos-premium :focus-visible{outline:2px solid '+theme.accent+';outline-offset:4px}@media (prefers-reduced-motion:no-preference){@supports(animation-timeline:view()){.mos-premium .stage li{animation:mos-depth linear both;animation-timeline:view();animation-range:entry 0% cover 35%}}}@keyframes mos-depth{from{transform:rotateX(-24deg) translateZ(-180px) translateY(36px);opacity:.2}to{transform:none;opacity:1}}@media(prefers-reduced-motion:reduce){.mos-premium *{animation:none!important;transform:none!important;scroll-behavior:auto!important}}@media(max-width:500px){.mos-premium .stage{padding:1rem}.mos-premium .stage ul{width:100%}}</style>';
  const flowScript='<script data-mos-local-flow>(()=>{const box=document.querySelector("#mos-kontakt details"),btn=box?.querySelector("[data-mos-check]"),out=box?.querySelector("[data-mos-result]");if(!box||!btn||!out)return;const selections=[...box.querySelectorAll("select")];selections.forEach(select=>select.addEventListener("change",()=>{out.textContent="Auswahl geändert – bitte erneut prüfen."}));btn.addEventListener("click",()=>{if(selections[0].selectedIndex===0){out.textContent="Bitte eine Leistung wählen.";return}out.textContent="Testfall vorbereitet: "+selections.map(x=>x.options[x.selectedIndex].textContent).join(" · ")+". Keine Buchung, kein Versand; fachliche Freigabe offen.";});})();</script>';
- const interactiveMock=mock.replace('</details>','<button type="button" data-mos-check>Testfall lokal prüfen</button><p role="status" aria-live="polite" data-mos-result>Noch kein Testfall vorbereitet.</p></details>');
+ const sectorChoices={
+  hwaro:['Beispiel-Anliegen',['Speisekarte / Angebot erfragen','Tischwunsch vorbereiten (Beispiel)']],
+  glaze:['Beispiel-Anliegen',['Leistungsdetails erfragen','Terminwunsch vorbereiten (Beispiel)']],
+  pipit:['Beispiel-Anliegen',['Erstkontakt vorbereiten','Fragen zum Ablauf sammeln']],
+  'two-buckets':['Fahrzeuggröße (Beispiel)',['Kleinwagen','Mittelklasse','SUV / Van']]
+ };
+ let scopedMock=mock;
+ if(enhanceServiceScenes&&Object.hasOwn(sectorChoices,f.template)){
+  const [label,choices]=sectorChoices[f.template];
+  const generic='<label>Beispiel-Anliegen <select><option>Erstberatung</option><option>Leistung anfragen</option></select></label>';
+  if(!scopedMock.includes(generic))throw Error('Anfrage-Testfelder nicht eindeutig.');
+  scopedMock=scopedMock.replace(generic,'<label>'+esc(label)+' <select>'+choices.map(choice=>'<option>'+esc(choice)+'</option>').join('')+'</select></label>');
+ }
+ const interactiveMock=scopedMock.replace('</details>','<button type="button" data-mos-check>Testfall lokal prüfen</button><p role="status" aria-live="polite" data-mos-result>Noch kein Testfall vorbereitet.</p></details>');
  const body='<body><aside class="mos-banner"><strong>Unabhängiger MASCHINE-OS-Prototyp · keine offizielle Unternehmenswebsite · nicht beauftragt.</strong><p><a href="#mos-fakten">Fakten und Quellen</a> · <a href="#mos-kontakt">Kontakt-Demo</a> · abstrakte Originalgrafiken, keine Aufnahmen des Unternehmens.</p></aside><main id="main">'+scenes+'<section class="mos-premium" id="mos-fakten"><p>01 / Leistungen</p><h2>'+esc(f.name)+'</h2><p>'+ (f.mode==='synthetic'?'Fiktive Leistungsbeispiele.':'Aus öffentlich recherchierten Angaben; fachlich zu prüfen.')+'</p><div class="stage"><ul>'+f.services.map(v=>'<li>'+esc(v.label)+'</li>').join('')+'</ul></div><p>Räumlicher Scroll-Effekt (CSS-Perspektive), kein WebGL-Modell. Ohne unterstützte Scrollanimation bleiben alle Inhalte sichtbar.</p></section><section class="mos-premium" id="mos-kontakt"><p>02 / Kontaktprozess</p><h2>Ein möglicher Ablauf.</h2>'+interactiveMock+'</section>'+safeBody+'</main><p class="mos-banner">Design-Grundlage: 8B / MIT. Unabhängige Studie, nicht veröffentlicht.</p>'+templates.get(f.template).runtime+flowScript+'</body></html>';
  let html=r.html.split(/<body[^>]*>/)[0].replace('<head>','<head>'+csp).replace('</head>',css+(enhanceServiceScenes?(f.template==='ashlar'?ashlarServiceStyle(f.services.length):f.template==='undertone'?undertoneServiceStyle(f.services.length):f.template==='murmur'?murmurMobileStyle:f.template==='footnote'?footnoteStyle(f.services.length):['sillage','onda','fellgate'].includes(f.template)?heroActionsStyle:''):'')+'</head>')+body;
  // Only one audited pinned runtime, no network-capable form, frame or external link.
