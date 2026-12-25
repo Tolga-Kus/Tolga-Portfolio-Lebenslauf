@@ -43,6 +43,32 @@ try{
    assert.ok(dimensions.document<=width&&dimensions.body<=width,`${label} overflow: ${JSON.stringify(dimensions)}`);
    row.checks.push(label+' fits');
   }
+  // QR touchpoint browser acceptance on the exact built public site at all three widths.
+  if(mode==='normal'){
+   assert.equal((await page.goto(base+'/programs/')).status(),200);
+   await page.getByRole('link',{name:'QR-Aufsteller gestalten'}).click();
+   await page.locator('#catalog .idea').last().waitFor();
+   assert.equal(await page.locator('#catalog .idea').count(),100);
+   await page.selectOption('#sector','Bau, Handwerk & Immobilien');await page.selectOption('#idea','35');
+   assert.equal(await page.locator('#headline').inputValue(),'Mängelmeldung');
+   await page.fill('#search','Friseur');assert.equal(await page.locator('#catalog .idea').count(),10);
+   await page.fill('#search','');assert.equal(await page.locator('#catalog .idea').count(),100);
+   await page.fill('#url','javascript:alert(1)');assert.equal(await page.locator('#export').isDisabled(),true);
+   assert.equal(await page.locator('#qr svg').count(),0);
+   await page.fill('#url','https://user:pass@example.com/');assert.equal(await page.locator('#export').isDisabled(),true);
+   await page.fill('#url','https://example.com/angebot?x=1&y=2');assert.equal(await page.locator('#export').isEnabled(),true);
+   assert.ok((await page.locator('#qr svg path').getAttribute('d')).length>400);
+   await page.click('#choose');assert.match(await page.locator('#result').textContent(),/nur lokal/);
+   await page.click('#feedback');assert.match(await page.locator('#result').textContent(),/keine echte Bewertung/);
+   const qrDownload=page.waitForEvent('download');await page.click('#export');
+   const qrFile=await qrDownload,qrBody=await readFile(await qrFile.path(),'utf8');
+   assert.match(qrBody,/width="90mm" height="150mm"/);assert.match(qrBody,/https:\/\/example\.com\/angebot\?x=1&amp;y=2/);
+   const qrProjectDownload=page.waitForEvent('download');await page.click('#project');
+   const qrProject=JSON.parse(await readFile(await (await qrProjectDownload).path(),'utf8'));
+   assert.equal(qrProject.idea_id,35);assert.equal(qrProject.target_url,'https://example.com/angebot?x=1&y=2');assert.equal(qrProject.external_effect,false);assert.equal(qrProject.publish_authorized,false);
+   await fit('touchpoint studio');await page.screenshot({path:out+`/touchpoint-${width}.png`});
+   row.checks.push('Touchpoint Studio: 100 ideas, search, HTTPS validation, QR SVG and local project download, no effect');
+  }
   assert.equal((await page.goto(base+'/')).status(),200);
   await page.waitForFunction(()=>document.documentElement.dataset.funnelReady==='true');
   await page.waitForFunction(()=>{
@@ -585,3 +611,4 @@ try{
  await writeFile(out+'/results.json',JSON.stringify(rows,null,2)+'\n');
  await browser?.close();await new Promise(r=>server.close(r));
 }
+
