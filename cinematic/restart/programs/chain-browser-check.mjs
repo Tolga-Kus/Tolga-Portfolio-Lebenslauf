@@ -434,7 +434,7 @@ try{
   await pilotForm.locator('[name=volumen]').fill('1200');
   assert.equal(await page.locator('#pilot-result').isVisible(),false);
   assert.equal(await page.locator('#brief-copy').isDisabled(),true);
-  assert.equal(await page.locator('#brief-download').isDisabled(),true);
+  assert.equal(await page.locator('#brief-download').isDisabled(),true);assert.equal(await page.locator('#brief-crm-transfer').isDisabled(),true);
   assert.equal(await page.locator('#brief').inputValue(),'');
   assert.match(await page.locator('#brief-status').textContent(),/Eingaben geändert/);
   await pilotForm.locator('button[type=submit]').click();
@@ -445,6 +445,32 @@ try{
   assert.equal(briefFile.suggestedFilename(),'MASCHINE-OS-Pilotbrief.txt');
   assert.equal(await readFile(await briefFile.path(),'utf8'),await page.locator('#brief').inputValue());
   row.checks.push('ROI local file export, reviewed import, recomputed pilot brief, stale invalidation, exact regenerated download');
+  if(width===1440&&mode==='normal'){
+   // Actual ROI file is reviewed and re-applied, not inferred from the text.
+   await page.locator('#pilot-roi-file').setInputFiles(await roiFile.path());await page.waitForFunction(()=>!document.querySelector('#pilot-roi-apply').disabled);
+   await page.locator('#pilot-roi-apply').click();await pilotForm.locator('button[type=submit]').click();
+   assert.equal(await page.locator('#brief-crm-transfer').isDisabled(),false);
+   const prior=await page.evaluate(()=>localStorage.getItem('mos.program.crm.v1'));
+   if(prior===null){
+    const samplePage=await context.newPage();samplePage.on('pageerror',e=>row.errors.push(e.message));assert.equal((await samplePage.goto(base+'/programs/crm.html')).status(),200);await samplePage.locator('#crm-demo').click();await samplePage.close();
+   }
+   const crmBefore=await page.evaluate(()=>localStorage.getItem('mos.program.crm.v1'));
+   const urlWait=page.waitForURL(u=>u.pathname==='/programs/crm.html');await page.locator('#brief-crm-transfer').click();await urlWait;
+   await page.locator('#crm-pilot-apply').waitFor({state:'visible'});await page.waitForFunction(()=>!document.querySelector('#crm-pilot-apply').disabled);
+   const pilotPreview=await page.locator('#crm-pilot-preview').textContent();
+   assert.match(pilotPreview,/45 Std/);assert.match(pilotPreview,/1\.320,00/);assert.doesNotMatch(pilotPreview,/Synthetische Prüfung|Soll-Ist-Abgleich/);
+   assert.equal(await page.locator('#crm-form [name=service]').inputValue(),'');
+   assert.equal(await page.evaluate(()=>localStorage.getItem('mos.program.crm.v1')),crmBefore);
+   const sourceSha=pilotPreview.match(/sha256:[a-f0-9]{64}/)?.[0];assert.ok(sourceSha);
+   await page.locator('#crm-pilot-apply').click();await page.waitForFunction(()=>document.querySelector('#crm-form [name=service]').value==='Logistik & Warenfluss');
+   assert.equal(await page.locator('#crm-form [name=company]').inputValue(),'');assert.equal(await page.locator('#crm-form [name=netCents]').inputValue(),'');assert.equal(await page.locator('#crm-form [name=costCents]').inputValue(),'');
+   assert.equal(await page.locator('#crm-form [name=stage]').inputValue(),'lead');assert.match(await page.locator('#crm-form [name=note]').inputValue(),new RegExp(sourceSha));
+   assert.equal(await page.evaluate(()=>localStorage.getItem('mos.program.crm.v1')),crmBefore);assert.equal(await page.evaluate(()=>sessionStorage.getItem('mos.pilot.crm.v1')),null);
+   assert.equal(new URL(page.url()).searchParams.has('pilot'),false);
+   await page.reload();assert.equal(await page.locator('#crm-pilot-review').isHidden(),true);assert.equal(await page.locator('#crm-form [name=service]').inputValue(),'');assert.equal(await page.evaluate(()=>localStorage.getItem('mos.program.crm.v1')),crmBefore);
+   if(prior===null){page.once('dialog',d=>d.accept());await page.locator('#crm-clear').click();}
+   row.checks.push('Reviewed ROI-to-pilot exact projection transfers one time to a blank, unsaved CRM lead; existing rows preserved, no private text or price');
+  }
   assert.equal((await page.goto(base+'/programs/website-builder.html')).status(),200);
   if(width===1440&&mode==='normal'){
    page.once('dialog',dialog=>dialog.accept()); // replace only the isolated demonstration editor

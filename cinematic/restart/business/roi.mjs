@@ -115,7 +115,7 @@ export function wirePilotRoi(form,root,onChange=()=>{}){
   }
   file.addEventListener('change',async()=>{
     const version=++revision;clearPending();
-    const selected=file.files?.[0];
+    const selected=file.files?.[0];file.value='';
     if(!selected){status.textContent='Keine Datei ausgewählt.';return}
     if(selected.size>2048){status.textContent='Ungültige Kalkulationsdatei (maximal 2 KB).';return}
     status.textContent='Datei wird lokal geprüft …';
@@ -138,5 +138,7 @@ export function wirePilotRoi(form,root,onChange=()=>{}){
   const check=()=>{if(accepted&&!baselineMatches())clearAccepted('Basisdaten geändert. Kalkulation bitte neu übernehmen.');};
   form.addEventListener('input',check);form.addEventListener('change',check);
   form.addEventListener('reset',()=>{revision++;clearPending();clearAccepted('');status.textContent='';});
-  return ()=>baselineMatches()?formatRoiBriefing(accepted):null;
+  const current=()=>baselineMatches()?formatRoiBriefing(accepted):null;
+  current.packet=()=>baselineMatches()?createRoiBriefing(accepted.input):null;
+  return current;
 }

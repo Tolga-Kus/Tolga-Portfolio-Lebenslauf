@@ -1,11 +1,12 @@
 import {ExpandImageEffect} from './expand.mjs';
 import {wirePilotRoi} from './roi.mjs';
+import {PILOT_CRM_KEY,pilotCrmProjection,makePilotCrmReceipt} from './pilot-crm-transfer.mjs';
 import {wireAdvisorHandoff} from '../visitor-ai/advisor.mjs';
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 if(window.gsap&&window.Flip&&window.ScrollTrigger&&!reduced.matches&&matchMedia('(min-width:851px)').matches){gsap.registerPlugin(Flip,ScrollTrigger);for(const el of document.querySelectorAll('[data-expand-1]')){const img=el.querySelector('img');img.decode().catch(()=>{}).then(()=>{new ExpandImageEffect(el);document.documentElement.dataset.imageExpansion='ready'}).catch(e=>console.warn('image expansion fallback',e))}}
 const form=document.querySelector('#pilot-form');if(form){const q=new URLSearchParams(location.search);for(const k of ['branche','projekt'])if(q.has(k)&&[...form.elements[k].options].some(o=>o.value===q.get(k)))form.elements[k].value=q.get(k);
  const result=document.querySelector('#pilot-result'),brief=document.querySelector('#brief'),status=document.querySelector('#brief-status');
- const copy=document.querySelector('#brief-copy'),download=document.querySelector('#brief-download');
+ const copy=document.querySelector('#brief-copy'),download=document.querySelector('#brief-download'),transfer=document.querySelector('#brief-crm-transfer');
  let saved=null,revision=0;
  const currentRoi=wirePilotRoi(form,document,invalidate);
  let currentAdvisor=()=>null;try{currentAdvisor=wireAdvisorHandoff(form,document,q,sessionStorage,invalidate)}catch{}
@@ -22,7 +23,7 @@ const form=document.querySelector('#pilot-form');if(form){const q=new URLSearchP
  }
  function invalidate(){
   const hadBrief=saved!==null;
-  saved=null;revision++;brief.value='';result.hidden=true;copy.disabled=true;download.disabled=true;
+  saved=null;revision++;brief.value='';result.hidden=true;copy.disabled=true;download.disabled=true;if(transfer)transfer.disabled=true;
   if(hadBrief)status.textContent='Eingaben geändert. Bitte Projektbrief neu erstellen.';
  }
  function verified(){
@@ -30,6 +31,7 @@ const form=document.querySelector('#pilot-form');if(form){const q=new URLSearchP
   if(currentBrief()!==saved||brief.value!==saved){invalidate();return null}
   return saved;
  }
+ function currentCrmSource(){try{const f=form.elements;return pilotCrmProjection({sector:f.branche.value,project:f.projekt.value,volume:f.volumen.value===''?null:f.volumen.valueAsNumber,before:f.minuten.value===''?null:f.minuten.valueAsNumber,roi:currentRoi.packet?.()??null});}catch{return null;}}
  const onEdit=e=>{if(e.target.id!=='pilot-roi-file')invalidate();};
  form.addEventListener('input',onEdit);
  form.addEventListener('change',onEdit);
@@ -38,13 +40,28 @@ const form=document.querySelector('#pilot-form');if(form){const q=new URLSearchP
   e.preventDefault();const next=currentBrief();
   if(next===null){invalidate();status.textContent='Bitte gültige Werte eingeben.';return}
   saved=next;revision++;brief.value=next;result.hidden=false;copy.disabled=false;download.disabled=false;
-  status.textContent='Projektbrief lokal erstellt. Noch nicht versendet.';
+  if(transfer)transfer.disabled=!currentCrmSource();
+  status.textContent='Projektbrief lokal erstellt. Noch nicht versendet.'+(transfer?.disabled?' Für CRM-Übernahme Branche, Projektbereich und gültige begrenzte Werte wählen.':'');
   result.scrollIntoView({block:'start',behavior:reduced.matches?'auto':'smooth'});
  });
  copy.onclick=async()=>{
   const text=verified(),version=revision;if(text===null)return;
   try{await navigator.clipboard.writeText(text);if(revision===version&&verified()===text)status.textContent='Kopiert.'}
   catch{if(revision===version&&verified()===text){brief.select();status.textContent='Text ausgewählt. Bitte manuell kopieren.'}}
+ };
+ if(transfer)transfer.onclick=async()=>{
+  const text=verified(),source=currentCrmSource(),version=revision;if(text===null||source===null)return;
+  transfer.disabled=true;
+  try{
+   const id=globalThis.crypto.randomUUID(),packet=await makePilotCrmReceipt(source,id,Date.now());
+   if(revision!==version||verified()!==text||JSON.stringify(currentCrmSource())!==JSON.stringify(source))return;
+   if(Date.now()-packet.createdAt>120000)throw Error('expired');
+   const raw=JSON.stringify(packet);sessionStorage.setItem(PILOT_CRM_KEY,raw);
+   if(sessionStorage.getItem(PILOT_CRM_KEY)!==raw)throw Error('storage');
+   status.textContent='Übertragene Auswahl lokal vorbereitet; CRM-Prüfung folgt.';
+   location.assign('../programs/crm.html?pilot='+encodeURIComponent(id));
+  }catch{if(revision===version)status.textContent='CRM-Übergabe nicht erstellt. Lokaler Sitzungspeicher oder Prüfumgebung nicht verfügbar; Projektbrief bleibt erhalten.';}
+  finally{if(revision===version&&saved!==null)transfer.disabled=!currentCrmSource();}
  };
  download.onclick=()=>{
   const text=verified();if(text===null)return;
