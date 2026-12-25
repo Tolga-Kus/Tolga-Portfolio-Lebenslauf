@@ -9,6 +9,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { compose, demoBriefs, loadEngine, servedAt } from './composer/compose.mjs';
 import { reviewNative } from './composer/native-review.mjs';
+import { renderNativeProspect } from './composer/native-prospect.mjs';
 import { prospectDesignRegistry } from './composer/prospect-brief.mjs';
 import { sections as extractSections } from './registry.mjs';
 
@@ -140,6 +141,15 @@ export function buildBranchConcepts(publicDir, engine) {
   return reviewedRegistry;
 }
 
+// Same directory depth as existing full native branches so unmodified font CSS resolves.
+export function installNativeProspectSample(publicDir) {
+  const source=readFileSync(join(HERE,'vendor/templates/undertone/index.html'),'utf8');
+  const {html}=renderNativeProspect('undertone',source,{sampleName:'Muster Studio Nord'});
+  const dir=join(publicDir,'design-engine','branchen','muster-studio-nord');
+  mkdirSync(dir,{recursive:true});
+  writeFileSync(join(dir,'index.html'),html);
+  return html;
+}
 export function install(publicDir) {
   const index = join(publicDir, 'index.html');
   if (!existsSync(join(publicDir, 'cinematic-assets/tsrow/app.js'))) throw Error('TSROW runtime missing: build-tsrow.sh must run first');
@@ -153,6 +163,7 @@ export function install(publicDir) {
   writeFileSync(join(engine, 'NOTICES.txt'), notices(lock));
   const engineData = loadEngine();
   const reviewedRegistry=buildBranchConcepts(publicDir, engineData);
+  installNativeProspectSample(publicDir);
   const composed = [];
   for (const brief of demoBriefs()) {
     const at = servedAt(brief);
