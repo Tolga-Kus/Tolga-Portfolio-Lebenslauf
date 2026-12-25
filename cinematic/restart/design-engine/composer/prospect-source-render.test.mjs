@@ -229,3 +229,31 @@ test('historical private render keeps the pre-change commerce result bytes',()=>
 });
 
 }
+
+// Public Handwerk offer: actual local form capabilities, no commitments.
+{
+const {registry,templates}=loadEngine();
+const input={mode:'synthetic',template:'ashlar',name:'Muster Handwerk Nord',officialUrl:'',checkedOn:'',services:['Dachsanierung','Fassadenarbeiten','Wartung'].map(label=>({label,sourceUrl:''}))};
+test('handwerk offer describes the demonstrated scope and field, not a generic contact path',()=>{
+ const p=prospectPackage(input),r=renderPremiumProspect(input,registry,templates);
+ assert.match(p.draft.solution,/Umfang/);assert.match(p.draft.solution,/kein Upload/);
+ assert.ok(p.offer.scope.some(x=>/Leistung.*Umfang/.test(x)));
+ assert.ok(p.offer.scope.some(x=>/Desktop.*Mobil/.test(x)));
+ assert.match(r.html,/Ungefährer Umfang \(Beispiel\)/);
+ assert.match(r.html,/Foto-Platzhalter – kein Upload/);assert.match(r.html,/Anfrage senden \(deaktiviert\)/);
+ for(const row of p.offer.scope)assert.ok(r.html.includes(row));
+ assert.equal(p.offer.externalActions,false);assert.equal(p.published,false);
+});
+test('real source facts do not become approved project estimates or commitments',()=>{
+ const url='https://example.com/';const p=prospectPackage({...input,mode:'public-source',officialUrl:url,checkedOn:'2026-12-25',services:input.services.slice(0,1).map(s=>({...s,sourceUrl:url}))});
+ assert.equal(p.facts.services.length,1);assert.match(p.draft.faq[0].answer,/keine.*Buchung/i);
+ assert.doesNotMatch(p.draft.solution,/\d+\s*(?:€|%|Euro)/);
+ assert.ok(p.offer.open.some(x=>/Preis/.test(x)));assert.equal(p.reviewRequired,true);
+});
+test('historical private render stays byte identical',()=>{
+ const legacy=renderPremiumProspect(input,registry,templates,undefined,false);
+ assert.equal(sha256(legacy.html),'0746a767850a3c79fb2610033fb3cb94139b0a6e9844090eb7365203b8826151');
+ assert.match(legacy.draft.solution,/strukturierte Leistungen/);
+});
+
+}
