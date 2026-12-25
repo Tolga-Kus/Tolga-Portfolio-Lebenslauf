@@ -60,14 +60,16 @@ export function makeWorkerClient(config,transport=fetch){
 export function attachAgentQueue({getSession,getTenant,getClient,getWorkerClient=()=>null,getNativeClient=()=>null,isModelEnabled,lock}){
  const $=id=>document.getElementById(id),mk=(tag,text='')=>{const el=document.createElement(tag);el.textContent=text;return el};
  const panel=mk('section');panel.id='aq-panel';panel.hidden=true;
+ const controls=mk('fieldset'),lockNotice=mk('p');controls.id='aq-lock-controls';controls.setAttribute('aria-label','Beratungsaufträge und Aktionen');controls.setAttribute('aria-busy','false');lockNotice.id='aq-lock-status';lockNotice.setAttribute('role','status');controls.setAttribute('aria-describedby',lockNotice.id);
  const form=mk('form'),label=mk('label','Fachbereich'),domain=mk('select'),goalLabel=mk('label','Auftragsziel (nur Testdaten)'),goal=mk('textarea'),status=mk('p'),list=mk('ul'),refresh=mk('button','Gespeicherte Aufträge aktualisieren');
  domain.id='aq-domain';label.htmlFor=domain.id;for(const [id,title] of Object.entries(domains)){const option=mk('option',title);option.value=id;domain.append(option)}
  goal.id='aq-goal';goalLabel.htmlFor=goal.id;goal.maxLength=1500;goal.required=true;goal.rows=3;
  const submit=mk('button','Beratungsauftrag dauerhaft speichern');submit.type='submit';refresh.type='button';refresh.className='secondary';
  form.append(label,domain,goalLabel,goal,submit);status.id='aq-status';status.setAttribute('role','status');list.id='aq-list';
- panel.append(mk('h3','Dauerhafte Beratungsaufträge'),mk('p','Mandantenbezogene Entwürfe, maximal 100. Sie bleiben nach Abmeldung erhalten. Speicherung allein startet keine KI oder Geschäftsaktion. Erneutes Öffnen lädt nur das Ziel, nicht frühere Modellantworten.'),form,refresh,status,list);
+ controls.append(form,refresh,status,list);panel.append(mk('h3','Dauerhafte Beratungsaufträge'),mk('p','Mandantenbezogene Entwürfe, maximal 100. Sie bleiben nach Abmeldung erhalten. Speicherung allein startet keine KI oder Geschäftsaktion. Erneutes Öffnen lädt nur das Ziel, nicht frühere Modellantworten.'),lockNotice,controls);
  $('co-panel').before(panel);
  let epoch=0,rows=[];
+ function setBusy(value){const disabled=value===true;if(controls.disabled===disabled)return;controls.disabled=disabled;controls.setAttribute('aria-busy',String(disabled));lockNotice.textContent=disabled?'Ein Kontovorgang läuft. Auftragsaktionen sind bis zum Abschluss gesperrt. Es wird nichts vorgemerkt.':'';}
  function clear(){epoch++;rows=[];form.reset();list.replaceChildren();status.textContent='';submit.disabled=refresh.disabled=true;panel.hidden=true}
  async function run(action=null){
   const session=getSession(),tenant=getTenant(),client=getClient(),ticket=++epoch;
@@ -121,7 +123,7 @@ export function attachAgentQueue({getSession,getTenant,getClient,getWorkerClient
   }catch(e){if(current())status.textContent=(e.message||'Auftragsablage nicht verfügbar.')+' Bitte aktualisieren; keine automatische Wiederholung.'}
   finally{if(current()){submit.disabled=rows.length>=100;refresh.disabled=false}}
  }
- form.onsubmit=e=>{e.preventDefault();const title=goal.value,area=domain.value;lock(()=>run(async(c,t,n,current)=>{const existing=await c.list(t,n);if(!current())return;await c.create(t,n,nextSlot(existing),area,title);if(current())goal.value=''}))};
- refresh.onclick=()=>lock(()=>run());
- return {clear,show(){clear();if(getClient()&&getSession()){panel.hidden=false;return run()}}};
+ form.onsubmit=e=>{e.preventDefault();if(controls.disabled)return;const title=goal.value,area=domain.value;lock(()=>run(async(c,t,n,current)=>{const existing=await c.list(t,n);if(!current())return;await c.create(t,n,nextSlot(existing),area,title);if(current())goal.value=''}))};
+ refresh.onclick=()=>{if(!controls.disabled)lock(()=>run())};
+ return {clear,setBusy,show(){clear();if(getClient()&&getSession()){panel.hidden=false;return run()}}};
 }
