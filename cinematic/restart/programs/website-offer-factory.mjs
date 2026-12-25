@@ -59,7 +59,7 @@ const dossierEscape=v=>String(v).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;'
 const digest=async text=>'sha256:'+Array.from(new Uint8Array(await globalThis.crypto.subtle.digest('SHA-256',new TextEncoder().encode(text))),b=>b.toString(16).padStart(2,'0')).join('');
 const obviousContact=v=>/[^\s@]+@[^\s@]+\.[^\s@]+|https?:\/\/|www\.|(?:\+?\d[\s().\/-]*){7,}/i.test(v);
 const internalFragments=new Set(['start','problem','loesung','vorteile','angebot','transformation']);
-function offlinePreview(html){
+export function offlinePreview(html){
  if(typeof html!=='string'||!html.includes("default-src 'none'")||!html.includes("form-action 'none'")||
   /<(?:script|iframe|frame|form|object|embed|link|base|audio|video|source)\b|\son[a-z]+\s*=|<meta[^>]*http-equiv\s*=\s*["']?refresh|@import\b/i.test(html))deny();
  // Regeneration ensures only known factory markup reaches this adapter.

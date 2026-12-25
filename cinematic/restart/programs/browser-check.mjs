@@ -210,6 +210,36 @@ try{
   const {integrity_sha256:receiptHash,...receiptBody}=receipt;assert.equal(receiptHash,'sha256:'+createHash('sha256').update(JSON.stringify(receiptBody)).digest('hex'));
   assert.equal(receipt.native_preview_input_sha256,'sha256:'+createHash('sha256').update(JSON.stringify(localBrief)).digest('hex'));assert.doesNotMatch(JSON.stringify(receipt),/https?:\/\/|example\.invalid/);
   assert.equal(receipt.execution_authorized,false);assert.equal(receipt.external_effect,false);assert.equal(receipt.review_acknowledged,true);
+  // One customer-readable offline dossier from the same exact reviewed source.
+  assert.equal(await page.locator('#download-qr-funnel-dossier').isEnabled(),true);
+  const qrDossierPromise=page.waitForEvent('download');await page.locator('#download-qr-funnel-dossier').click();
+  const qrDossierFile=await qrDossierPromise,qrDossierHtml=await readFile(await qrDossierFile.path(),'utf8');
+  assert.equal(qrDossierFile.suggestedFilename(),'qr-kundenkonzept.html');assert.doesNotMatch(qrDossierHtml,/example\.invalid|https?:\/\//);
+  const qrDossier=await context.newPage(),qrDossierRequests=[];
+  qrDossier.on('pageerror',e=>errors.push(e.message));qrDossier.on('request',r=>{if(/^https?:/.test(r.url()))qrDossierRequests.push(r.url());});
+  await qrDossier.setContent(qrDossierHtml);await qrDossier.getByRole('heading',{name:'Musterlager Nord · Rampen-Anmeldung'}).waitFor();
+  assert.equal(await qrDossier.locator('iframe').count(),1);assert.equal(await qrDossier.locator('form').count(),0);
+  assert.equal(await qrDossier.locator('iframe').getAttribute('sandbox'),'');assert.equal(await qrDossier.locator('input[type=checkbox]').count(),4);
+  const qrDossierPreview=await qrDossier.locator('iframe').getAttribute('srcdoc');
+  assert.equal(qrDossierPreview,boundHtml.replace(/href="(#(?:start|problem|loesung|vorteile|angebot|transformation))"/g,'href="about:srcdoc$1"'));
+  for(const hash of [receipt.source_project_sha256,receipt.source_transfer_sha256,receipt.native_preview_input_sha256,receipt.integrity_sha256,'sha256:'+createHash('sha256').update(boundHtml).digest('hex'),'sha256:'+createHash('sha256').update(qrDossierPreview).digest('hex')])assert.ok(qrDossierHtml.includes(hash));
+  const qrCustomerFrame=qrDossier.frameLocator('iframe');await qrCustomerFrame.getByRole('heading',{name:'Rampen-Anmeldung vorbereiten',exact:true}).waitFor();
+  await qrCustomerFrame.locator('#start a').click();await qrCustomerFrame.locator('#problem:target').waitFor();
+  await qrCustomerFrame.locator('#problem').getByRole('link',{name:'Weiter'}).click();await qrCustomerFrame.locator('#loesung:target').waitFor();
+  await qrCustomerFrame.locator('#loesung').getByRole('link',{name:'Weiter'}).click();await qrCustomerFrame.locator('#vorteile:target').waitFor();
+  await qrCustomerFrame.locator('#vorteile').getByRole('link',{name:'Weiter'}).click();await qrCustomerFrame.locator('#angebot:target').waitFor();
+  await qrDossier.getByLabel('Ausgangslage und tatsächlichen Bedarf bestätigen.').check();
+  assert.ok(await qrDossier.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'QR dossier overflow');
+  const qrPdf=await qrDossier.pdf({preferCSSPageSize:true,printBackground:true});
+  const qrPages=(qrPdf.toString('latin1').match(/\/Type\s*\/Page\b/g)||[]).length;
+  if(qrPages!==1){
+   // Report actual computed print geometry for diagnosis without changing the
+   // PDF, hiding proof/content or relaxing the one-page contract.
+   await qrDossier.emulateMedia({media:'print'});
+   console.log('QR A4 print geometry',JSON.stringify(await qrDossier.evaluate(()=>({viewport:{w:innerWidth,h:innerHeight},documentHeight:document.documentElement.scrollHeight,blocks:[...document.querySelectorAll('main>*,.check-grid,.grid,footer .hash')].map(e=>{const r=e.getBoundingClientRect(),c=getComputedStyle(e);return {tag:e.tagName,class:e.className,y:r.y,h:r.height,w:r.width,display:c.display,font:c.fontSize,line:c.lineHeight,marginTop:c.marginTop,marginBottom:c.marginBottom,breakInside:c.breakInside}})}))));
+  }
+  assert.equal(qrPages,1,'QR customer discussion overview should fit A4 one page');
+  assert.deepEqual(qrDossierRequests,[]);await qrDossier.close();
   await page.locator('#qr-funnel-audience').fill('test@example.invalid');await page.locator('#qr-funnel-reviewed').check();assert.equal(await page.locator('#download-funnel-brief').isDisabled(),true);
   await page.locator('#qr-funnel-audience').fill('Lagerleitung');await page.locator('#qr-funnel-reviewed').check();
   await page.evaluate(()=>{delete window.releaseQrWeb;const original=crypto.subtle.digest.bind(crypto.subtle);crypto.subtle.digest=(...args)=>new Promise(resolve=>{window.releaseQrWeb=async()=>{crypto.subtle.digest=original;resolve(await original(...args));};});});
@@ -218,9 +248,14 @@ try{
   await page.locator('#funnel-minors').selectOption('yes');assert.equal(await page.locator('#qr-funnel-reviewed').isChecked(),false);
   await page.evaluate(async()=>{await window.releaseQrWeb();await new Promise(r=>setTimeout(r,70));});
   assert.equal(staleReceipts.length,0);page.off('download',trackReceipt);
-  assert.equal(await page.locator('#download-qr-funnel-review').isDisabled(),true);assert.equal(await page.locator('#preview').getAttribute('src'),originalBoundPreview);
+  assert.equal(await page.locator('#download-qr-funnel-review').isDisabled(),true);assert.equal(await page.locator('#download-qr-funnel-dossier').isDisabled(),true);assert.equal(await page.locator('#preview').getAttribute('src'),originalBoundPreview);
+  await page.locator('#funnel-minors').selectOption('no');await page.locator('#qr-funnel-reviewed').check();
+  await page.evaluate(()=>{delete window.releaseQrWeb;const original=crypto.subtle.digest.bind(crypto.subtle);crypto.subtle.digest=(...args)=>new Promise(resolve=>{window.releaseQrWeb=async()=>{crypto.subtle.digest=original;resolve(await original(...args));};});});
+  const staleDossiers=[],trackQrDossier=d=>staleDossiers.push(d);page.on('download',trackQrDossier);await page.locator('#download-qr-funnel-dossier').click();await page.waitForFunction(()=>typeof window.releaseQrWeb==='function');
+  await page.locator('#qr-funnel-audience').fill('Andere Zielgruppe');await page.evaluate(async()=>{await window.releaseQrWeb();await new Promise(r=>setTimeout(r,70));});
+  assert.equal(staleDossiers.length,0);page.off('download',trackQrDossier);assert.equal(await page.locator('#download-qr-funnel-dossier').isDisabled(),true);
   await page.locator('#page-form [name=headline]').fill('Bearbeiteter Entwurf');assert.equal(await page.locator('#qr-website-binding').isHidden(),true);
-  assert.equal(await page.locator('#qr-funnel-review').isHidden(),true);assert.equal(await page.locator('#download-qr-funnel-review').isDisabled(),true);
+  assert.equal(await page.locator('#qr-funnel-review').isHidden(),true);assert.equal(await page.locator('#download-qr-funnel-review').isDisabled(),true);assert.equal(await page.locator('#download-qr-funnel-dossier').isHidden(),true);
   assert.equal(await page.locator('#preview').getAttribute('inert'),'');assert.equal(await page.locator('#preview').getAttribute('data-preview-ready'),null);assert.equal(await page.locator('#preview').getAttribute('aria-busy'),'true');
   await page.getByRole('button',{name:'HTML-Entwurf erzeugen'}).click();await qrWebFrame.getByRole('heading',{name:'Bearbeiteter Entwurf'}).waitFor();
   const changedHtmlDownload=page.waitForEvent('download');await page.locator('#download-html').click();const changedHtml=await readFile(await(await changedHtmlDownload).path(),'utf8');assert.doesNotMatch(changedHtml,/mos-qr-source-sha256|mos-qr-transfer-sha256/);
