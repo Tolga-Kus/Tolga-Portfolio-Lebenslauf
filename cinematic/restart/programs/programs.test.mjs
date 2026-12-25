@@ -291,3 +291,28 @@ test('media studio has no inline style attribute its own CSP would block', async
   const css = await readFile(new URL('./programs.css', import.meta.url), 'utf8')
   assert.match(css, /#media-plan-output\{white-space:pre-wrap/)
 })
+
+test('confirmed website audience survives all design directions, project exports and the draft-only handoff',async()=>{
+ const {createWebsiteProposal,exportProductionPackage}=await import('./website-offer-factory.mjs');
+ const web=await import('./website-builder.mjs');
+ const {websiteBuilderHandoff}=await import('./website-handoff.mjs');
+ const brief={brand:'Muster Nord Logistik',sector:'moving',audience:'Lagerleitung und Disposition',service:'Wareneingang digital dokumentieren',problem:'Synthetische Prüfung',benefits:['Soll-Ist-Abgleich','Klärfälle sichtbar machen','Schichtübergaben dokumentieren'],price:''};
+ const proposal=createWebsiteProposal(brief);
+ for(const variant of proposal.variants){
+  assert.equal(variant.page.audience,brief.audience);
+  assert.equal(web.importBuilderProject(variant.project).page.audience,brief.audience);
+  assert.equal(websiteBuilderHandoff(variant.page).input.landingDraft.audience,brief.audience);
+ }
+ const pack=JSON.parse(exportProductionPackage(brief,'cinematic'));assert.ok(pack.artifacts.every(v=>v.project.page.audience===brief.audience));assert.equal(pack.executionAuthorized,false);
+ const pixel='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZkAAAAASUVORK5CYII=';
+ const media={before:pixel,after:pixel};
+ const mediaPage=web.importBuilderProject(web.exportMediaProject(proposal.variants[0].page,media)).page;
+ assert.equal(mediaPage.audience,brief.audience);
+ const legacy=web.example(),raw=web.exportProject(legacy);
+ assert.equal(web.exportProject(web.importProject(raw)),raw);
+ assert.ok(!Object.hasOwn(websiteBuilderHandoff(legacy).input.landingDraft,'audience'));
+ assert.ok(!Object.hasOwn(web.validatePage({...legacy,audience:''}),'audience'));
+ assert.equal(web.importProject(web.exportProject({...legacy,audience:'  Lagerleitung  '})).audience,'Lagerleitung');
+ for(const audience of [123,'<script>','x\ny','x'.repeat(121)])assert.throws(()=>web.validatePage({...legacy,audience}));
+ assert.throws(()=>web.validatePage({...legacy,audience:'Zielgruppe',unknown:'x'}));
+});
