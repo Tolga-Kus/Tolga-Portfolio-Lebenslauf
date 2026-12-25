@@ -83,7 +83,7 @@ export function renderPrivateStudio(request,trustedScope,engine){
  try{facts=normalizeProspect(request.brief)}catch{fail('RENDER_BRIEF_INVALID')}
  if(facts.template!==selected.id)fail('RENDER_TEMPLATE_MISMATCH');
  let rendered;
- try{rendered=renderPremiumProspect(facts,engine.registry,engine.templates)}catch{fail('RENDER_COMPOSER_FAILED')}
+ try{rendered=renderPremiumProspect(facts,engine.registry,engine.templates,undefined,false)}catch{fail('RENDER_COMPOSER_FAILED')}
  if(rendered.designSource.template!==selected.id||rendered.designSource.commit!==selected.commit||rendered.designSource.repo!==selected.origin||rendered.designSource.license!==selected.license||rendered.published!==false||rendered.offer.externalActions!==false)fail('RENDER_PROVENANCE_MISMATCH');
  const html=retainLicense(offline(rendered.html),selected),metrics=inspectHtml(html),contentHash=sha256(html);
  const receiptBase={status:'rendered_private',renderVersion:1,browserQa:'not_run',storage:'none',publicationRequiresReview:true,published:false,externalActions:false,contentHash,bytes:metrics.bytes,runtimeScripts:metrics.runtimeScripts,designSourceVersion:selected.commit,registryReviewCommit:REGISTRY_REVIEW_COMMIT,registryManifestSha256:REGISTRY_MANIFEST_SHA256,scope:{...scope},declaredFactsOnly:true,nativeScenes:[...rendered.premium.nativeScenes],spatial:rendered.premium.spatial,motionReducedFallback:rendered.premium.reducedMotion};

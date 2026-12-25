@@ -53,3 +53,32 @@ for(const mode of ['synthetic','public-source'])for(const count of [1,2,3,4])tes
  assert.equal(r.premium.pinnedRuntime,true);
  assert.match(r.html,/script-src 'sha256-/);
 });
+
+const values=['Haarschnitt','Pflege','Styling','Farbberatung'];
+for(const mode of ['synthetic','public-source'])for(const count of [1,2,3,4])test('Undertone '+mode+' '+count+' services, exact gallery and cut list',()=>{
+ const url=mode==='synthetic'?'':'https://example.com/';
+ const input={mode,template:'undertone',name:'Muster Salon West',officialUrl:url,checkedOn:url?'2026-12-24':'',services:values.slice(0,count).map(label=>({label,sourceUrl:url}))};
+ const r=renderPremiumProspect(input,registry,templates);
+ const gallery=r.html.match(/<section id="shades"[\s\S]*?<\/section>/)?.[0],cut=r.html.match(/<section id="cut"[\s\S]*?<\/section>/)?.[0],opening=r.html.match(/<section id="opening"[\s\S]*?<\/section>/)?.[0];
+ assert(gallery&&cut&&opening);
+ assert.deepEqual([...gallery.matchAll(/<h3 class="m-text-5 shades__name">([^<]+)<\/h3>/g)].map(m=>m[1]),values.slice(0,count));
+ assert.deepEqual([...cut.matchAll(/<h3 class="m-text-5">([^<]+)<\/h3>/g)].map(m=>m[1]),values.slice(0,count));
+ assert.deepEqual([...opening.matchAll(/<dd class="m-text">([^<]+)<\/dd>/g)].map(m=>m[1]),values.slice(0,Math.min(2,count)));
+ assert.equal((gallery.match(/<img\b/g)||[]).length,count);
+ assert.match(gallery,new RegExp('data-8b-fixed="'+count+'"'));
+ assert.match(r.html,/<style data-mos-undertone-service-count>/);
+ assert.doesNotMatch(gallery+cut+opening,/Weitere Angaben offen/);
+ assert.equal(r.premium.pinnedRuntime,true);
+ assert.equal(r.published,false);
+ assert.match(r.html,/data-mos-local-flow/);
+});
+
+test('v1 stored Core archive content hash remains unchanged independently of browser service enhancements',async()=>{
+ const r=await renderPrivateSourcedProspect(request,prospectScope,prospectSource.conversation,async()=>structuredClone(prospectSource),engine);
+ assert.equal(r.contentHash,'97b9d95d8e3dfcbeabd6a36681fc832eff7c95c11163fee5a3c657eabd079b16');
+ assert.equal(sha256(r.html),r.contentHash);
+ assert.doesNotMatch(r.html,/data-mos-undertone-service-count/);
+ const publicPreview=renderPremiumProspect(prospectSource.brief,registry,templates);
+ assert.match(publicPreview.html,/data-mos-undertone-service-count/);
+ assert.notEqual(sha256(publicPreview.html),r.contentHash);
+});
