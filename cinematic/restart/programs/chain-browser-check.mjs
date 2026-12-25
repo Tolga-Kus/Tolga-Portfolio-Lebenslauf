@@ -445,6 +445,51 @@ try{
   assert.equal(briefFile.suggestedFilename(),'MASCHINE-OS-Pilotbrief.txt');
   assert.equal(await readFile(await briefFile.path(),'utf8'),await page.locator('#brief').inputValue());
   row.checks.push('ROI local file export, reviewed import, recomputed pilot brief, stale invalidation, exact regenerated download');
+  // Actual reviewed QR receipt from the existing built Studio library, not a
+  // fabricated input schema. The original source stays local and is not imported.
+  const qrRaw=await page.evaluate(async()=>{
+   const qr=await import('/programs/touchpoint-review.mjs'),web=await import('/programs/website-handoff.mjs');
+   const source=JSON.stringify({schema:'mos-qr-touchpoint-v1',status:'local_draft',idea_id:71,brand:'Musterlager Nord',headline:'Rampen-Anmeldung vorbereiten',target_url:'https://example.invalid/rampen-anmeldung',theme:'dark',external_effect:false,publish_authorized:false},null,2);
+   const idea={id:71,category:'Lager, Logistik & Industrie',title:'Rampen-Anmeldung',format:'Tor-Schild',experience:'Anlieferart und Slot sicher anfragen, keine Buchung ohne Prüfung',measure:'Vollständige Rampenanfragen'};
+   const packet=await qr.buildTouchpointWebsite(source,()=>idea);
+   return JSON.stringify(await web.createQrFunnelReviewReceipt(JSON.stringify(packet,null,2),packet.page,'Lagerleitung',false,true),null,2);
+  });
+  const qrPacket=JSON.parse(qrRaw),qrFile=raw=>({name:'qr-funnel-quellnachweis.json',mimeType:'application/json',buffer:Buffer.from(raw)});
+  assert.equal(qrPacket.integrity_sha256,'sha256:d34e7b653a2864d86f0aa74d68fab70319d21dba02ac0d8f7c649ce1c5c98d42','real built Studio receipt must match the source-stage golden fixture');
+  assert.equal(await page.locator('#pilot-qr-apply').isDisabled(),true);
+  await page.locator('#pilot-qr-file').setInputFiles(qrFile(JSON.stringify({...qrPacket,execution_authorized:true},null,2)));
+  await page.waitForFunction(()=>document.querySelector('#pilot-qr-status').textContent.includes('ungültig'));
+  assert.equal(await page.locator('#pilot-qr-apply').isDisabled(),true);assert.equal(await page.locator('#brief').inputValue(),await readFile(await briefFile.path(),'utf8'));
+  await page.evaluate(()=>{const original=crypto.subtle.digest.bind(crypto.subtle);crypto.subtle.digest=(...args)=>new Promise(resolve=>{window.releaseQrPilot=async()=>{crypto.subtle.digest=original;resolve(await original(...args));};});});
+  await page.locator('#pilot-qr-file').setInputFiles(qrFile(qrRaw));await page.waitForFunction(()=>typeof window.releaseQrPilot==='function');
+  await pilotForm.locator('[name=problem]').fill('Synthetische Prüfung ergänzt');await page.evaluate(async()=>{await window.releaseQrPilot();await new Promise(r=>setTimeout(r,60));});
+  assert.equal(await page.locator('#pilot-qr-apply').isDisabled(),true);assert.match(await page.locator('#pilot-qr-status').textContent(),/Eingaben geändert/);
+  await page.locator('#pilot-qr-file').setInputFiles(qrFile(qrRaw));await page.waitForFunction(()=>!document.querySelector('#pilot-qr-apply').disabled);
+  assert.match(await page.locator('#pilot-qr-review').textContent(),/Lagerleitung/);
+  // Exercise an unchanged deferred commit explicitly, then retain the real
+  // focused-field -> Apply click sequence that exposed the browser defect.
+  await pilotForm.locator('[name=problem]').evaluate(el=>el.dispatchEvent(new Event('change',{bubbles:true})));
+  assert.equal(await page.locator('#pilot-qr-apply').isEnabled(),true,'unchanged deferred field commit must preserve reviewed QR file');
+  await page.locator('#pilot-qr-apply').click();
+  assert.match(await page.locator('#pilot-qr-status').textContent(),/QR-Konzept lokal übernommen/);assert.equal(await page.locator('#brief-download').isDisabled(),true);
+  assert.equal(await pilotForm.locator('[name=volumen]').inputValue(),'1200');assert.equal(await pilotForm.locator('[name=minuten]').inputValue(),'12');
+  await pilotForm.locator('button[type=submit]').click();await page.locator('#pilot-result').waitFor({state:'visible'});
+  const qrBrief=await page.locator('#brief').inputValue();assert.match(qrBrief,/QR-Konzept – getrennte/);assert.match(qrBrief,/Vollständige Rampenanfragen/);assert.match(qrBrief,/Keine gemessene Wirkung/);
+  assert.ok(qrBrief.includes(qrPacket.source_project_sha256));assert.ok(qrBrief.includes(qrPacket.integrity_sha256));assert.doesNotMatch(qrBrief,/example\.invalid|1\.320,00/);
+  const qrBriefDownload=page.waitForEvent('download');await page.locator('#brief-download').click();assert.equal(await readFile(await(await qrBriefDownload).path(),'utf8'),qrBrief);
+  await fit('QR pilot review and brief');
+  await page.locator('#pilot-qr-remove').click();assert.equal(await page.locator('#brief-download').isDisabled(),true);await pilotForm.locator('button[type=submit]').click();assert.doesNotMatch(await page.locator('#brief').inputValue(),/QR-Konzept – getrennte/);
+  // A real changed field even without an input/change event must revoke the
+  // pending review when Apply rechecks the captured state.
+  await page.locator('#pilot-qr-file').setInputFiles(qrFile(qrRaw));await page.waitForFunction(()=>!document.querySelector('#pilot-qr-apply').disabled);
+  await pilotForm.locator('[name=problem]').evaluate(el=>{el.value='Synthetische Prüfung neu';});
+  await page.locator('#pilot-qr-apply').click();assert.equal(await page.locator('#pilot-qr-apply').isDisabled(),true);assert.match(await page.locator('#pilot-qr-status').textContent(),/Eingaben geändert/);
+  assert.equal(await page.locator('#pilot-qr-applied').textContent(),'');
+  // Keep the accepted QR context when checking the original CRM handoff below;
+  // source free text and target never cross into the CRM draft.
+  await page.locator('#pilot-qr-file').setInputFiles(qrFile(qrRaw));await page.waitForFunction(()=>!document.querySelector('#pilot-qr-apply').disabled);await page.locator('#pilot-qr-apply').click();
+  row.checks.push('QR receipt verified, explicit reference, stale/tamper rejection, exact pilot file, no invented values');
+
   if(width===1440&&mode==='normal'){
    // Actual ROI file is reviewed and re-applied, not inferred from the text.
    await page.locator('#pilot-roi-file').setInputFiles(await roiFile.path());await page.waitForFunction(()=>!document.querySelector('#pilot-roi-apply').disabled);
@@ -458,7 +503,7 @@ try{
    const urlWait=page.waitForURL(u=>u.pathname==='/programs/crm.html');await page.locator('#brief-crm-transfer').click();await urlWait;
    await page.locator('#crm-pilot-apply').waitFor({state:'visible'});await page.waitForFunction(()=>!document.querySelector('#crm-pilot-apply').disabled);
    const pilotPreview=await page.locator('#crm-pilot-preview').textContent();
-   assert.match(pilotPreview,/45 Std/);assert.match(pilotPreview,/1\.320,00/);assert.doesNotMatch(pilotPreview,/Synthetische Prüfung|Soll-Ist-Abgleich/);
+   assert.match(pilotPreview,/45 Std/);assert.match(pilotPreview,/1\.320,00/);assert.doesNotMatch(pilotPreview,/Synthetische Prüfung|Soll-Ist-Abgleich|Lagerleitung|QR-Konzept|Rampen-Anmeldung/);
    assert.equal(await page.locator('#crm-form [name=service]').inputValue(),'');
    assert.equal(await page.evaluate(()=>localStorage.getItem('mos.program.crm.v1')),crmBefore);
    const sourceSha=pilotPreview.match(/sha256:[a-f0-9]{64}/)?.[0];assert.ok(sourceSha);
