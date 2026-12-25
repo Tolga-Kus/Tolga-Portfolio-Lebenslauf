@@ -116,6 +116,27 @@ test('media import rejects forged execution and assigns files in canonical slot 
  assert.throws(()=>matchMediaFiles(plan,files.map((f,i)=>i===0?{...f,type:'image/jpeg'}:f)));
 });
 
+test('media v2 follows explicit art direction; legacy v1 remains a non-executing exact import',async()=>{
+ const {createMediaPlan,exportMediaPlan,importMediaPlan,matchMediaFiles}=await import('./premium-media-plan.mjs');
+ const cases=[['architecture','Fiktive helle Produktionshalle','Helles Tageslicht, keine Nachtaufnahme',/blue-hour city lighting/],
+  ['fashion','Fiktive Kollektion','Kühles Nachtlicht, keine warme neutrale Studiofläche',/warm neutral seamless studio/],
+  ['automotive','Fiktives Fahrzeug','Helles Tageslicht, kein dunkles Studio',/dark automotive studio/]];
+ for(const [studio,subject,style,conflict] of cases){
+  const plan=createMediaPlan({studio,subject,style});
+  assert.equal(plan.version,2);assert.ok(plan.assets.every(a=>a.prompt.includes(subject)&&a.prompt.includes(style)&&!conflict.test(a.prompt)));
+  assert.equal(plan.executionAuthorized,false);assert.equal(plan.provider,null);
+  assert.deepEqual(importMediaPlan(exportMediaPlan({studio,subject,style}),studio),plan);
+ }
+ const {studio,subject,style}={studio:'architecture',subject:'Fiktive helle Produktionshalle',style:'Helles Tageslicht, keine Nachtaufnahme'};
+ const current=createMediaPlan({studio,subject,style});
+ const legacy={...current,version:1,assets:current.assets.map(a=>({...a,prompt:['Original fictional architectural concept, cinematic blue-hour city lighting, cohesive building silhouette and material palette.','Subject brief: '+subject,'Art direction: '+style,'View or collection slot: '+a.slot,'No logos, watermarks or text overlays. Do not copy third-party references. Use original fictional visuals unless verified product references are supplied.'].join(' ')}))};
+ assert.deepEqual(importMediaPlan(JSON.stringify(legacy),studio),legacy);
+ const files=legacy.assets.map(a=>({name:a.slot+'.png',size:200,type:'image/png'}));
+ assert.deepEqual(matchMediaFiles(legacy,[...files].reverse()),files);
+ assert.throws(()=>importMediaPlan(JSON.stringify({...legacy,executionAuthorized:true}),studio));
+ assert.throws(()=>importMediaPlan(JSON.stringify({...legacy,version:2}),studio));
+});
+
 test('architecture editor personalizes only bounded text and leaves trusted script intact',async()=>{
  const {personalizeCity,cityExample}=await import('./architecture-personalize.mjs');
  const master=await readFile(new URL('./architecture-night-city.html',import.meta.url),'utf8');
