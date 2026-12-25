@@ -5,20 +5,20 @@
   "externalEffects": false,
   "assets": {
     "index.html": {
-      "sha256": "813471a431a1827234368ec3f5e58a3acaf6a3cf5f8bb8cff4c123d6cd8c413b",
-      "bytes": 5666
+      "sha256": "cc7f34996086c38975487960e4af03627eeadea3b9ed49d775ec87ce09bb72b0",
+      "bytes": 5689
     },
     "leistungen.html": {
-      "sha256": "ef1da2cb89f4e5fcafa2e2e6431ae1c25b49bb18c62ce73d7b8a7da14c512d12",
-      "bytes": 5533
+      "sha256": "535502fefab5f47618c4fe3752b405b3390f101703ae8e989c4e9b0c6a17ca2e",
+      "bytes": 5556
     },
     "beratung.html": {
-      "sha256": "064ac44ede3edadfcf28406cc07cebba8273045bb67bf17c339c4cfdc951b24a",
-      "bytes": 5742
+      "sha256": "888d5cd9e71f1897e45b4565b4dac68767fcdadd39937a46f014694d0bf033b3",
+      "bytes": 5765
     },
     "ergebnis.html": {
-      "sha256": "9712055ef581929d3e43933c722fcb0a48ecb36a9ea434def795c36c40035e45",
-      "bytes": 6929
+      "sha256": "5177b27ea944688a3508cc441c0efe8d72ef70abf44ed6e2d5365d1e11ff58c9",
+      "bytes": 6952
     },
     "style.css": {
       "sha256": "29c2ada657d1a575761fc36258693ca05d10e54db55f09adced45d0fb43d331d",
