@@ -94,6 +94,27 @@ for(const mode of ['synthetic','public-source'])for(const count of [1,3,4])test(
  assert.equal(r.premium.pinnedRuntime,true);assert.equal(r.published,false);
 });
 
+const branchValues=['Leistung A','Leistung B','Leistung C','Leistung D'];
+for(const count of [1,2,3,4])test('Footnote exact supplied highlights '+count,()=>{
+ const r=renderPremiumProspect({mode:'synthetic',template:'footnote',name:'Muster Podologie Nord',officialUrl:'',checkedOn:'',services:branchValues.slice(0,count).map(label=>({label,sourceUrl:''}))},registry,templates);
+ const opening=r.html.match(/<section id="opening"[\s\S]*?<\/section>/)?.[0];assert(opening);
+ assert.deepEqual([...opening.matchAll(/<h2 class="m-text-3">([^<]+)<\/h2>/g)].map(m=>m[1]),branchValues.slice(0,Math.min(count,3)));
+ assert.doesNotMatch(opening,/Weitere Angaben offen|HCPC|11,000|Seit 2011/);
+ assert.match(opening,/<h1[^>]*>Muster Podologie Nord<\/h1>/);
+ assert.match(r.html,/<style data-mos-footnote-service-count>/);
+ assert.equal(r.premium.pinnedRuntime,true);assert.equal(r.published,false);
+});
+test('Merge animated lanes are clearly proposed intake steps, not fake facts',()=>{
+ const r=renderPremiumProspect({mode:'synthetic',template:'merge',name:'Muster Fahrschule Nord',officialUrl:'',checkedOn:'',services:[{label:'Fahrstunden',sourceUrl:''}]},registry,templates);
+ const opening=r.html.match(/<section id="opening"[\s\S]*?<\/section>/)?.[0];assert(opening);
+ const rows=[...opening.matchAll(/<h3 class="opening__name m-text-4">([^<]+)<\/h3>/g)].map(m=>m[1]);
+ assert.deepEqual(rows,['Leistung auswählen','Anliegen vorbereiten','Rahmen klären','Rückmeldung abstimmen','Nächsten Schritt planen']);
+ assert.match(opening,/Vorgeschlagener Anfrageprozess/);
+ assert.doesNotMatch(opening,/>Details offen<|>Muster<|>Vorschau<|>Projektentwurf<|\d+–\d+ hours/);
+ assert.match(opening,/>Keine Buchung</);
+ assert.equal(r.premium.pinnedRuntime,true);assert.equal(r.published,false);
+});
+
 test('v1 stored Core archive content hash remains unchanged independently of browser service enhancements',async()=>{
  const r=await renderPrivateSourcedProspect(request,prospectScope,prospectSource.conversation,async()=>structuredClone(prospectSource),engine);
  assert.equal(r.contentHash,'97b9d95d8e3dfcbeabd6a36681fc832eff7c95c11163fee5a3c657eabd079b16');
