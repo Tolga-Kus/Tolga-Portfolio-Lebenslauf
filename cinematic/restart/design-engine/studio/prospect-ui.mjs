@@ -1,7 +1,7 @@
 import {parseTemplate} from '../jarvis/template.mjs';
 import {prospectTemplates,renderPremiumProspect} from '../jarvis/prospect-brief.mjs';
 const $=id=>document.getElementById(id),form=$('brief'),frame=$('preview'),status=$('status'),review=$('review'),fields=form.elements;
-let epoch=0,prepared=null,registry=null;
+let epoch=0,prepared=null,registryTask=null;
 for(const [id,label] of Object.entries(prospectTemplates)){const o=document.createElement('option');o.value=id;o.textContent=label;fields.template.append(o)}
 // Preview-only adapter: srcdoc fragment URLs otherwise resolve against the parent Studio.
  // Serve no new URL and grant no network/origin permissions. The original export stays unchanged.
@@ -30,7 +30,37 @@ function readBrief(){
 }
 const root=new URL('../../design-engine/',location.href);
 async function get(url){const res=await fetch(url,{credentials:'omit',cache:'no-store',redirect:'error'});if(!res.ok)throw Error('Designquelle nicht geladen.');return res}
-const cache=new Map();
+const cache=new Map(),fontCache=new Map();
+const fontQueue=[];let activeFontReads=0;
+function queuedFontRead(work){
+ return new Promise((resolve,reject)=>{
+  fontQueue.push({work,resolve,reject});drainFonts();
+ });
+}
+function drainFonts(){
+ while(activeFontReads<8&&fontQueue.length){
+  const next=fontQueue.shift();activeFontReads++;
+  Promise.resolve().then(next.work).then(next.resolve,next.reject).finally(()=>{activeFontReads--;drainFonts()});
+ }
+}
+// Public design assets only, scoped to this page. Dedupe immutable font/registry reads;
+// a failed request is retryable rather than permanently poisoning the cache.
+function readRegistry(){
+ if(!registryTask){
+  const task=get(new URL('registry.json',root)).then(r=>r.json());
+  registryTask=task;task.catch(()=>{if(registryTask===task)registryTask=null});
+ }
+ return registryTask;
+}
+function readFont(url){
+ if(!fontCache.has(url)){
+  const task=queuedFontRead(()=>get(url).then(response=>response.blob()).then(blob=>new Promise((resolve,reject)=>{
+   const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=reject;reader.readAsDataURL(blob);
+  })));
+  fontCache.set(url,task);task.catch(()=>{if(fontCache.get(url)===task)fontCache.delete(url)});
+ }
+ return fontCache.get(url);
+}
 async function load(id){
  if(!Object.hasOwn(prospectTemplates,id))throw Error('Vorlage nicht installiert.');
  if(!cache.has(id)){
@@ -43,12 +73,15 @@ form.addEventListener('input',()=>{clearPreview();applyMode();status.textContent
 form.onsubmit=async e=>{
  e.preventDefault();clearPreview();const ticket=epoch;status.textContent='Design und Quellenangaben werden geprüft …';
  try{
- const input=readBrief();registry??=await get(new URL('registry.json',root)).then(r=>r.json());
- const template=input.template==='isle-thorne'?null:await load(input.template);const result=renderPremiumProspect(input,registry,template?new Map([[input.template,template]]):new Map(),root.href);
+ const input=readBrief();
+ const [registry,template]=await Promise.all([readRegistry(),input.template==='isle-thorne'?null:load(input.template)]);
+ if(ticket!==epoch)return;
+ const result=renderPremiumProspect(input,registry,template?new Map([[input.template,template]]):new Map(),root.href);
  let html=result.html;
  const fonts=[...new Set(html.match(/https:\/\/maschine-os-portfolio-preview\.onrender\.com\/design-engine\/fonts\/[\w.-]+\.woff2/g)||[])];
- for(const url of fonts){const response=await get(url);const data=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=reject;response.blob().then(x=>reader.readAsDataURL(x)).catch(reject)});html=html.replaceAll(url,data);if(ticket!==epoch)return;}
+ const fontData=await Promise.all(fonts.map(readFont));
  if(ticket!==epoch)return;
+ for(let i=0;i<fonts.length;i++)html=html.replaceAll(fonts[i],fontData[i]);
  frame.srcdoc=withLocalFragmentNavigation(html);frame.hidden=false;prepared=result;review.disabled=false;
  $('facts-label').textContent=result.facts.name+' · '+prospectTemplates[result.facts.template]+' · '+(result.facts.mode==='synthetic'?'Fiktives Muster':'Öffentlich recherchierte Angaben – fachlich prüfen')+' · Designquelle '+result.designSource.commit.slice(0,12);
  status.textContent=input.template==='isle-thorne'?'Shop-Designstudie erzeugt. Test-Anfragekorb ist lokal funktionsfähig, keine Bestellung oder Zahlung.':'Native animierte Designstudie erzeugt. Leistungen, räumlicher Scroll-Effekt und lokaler Testfall sind verfügbar; kein Versand. Nach Prüfung kann der Entwurf lokal exportiert werden.';
