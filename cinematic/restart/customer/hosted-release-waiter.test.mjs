@@ -13,7 +13,7 @@ test('waits for exact expected gateway commit, ignores previous/newer identities
 });
 test('wrong commit, broken network, and missing expected release never pass',async()=>{
  for(const get of [async()=>response(newer),async()=>{throw Error('offline')},async()=>response(null)]){
-  const c=clock();let calls=0;await assert.rejects(waitForHostedRelease(async()=>{calls++;return get()},expected,opts(c)),/Exact deployed gateway commit not available/);
+  const c=clock();let calls=0;await assert.rejects(waitForHostedRelease(async()=>{calls++;return get()},expected,opts(c)),/Exact deployed release identity not available/);
   assert.equal(c.now(),100);assert.equal(calls,5);
  }
  const c=clock();await assert.rejects(waitForHostedRelease(async()=>{throw Error('must not fetch')},'main',opts(c)),/Exact expected release SHA required/);
@@ -57,4 +57,18 @@ test('hosted smoke preserves all positive/negative checks and never retries a fa
   if(originalExpected===undefined)delete process.env.EXPECTED_RELEASE_COMMIT;else process.env.EXPECTED_RELEASE_COMMIT=originalExpected;
   process.exitCode=originalExit;
  }
+});
+
+test('default readiness window accepts exact release after two minutes without increasing per-request cap',async()=>{
+ const c=clock();let calls=0;
+ const h=await waitForHostedRelease(async ms=>{calls++;assert.ok(ms<=15000&&ms>0);return response(c.now()>=125000?expected:old)},expected,{now:c.now,sleep:c.sleep});
+ assert.equal(h.commit,expected);assert.equal(c.now(),125000);assert.equal(calls,26);
+});
+test('default four-minute deadline is absolute; wrong identity and responses after deadline fail',async()=>{
+ const c=clock();let calls=0;
+ await assert.rejects(waitForHostedRelease(async ms=>{calls++;assert.ok(ms<=15000&&ms>0);return response(newer)},expected,{now:c.now,sleep:c.sleep}),/bounded 240s release window/);
+ assert.equal(c.now(),240000);assert.equal(calls,48);
+ const late=clock();let lateCalls=0;
+ await assert.rejects(waitForHostedRelease(async ms=>{lateCalls++;assert.equal(ms,15000);late.tick(240001);return response(expected)},expected,{now:late.now,sleep:late.sleep}),/bounded 240s release window/);
+ assert.equal(late.now(),240001);assert.equal(lateCalls,1);
 });
