@@ -148,6 +148,51 @@ try{
   assert.equal(new URL(page.url()).hash,'#kontakt');
   await page.locator('#home-contact-form').waitFor({state:'visible'});
   row.checks.push('keyboard selection, CSV export, RampenControl and contact navigation');
+  // Product -> campaign -> landing: cents and identity must remain bound in the real built site.
+  if((width===375||width===1440)&&mode==='normal'){
+   assert.equal((await page.goto(base+'/saas/')).status(),200);
+   await page.waitForFunction(()=>document.documentElement.dataset.journeyReady==='true');
+   const moneyProof=await page.evaluate(async()=>{
+    const {shopMargin,formatShopCents}=await import('/saas/app.mjs');
+    const margins=['0.06','0.07','0.08'].map(price=>String(shopMargin({price,cost:'0.01',fees:'0.06',units:'50'}).total));
+    let subCentRejected=false;try{shopMargin({price:'0.001',cost:'0',fees:'0',units:'1'})}catch{subCentRejected=true}
+    return {margins,subCentRejected,negativeCent:formatShopCents(-1n)};
+   });
+   assert.deepEqual(moneyProof,{margins:['-50','0','50'],subCentRejected:true,negativeCent:'-0,01\u00a0€'});
+   await page.locator('[data-chain=commerce]').click();
+   const jf=page.locator('#journey-form'), jfField=name=>jf.locator('[name='+name+']');
+   for(const [name,value] of Object.entries({product:'Musterprodukt Browser A',price:'0.07',cost:'0.01',fees:'0.06',units:'50'}))await jfField(name).fill(value);
+   await jf.locator('button[type=submit]').click();
+   assert.match(await page.locator('#journey-result').textContent(),/Produkt: Musterprodukt Browser A/);
+   assert.match(await page.locator('#journey-result').textContent(),/Deckungsbeitrag je Einheit: 0,00/);
+   await page.locator('#journey-next').click();
+   assert.match(await jf.textContent(),/Wirtschaftlichkeitswarnung.*Deckungsbeitrag ist nicht positiv/);
+   assert.equal(await jfField('product').inputValue(),'Musterprodukt Browser A');
+   assert.equal(await jfField('product').evaluate(e=>e.readOnly),true);
+   await jf.getByRole('button',{name:'Onlineshop-Produkt laden',exact:true}).click();
+   assert.equal(await jfField('product').inputValue(),'Musterprodukt Browser A');
+   await page.reload();await page.waitForFunction(()=>document.documentElement.dataset.journeyReady==='true');
+   assert.equal(await jfField('product').inputValue(),'Musterprodukt Browser A');
+   assert.match(await jf.textContent(),/Wirtschaftlichkeitswarnung/);
+   await jf.locator('button[type=submit]').click();await page.locator('#journey-next').click();
+   assert.equal(await jfField('offer').inputValue(),'Musterprodukt Browser A');
+   assert.equal(await jfField('offer').evaluate(e=>e.readOnly),true);
+   assert.match(await jf.textContent(),/Wirtschaftlichkeitswarnung/);
+   await jf.locator('button[type=submit]').click();await page.locator('#journey-next').click();
+   assert.match(await page.locator('#journey-report').textContent(),/STOPP für reale Kampagnenfreigabe: nichtpositiver Deckungsbeitrag/);
+   const zeroExport=page.waitForEvent('download');await page.locator('#journey-export').click();
+   const zeroText=await readFile(await (await zeroExport).path(),'utf8');
+   assert.match(zeroText,/Produkt: Musterprodukt Browser A/);assert.match(zeroText,/STOPP.*nichtpositiver Deckungsbeitrag/);
+   assert.match(zeroText,/Briefing: Musterprodukt Browser A/);assert.match(zeroText,/Landingpage: Musterprodukt Browser A/);
+   assert.match(zeroText,/Keine reale Ausführung/);
+   // Test fixture only: restore an older unbound local state; never infer identity from a later draft.
+   await page.evaluate(()=>localStorage.setItem('mos.saas.journey.checkpoint.v1',JSON.stringify({version:1,chain:'commerce',parts:[{values:{price:'35',cost:'12',fees:'5',units:'100'}},{values:{product:'Altes Musterprodukt',audience:'Muster',channel:'Test',goal:'Test'}},{values:{offer:'Altes Musterprodukt',problem:'Test',benefit:'Test'}}],draft:null,saved:true,assignments:{}})));
+   await page.reload();await page.waitForFunction(()=>document.documentElement.dataset.journeyReady==='true');
+   assert.match(await page.locator('#journey-report').textContent(),/Produkt: nicht zugeordnet/);
+   assert.match(await page.locator('#journey-report').textContent(),/STOPP.*Produktzuordnung/);
+   assert.equal(await page.locator('#journey-save').isDisabled(),true);
+   row.checks.push('product identity remains bound; zero-cent margin blocks real campaign; old unbound checkpoint remains clearly stopped');
+  }
   assert.equal((await page.goto(base+'/lab/learning-pilot.html')).status(),200);
   await fit('learning pilot');
   await page.locator('[data-station="formats"]').focus();await page.keyboard.press('Enter');

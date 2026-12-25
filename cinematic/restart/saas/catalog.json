@@ -88,6 +88,12 @@
     "caseId": "shopify",
     "fields": [
       [
+        "product",
+        "Produkt / Angebot (Beispielname)",
+        "text",
+        "Musterprodukt"
+      ],
+      [
         "price",
         "Netto-Verkaufspreis (EUR)",
         "number",
