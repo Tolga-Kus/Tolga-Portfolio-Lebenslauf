@@ -65,3 +65,27 @@ test('build writes pages, DESIGN.md copies and overview',async()=>{
   assert.deepEqual((await readdir(join(out,'design'))).sort(),ids.map(i=>`${i}.design.md`).sort());
  }finally{await rm(out,{recursive:true,force:true});}
 });
+
+test('all branch links resolve to real, unique local targets',()=>{
+ for(const id of ids){
+  const h=renderSite(id);
+  const local=[...h.matchAll(/<a\b[^>]*\shref="#([^"]+)"/g)].map(m=>m[1]);
+  const targets=[...h.matchAll(/<[a-z][^>]*\sid="([^"]+)"/g)].map(m=>m[1]);
+  for(const anchor of local)assert.equal(targets.filter(x=>x===anchor).length,1,id+' '+anchor);
+ }
+});
+test('contact offers a selectable local sample, not a second self-link or actual booking',()=>{
+ for(const id of ids){
+  const h=renderSite(id);
+  assert.match(h,/id="kontakt"[^>]*>[\s\S]*?name="demo-service"/);
+  assert.match(h,/Keine Buchung, kein Versand und keine Dateneingabe/);
+  assert.match(h,/Vorlagenhinweis/);
+  assert.ok(!h.includes('<form'));
+  assert.ok(!h.includes('<script'));
+ }
+});
+test('quality checker rejects missing and duplicate local fragment destinations',()=>{
+ const h=renderSite('barber');
+ assert.ok(checkHtml(h.replace('</main>','<a href="#missing-target">Test</a></main>'),'barber').some(f=>f.code==='fragment-target'));
+ assert.ok(checkHtml(h.replace('</main>','<p id="kontakt">Test</p></main>'),'barber').some(f=>f.code==='fragment-target'));
+});

@@ -31,6 +31,13 @@ export function checkHtml(html,branchId){
  const cssUrls=[...html.matchAll(/url\(\s*['"]?([^'")]+)/gi)].map(m=>m[1]);
  for(const u of [...loads,...cssUrls])need(!/^(?:https?:)?\/\//i.test(u),'external-resource',u);
  need(!/@import\s/i.test(html),'css-import','@import nicht erlaubt');
+ // The generated HTML must not include decorative links to missing or ambiguous fragment destinations.
+ const tags=[...html.replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi,'').matchAll(/<([a-z][\w-]*)\b[^>]*>/gi)];
+ const ids=tags.map(m=>m[0].match(/\sid="([^"]+)"/i)?.[1]).filter(Boolean);
+ for(const tag of tags.filter(m=>m[1].toLowerCase()==='a')){
+  const fragment=tag[0].match(/\shref="#([^"]+)"/i)?.[1];
+  if(fragment)need(ids.filter(id=>id===fragment).length===1,'fragment-target',fragment);
+ }
  // Colours: only design tokens.
  const allowed=new Set(Object.values(tokens.color).map(c=>c.toLowerCase()));
  const used=new Set((html.match(HEX)||[]).map(expand));
