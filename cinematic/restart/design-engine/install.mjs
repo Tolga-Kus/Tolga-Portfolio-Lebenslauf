@@ -176,7 +176,7 @@ export function install(publicDir) {
   cpSync(join(STUDIO, 'prospect.html'), join(prospect, 'index.html'));
   cpSync(join(STUDIO, 'prospect-ui.mjs'), join(prospect, 'prospect-ui.mjs'));
   // Direct-link-only independent work samples: deliberately omitted from studio navigation.
-  for (const f of ['multiplexo-preview.html','multiplexo-invoice-preview.html','kuwezu-preview.html']) cpSync(join(STUDIO, f), join(prospect, f));
+  for (const f of ['multiplexo-preview.html','multiplexo-invoice-preview.html','kuwezu-preview.html','alpine-preview.html','ceogpt-preview.html','europamaut-preview.html','cesarz-preview.html','contective-preview.html']) cpSync(join(STUDIO, f), join(prospect, f));
   writeFileSync(join(studio, 'index.html'), renderStudio(readFileSync(join(STUDIO, 'index.template.html'), 'utf8'), reviewedRegistry, composed));
   writeFileSync(index, addSidebarLink(readFileSync(index, 'utf8')));
 }
