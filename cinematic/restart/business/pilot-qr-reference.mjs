@@ -67,5 +67,7 @@ export function wireQrPilotReceipt(form,root,onChange=()=>{}){
  remove.addEventListener('click',()=>{clearAccepted();revision++;clearPending();status.textContent='QR-Konzept entfernt. Manuelle Angaben bleiben erhalten.';});
  for(const type of ['input','change'])form.addEventListener(type,e=>{if(e.target!==file)cancelPending();});
  form.addEventListener('reset',()=>{revision++;clearPending();clearAccepted();status.textContent='';});
- return ()=>accepted?formatQrPilotReference(accepted):null;
+ const current=()=>accepted?formatQrPilotReference(accepted):null;
+ current.raw=()=>accepted?JSON.stringify(accepted,null,2):null;
+ return current;
 }

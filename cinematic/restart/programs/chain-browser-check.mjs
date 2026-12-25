@@ -477,6 +477,23 @@ try{
   const qrBrief=await page.locator('#brief').inputValue();assert.match(qrBrief,/QR-Konzept – getrennte/);assert.match(qrBrief,/Vollständige Rampenanfragen/);assert.match(qrBrief,/Keine gemessene Wirkung/);
   assert.ok(qrBrief.includes(qrPacket.source_project_sha256));assert.ok(qrBrief.includes(qrPacket.integrity_sha256));assert.doesNotMatch(qrBrief,/example\.invalid|1\.320,00/);
   const qrBriefDownload=page.waitForEvent('download');await page.locator('#brief-download').click();assert.equal(await readFile(await(await qrBriefDownload).path(),'utf8'),qrBrief);
+  assert.equal(await page.locator('#brief-report').isEnabled(),true);
+  const reportDownload=page.waitForEvent('download');await page.locator('#brief-report').click();const reportFile=await reportDownload,reportHtml=await readFile(await reportFile.path(),'utf8');
+  assert.equal(reportFile.suggestedFilename(),'MASCHINE-OS-Kunden-Pilotbrief.html');assert.doesNotMatch(reportHtml,/example\.invalid|https?:\/\/|<script\b|<form\b|<iframe\b/);
+  const reportPage=await context.newPage(),reportRequests=[];reportPage.on('pageerror',e=>row.errors.push(e.message));reportPage.on('request',r=>{if(/^https?:/.test(r.url()))reportRequests.push(r.url())});
+  await reportPage.setContent(reportHtml);await reportPage.getByRole('heading',{name:'Logistik & Warenfluss',exact:true}).waitFor();assert.match(await reportPage.locator('main').textContent(),/Vollständige Rampenanfragen/);assert.match(await reportPage.locator('main').textContent(),/1200|1\.200/);
+  assert.match(await reportPage.locator('main').textContent(),/Keine validierten Messwerte/);assert.doesNotMatch(await reportPage.locator('main').textContent(),/1\.320,00/);
+  assert.ok(await reportPage.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'pilot customer brief overflows viewport');
+  if(mode==='normal'){const pdf=await reportPage.pdf({preferCSSPageSize:true,printBackground:true});assert.equal((pdf.toString('latin1').match(/\/Type\s*\/Page\b/g)||[]).length,1,'pilot customer A4 should fit one page');await reportPage.emulateMedia({media:'print'});assert.equal(await reportPage.locator('.provenance').isHidden(),true);}
+  assert.deepEqual(reportRequests,[]);await reportPage.close();
+  // Current reviewed source invalidates an asynchronous report when the
+  // manual fields change during local proof hashing.
+  await page.evaluate(()=>{delete window.releaseQrPilot;const original=crypto.subtle.digest.bind(crypto.subtle);crypto.subtle.digest=(...args)=>new Promise(resolve=>{window.releaseQrPilot=async()=>{crypto.subtle.digest=original;resolve(await original(...args));};});});
+  const oldReports=[],trackReport=d=>oldReports.push(d);page.on('download',trackReport);await page.locator('#brief-report').click();await page.waitForFunction(()=>typeof window.releaseQrPilot==='function');
+  await pilotForm.locator('[name=ziel]').fill('Soll-Ist-Abgleich ergänzt');await page.evaluate(async()=>{await window.releaseQrPilot();await new Promise(r=>setTimeout(r,60));});
+  assert.equal(oldReports.length,0);page.off('download',trackReport);assert.equal(await page.locator('#brief-report').isDisabled(),true);
+  await pilotForm.locator('button[type=submit]').click();assert.equal(await page.locator('#brief-report').isEnabled(),true);
+
   await fit('QR pilot review and brief');
   await page.locator('#pilot-qr-remove').click();assert.equal(await page.locator('#brief-download').isDisabled(),true);await pilotForm.locator('button[type=submit]').click();assert.doesNotMatch(await page.locator('#brief').inputValue(),/QR-Konzept – getrennte/);
   // A real changed field even without an input/change event must revoke the
@@ -495,6 +512,9 @@ try{
    await page.locator('#pilot-roi-file').setInputFiles(await roiFile.path());await page.waitForFunction(()=>!document.querySelector('#pilot-roi-apply').disabled);
    await page.locator('#pilot-roi-apply').click();await pilotForm.locator('button[type=submit]').click();
    assert.equal(await page.locator('#brief-crm-transfer').isDisabled(),false);
+   const modelReportDownload=page.waitForEvent('download');await page.locator('#brief-report').click();const modelReport=await readFile(await(await modelReportDownload).path(),'utf8');
+   assert.match(modelReport,/Optionale Modellrechnung/);assert.match(modelReport,/1\.320,00/);assert.match(modelReport,/Vollständige Rampenanfragen/);assert.match(modelReport,/Modell, keine gemessene Wirkung/);
+   const modelReportPage=await context.newPage();await modelReportPage.setContent(modelReport);const modelPdf=await modelReportPage.pdf({preferCSSPageSize:true,printBackground:true});assert.equal((modelPdf.toString('latin1').match(/\/Type\s*\/Page\b/g)||[]).length,1,'pilot customer A4 with QR and model should fit one page');await modelReportPage.close();
    const prior=await page.evaluate(()=>localStorage.getItem('mos.program.crm.v1'));
    if(prior===null){
     const samplePage=await context.newPage();samplePage.on('pageerror',e=>row.errors.push(e.message));assert.equal((await samplePage.goto(base+'/programs/crm.html')).status(),200);await samplePage.locator('#crm-demo').click();await samplePage.close();
