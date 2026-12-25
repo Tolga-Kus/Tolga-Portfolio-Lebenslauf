@@ -3,12 +3,20 @@ import {isCinematicLayout,cinematicScene} from './cinematic-scenes.mjs';
 import {validateMedia,validateRaster,mediaScene} from './cinematic-media.mjs';
 import {barberMaster} from './cinematic-barber-master.mjs';
 const fields={brand:70,headline:120,subheadline:240,problem:600,solution:600,offer:400,cta:60};
+const requiredPageKeys=[...Object.keys(fields),'theme','layout','benefits'];
 const themes=Object.freeze({midnight:{bg:'#0c1422',surface:'#17263b',text:'#f5f8fc',accent:'#90d7ff'},light:{bg:'#f3f6fb',surface:'#ffffff',text:'#18263a',accent:'#d8ebff'},forest:{bg:'#0c211b',surface:'#16362b',text:'#f0faf4',accent:'#a8e8bc'}});
 const esc=s=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function clean(s,max){if(typeof s!=='string'||!s.trim()||s.length>max||/[\u0000-\u001f\u007f]/.test(s))throw Error('Textfelder prüfen.');return s.trim();}
 export function validatePage(v){
- if(!v||typeof v!=='object'||Array.isArray(v)||Object.keys(v).length!==10||Object.keys(fields).some(k=>!Object.hasOwn(v,k))||!Object.hasOwn(themes,v.theme)||(!['service','product','funnel'].includes(v.layout)&&!isCinematicLayout(v.layout))||!Array.isArray(v.benefits)||v.benefits.length<3||v.benefits.length>5)throw Error('Vorlage oder Eingaben ungültig.');
- return {...Object.fromEntries(Object.entries(fields).map(([k,max])=>[k,clean(v[k],max)])),theme:v.theme,layout:v.layout,benefits:v.benefits.map(s=>clean(s,180))};
+ if(!v||typeof v!=='object'||Array.isArray(v)||requiredPageKeys.some(k=>!Object.hasOwn(v,k))||Object.keys(v).some(k=>!requiredPageKeys.includes(k)&&k!=='audience')||!Object.hasOwn(themes,v.theme)||(!['service','product','funnel'].includes(v.layout)&&!isCinematicLayout(v.layout))||!Array.isArray(v.benefits)||v.benefits.length<3||v.benefits.length>5)throw Error('Vorlage oder Eingaben ungültig.');
+ const result={...Object.fromEntries(Object.entries(fields).map(([k,max])=>[k,clean(v[k],max)])),theme:v.theme,layout:v.layout,benefits:v.benefits.map(s=>clean(s,180))};
+ // Optional explicitly supplied metadata; old text/media projects keep their original shape.
+ if(Object.hasOwn(v,'audience')){
+  const a=v.audience;
+  if(typeof a!=='string'||a.length>120||/[<>\u0000-\u001f\u007f]/.test(a))throw Error('Zielgruppe prüfen.');
+  if(a.trim())result.audience=a.trim();
+ }
+ return result;
 }
 export function generatePage(input,media=null,editorial=null){
  const v=validatePage(input),t=themes[v.theme],e=esc;

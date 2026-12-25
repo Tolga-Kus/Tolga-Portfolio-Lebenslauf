@@ -231,6 +231,8 @@ try{
   await titleField.fill('Synthetischer neuer Testentwurf');
   await page.waitForFunction(()=>document.querySelector('#mos-handoff-download').disabled&&document.querySelector('#mos-handoff').dataset.state==='stale');
   assert.match(await handoff.textContent(),/neu vorbereiten/);
+  const audienceField=page.getByRole('textbox',{name:'Zielgruppe für Übergabe (optional)',exact:true});
+  await audienceField.fill('Muster Lagerleitung');
   await page.getByRole('button',{name:'HTML-Entwurf erzeugen',exact:true}).click();
   await handoffMake.click();
   await page.waitForFunction(()=>!document.querySelector('#mos-handoff-download').disabled);
@@ -239,8 +241,33 @@ try{
   const envelope=JSON.parse(await readFile(await handoffFile.path(),'utf8'));
   assert.equal(envelope.mode,'draft_only');assert.equal(envelope.effect,'none');
   assert.equal(envelope.input.landingDraft.topic,'Synthetischer neuer Testentwurf');
+  assert.equal(envelope.input.landingDraft.audience,'Muster Lagerleitung');
   assert.match(envelope.integrity,/^sha256:[a-f0-9]{64}$/);
   row.checks.push('website handoff snapshot invalidation and exact locally regenerated draft-only envelope');
+  const offerForm=page.locator('#factory-form');
+  await offerForm.locator('[name=brand]').fill('Muster Nord Logistik');
+  await offerForm.locator('[name=sector]').selectOption('moving');
+  await offerForm.locator('[name=audience]').fill('Lagerleitung und Disposition');
+  await offerForm.locator('[name=service]').fill('Wareneingang digital dokumentieren');
+  await offerForm.locator('[name=problem]').fill('Synthetisches Testbriefing');
+  await offerForm.locator('[name=benefits]').fill('Soll-Ist-Abgleich\nKlärfälle sichtbar machen\nSchichtübergaben dokumentieren');
+  await page.getByRole('button',{name:'Drei Konzepte und Angebot erzeugen',exact:true}).click();
+  page.once('dialog',dialog=>dialog.accept()); // replace only the synthetic local editor
+  await page.getByRole('button',{name:'Design im Editor öffnen',exact:true}).click();
+  assert.equal(await audienceField.inputValue(),'Lagerleitung und Disposition');
+  await handoffMake.click();
+  await page.waitForFunction(()=>!document.querySelector('#mos-handoff-download').disabled);
+  const factoryHandoffDownload=page.waitForEvent('download');await handoffSave.click();
+  const factoryHandoff=JSON.parse(await readFile(await (await factoryHandoffDownload).path(),'utf8'));
+  assert.equal(factoryHandoff.input.landingDraft.audience,'Lagerleitung und Disposition');
+  assert.equal(factoryHandoff.input.landingDraft.topic,'Wareneingang digital dokumentieren');
+  assert.equal(factoryHandoff.mode,'draft_only');assert.equal(factoryHandoff.effect,'none');
+  page.once('dialog',dialog=>dialog.accept()); // reset to the built-in synthetic legacy example
+  await page.getByRole('button',{name:'Beispiel laden',exact:true}).click();
+  assert.equal(await audienceField.inputValue(),'');
+  await page.waitForFunction(()=>document.querySelector('#mos-handoff-download').disabled);
+  row.checks.push('website offer audience transfers to editor and local draft envelope; legacy reset clears audience');
+
   assert.deepEqual(row.errors,[]);
   row.result='PASS';console.log(JSON.stringify(row));await context.close();
  }

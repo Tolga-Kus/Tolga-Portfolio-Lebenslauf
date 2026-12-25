@@ -26,7 +26,7 @@ export function createWebsiteProposal(brief,mediaBrief=null){
  const benefits=brief.benefits.map(b=>trim(b,180));
  // A price is optional and explicitly supplied by the operator. Never invent one.
  const price=brief.price;if(typeof price!=='string'||price!==''&&!/^[1-9]\d{0,6}(?:[.,]\d{1,2})?$/.test(price))deny();
- const page={brand,headline:service,subheadline:'Für '+audience+'. Lernen Sie unser Angebot kennen.',problem,
+ const page={brand,audience,headline:service,subheadline:'Für '+audience+'. Lernen Sie unser Angebot kennen.',problem,
   solution:'Entdecken Sie '+service+' und besprechen Sie den passenden Leistungsumfang.',offer:'Leistungsumfang und Konditionen werden individuell vereinbart.',cta:'Angebot entdecken',benefits};
  const variants=[
   {id:'cinematic',label:'Cinematic – '+sector.label,page:{...page,theme:sector.id==='fashion'?'light':'midnight',layout:'cinematic-'+sector.id}},

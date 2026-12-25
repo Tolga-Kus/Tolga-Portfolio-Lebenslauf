@@ -87,9 +87,11 @@ test('page modules contain no transport, secrets or server code',async()=>{
 
 test('landing draft input is accepted by the existing server-side V2 signer',async()=>{
  const h=await load('mos-handoff.mjs'),w=await load('website-handoff.mjs'),wb=await load('website-builder.mjs');
- const payload=w.websiteBuilderHandoff(wb.example());
+ const legacy=w.websiteBuilderHandoff(wb.example()).input.landingDraft;
+ assert.equal(legacy.audience,undefined);
+ const payload=w.websiteBuilderHandoff({...wb.example(),audience:'Lagerleitung und Disposition'});
  const input=payload.input.landingDraft;
- assert.equal(input.topic,'Wartezeiten sichtbar machen.');assert.equal(input.benefits.length,3);
+ assert.equal(input.topic,'Wartezeiten sichtbar machen.');assert.equal(input.benefits.length,3);assert.equal(input.audience,'Lagerleitung und Disposition');
  const tenantId=randomUUID(),orderId=randomUUID(),approvalId=randomUUID(),userId=randomUUID(),goal='Landingpage-Entwurf';
  const capabilityId='landing_page.draft.generate';
  const canonical=JSON.stringify(Object.fromEntries(Object.keys(input).sort().map(k=>[k,input[k]])));
