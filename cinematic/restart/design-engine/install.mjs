@@ -177,6 +177,10 @@ export function install(publicDir) {
   cpSync(join(STUDIO, 'prospect-ui.mjs'), join(prospect, 'prospect-ui.mjs'));
   // Direct-link-only independent work samples: deliberately omitted from studio navigation.
   for (const f of ['multiplexo-preview.html','multiplexo-invoice-preview.html','kuwezu-preview.html','alpine-preview.html','ceogpt-preview.html','europamaut-preview.html','cesarz-preview.html','contective-preview.html','webstra-preview.html','genup-preview.html','westermann-preview.html','sherpa-preview.html','erfolgsazubi-preview.html','onedot-preview.html','synatix-preview.html','nextstrategy-preview.html','welo-preview.html']) cpSync(join(STUDIO, f), join(prospect, f));
+  // Multi-page work sample: exact closed asset set, not linked by the studio or registry.
+  const avelune = join(prospect, 'avelune');
+  mkdirSync(avelune, {recursive:true});
+  for(const name of ['index.html','leistungen.html','beratung.html','ergebnis.html','style.css','app.js','motion.js','crew.js','portrait.svg']) cpSync(join(STUDIO,'avelune',name),join(avelune,name));
   writeFileSync(join(studio, 'index.html'), renderStudio(readFileSync(join(STUDIO, 'index.template.html'), 'utf8'), reviewedRegistry, composed));
   writeFileSync(index, addSidebarLink(readFileSync(index, 'utf8')));
 }
