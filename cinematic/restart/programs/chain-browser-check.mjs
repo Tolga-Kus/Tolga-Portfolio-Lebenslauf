@@ -516,10 +516,27 @@ try{
   assert.equal(receipt.rows[0].status,'pass');assert.equal(receipt.rows[1].status,'unchecked');assert.equal(receipt.independent_execution_verified,false);assert.equal(receipt.customer_acceptance,false);assert.equal(receipt.external_effect,false);
   assert.match(receipt.source_sha256,/^[a-f0-9]{64}$/);assert.doesNotMatch(JSON.stringify(receipt),/example\.invalid|Vollständige Rampenanfragen/);
   assert.doesNotMatch(await page.locator('#brief').inputValue(),/sichtbare Differenz/);
+  const observationReportButton=page.locator('#pilot-observation-report');assert.equal(await observationReportButton.isEnabled(),true);
+  const ownReportDownload=page.waitForEvent('download');await observationReportButton.click();const ownReportFile=await ownReportDownload,ownReport=await readFile(await ownReportFile.path(),'utf8');
+  assert.equal(ownReportFile.suggestedFilename(),'MASCHINE-OS-Pilotbeobachtungen.html');
+  assert.match(ownReport,/Bestanden · eigene Beobachtung/);assert.match(ownReport,/Noch nicht geprüft/);
+  assert.match(ownReport,/24 erwartet, 22 erhalten; sichtbare Differenz\./);assert.match(ownReport,/nicht unabhängig geprüft/);assert.match(ownReport,new RegExp(receipt.source_sha256));
+  assert.doesNotMatch(ownReport,/Bestandsabweichung prüfen|example\.invalid|Vollständige Rampenanfragen|<script\b|<form\b|<iframe\b|https?:\/\//);
+  const ownReportPage=await context.newPage(),ownRequests=[];ownReportPage.on('request',req=>{if(/^https?:/.test(req.url()))ownRequests.push(req.url());});
+  await ownReportPage.setContent(ownReport);assert.equal(await ownReportPage.locator('article').count(),2);assert.equal(await ownReportPage.locator('h1').textContent(),'Eigene Pilotbeobachtungen');
+  const ownPdf=await ownReportPage.pdf({preferCSSPageSize:true,printBackground:true});
+  assert.equal((ownPdf.toString('latin1').match(/\/Type\s*\/Page\b/g)||[]).length,1,'representative two-row observation report fits one A4 page');
+  await ownReportPage.emulateMedia({media:'print'});assert.equal(await ownReportPage.locator('.provenance').isVisible(),false);assert.equal(ownRequests.length,0);await ownReportPage.close();
+
   await page.evaluate(()=>{delete window.releaseObservation;const original=crypto.subtle.digest.bind(crypto.subtle);crypto.subtle.digest=(...args)=>new Promise(resolve=>{window.releaseObservation=async()=>{crypto.subtle.digest=original;resolve(await original(...args));};});});
   const oldObservationFiles=[],trackObservation=d=>oldObservationFiles.push(d);page.on('download',trackObservation);await obsButton.click();await page.waitForFunction(()=>typeof window.releaseObservation==='function');
   await obs.locator('[data-pilot-observation-note=wareneingang]').fill('Andere Beobachtung.');await page.evaluate(async()=>{await window.releaseObservation();await new Promise(r=>setTimeout(r,60));});
   assert.equal(oldObservationFiles.length,0);page.off('download',trackObservation);
+  await page.evaluate(()=>{delete window.releaseObservation;const original=crypto.subtle.digest.bind(crypto.subtle);crypto.subtle.digest=(...args)=>new Promise(resolve=>{window.releaseObservation=async()=>{crypto.subtle.digest=original;resolve(await original(...args));};});});
+  page.on('download',trackObservation);await observationReportButton.click();await page.waitForFunction(()=>typeof window.releaseObservation==='function');
+  await obs.locator('[data-pilot-observation-note=wareneingang]').fill('Nochmals geänderte Beobachtung.');await page.evaluate(async()=>{await window.releaseObservation();await new Promise(r=>setTimeout(r,60));});
+  assert.equal(oldObservationFiles.length,0);page.off('download',trackObservation);
+
   await page.locator('[data-pilot-test=wareneingang]').uncheck();assert.equal(await obs.isVisible(),false);await page.locator('[data-pilot-test=wareneingang]').check();await pilotForm.locator('button[type=submit]').click();
   assert.equal(await obs.locator('[data-pilot-observation-status=wareneingang]').inputValue(),'unchecked');assert.equal(await obs.locator('[data-pilot-observation-note=wareneingang]').inputValue(),'');
   row.checks.push('Manual pilot observation export exact; no automatic pass; stale and changed scope invalidate');

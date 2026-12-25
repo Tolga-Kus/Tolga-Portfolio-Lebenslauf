@@ -138,3 +138,18 @@ test('manual pilot observation receipt is source-bound, explicit and fail-closed
  for(const bad of [[{...a[0],note:''},a[1]],[a[0],{...a[1],note:'not observed'}],[{...a[0],note:'user@example.invalid'},a[1]],[a[1],a[0]],[a[0]],[{...a[0],executed:true},a[1]]])await assert.rejects(p.makePilotObservationReceipt(source,bad));
  await assert.rejects(p.makePilotObservationReceipt({...source,scope:null},a));
 });
+
+test('printable manual observations show exact selected rows, safe text and no automatic evidence',async()=>{
+ const p=await import('./pilot-observations.mjs');
+ const source={sector:'industrie',project:'logistik',volume:24,before:12,roi:null,problem:'Vertraulicher Beispielwert A',goal:'Soll-Ist-Abgleich.',qr:null,scope:{project:'logistik',selected:['wareneingang','uebergabe']}};
+ const a=[{id:'wareneingang',status:'fail',note:'<img src=x onerror=alert(1)> Differenz.'},{id:'uebergabe',status:'unchecked',note:''}];
+ const out=await p.makePilotObservationReport(source,a);
+ assert.deepEqual(out.receipt,await p.makePilotObservationReceipt(source,a));
+ assert.match(out.html,/Logistik &amp; Warenfluss/);assert.match(out.html,/Nicht bestanden · eigene Beobachtung/);assert.match(out.html,/Noch nicht geprüft/);
+ assert.match(out.html,/&lt;img src=x onerror=alert\(1\)&gt; Differenz\./);
+ assert.match(out.html,/Manuelle Selbstauskunft/);assert.match(out.html,/kein(?:e|en)? Kundenabnahme/i);assert.match(out.html,/nicht unabhängig geprüft/);
+ assert.match(out.html,/\.provenance\{display:none!important\}/);assert.match(out.html,/@page\{size:A4/);
+ assert.match(out.html,new RegExp(out.receipt.source_sha256));assert.doesNotMatch(out.html,/Bestandsabweichung prüfen|Vertraulicher Beispielwert A|Soll-Ist-Abgleich\.|<img\b|<script\b|<form\b|<iframe\b|https?:\/\//);
+ assert.equal(out.receipt.independent_execution_verified,false);assert.equal(out.receipt.customer_acceptance,false);assert.equal(out.receipt.external_effect,false);
+ await assert.rejects(p.makePilotObservationReport(source,[{...a[0],note:'mail@example.invalid'},a[1]]));
+});
