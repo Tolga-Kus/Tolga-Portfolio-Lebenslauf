@@ -2,29 +2,30 @@ import {createWebsiteProposal,exportProductionPackage,createWebsiteDossier} from
 import {cinematicPresets,cinematicExample} from './cinematic-scenes.mjs';
 import {readRaster} from './cinematic-media.mjs';
 import {generatePage,validatePage,example,exportProject,exportMediaProject,importBuilderProject} from './website-builder.mjs';
-import {websiteBuilderHandoff,websiteFunnelPreviewInput} from './website-handoff.mjs';
+import {websiteBuilderHandoff,websiteFunnelPreviewInput,qrFunnelPreviewInput,createQrFunnelReviewReceipt} from './website-handoff.mjs';
 import {mountHandoff} from './mos-handoff-ui.mjs';
 const $=id=>document.getElementById(id),form=$('page-form');
 let current=null,html='',previewUrl=null,media=null,mediaGeneration=0,editorRevision=0,importGeneration=0;
 const previewDocuments=new WeakSet();
-let renderedEditor=null;
+let renderedEditor=null,currentQr=null,reviewRevision=0;
 const editorSnapshot=()=>JSON.stringify([...new FormData(form)]);
 async function checkMediaDimensions(assets){if(!assets)return;for(const src of [assets.before,assets.after]){const img=new Image();img.src=src;await img.decode();if(!img.naturalWidth||!img.naturalHeight||img.naturalWidth*img.naturalHeight>16000000)throw Error('Auflösung ungültig.');}}
 function mediaStatus(text){$('media-status').textContent=text;}
 function setMedia(next){mediaGeneration++;media=next;$('media-before-file').value='';$('media-after-file').value='';mediaStatus(media?'Zwei lokale Bilder bereit.':'Keine eigenen Bilder geladen.');invalidate();}
 const status=t=>{$('builder-status').textContent=t};
-function resetFunnelBrief(){$('funnel-briefing').hidden=true;$('funnel-minors').value='';$('download-funnel-brief').disabled=true;$('funnel-brief-status').textContent='';}
+function resetFunnelBrief(){reviewRevision++;currentQr=null;$('funnel-briefing').hidden=true;$('funnel-minors').value='';$('qr-funnel-review').hidden=true;$('qr-funnel-audience').value='';$('qr-funnel-reviewed').checked=false;$('download-qr-funnel-review').hidden=true;$('download-qr-funnel-review').disabled=true;$('download-funnel-brief').disabled=true;$('funnel-brief-status').textContent='';}
 function currentFunnelBrief(){
  if(!current||current.layout!=='funnel')throw Error('Zuerst einen vierstufigen Funnel erzeugen.');
  const minors=$('funnel-minors').value;
  if(!['no','yes'].includes(minors))throw Error('Angabe zu Minderjährigen ausdrücklich auswählen.');
- return websiteFunnelPreviewInput(current,minors==='yes');
+ return currentQr?qrFunnelPreviewInput(currentQr.origin,current,$('qr-funnel-audience').value,minors==='yes',$('qr-funnel-reviewed').checked):websiteFunnelPreviewInput(current,minors==='yes');
 }
 function updateFunnelBrief(){
  $('funnel-briefing').hidden=current?.layout!=='funnel';
  $('download-funnel-brief').disabled=true;
+ $('qr-funnel-review').hidden=!currentQr;$('download-qr-funnel-review').hidden=!currentQr;$('download-qr-funnel-review').disabled=true;
  if($('funnel-briefing').hidden)return;
- try{currentFunnelBrief();$('download-funnel-brief').disabled=false;$('funnel-brief-status').textContent='Lokales Briefing prüfbar. Keine aktive native Verbindung.';}
+ try{currentFunnelBrief();$('download-funnel-brief').disabled=false;$('download-qr-funnel-review').disabled=!currentQr;$('funnel-brief-status').textContent='Lokales Briefing prüfbar. Keine aktive native Verbindung.';}
  catch(e){$('funnel-brief-status').textContent=e instanceof Error?e.message:'Funnel-Briefing prüfen.';}
 }
 function invalidate(){editorRevision++;renderedEditor=null;$('qr-website-binding').hidden=true;$('qr-website-binding').textContent='';resetFunnelBrief();current=null;html='';const frame=$('preview');frame.setAttribute('inert','');frame.setAttribute('aria-busy','true');delete frame.dataset.previewReady;frame.removeAttribute('src');if(previewUrl){URL.revokeObjectURL(previewUrl);previewUrl=null;}$('download-html').disabled=$('download-project').disabled=true;}
@@ -62,14 +63,25 @@ $('preview').addEventListener('load',()=>{
 });
 function collect(){const data=Object.fromEntries(new FormData(form));data.benefits=data.benefits.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);return validatePage(data);}
 function fill(v,assets=null){setMedia(assets);form.elements.namedItem('audience').value=v.audience??'';for(const [k,val] of Object.entries(v))form.elements.namedItem(k).value=Array.isArray(val)?val.join('\n'):val;invalidate();}
-function render(qrOrigin=null){try{const next=collect();let markup=generatePage(next,media);
+function render(qrOrigin=null,qrRaw=null){try{const next=collect();let markup=generatePage(next,media);
  if(qrOrigin){
   if(media!==null||JSON.stringify(qrOrigin.page)!==JSON.stringify(next)||!/^sha256:[a-f0-9]{64}$/.test(qrOrigin.sourceSha256)||!/^sha256:[a-f0-9]{64}$/.test(qrOrigin.integritySha256))throw Error('QR-Quellversion passt nicht.');
   markup=markup.replace('</head>','<meta name="mos-qr-source-sha256" content="'+qrOrigin.sourceSha256+'"><meta name="mos-qr-transfer-sha256" content="'+qrOrigin.integritySha256+'"></head>');
  }
- invalidate();current=next;renderedEditor=editorSnapshot();html=markup;previewUrl=URL.createObjectURL(new Blob([markup],{type:'text/html;charset=utf-8'}));$('preview').src=previewUrl;$('download-html').disabled=$('download-project').disabled=false;status('HTML-Entwurf erstellt. Vorschau und Dateien verfügbar. Nicht veröffentlicht.');updateFunnelBrief();if(qrOrigin){$('qr-website-binding').hidden=false;$('qr-website-binding').textContent='QR-Quelle (lokaler SHA-256): '+qrOrigin.sourceSha256+'. Exakte importierte Entwurfsversion; alte Zieladresse nicht verbunden. Original-Übergabedatei für Nachweis behalten. Bei Bearbeitung endet diese Bindung.';}}catch{invalidate();status('Eingaben prüfen: Textgrenzen und drei bis fünf Vorteile beachten.');}}
+ invalidate();current=next;currentQr=qrOrigin&&typeof qrRaw==='string'?{origin:qrOrigin,raw:qrRaw}:null;renderedEditor=editorSnapshot();html=markup;previewUrl=URL.createObjectURL(new Blob([markup],{type:'text/html;charset=utf-8'}));$('preview').src=previewUrl;$('download-html').disabled=$('download-project').disabled=false;status('HTML-Entwurf erstellt. Vorschau und Dateien verfügbar. Nicht veröffentlicht.');updateFunnelBrief();if(qrOrigin){$('qr-website-binding').hidden=false;$('qr-website-binding').textContent='QR-Quelle (lokaler SHA-256): '+qrOrigin.sourceSha256+'. Exakte importierte Entwurfsversion; alte Zieladresse nicht verbunden. Original-Übergabedatei für Nachweis behalten. Bei Bearbeitung endet diese Bindung.';}}catch{invalidate();status('Eingaben prüfen: Textgrenzen und drei bis fünf Vorteile beachten.');}}
 function download(name,data,type){const url=URL.createObjectURL(new Blob([data],{type}));const a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
-$('funnel-minors').addEventListener('change',()=>{editorRevision++;updateFunnelBrief();});
+$('funnel-minors').addEventListener('change',()=>{editorRevision++;reviewRevision++;if(currentQr)$('qr-funnel-reviewed').checked=false;updateFunnelBrief();});
+for(const event of ['input','change'])$('qr-funnel-audience').addEventListener(event,()=>{reviewRevision++;editorRevision++;$('qr-funnel-reviewed').checked=false;updateFunnelBrief();});
+$('qr-funnel-reviewed').addEventListener('change',()=>{reviewRevision++;editorRevision++;updateFunnelBrief();});
+$('download-qr-funnel-review').addEventListener('click',async()=>{
+ if(!currentQr||$('download-qr-funnel-review').disabled)return;
+ const source=currentQr,page=current,audience=$('qr-funnel-audience').value,minors=$('funnel-minors').value,revision=++reviewRevision;
+ const fresh=()=>reviewRevision===revision&&currentQr===source&&current===page&&$('qr-funnel-audience').value===audience&&$('funnel-minors').value===minors&&$('qr-funnel-reviewed').checked;
+ $('download-qr-funnel-review').disabled=true;
+ try{currentFunnelBrief();const packet=await createQrFunnelReviewReceipt(source.raw,page,audience,minors==='yes',true);if(!fresh())return;download('qr-funnel-quellnachweis.json',JSON.stringify(packet,null,2),'application/json');$('funnel-brief-status').textContent='Lokaler QR-Quellnachweis gesichert. Keine aktive native Verbindung.';}
+ catch(e){if(fresh())$('funnel-brief-status').textContent=e instanceof Error?e.message:'QR-Quellnachweis nicht erstellt.';}
+ finally{if(fresh())$('download-qr-funnel-review').disabled=false;}
+});
 $('download-funnel-brief').addEventListener('click',()=>{try{download('funnel-briefing.json',JSON.stringify(currentFunnelBrief(),null,2),'application/json')}catch{updateFunnelBrief();}});
 form.addEventListener('submit',e=>{e.preventDefault();render();});for(const event of ['input','change','reset'])form.addEventListener(event,()=>{
  // A previously focused input can commit a deferred change when focus moves
@@ -96,7 +108,7 @@ $('import-project').addEventListener('change',async e=>{
    if(!fresh()){stale();return;}
    if(!confirm('Geprüften QR-Webseitenentwurf für „'+qrOrigin.page.headline+'“ übernehmen und aktuelle Editor-Eingaben ersetzen? Alte QR-Zieladresse bleibt unverknüpft.'))return;
    if(!fresh()){stale();return;}
-   fill(qrOrigin.page,null);render(qrOrigin);return;
+   fill(qrOrigin.page,null);render(qrOrigin,raw);return;
   }
   const v=importBuilderProject(raw);await checkMediaDimensions(v.media);
   if(!fresh()){stale();return;}
