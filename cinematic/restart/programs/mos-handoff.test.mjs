@@ -259,3 +259,23 @@ test('four-step funnel exports a separate local input packet, never a request or
  assert.throws(()=>w.websiteFunnelPreviewInput({...page,cta:'test@example.com'},false));
  assert.throws(()=>w.websiteFunnelPreviewInput({...page,audience:'Kinder und Jugendliche'},false),/Minderjährige/);
 });
+
+test('controlling budget briefing preserves partial source scope and never derives cash from pipeline',async()=>{
+ const ctl=await load('controlling.mjs'),crm=await load('crm.mjs'),h=await load('mos-handoff.mjs');
+ const report=ctl.calculateReport({ramp:null,logistics:null,crm:crm.demo()},'2026-12-25');
+ const labels={ramp:'Nicht geladen',logistics:'Nicht geladen',crm:'Importiert (nicht extern verifiziert)'};
+ const p=ctl.handoffPayload(report,labels);
+ assert.equal(p.input.scope,'all_imported_records');assert.equal(p.input.asOfAppliesTo,'crm_followup_only');
+ assert.deepEqual(p.input.sourceOrigins,{ramp:'missing',logistics:'missing',crm:'imported_unverified'});
+ assert.equal(p.input.verifiedRevenue,false);assert.equal(p.input.fundingVerified,false);
+ for(const key of ['actualRevenueCents','cashBalanceCents','availableBudgetCents','plannedSpendingCents'])assert.equal(p.input[key],null);
+ assert.equal(p.input.crm.openNetCents,199000);assert.equal(p.input.crm.wonNetCents,50000);assert.equal(p.input.crm.dueCount,2);
+ assert.equal(p.input.delivery,null);assert.equal(p.input.logistics,null);
+ const envelope=await h.buildHandoffRequest({program:'controlling',...p,now:NOW,requestId:RID});
+ assert.equal(await h.verifyHandoffRequest(envelope),true);assert.equal(envelope.effect,'none');
+ assert.deepEqual(ctl.handoffPayload(report).input.sourceOrigins,{ramp:'missing',logistics:'missing',crm:'unknown_unverified'});
+ for(const bad of [{...labels,ramp:'Lokal aus Programm (dieses Gerät)'},{...labels,crm:'Nicht geladen'},{...labels,crm:'Live geprüft'},{...labels,crm:{}}])assert.throws(()=>ctl.handoffPayload(report,bad));
+ for(const bad of [{...report,sourceCount:3},{...report,scope:'as_of_all'},{...report,verifiedRevenue:true},{...report,externalExecution:true}])assert.throws(()=>ctl.handoffPayload(bad,labels));
+ const all=ctl.calculateReport(ctl.demoSources(),'2026-12-25');
+ assert.deepEqual(ctl.handoffPayload(all,{ramp:'Synthetische Beispieldaten',logistics:'Lokal aus Programm (dieses Gerät)',crm:'Importiert (nicht extern verifiziert)'}).input.sourceOrigins,{ramp:'synthetic',logistics:'local_device_unverified',crm:'imported_unverified'});
+});

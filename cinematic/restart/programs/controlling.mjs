@@ -28,8 +28,40 @@ export function localSources(values){
  for(const k of Object.keys(SOURCES))out[k]=values?.[k]===null||values?.[k]===undefined?null:LOCAL_VALIDATORS[k](values[k]);
  return out;
 }
-// MASCHINE OS draft handoff: consolidated report as basis for a budget plan draft. No spend.
-export function handoffPayload(report){
+// A browser-calculated pipeline is not cash, verified revenue, a budget or approval.
+// Retain the report's time scope and origin labels in the local draft-only handoff.
+const ORIGIN_CODES=Object.freeze({
+ 'Nicht geladen':'missing',
+ 'Importiert (nicht extern verifiziert)':'imported_unverified',
+ 'Lokal aus Programm (dieses Gerät)':'local_device_unverified',
+ 'Synthetische Beispieldaten':'synthetic'
+});
+const plain=v=>v!==null&&typeof v==='object'&&!Array.isArray(v);
+const keys=['ramp','logistics','crm'];
+const reportKeys={ramp:'delivery',logistics:'logistics',crm:'crm'};
+function originInfo(report,labels){
+ if(labels!==undefined&&(!plain(labels)||Object.keys(labels).length!==keys.length||keys.some(k=>!Object.hasOwn(labels,k))))throw Error('Quellenherkunft ungültig.');
+ const origins={};
+ for(const k of keys){
+  const missing=report[reportKeys[k]]===null;
+  if(labels===undefined){origins[k]=missing?'missing':'unknown_unverified';continue;}
+  if(typeof labels[k]!=='string'||!Object.hasOwn(ORIGIN_CODES,labels[k]))throw Error('Quellenherkunft ungültig.');
+  const origin=ORIGIN_CODES[labels[k]];
+  if((origin==='missing')!==missing)throw Error('Quellenherkunft passt nicht zum Bericht.');
+  origins[k]=origin;
+ }
+ return origins;
+}
+export function handoffPayload(report,sourceLabels){
  if(!report||report.version!==1||!report.sourceCount)throw Error('Noch keine Quelle geladen.');
- return {goal:'Budgetplan-Entwurf aus dem Controlling-Bericht zum Stichtag '+report.asOf+' vorbereiten (nur Entwurf, keine Ausgaben).',input:{asOf:report.asOf,sourceCount:report.sourceCount,delivery:report.delivery,logistics:report.logistics,crm:report.crm,verifiedRevenue:false}};
+ if(report.scope!=='all_imported_records'||report.externalExecution!==false||report.verifiedRevenue!==false||
+    typeof report.asOf!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(report.asOf)||!Number.isFinite(Date.parse(report.asOf+'T00:00Z'))||
+    new Date(report.asOf+'T00:00Z').toISOString().slice(0,10)!==report.asOf||
+    keys.some(k=>!Object.hasOwn(report,reportKeys[k])||(report[reportKeys[k]]!==null&&!plain(report[reportKeys[k]])))||
+    report.sourceCount!==keys.filter(k=>report[reportKeys[k]]!==null).length)throw Error('Berichtsumfang ungültig.');
+ const sourceOrigins=originInfo(report,sourceLabels);
+ return {goal:'Controlling-Daten für eine Budgetplan-Vorbereitung prüfen. Nur CRM-Wiedervorlagen zum Stichtag '+report.asOf+'. Keine bestätigten Umsätze, kein verfügbarer Budgetbetrag und keine Ausgaben; nur Entwurf.',
+   input:{asOf:report.asOf,scope:report.scope,asOfAppliesTo:'crm_followup_only',sourceCount:report.sourceCount,sourceOrigins,
+    delivery:report.delivery,logistics:report.logistics,crm:report.crm,verifiedRevenue:false,fundingVerified:false,
+    actualRevenueCents:null,cashBalanceCents:null,availableBudgetCents:null,plannedSpendingCents:null}};
 }

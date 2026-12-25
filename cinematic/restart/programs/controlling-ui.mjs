@@ -47,4 +47,4 @@ $('control-local').addEventListener('click',()=>{
  }catch{status('Lokale Programmdaten ungültig. Bestehende Quellen unverändert.');}
 });
 render();
-mountHandoff({program:'controlling',collect:()=>handoffPayload(report)});
+mountHandoff({program:'controlling',collect:()=>handoffPayload(report,kind)});
