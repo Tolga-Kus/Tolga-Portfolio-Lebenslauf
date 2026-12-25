@@ -167,6 +167,34 @@ try{
   console.log('Ashlar: exact service count, paired artwork, no empty cards, reduced-motion mobile and animated desktop verified.');
   console.log('Prospect: 2 native scene sets, sandbox local actions, mobile/reduced motion and cross-data isolation verified.');
 
+  await popup.locator('[name=template]').selectOption('murmur');
+  await popup.locator('[name=name]').fill('Muster Logistik Nord');
+  await popup.locator('[name=services]').fill('Wareneingang prüfen\nRampenplanung\nDigitale Schichtübergabe');
+  await popup.getByRole('button',{name:'Animierten Entwurf erzeugen'}).click();
+  await premium.locator('#mos-fakten h2').filter({hasText:'Muster Logistik Nord'}).waitFor({state:'visible',timeout:15000});
+  const assertMurmur=async()=>{
+    const chips=await premium.locator('#noise .noise__field li').allTextContents();
+    assert.equal(chips.length,18);assert.equal(new Set(chips).size,18);
+    assert.deepEqual(await premium.locator('#noise .noise__reasons li').allTextContents(),['Wareneingang prüfen','Rampenplanung','Digitale Schichtübergabe']);
+    assert.equal(await premium.getByRole('article',{name:'Beispielprozess – keine Live-Daten'}).count(),1);
+    assert.match(await premium.locator('#noise .noise__meta').textContent(),/Keine Live-Daten/);
+    const parent=popup.url();
+    await premium.getByRole('link',{name:'Anfrageablauf ausprobieren',exact:true}).click();
+    const target=await premium.locator('#mos-kontakt').evaluate(el=>({focused:document.activeElement===el,visible:el.getBoundingClientRect().bottom>0&&el.getBoundingClientRect().top<innerHeight}));
+    assert.deepEqual(target,{focused:true,visible:true});assert.equal(popup.url(),parent);
+  };
+  await assertMurmur();
+  await popup.setViewportSize({width:375,height:812});
+  await popup.getByRole('button',{name:'Mobil 375 px'}).click();
+  await assertMurmur();
+  const mobileFlow=await premium.locator('#noise .noise__stage').evaluate(el=>({position:getComputedStyle(el).position,height:el.getBoundingClientRect().height,scroll:el.scrollHeight}));
+  assert.equal(mobileFlow.position,'relative');assert.ok(mobileFlow.height+2>=mobileFlow.scroll,'Mobile content must not be clipped');
+  await premium.locator('.mos-prospect-mock summary').click();
+  await premium.locator('.mos-prospect-mock select').nth(0).selectOption({label:'Rampenplanung'});
+  await premium.locator('[data-mos-check]').click();
+  await premium.locator('[data-mos-result]').filter({hasText:'Rampenplanung'}).waitFor();
+  assert.equal(await premium.locator('.mos-prospect-mock button[disabled]').count(),1);
+  console.log('Murmur: distinct labeled proposed workflows, supplied services only, local semantic CTA desktop/mobile and mobile flow verified.');
   const manifest=await (await fetch('http://127.0.0.1:8080/design-engine/prospect-registry.json')).json();
   assert.equal(manifest.templates.length,13);
   await popup.locator('[name=template]').selectOption('isle-thorne');
