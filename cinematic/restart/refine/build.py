@@ -1,6 +1,7 @@
 from pathlib import Path
 from html import escape
 import json,re,shutil,hashlib
+from quickstart import add_quickstart
 root=Path('public');src=Path('cinematic/restart/refine');out=root/'lumen-assets';art=root/'cinematic-assets/solutions';art.mkdir(exist_ok=True)
 data=json.loads((src/'content.json').read_text());services=json.loads(Path('cinematic/restart/home/services.json').read_text());names={v[0]:v[1] for v in services}
 assert len(data)==10 and len({d['id'] for d in data})==10
@@ -105,6 +106,7 @@ s=s.replace('<h1 class="display">Weniger Routine. <em>Mehr Wirkung.</em></h1>','
 s=s.replace('Wir entwickeln individuelle Software und KI-gestützte Prozesse, die wiederkehrende Arbeit vereinfachen, Fehler sichtbar machen und digitale Kundenwege verbessern.','Individuelle Software und KI-Automatisierung für Unternehmen. Wir verbinden Ihre Abläufe – vom Posteingang über Lager und Vertrieb bis zur digitalen Kundenanfrage.')
 sub(r'<div class="telemetry"[^>]*>.*?</div></div><p class="mos-proof-note">.*?</p>', '<div class="mos-value-line" data-hero-fade><span>Weniger manuelle Schritte</span><span>Klare Freigaben</span><span>Messbarer Pilot</span></div>')
 s=s.replace('Lösungen entdecken ↘','Leistungen entdecken ↓').replace('Projekt besprechen</a>','Projekt anfragen</a>')
+s=add_quickstart(s)
 # Replace long repeated text with a practical question and three problem links.
 sub(r'<section class="statement"[^>]*>.*?</section>','''<section class="statement" data-gl><div class="wrap"><span class="eyebrow">01 / Ihr Arbeitsalltag</span><p class="fill-text">Wie viel Zeit verliert Ihr Team mit <em>Suchen, Übertragen und Nachfragen?</em></p><div class="mos-problem-row"><a href="#dienstleistungen"><b>Mehrfach erfassen</b><span>Daten aus E-Mails, Listen und Systemen abgleichen.</span></a><a href="#praxis"><b>Fehler zu spät sehen</b><span>Abweichungen erkennen, bevor sie Nacharbeit verursachen.</span></a><a href="#kontakt"><b>Anfragen bleiben liegen</b><span>Den nächsten Arbeitsschritt klar vorbereiten.</span></a></div><div class="statement-foot"><span>Wir beginnen bei Ihrem Prozess, nicht bei einer langen Liste von Technologien.</span></div></div></section>''')
 # Ten distinct diagrams, with a concise benefit first. Each detailed page and case remain linked.

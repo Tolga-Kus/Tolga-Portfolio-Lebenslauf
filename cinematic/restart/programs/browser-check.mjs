@@ -12,6 +12,20 @@ const dir=await mkdtemp(join(tmpdir(),'mos-program-browser-'));
 let browser;
 try{
  await buildPrograms(dir);
+ {
+  const lib=await import(pathToFileURL(join(dir,'automation-studio.mjs')).href);
+  const {guidedWorkflow,runWorkflow,GUIDED_GOALS}=lib;
+  assert.equal(GUIDED_GOALS.length,4);
+  const delivery=guidedWorkflow('delivery',{planned:'2026-12-15T08:00',arrival:'2026-12-15T08:10',start:'2026-12-15T08:40',end:'2026-12-15T09:00',limit:'20'});
+  let run=runWorkflow(delivery);assert.equal(run.status,'awaiting_review');assert.equal(run.results[0].output.averageWait,30);assert.equal(runWorkflow(delivery,['pruefung']).status,'completed');assert.equal(runWorkflow(delivery,['pruefung']).results.at(-1).output.externalExecution,false);
+  const margin=guidedWorkflow('earnings',{price:'59',cost:'16',fixed:'800',units:'20'});
+  run=runWorkflow(margin);assert.equal(run.results[0].output.resultBeforeTaxCents,6000);assert.equal(run.status,'awaiting_review');
+  const roi=guidedWorkflow('savings',{minutes:'5',runs:'300',hourly:'40',monthly:'0',setup:'790'});run=runWorkflow(roi);assert.equal(run.results[0].output.estimatedNetValueCents,100000);assert.equal(run.status,'awaiting_review');
+  const h=guidedWorkflow('handover',{day:'2026-12-15',shift:'early',priority:'urgent',note:'Rampe prüfen',expected:'24',received:'22',damaged:'1'});run=runWorkflow(h);assert.equal(run.results[0].output.shortage,2);assert.equal(run.results[0].output.urgentOpen,1);
+  assert.throws(()=>guidedWorkflow('earnings',{price:'0.001',cost:'0',fixed:'0',units:'1'}));assert.throws(()=>guidedWorkflow('handover',{day:'2026-12-15',shift:'early',priority:'urgent',note:'',expected:'24',received:'22',damaged:'1'}));assert.throws(()=>guidedWorkflow('delivery',{planned:'2026-12-15T08:00',arrival:'2026-12-15T08:10',start:'2026-12-15T07:40',end:'2026-12-15T09:00',limit:'20'}));
+  console.log('guided presets PASS: actual runner outputs and manual review gates');
+  
+ }
  browser=await chromium.launch({headless:true});
  for(const viewport of [{width:390,height:844},{width:1440,height:900}]){
   const context=await browser.newContext({viewport,serviceWorkers:'block'}),page=await context.newPage();
@@ -321,6 +335,21 @@ try{
   await exported.waitForURL(url=>url.hash==='#vorteile');
   await exported.close();
   await page.goto(origin+'/programs/automation-studio.html');
+  assert.equal(await page.locator('#flow-expert').isHidden(),true);
+  assert.equal(await page.locator('#flow-goals button').count(),5);
+  await page.locator('[data-goal="earnings"]').click();
+  assert.equal(await page.locator('#flow-run').isDisabled(),true);
+  await page.getByLabel('Verkaufsmenge',{exact:true}).fill('20');
+  page.once('dialog',d=>d.accept());await page.locator('#flow-guide-form button[type=submit]').click();
+  await page.locator('#flow-run').click();await result('flow-status',/Freigabe erforderlich/);
+  assert.match(await page.locator('#flow-results').innerText(),/Ergebnis vor Steuern: 60,00/);
+  assert.equal(await page.locator('#flow-results pre').first().isHidden(),true);
+  assert.equal(await page.locator('#flow-report').isDisabled(),true);
+  page.once('dialog',d=>d.accept());await page.locator('#flow-approve').click();await result('flow-status',/Abgeschlossen/);
+  const guidedDownload=page.waitForEvent('download');await page.locator('#flow-report').click();const guidedProof=JSON.parse(await readFile(await (await guidedDownload).path(),'utf8'));
+  assert.equal(guidedProof.results[0].output.resultBeforeTaxCents,6000);assert.equal(guidedProof.results.at(-1).output.externalExecution,false);
+  await page.locator('#flow-expert-toggle').click();assert.equal(await page.locator('#flow-expert').isVisible(),true);
+  page.once('dialog',d=>d.accept());await page.locator('#flow-demo').click();await result('flow-status',/Beispiel geladen/);
   await page.locator('#flow-run').click();await result('flow-status',/Freigabe erforderlich/);
   assert.equal(await page.locator('#flow-report').isDisabled(),true);
   page.once('dialog',d=>d.accept());await page.locator('#flow-approve').click();await result('flow-status',/Abgeschlossen/);

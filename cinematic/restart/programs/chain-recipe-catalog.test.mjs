@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {catalog,findRecipe,searchRecipes,summarize,validateRecipe,healingDecision,relatedRecipes} from './chain-recipe-catalog.mjs';
+import {catalog,findRecipe,searchRecipes,summarize,validateRecipe,healingDecision,relatedRecipes,localTemplateForRecipe} from './chain-recipe-catalog.mjs';
 test('exactly 10,000 stable distinct recipes, with blocked and eligible candidates counted honestly',()=>{
  const rows=catalog(); assert.equal(rows.length,10000); assert.equal(new Set(rows.map(r=>r.id)).size,10000);
  assert.deepEqual(rows.map(x=>x.id),catalog().map(x=>x.id));
@@ -47,4 +47,13 @@ test('related candidates have deterministic same-scenario review links, not exec
  assert.ok(links.every(l=>l.transferMode==='manual_rebrief'&&l.executionAuthorized===false&&findRecipe(l.targetId).eligibility==='candidate'&&findRecipe(l.targetId).scenario.id===r.scenario.id));
  assert.deepEqual(relatedRecipes('MOS-CAT-clinic-admissions--social--review'),[]);
  assert.deepEqual(relatedRecipes('invalid'),[]);
+});
+
+test('only explicit compatible single-case plans link to existing local partial templates',()=>{
+ const rows=catalog();const links=rows.filter(r=>localTemplateForRecipe(r.id)!==null);assert.equal(links.length,5);
+ const delivery=localTemplateForRecipe('MOS-CAT-warehouse-inbound--process--review');
+ assert.equal(delivery.href,'./automation-studio.html?goal=delivery');assert.equal(delivery.executionAuthorized,false);assert.equal(delivery.externalEffect,false);assert.equal(delivery.nativeStatus,'not_verified');
+ assert.equal(localTemplateForRecipe('MOS-CAT-warehouse-inbound--process--batch'),null);
+ assert.equal(localTemplateForRecipe('MOS-CAT-clinic-admissions--social--review'),null);
+ assert.equal(localTemplateForRecipe('MOS-CAT-warehouse-inbound--quality--review'),null);
 });

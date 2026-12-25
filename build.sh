@@ -215,6 +215,7 @@ node --check public/lumen-assets/main.js
 node --check public/lumen-assets/load-scene.mjs
 
 # V54: original Lumen refinement, purposeful project visuals and functional local examples.
+PYTHONDONTWRITEBYTECODE=1 python3 cinematic/restart/refine/quickstart_test.py
 python3 cinematic/restart/refine/build.py
 node --check public/lumen-assets/refine.mjs
 

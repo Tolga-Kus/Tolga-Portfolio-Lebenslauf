@@ -79,6 +79,7 @@ try{
     const nextDownload=page.waitForEvent('download');await page.click('#review-export');
     const nextPacket=JSON.parse(await readFile(await (await nextDownload).path(),'utf8'));assert.notEqual(nextPacket.source_sha256,digest);
     assert.equal((await page.goto(base+'/programs/automation-studio.html')).status(),200);
+    assert.equal(await page.locator('#flow-expert').isHidden(),true);
     const flowName=await page.locator('#flow-name').inputValue();
     await page.locator('#flow-import').setInputFiles({name:'invalid-qr.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify({...packet,source_project_json:packet.source_project_json+' '}))});
     await page.waitForFunction(()=>document.querySelector('#flow-status').textContent.includes('Import ungültig'));
@@ -93,6 +94,7 @@ try{
     const reviewReport=page.waitForEvent('download');await page.locator('#flow-report').click();
     const report=JSON.parse(await readFile(await (await reviewReport).path(),'utf8'));
     assert.equal(report.status,'completed');assert.equal(report.results.at(-1).output.externalExecution,false);assert.ok(report.results.at(-1).output.records.every(r=>r.output.note.includes(digest)));
+    await page.locator('#flow-expert-toggle').click();
     page.once('dialog',dialog=>dialog.accept());await page.locator('#flow-demo').click();await page.waitForFunction(()=>document.querySelector('#flow-status').textContent.includes('Beispiel geladen'));
     row.checks.push('QR exact source SHA-bound local import rejects byte changes; three manual gates and report without external effect; changed QR creates new digest');
    }
@@ -105,8 +107,29 @@ try{
    return [heading,...heading.querySelectorAll('*'),document.querySelector('.hero-copy'),document.querySelector('header')].every(e=>e&&Number(getComputedStyle(e).opacity)>=.95);
   });
   row.checks.push('hero headline and navigation visible after entrance');
+  // Goal-first home entry must preserve the real Lumen scene and its explicit fallback.
+  await page.waitForFunction(()=>['ready','fallback','static'].includes(document.documentElement.dataset.lumenScene),null,{timeout:45000});
+  const sceneMode=await page.locator('html').getAttribute('data-lumen-scene');
+  assert.equal(sceneMode,width<=760||mode==='reduced-motion'?'static':mode==='no-webgl'?'fallback':'ready');
+  assert.equal(await page.locator('canvas#gl').count(),1);
+  if(sceneMode==='ready')assert.ok(await page.locator('canvas#gl').evaluate(c=>{const gl=c.getContext('webgl2');return !!gl&&!gl.isContextLost()&&c.width>0&&c.height>0;}),'Lumen WebGL context available and rendered size');
+  row.checks.push('Lumen scene '+sceneMode+' preserved');
   await fit('homepage');
   await page.screenshot({path:out+`/home-${width}-${mode}.png`});
+  const quick=page.locator('#direkt-starten'),cards=quick.locator('.mos-quickstart-grid a');
+  assert.equal(await cards.count(),4);
+  assert.deepEqual(await cards.evaluateAll(links=>links.map(a=>a.getAttribute('href'))),['./business/#wirtschaftlichkeit','./programs/touchpoint-studio.html','./programs/website-builder.html','./programs/logistics-workbench.html']);
+  const cols=await quick.locator('.mos-quickstart-grid').evaluate(grid=>getComputedStyle(grid).gridTemplateColumns.split(' ').filter(Boolean).length);
+  assert.equal(cols,width<=520?1:width<=950?2:4);
+  const primary=page.locator('.hero a[href="#direkt-starten"]');
+  assert.equal(await primary.count(),1);
+  await primary.focus();await page.keyboard.press('Enter');
+  await page.waitForFunction(()=>{const r=document.getElementById('direkt-starten').getBoundingClientRect();return r.top>=-1&&r.top<innerHeight/2;});
+  await cards.first().focus();await page.keyboard.press('Tab');
+  assert.equal(await cards.nth(1).evaluate(a=>document.activeElement===a),true);
+  row.checks.push('goal shortcut keyboard navigation and '+cols+'-column responsive cards');
+  await fit('quickstart');
+  await page.screenshot({path:out+`/goal-${width}-${mode}.png`});
   await page.locator('header a[href="#kontakt"]').first().click();
   // The current homepage uses smooth scrolling without changing the URL hash.
   await page.waitForFunction(()=>{
@@ -138,6 +161,17 @@ try{
   row.checks.push('contact CTA, validation and draft/mock transport');
   await fit('contact');
   await page.screenshot({path:out+`/contact-${width}-${mode}.png`});
+  // Four real destinations across normal and reduced-motion viewports, without
+  // sending data. Native keyboard activation verifies the actual shortcut.
+  const goalIndex=mode==='normal'?({375:1,768:0,1440:2}[width]):mode==='reduced-motion'&&width===768?3:null;
+  if(goalIndex!==null){
+   const dest=['/business/#wirtschaftlichkeit','/programs/touchpoint-studio.html','/programs/website-builder.html','/programs/logistics-workbench.html'][goalIndex];
+   const expected=new URL(dest,base);await cards.nth(goalIndex).focus();await page.keyboard.press('Enter');
+   await page.waitForURL(u=>u.pathname===expected.pathname&&(!expected.hash||u.hash===expected.hash));
+   const target=['#wirtschaftlichkeit','#catalog','#page-form','#shift-form'][goalIndex];
+   await page.locator(target).waitFor({state:'attached'});
+   row.checks.push('homepage shortcut opens '+expected.pathname+' by keyboard');
+  }
   assert.equal((await page.goto(base+'/design/logistics-experience.html')).status(),200);
   await page.waitForFunction(()=>document.getElementById('count').textContent==='3');
   await fit('logistics');
@@ -600,6 +634,7 @@ try{
   row.checks.push(name+' discloses persistent browser storage, reports quota failure, recovers, and reloads saved data');
  }
  assert.equal((await faultPage.goto(base+'/programs/automation-studio.html')).status(),200);
+ await faultPage.locator('#flow-expert-toggle').click();
  await faultPage.locator('#flow-name').fill('Synthetische Speicherprüfung');
  assert.match(await faultPage.locator('#flow-status').textContent(),/Lokales Speichern fehlgeschlagen.*nur in diesem Tab/);
  assert.equal(await faultPage.evaluate(()=>window.dispatchEvent(new Event('beforeunload',{cancelable:true}))),false);
@@ -613,7 +648,7 @@ try{
  assert.equal(await faultPage.evaluate(()=>window.dispatchEvent(new Event('beforeunload',{cancelable:true}))),false);
  await faultPage.locator('.flow-step').filter({has:dirtyField}).getByRole('button',{name:'Änderung verwerfen'}).click();
  assert.equal(await faultPage.evaluate(()=>window.dispatchEvent(new Event('beforeunload',{cancelable:true}))),true);
- await faultPage.reload();assert.equal(await faultPage.locator('#flow-name').inputValue(),'Synthetische Speicherprüfung gültig');
+ await faultPage.reload();await faultPage.locator('#flow-expert-toggle').click();assert.equal(await faultPage.locator('#flow-name').inputValue(),'Synthetische Speicherprüfung gültig');
  const race=await faultPage.evaluate(async()=>{
   window.testStorageBlocked=false;
   const field=document.querySelector('#flow-name'),picker=document.querySelector('#flow-import');

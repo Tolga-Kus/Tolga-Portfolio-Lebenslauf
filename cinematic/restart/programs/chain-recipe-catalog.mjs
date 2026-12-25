@@ -220,3 +220,17 @@ export function relatedRecipes(id){
    requirement:'Entwurf als Referenz prüfen; neue Eingabedaten, Zweck und Freigabe separat festlegen.',executionAuthorized:false,externalEffect:false}];
  });
 }
+
+// Explicit local-program mapping only for the reviewed, exact single-case recipes.
+// A link opens a local guided substep, never verifies/executes the entire catalog recipe.
+const LOCAL_TEMPLATES=Object.freeze({
+ 'MOS-CAT-warehouse-inbound--process--review':{goal:'delivery',label:'Wareneingang prüfen',scope:'Lieferkennzahlen als erster lokaler Prüfschritt, keine vollständige Prozessumstellung.'},
+ 'MOS-CAT-commerce-margin--reporting--review':{goal:'earnings',label:'Ertrag berechnen',scope:'Ertrag aus Beispielpreisen und Kosten, kein Geschäftsbericht oder Ist-Umsatz.'},
+ 'MOS-CAT-office-inquiry--process--review':{goal:'savings',label:'Automatisierung bewerten',scope:'Rechnerischer Zeitwert aus eigenen Annahmen, keine gemessene Einsparung oder tatsächliche Automatisierung.'},
+ 'MOS-CAT-warehouse-shift--process--review':{goal:'handover',label:'Schicht und Abweichungen prüfen',scope:'Eine synthetische Übergabeaufgabe und Mengenprüfung, keine Buchung oder vollständige Schichtdisposition.'},
+ 'MOS-CAT-warehouse-returns--inventory--review':{goal:'handover',label:'Schicht und Abweichungen prüfen',scope:'Lokaler Mengenabgleich für einen Testfall, keine Bestandsbuchung oder Rückzahlung.'}
+});
+export function localTemplateForRecipe(id){
+ const r=findRecipe(id);if(!r||r.eligibility!=='candidate'||!Object.hasOwn(LOCAL_TEMPLATES,id))return null;
+ const template=LOCAL_TEMPLATES[id];return {...template,href:'./automation-studio.html?goal='+template.goal,executionAuthorized:false,externalEffect:false,nativeStatus:'not_verified'};
+}
