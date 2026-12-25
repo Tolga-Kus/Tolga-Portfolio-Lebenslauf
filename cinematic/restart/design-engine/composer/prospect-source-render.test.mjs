@@ -72,3 +72,13 @@ for(const mode of ['synthetic','public-source'])for(const count of [1,2,3,4])tes
  assert.equal(r.published,false);
  assert.match(r.html,/data-mos-local-flow/);
 });
+
+test('v1 stored Core archive content hash remains unchanged independently of browser service enhancements',async()=>{
+ const r=await renderPrivateSourcedProspect(request,prospectScope,prospectSource.conversation,async()=>structuredClone(prospectSource),engine);
+ assert.equal(r.contentHash,'97b9d95d8e3dfcbeabd6a36681fc832eff7c95c11163fee5a3c657eabd079b16');
+ assert.equal(sha256(r.html),r.contentHash);
+ assert.doesNotMatch(r.html,/data-mos-undertone-service-count/);
+ const publicPreview=renderPremiumProspect(prospectSource.brief,registry,templates);
+ assert.match(publicPreview.html,/data-mos-undertone-service-count/);
+ assert.notEqual(sha256(publicPreview.html),r.contentHash);
+});
