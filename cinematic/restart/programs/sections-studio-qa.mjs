@@ -18,6 +18,21 @@ try{
   if(await page.locator("#ss-list .ss-item").count()!==10)throw Error(name+": Practice template");
   await page.locator("#ss-template").selectOption("craft");await page.locator("#ss-load-template").click();
   if(await page.locator("#ss-list .ss-item").count()!==9)throw Error(name+": Handwerk template");
+  const craftFrame=page.frameLocator("#ss-frame");
+  await craftFrame.getByRole("heading",{name:"Ihr Raum. Ihre Idee.",exact:true}).waitFor();
+  if(await craftFrame.locator('h1').count()!==1)throw Error(name+": one semantic main title");
+  const hero=craftFrame.locator('#block-1 details');
+  const background=await craftFrame.locator('#block-1').evaluate(el=>getComputedStyle(el).backgroundColor);
+  if(background!=="rgb(24, 59, 50)")throw Error(name+": hero background is not applied");
+  await hero.locator('summary').click();
+  if(!(await hero.textContent()).includes('Im HTML-Export führt diese Schaltfläche zu „Was wir anbieten“'))throw Error(name+": preview hero target");
+  if(!await hero.locator('.detail').last().isVisible())throw Error(name+": real preview disclosure");
+  const details=craftFrame.locator('#block-2 details');await details.locator('summary').click();
+  if(!await details.locator('.detail').isVisible())throw Error(name+": real detail disclosure");
+  const footer=craftFrame.locator('#block-9 details');await footer.locator('summary').click();
+  if(!(await footer.textContent()).includes('Im HTML-Export führt diese Schaltfläche zu „Ihr Raum. Ihre Idee.“'))throw Error(name+": preview footer target");
+  if(await craftFrame.locator('script,form').count())throw Error(name+": unsafe navigation content");
+
   await page.locator("#ss-library button").filter({hasText:"Hero · Editorial"}).click();
   if(await page.locator("#ss-list .ss-item").count()!==10)throw Error(name+": insert");
   await page.locator("#ss-title").fill("QA Studio Entwurf");
@@ -33,6 +48,18 @@ try{
   await page.screenshot({path:out+"/sections-studio-"+name+".png",fullPage:true,timeout:60000});
   const downloadWait=page.waitForEvent("download");await page.locator("#ss-export").click();const download=await downloadWait;
   if(download.suggestedFilename()!=="website-entwurf.html")throw Error(name+": export");
+  // Verify the exact downloaded HTML as a standalone local fixture, without changing the preview sandbox.
+  const exportPage=await context.newPage(),exportUrl=base+"/qa-section-export.html";
+  exportPage.on("pageerror",e=>errors.push(name+": "+e.message));exportPage.on("request",observer);
+  const exported=await fs.readFile(await download.path(),"utf8");
+  await exportPage.route(exportUrl,route=>route.fulfill({status:200,contentType:"text/html",body:exported}));
+  await exportPage.goto(exportUrl);
+  if(await exportPage.locator('#block-1 a').getAttribute('href')!=='#block-2')throw Error(name+": exported hero CTA target");
+  await exportPage.locator('#block-1 a').click();await exportPage.locator('#block-2:target').waitFor();
+  if(await exportPage.locator('#block-9 a').getAttribute('href')!=='#block-1')throw Error(name+": exported footer target");
+  await exportPage.locator('#block-9 a').click();await exportPage.locator('#block-1:target').waitFor();
+  if(await exportPage.locator('h1').count()!==1||await exportPage.locator('script,form').count())throw Error(name+": exported semantics");
+  await exportPage.close();
   if(!await page.evaluate(()=>matchMedia("(prefers-reduced-motion: reduce)").matches))throw Error(name+": reduced motion preference");
   page.off("request",observer);
   await context.close();

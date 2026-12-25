@@ -280,7 +280,7 @@ test("Web Studio section kit has 30+ licensed local sections and safe editable e
  assert.doesNotMatch(html,/<script\b|<form\b|https?:\/\/(?!github\.com)/i);
  assert.throws(()=>renderSite([{id:"unknown"}]));
  assert.throws(()=>renderSite([{id:"hero-editorial"}],"url(https://evil.invalid)"));
- assert.match(renderSite([{id:"hero-editorial",title:"A",body:"B",detail:"C",cta:"D"}],"#ffffff"),/\.block:first-child\{background:#ffffff;color:#14231f/);
+ assert.match(renderSite([{id:"hero-editorial",title:"A",body:"B",detail:"C",cta:"D"}],"#ffffff"),/\.block:first-of-type\{background:#ffffff;color:#14231f/);
 });
 
 test('media studio has no inline style attribute its own CSP would block', async () => {
@@ -315,4 +315,29 @@ test('confirmed website audience survives all design directions, project exports
  assert.equal(web.importProject(web.exportProject({...legacy,audience:'  Lagerleitung  '})).audience,'Lagerleitung');
  for(const audience of [123,'<script>','x\ny','x'.repeat(121)])assert.throws(()=>web.validatePage({...legacy,audience}));
  assert.throws(()=>web.validatePage({...legacy,audience:'Zielgruppe',unknown:'x'}));
+});
+
+
+test('section exports have one main heading and no self-link CTAs',async()=>{
+ const {SECTION_CATALOG,SECTION_TEMPLATES,createSection,renderSite}=await import('./sections-studio.mjs');
+ const layouts=[...Object.values(SECTION_TEMPLATES).map(x=>x.sections),...SECTION_CATALOG.map(x=>[x.id]),['footer','hero-editorial','services','services','closing-cta','contact']];
+ for(const ids of layouts){
+  const html=renderSite(ids.map(id=>createSection(id)));
+  assert.equal((html.match(/<h1>/g)||[]).length,1);assert.equal((html.match(/<h2>/g)||[]).length,ids.length-1);
+  const blocks=[...html.matchAll(/<section[^>]*id="(block-[0-9]+)"[^>]*>(.*?)<\/section>/gs)];assert.equal(blocks.length,ids.length);
+  for(const [,id,block] of blocks)for(const link of block.matchAll(/href="#(block-[0-9]+)"/g)){
+   assert.notEqual(link[1],id);assert.ok(blocks.some(b=>b[1]===link[1]));
+  }
+  assert.doesNotMatch(html,/<script\b|<form\b/i);
+  if(ids.length===1){assert.doesNotMatch(html,/href="#block-/);assert.match(html,/<details[^>]*><summary>/);}
+ }
+ for(const template of Object.values(SECTION_TEMPLATES)){
+  const html=renderSite(template.sections.map(id=>createSection(id)));
+  assert.match(html,/<section[^>]*id="block-1"[^>]*>.*?href="#block-2"/s);
+  assert.match(html,/<section[^>]*id="block-2"[^>]*>.*?<details[^>]*><summary>/s);
+  assert.match(html,new RegExp('id="block-'+template.sections.length+'"[^>]*>.*?href="#block-1"','s'));
+  const preview=renderSite(template.sections.map(id=>createSection(id)),"#183b32",{preview:true});
+  assert.doesNotMatch(preview,/href="#block-/);
+  assert.match(preview,/Im HTML-Export führt diese Schaltfläche zu/);
+ }
 });
