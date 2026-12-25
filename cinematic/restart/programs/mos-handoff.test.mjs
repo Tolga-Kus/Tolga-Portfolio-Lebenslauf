@@ -279,3 +279,25 @@ test('controlling budget briefing preserves partial source scope and never deriv
  const all=ctl.calculateReport(ctl.demoSources(),'2026-12-25');
  assert.deepEqual(ctl.handoffPayload(all,{ramp:'Synthetische Beispieldaten',logistics:'Lokal aus Programm (dieses Gerät)',crm:'Importiert (nicht extern verifiziert)'}).input.sourceOrigins,{ramp:'synthetic',logistics:'local_device_unverified',crm:'imported_unverified'});
 });
+
+test('QR-source funnel review preserves original page, native schema and exact independent checksums',async()=>{
+ const qr=await load('touchpoint-review.mjs'),w=await load('website-handoff.mjs');
+ const source=JSON.stringify({schema:'mos-qr-touchpoint-v1',status:'local_draft',idea_id:71,brand:'Musterlager Nord',headline:'Rampen-Anmeldung vorbereiten',target_url:'https://example.invalid/rampen-anmeldung',theme:'dark',external_effect:false,publish_authorized:false},null,2);
+ const idea={id:71,category:'Lager, Logistik & Industrie',title:'Rampen-Anmeldung',format:'Tor-Schild',experience:'Anlieferart und Slot sicher anfragen, keine Buchung ohne Prüfung',measure:'Vollständige Rampenanfragen'};
+ const original=await qr.buildTouchpointWebsite(source,()=>idea),raw=JSON.stringify(original,null,2),verified=await qr.readTouchpointWebsite(raw),page=verified.page;
+ assert.equal(Object.hasOwn(page,'audience'),false);assert.throws(()=>w.websiteFunnelPreviewInput(page,false));
+ const projected=w.qrFunnelPreviewInput(verified,page,'Lagerleitung',false,true);
+ assert.deepEqual(projected,w.websiteFunnelPreviewInput({...page,audience:'Lagerleitung'},false));
+ assert.equal(Object.hasOwn(page,'audience'),false);
+ const packet=await w.createQrFunnelReviewReceipt(raw,page,'Lagerleitung',false,true);
+ assert.equal(packet.review_acknowledged,true);assert.equal(packet.source_project_sha256,original.source_sha256);assert.equal(packet.source_transfer_sha256,original.integrity_sha256);assert.equal(packet.source_idea_sha256,original.idea_sha256);
+ assert.deepEqual(packet.native_preview_input,projected);assert.equal(packet.external_effect,false);assert.equal(packet.execution_authorized,false);assert.equal(packet.publish_authorized,false);
+ const {integrity_sha256,...body}=packet;const sha=v=>'sha256:'+createHash('sha256').update(JSON.stringify(v)).digest('hex');
+ assert.equal(packet.native_preview_input_sha256,sha(projected));assert.equal(integrity_sha256,sha(body));assert.doesNotMatch(JSON.stringify(packet),/example\.invalid|https?:\/\//);
+ for(const a of ['', 'team@example.com','www.example.com','+49 123 456 789','Kinder und Jugendliche'])assert.throws(()=>w.qrFunnelPreviewInput(verified,page,a,false,true));
+ assert.throws(()=>w.qrFunnelPreviewInput(verified,page,'Lagerleitung',false,false));
+ assert.throws(()=>w.qrFunnelPreviewInput(verified,{...page,headline:'Anderer Entwurf'},'Lagerleitung',false,true));
+ assert.throws(()=>w.qrFunnelPreviewInput(verified,{...page,audience:'Lagerleitung'},'Lagerleitung',false,true));
+ await assert.rejects(w.createQrFunnelReviewReceipt(JSON.stringify({...original,page:{...page,offer:'Andere Version'}},null,2),page,'Lagerleitung',false,true));
+ assert.equal(w.qrFunnelPreviewInput(verified,page,'Kinder und Jugendliche',true,true).input.minorsInvolved,true);
+});

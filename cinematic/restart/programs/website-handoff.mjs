@@ -60,3 +60,23 @@ export function websiteFunnelPreviewInput(page,minorsInvolved){
   input:{topic:p.headline,audience:p.audience,minorsInvolved,cta:p.cta,steps},
   notice:'Nur lokale Briefing-Daten. Keine native Verbindung aktiv, keine Freigabe, kein Versand und keine Veröffentlichung.'};
 }
+
+// A QR-origin page remains the exact reviewed HTML source. The target group is
+// separately supplied for this local projection and never mutates that page.
+const qrHash=v=>typeof v==='string'&&/^sha256:[a-f0-9]{64}$/.test(v);
+const qrContact=v=>/[^\s@]+@[^\s@]+\.[^\s@]+|https?:\/\/|www\.|(?:\+?\d[\s().\/-]*){7,}/i.test(v);
+export function qrFunnelPreviewInput(origin,page,audience,minorsInvolved,reviewed){
+ const p=validatePage(page);
+ if(!origin||!qrHash(origin.sourceSha256)||!qrHash(origin.ideaSha256)||!qrHash(origin.integritySha256)||JSON.stringify(origin.page)!==JSON.stringify(p)||p.audience||
+    reviewed!==true||!funnelText(audience,120)||qrContact(audience))throw Error('QR-Zielgruppe als nicht personenbezogene Gruppe eintragen und die Entwurfsversion ausdrücklich prüfen.');
+ return websiteFunnelPreviewInput({...p,audience},minorsInvolved);
+}
+async function receiptSha(raw){return 'sha256:'+Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(raw))),x=>x.toString(16).padStart(2,'0')).join('');}
+export async function createQrFunnelReviewReceipt(raw,page,audience,minorsInvolved,reviewed){
+ const {readTouchpointWebsite}=await import('./touchpoint-review.mjs');
+ const origin=await readTouchpointWebsite(raw),nativeInput=qrFunnelPreviewInput(origin,page,audience,minorsInvolved,reviewed);
+ const body={schema:'mos-qr-funnel-review-v1',status:'local_review_draft',review_acknowledged:true,source_project_sha256:origin.sourceSha256,source_transfer_sha256:origin.integritySha256,source_idea_sha256:origin.ideaSha256,
+  native_preview_input:nativeInput,native_preview_input_sha256:await receiptSha(JSON.stringify(nativeInput)),external_effect:false,publish_authorized:false,execution_authorized:false,
+  notice:'Lokaler Prüfbeleg, keine Signatur oder Freigabe. Original-QR-Webseitenübergabe und separat unverändertes Vorschau-Briefing aufbewahren. Keine Zieladresse, kein Serverauftrag, kein Versand.'};
+ return {...body,integrity_sha256:await receiptSha(JSON.stringify(body))};
+}
