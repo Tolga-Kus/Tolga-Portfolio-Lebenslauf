@@ -126,3 +126,15 @@ test('all existing project areas provide three distinct proposed local tests and
  await assert.rejects(r.createPilotClientReport({...input,project:'web'}));await assert.rejects(r.createPilotClientReport({...input,scope:{project:'logistik',selected:['wareneingang','invalid']}}));
  assert.equal(report.execution_authorized,false);assert.equal(report.external_effect,false);
 });
+
+test('manual pilot observation receipt is source-bound, explicit and fail-closed',async()=>{
+ const p=await import('./pilot-observations.mjs');
+ const source={sector:'industrie',project:'logistik',volume:24,before:12,roi:null,problem:'Wareneingang prüfen.',goal:'Soll-Ist-Abgleich.',qr:null,scope:{project:'logistik',selected:['wareneingang','uebergabe']}};
+ const a=[{id:'wareneingang',status:'pass',note:'24 erwartet, 22 erhalten; Differenz sichtbar.'},{id:'uebergabe',status:'unchecked',note:''}];
+ const out=await p.makePilotObservationReceipt(source,a);
+ assert.equal(out.evidence_kind,'manual_self_report');assert.equal(out.independent_execution_verified,false);assert.equal(out.customer_acceptance,false);assert.equal(out.external_effect,false);assert.equal(out.execution_authorized,false);
+ assert.equal(out.rows[0].status,'pass');assert.equal(out.rows[1].status,'unchecked');assert.match(out.source_sha256,/^[a-f0-9]{64}$/);assert.notEqual(out.source_sha256,(await p.makePilotObservationReceipt({...source,volume:25},a)).source_sha256);
+ assert.equal((await p.makePilotObservationReceipt(source,[a[0],{...a[1],status:'fail',note:'Eine Testaufgabe fehlt.'}])).rows[1].status,'fail');
+ for(const bad of [[{...a[0],note:''},a[1]],[a[0],{...a[1],note:'not observed'}],[{...a[0],note:'user@example.invalid'},a[1]],[a[1],a[0]],[a[0]],[{...a[0],executed:true},a[1]]])await assert.rejects(p.makePilotObservationReceipt(source,bad));
+ await assert.rejects(p.makePilotObservationReceipt({...source,scope:null},a));
+});

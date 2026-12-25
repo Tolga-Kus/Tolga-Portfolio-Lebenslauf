@@ -505,6 +505,24 @@ try{
   await page.locator('[data-pilot-test=wareneingang]').evaluate(el=>{el.checked=false;});await page.locator('#brief-report').click();assert.equal(await page.locator('#brief-report').isDisabled(),true);assert.equal(await page.locator('#pilot-result').isVisible(),false);
   await page.locator('[data-pilot-test=wareneingang]').check();await pilotForm.locator('button[type=submit]').click();assert.equal(await page.locator('#brief-report').isEnabled(),true);
 
+  const obs=page.locator('#pilot-observations'),obsButton=page.locator('#pilot-observation-download');
+  assert.equal(await obs.isVisible(),true);assert.equal(await obs.locator('fieldset').count(),2);
+  assert.equal(await obs.locator('[data-pilot-observation-status=wareneingang]').inputValue(),'unchecked');
+  await obs.locator('[data-pilot-observation-status=wareneingang]').selectOption('pass');assert.equal(await obsButton.isDisabled(),true);
+  await obs.locator('[data-pilot-observation-note=wareneingang]').fill('24 erwartet, 22 erhalten; sichtbare Differenz.');
+  assert.equal(await obsButton.isEnabled(),true);
+  const observationDownload=page.waitForEvent('download');await obsButton.click();const observationFile=await observationDownload,receipt=JSON.parse(await readFile(await observationFile.path(),'utf8'));
+  assert.equal(observationFile.suggestedFilename(),'MASCHINE-OS-Pilotbeobachtungen.json');assert.equal(receipt.rows.length,2);
+  assert.equal(receipt.rows[0].status,'pass');assert.equal(receipt.rows[1].status,'unchecked');assert.equal(receipt.independent_execution_verified,false);assert.equal(receipt.customer_acceptance,false);assert.equal(receipt.external_effect,false);
+  assert.match(receipt.source_sha256,/^[a-f0-9]{64}$/);assert.doesNotMatch(JSON.stringify(receipt),/example\.invalid|Vollständige Rampenanfragen/);
+  assert.doesNotMatch(await page.locator('#brief').inputValue(),/sichtbare Differenz/);
+  await page.evaluate(()=>{delete window.releaseObservation;const original=crypto.subtle.digest.bind(crypto.subtle);crypto.subtle.digest=(...args)=>new Promise(resolve=>{window.releaseObservation=async()=>{crypto.subtle.digest=original;resolve(await original(...args));};});});
+  const oldObservationFiles=[],trackObservation=d=>oldObservationFiles.push(d);page.on('download',trackObservation);await obsButton.click();await page.waitForFunction(()=>typeof window.releaseObservation==='function');
+  await obs.locator('[data-pilot-observation-note=wareneingang]').fill('Andere Beobachtung.');await page.evaluate(async()=>{await window.releaseObservation();await new Promise(r=>setTimeout(r,60));});
+  assert.equal(oldObservationFiles.length,0);page.off('download',trackObservation);
+  await page.locator('[data-pilot-test=wareneingang]').uncheck();assert.equal(await obs.isVisible(),false);await page.locator('[data-pilot-test=wareneingang]').check();await pilotForm.locator('button[type=submit]').click();
+  assert.equal(await obs.locator('[data-pilot-observation-status=wareneingang]').inputValue(),'unchecked');assert.equal(await obs.locator('[data-pilot-observation-note=wareneingang]').inputValue(),'');
+  row.checks.push('Manual pilot observation export exact; no automatic pass; stale and changed scope invalidate');
   await fit('QR pilot review and brief');
   await page.locator('#pilot-qr-remove').click();assert.equal(await page.locator('#brief-download').isDisabled(),true);await pilotForm.locator('button[type=submit]').click();assert.doesNotMatch(await page.locator('#brief').inputValue(),/QR-Konzept – getrennte/);
   // A real changed field even without an input/change event must revoke the
