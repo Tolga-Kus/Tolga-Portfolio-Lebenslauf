@@ -449,3 +449,33 @@ test('website factory offer carries actual briefing goals and the three delivere
  assert.deepEqual(pack.effects,{published:false,sent:false,paymentReceived:false});
 });
 
+
+
+test('offline dossier preserves exact three generated designs, no outbound action or invented price',async()=>{
+ const {createWebsiteProposal,exportProductionPackage,createWebsiteDossier}=await import('./website-offer-factory.mjs');
+ const brief={brand:'Muster & Co',sector:'moving',audience:'Lagerleitung und Disposition',service:'Digitale Rampenübersicht',problem:'Ankunfts- und Entladezeiten stehen in getrennten Listen.',benefits:['Ankunftszeiten übersichtlich darstellen','Wartezeiten nachvollziehbar berechnen','Übergaben vorbereiten'],price:'790'};
+ const result=createWebsiteProposal(brief),dossier=await createWebsiteDossier(brief,'funnel',null,result);
+ const {createHash}=await import('node:crypto'),hash=s=>'sha256:'+createHash('sha256').update(s).digest('hex');
+ assert.equal(dossier.sourceSha256,hash(exportProductionPackage(brief,'funnel')));
+ assert.equal(dossier.selectedVariant,'funnel');assert.equal(dossier.executionAuthorized,false);assert.ok(Object.values(dossier.effects).every(x=>x===false));
+ assert.deepEqual(dossier.artifacts.map(a=>[a.id,a.sourceSha256]),result.variants.map(v=>[v.id,hash(v.html)]));
+ assert.equal(dossier.artifacts.length,3);assert.ok(dossier.artifacts.every(a=>a.previewSha256===hash(a.previewHtml)));
+ assert.ok(dossier.artifacts.every((a,i)=>a.previewHtml===result.variants[i].html.replace(/href="(#(?:start|problem|loesung|vorteile|angebot|transformation))"/g,'href="about:srcdoc$1"')));
+ assert.match(dossier.html,/Muster &amp; Co/);assert.match(dossier.html,/790 EUR/);assert.match(dossier.html,/Vorauswahl.*Funnel/);assert.match(dossier.html,/Keine Auswahl wird übertragen/);
+ assert.equal((dossier.html.match(/<iframe\b/g)||[]).length,3);assert.equal((dossier.html.match(/sandbox=""/g)||[]).length,3);
+ assert.doesNotMatch(dossier.html,/<script\b|<form\b|allow-scripts|allow-forms|allow-same-origin|(?:href|src)=(?:&quot;|\")(?:https?:|\/\/|mailto:)/i);
+ assert.ok(dossier.html.includes(dossier.sourceSha256));assert.ok(dossier.artifacts.every(a=>dossier.html.includes(a.sourceSha256)&&dossier.html.includes(a.previewSha256)));
+ const free={...brief,price:''};assert.match((await createWebsiteDossier(free,'editorial',null,createWebsiteProposal(free))).html,/Preis: nach Abstimmung des Leistungsumfangs/);
+ await assert.rejects(createWebsiteDossier({...brief,service:'Neu'},'funnel',null,result));
+ await assert.rejects(createWebsiteDossier(brief,'unknown',null,result));
+ await assert.rejects(createWebsiteDossier(brief,'funnel',null,{...result,variants:result.variants.map(v=>({...v,html:v.html+'<script>alert(1)</script>'}))}));
+ for(const problem of ['E-Mail test@example.invalid','Telefon +49 123 456789','Website https://example.invalid']){
+  const changed={...brief,problem};await assert.rejects(createWebsiteDossier(changed,'funnel',null,createWebsiteProposal(changed)));
+ }
+ const png='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZkAAAAASUVORK5CYII=';
+ const media={media:{before:png,after:png},source:'Eigene Testdatei',rightsDeclared:true};const withMedia=await createWebsiteDossier(brief,'cinematic',media,createWebsiteProposal(brief,media));
+ assert.match(withMedia.artifacts[0].previewHtml,/data:image\/png;base64,/);assert.ok(withMedia.artifacts.slice(1).every(a=>!a.previewHtml.includes('data:image/')));
+ assert.doesNotMatch(withMedia.html,/Eigene Testdatei/);assert.match(withMedia.html,/Rechte separat prüfen/);
+ const {cinematicPresets}=await import('./cinematic-scenes.mjs');
+ for(const preset of cinematicPresets){const data={...brief,sector:preset.id};const generated=createWebsiteProposal(data);const current=await createWebsiteDossier(data,'cinematic',null,generated);assert.equal(current.artifacts.length,3);assert.ok(current.artifacts[0].previewHtml.includes('Muster &amp; Co'));}
+});
