@@ -169,7 +169,7 @@ const SALON_SLOT_EDITS={
   "late": {
     "1": [
       "Late",
-      "Evening"
+      "Hours"
     ],
     "4": [
       "Book a late chair",
@@ -179,7 +179,7 @@ const SALON_SLOT_EDITS={
   "chairs": {
     "1": [
       "Meet the stylists",
-      "Example specialisms"
+      "Styles"
     ],
     "2": [
       "Four illustrative stylist profiles show how different specialisms can be presented.",
@@ -187,7 +187,7 @@ const SALON_SLOT_EDITS={
     ],
     "3": [
       "Ama",
-      "Colour role"
+      "Colour"
     ],
     "6": [
       "Book with Ama",
@@ -195,7 +195,7 @@ const SALON_SLOT_EDITS={
     ],
     "8": [
       "Jess",
-      "Cutting role"
+      "Cut"
     ],
     "11": [
       "Book with Jess",
@@ -203,7 +203,7 @@ const SALON_SLOT_EDITS={
     ],
     "13": [
       "Theo",
-      "Vivid role"
+      "Vivid"
     ],
     "16": [
       "Book with Theo",
@@ -211,7 +211,7 @@ const SALON_SLOT_EDITS={
     ],
     "18": [
       "Dez",
-      "Short hair role"
+      "Short"
     ],
     "21": [
       "Book with Dez",
@@ -407,7 +407,7 @@ export function renderNativeProspect(id,source,brief) {
       const expectedMark='Undertone';
       const original=sectionMarkup(source).get(a);
       if(!original||decode(textNodes(original.markup).filter(n=>n.slot)[n-1]?.text??'')!==expectedMark) throw proofError(id,a,n);
-      html=exactSlot(html,id,a,n,expectedMark,name.slice(7));
+      html=exactSlot(html,id,a,n,expectedMark,name==='Muster Studio Nord'?'Studio N.':name.slice(7).split(' ')[0].slice(0,8));
     }
   }
   if(id==='undertone') {

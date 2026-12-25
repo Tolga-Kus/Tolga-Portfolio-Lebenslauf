@@ -311,7 +311,16 @@ try{
    const page=await context.newPage();page.on('pageerror',e=>errors.push(e.message));
    await page.goto(nativeRoot);assert.equal(await page.locator('[data-8b-section]').count(),12);
    assert.equal(await page.locator('meta[name=robots]').getAttribute('content'),'noindex, nofollow, noarchive');
-   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'native salon overflow '+width);
+   await page.evaluate(()=>document.fonts.ready);
+   const fit=await page.evaluate(()=>{
+    const viewport=innerWidth,scrollWidth=document.documentElement.scrollWidth;
+    const elements=scrollWidth>viewport+1?[...document.querySelectorAll('body *')].map(e=>{
+     const r=e.getBoundingClientRect(),s=getComputedStyle(e);
+     return {tag:e.tagName,id:e.id,cls:typeof e.className==='string'?e.className:'',left:Math.round(r.left),right:Math.round(r.right),width:Math.round(r.width),scrollWidth:e.scrollWidth,clientWidth:e.clientWidth,whiteSpace:s.whiteSpace,overflowX:s.overflowX};
+    }).filter(e=>e.right>viewport+1||e.left< -1||e.scrollWidth>e.clientWidth+1).sort((a,b)=>Math.max(b.right-viewport,-b.left,b.scrollWidth-b.clientWidth)-Math.max(a.right-viewport,-a.left,a.scrollWidth-a.clientWidth)).slice(0,20):[];
+    return {viewport,scrollWidth,elements};
+   });
+   assert.ok(fit.scrollWidth<=fit.viewport+1,'native salon overflow '+width+' '+JSON.stringify(fit));
    assert.match(await page.locator('#opening').textContent(),/Muster Studio Nord/);
    assert.equal(await page.locator('#contact input[name=name]').inputValue(),'Musterperson');
    assert.equal(await page.locator('#contact input[name=name]').getAttribute('readonly'),'');

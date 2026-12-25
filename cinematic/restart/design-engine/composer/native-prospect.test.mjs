@@ -49,7 +49,7 @@ test('full salon sample is installed unlisted with safe static form, no unsuppor
  try{
  const html=installNativeProspectSample(dir);
  assert.equal(readFileSync(join(dir,'design-engine/branchen/muster-studio-nord/index.html'),'utf8'),html);
- assert.match(html,/Studio Nord/);assert.match(html,/On enquiry/);
+ assert.match(html,/Muster Studio Nord/);assert.match(html,/<p class="m-text-2 footer__mark" aria-hidden="true" style="--len:9">Studio N\.<\/p>/);assert.match(html,/On enquiry/);
  for(const sec of parseTemplate('undertone',html).sections.values())assert.doesNotMatch(sec.markup,/£\d|10am – 7pm|Book with Ama|Book with Jess|Book with Theo|Book with Dez/);
  assert.match(html,/Illustrative stock portrait/);assert.match(html,/value="Musterperson" readonly/);assert.match(html,/value="test@example.invalid" readonly/);
  assert.match(html,/data-mos-preview-safety/);assert.match(html,/Run local test/);
