@@ -124,3 +124,33 @@ test('v1 stored Core archive content hash remains unchanged independently of bro
  assert.match(publicPreview.html,/data-mos-undertone-service-count/);
  assert.notEqual(sha256(publicPreview.html),r.contentHash);
 });
+
+for(const template of ['sillage','onda','fellgate'])for(const mode of ['synthetic','public-source'])test(template+' '+mode+' hero offers exact local navigation',()=>{
+ const url=mode==='synthetic'?'':'https://example.com/';
+ const input={mode,template,name:'Muster Studio Nord',officialUrl:url,checkedOn:url?'2026-12-24':'',services:[{label:'Individuelle Beratung',sourceUrl:url}]};
+ const r=renderPremiumProspect(input,registry,templates);
+ const hero=r.html.match(/<main id="main">([\s\S]*?)<section class="mos-premium"/)?.[1];assert(hero);
+ const nav=hero.match(/<nav class="[^"]*mos-hero-actions[^"]*" aria-label="Demo-Navigation">([\s\S]*?)<\/nav>/)?.[1];assert(nav);
+ assert.match(nav,/<a[^>]*href="#mos-kontakt"[^>]*>Anfrageablauf ausprobieren<\/a>/);
+ assert.match(nav,/<a[^>]*href="#mos-fakten"[^>]*>Leistungen ansehen<\/a>/);
+ assert.equal((nav.match(/<a\b/g)||[]).length,2);
+ assert.match(r.html,/<style data-mos-hero-actions>/);
+ if(template==='onda'){
+  assert.match(hero,/<h1[^>]*aria-label="Muster Studio Nord – Designstudie"[^>]*>/);
+  assert.match(hero,/<span class="hero__glyphs">Hallo<\/span>/);
+  assert.doesNotMatch(hero,/<span class="hero__glyphs">Kontaktablauf ansehen<\/span>/);
+  assert.match(r.html,/#hero \.hero__title \.hero__period,#hero \.hero__title \.hero__period \*\{pointer-events:none\}/);
+  assert.match(r.html,/#hero \.mos-hero-actions\.hero__link\{position:relative;z-index:3;pointer-events:auto\}/);
+ }
+ if(template==='sillage'){
+  assert.equal([...hero.matchAll(/data-glyph="([^"]+)"/g)].map(m=>m[1]).join(''),'DESIGN·');
+ }
+ assert.equal(r.premium.pinnedRuntime,true);assert.equal(r.published,false);
+ const legacy=renderPremiumProspect(input,registry,templates,undefined,false);
+ assert.doesNotMatch(legacy.html,/data-mos-hero-actions/);
+});
+test('Onda accessible company name is escaped without altering the five-glyph visual title',()=>{
+ const r=renderPremiumProspect({mode:'synthetic',template:'onda',name:'Muster "Design" Nord',officialUrl:'',checkedOn:'',services:[{label:'Beratung',sourceUrl:''}]},registry,templates);
+ assert.match(r.html,/id="hero-title" aria-label="Muster &quot;Design&quot; Nord – Designstudie" style="--len:5"/);
+ assert.match(r.html,/<span class="hero__glyphs">Hallo<\/span>/);
+});

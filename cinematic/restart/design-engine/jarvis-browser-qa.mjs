@@ -220,6 +220,40 @@ try{
   await premium.locator('[data-mos-result]').filter({hasText:'Fahrstunden'}).waitFor();
   assert.equal(await premium.locator('.mos-prospect-mock button[disabled]').count(),1);
   console.log('Footnote and Merge: supplied highlights, distinct labeled intake lanes, no placeholders or actual booking.');
+  for(const [template,company,service] of [['sillage','Muster Kreativ Nord','Markendesign'],['onda','Muster Design Nord','UX-Design'],['fellgate','Muster Kanzlei Nord','Vertragsprüfung']]){
+    await popup.setViewportSize({width:1440,height:900});
+    await popup.getByRole('button',{name:'Desktop',exact:true}).click();
+    await popup.locator('[name=template]').selectOption(template);
+    await popup.locator('[name=name]').fill(company);
+    await popup.locator('[name=services]').fill(service);
+    await popup.getByRole('button',{name:'Animierten Entwurf erzeugen'}).click();
+    await premium.locator('#mos-fakten h2').filter({hasText:company}).waitFor({state:'visible',timeout:30000});
+    const nav=premium.getByRole('navigation',{name:'Demo-Navigation'});
+    assert.equal(await nav.getByRole('link').count(),2);
+    if(template==='onda'){
+      assert.equal(await premium.locator('.hero__glyphs').textContent(),'Hallo');
+      assert.equal(await premium.getByRole('heading',{name:company+' – Designstudie'}).count(),1);
+    }
+    const checkHero=async()=>{
+      const parent=popup.url();
+      for(const [text,hash] of [['Leistungen ansehen','#mos-fakten'],['Anfrageablauf ausprobieren','#mos-kontakt']]){
+        await nav.getByRole('link',{name:text,exact:true}).click();
+        const target=await premium.locator(hash).evaluate(el=>({focused:document.activeElement===el,visible:el.getBoundingClientRect().bottom>0&&el.getBoundingClientRect().top<innerHeight}));
+        assert.deepEqual(target,{focused:true,visible:true});assert.equal(popup.url(),parent);
+      }
+    };
+    await checkHero();
+    await popup.setViewportSize({width:375,height:812});
+    await popup.getByRole('button',{name:'Mobil 375 px'}).click();
+    await checkHero();
+    await premium.locator('.mos-prospect-mock summary').click();
+    await premium.locator('.mos-prospect-mock select').nth(0).selectOption({label:service});
+    await premium.locator('[data-mos-check]').click();
+    await premium.locator('[data-mos-result]').filter({hasText:service}).waitFor();
+    assert.equal(await premium.locator('.mos-prospect-mock button[disabled]').count(),1);
+    assert.equal(await premium.locator('form').count(),0);
+    console.log('Hero local CTAs verified desktop/mobile:',template);
+  }
   const manifest=await (await fetch('http://127.0.0.1:8080/design-engine/prospect-registry.json')).json();
   assert.equal(manifest.templates.length,13);
   await popup.locator('[name=template]').selectOption('isle-thorne');
