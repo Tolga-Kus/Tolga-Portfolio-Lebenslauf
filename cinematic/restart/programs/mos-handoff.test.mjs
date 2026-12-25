@@ -301,3 +301,25 @@ test('QR-source funnel review preserves original page, native schema and exact i
  await assert.rejects(w.createQrFunnelReviewReceipt(JSON.stringify({...original,page:{...page,offer:'Andere Version'}},null,2),page,'Lagerleitung',false,true));
  assert.equal(w.qrFunnelPreviewInput(verified,page,'Kinder und Jugendliche',true,true).input.minorsInvolved,true);
 });
+
+test('QR client dossier has exact reviewed HTML and receipt, offline navigation and no authority',async()=>{
+ const qr=await load('touchpoint-review.mjs'),w=await load('website-handoff.mjs');
+ const source=JSON.stringify({schema:'mos-qr-touchpoint-v1',status:'local_draft',idea_id:71,brand:'Muster & Nord',headline:'Rampen-Anmeldung vorbereiten',target_url:'https://example.invalid/rampen-anmeldung',theme:'dark',external_effect:false,publish_authorized:false},null,2);
+ const idea={id:71,category:'Lager, Logistik & Industrie',title:'Rampen-Anmeldung',format:'Tor-Schild',experience:'Anlieferart und Slot sicher anfragen, keine Buchung ohne Prüfung',measure:'Vollständige Rampenanfragen'};
+ const original=await qr.buildTouchpointWebsite(source,()=>idea),raw=JSON.stringify(original,null,2),verified=await qr.readTouchpointWebsite(raw),page=verified.page;
+ const originalHtml=w.generateQrBoundWebsite(page,verified),r=await w.createQrFunnelDossier(raw,page,'Lagerleitung',false,true,originalHtml);
+ const sha=v=>'sha256:'+createHash('sha256').update(v).digest('hex');
+ assert.equal(r.sourceHtmlSha256,sha(originalHtml));assert.equal(r.previewSha256,sha(originalHtml.replace(/href="(#(?:start|problem|loesung|vorteile|angebot|transformation))"/g,'href="about:srcdoc$1"')));
+ assert.deepEqual(r.reviewReceipt,await w.createQrFunnelReviewReceipt(raw,page,'Lagerleitung',false,true));
+ assert.equal(r.external_effect,false);assert.equal(r.publish_authorized,false);assert.equal(r.execution_authorized,false);
+ assert.match(r.html,/Muster &amp; Nord/);assert.match(r.html,/sandbox="" referrerpolicy="no-referrer" srcdoc="/);assert.match(r.html,/about:srcdoc#problem/);assert.match(r.html,/Vollständige Rampenanfragen/);
+ assert.doesNotMatch(r.html,/example\.invalid|https?:\/\/|<script\b|<form\b/);assert.match(r.html,/Keine tatsächlichen Ergebnisse gemessen/);
+ for(const hash of [r.sourceHtmlSha256,r.previewSha256,r.reviewReceipt.integrity_sha256,r.reviewReceipt.source_transfer_sha256])assert.ok(r.html.includes(hash));
+ await assert.rejects(w.createQrFunnelDossier(raw,page,'Lagerleitung',false,true,originalHtml+'<script>alert(1)</script>'));
+ await assert.rejects(w.createQrFunnelDossier(raw,page,'Lagerleitung',false,false,originalHtml));
+ await assert.rejects(w.createQrFunnelDossier(raw,page,'Kinder und Jugendliche',false,true,originalHtml));
+ await assert.rejects(w.createQrFunnelDossier(raw,{...page,headline:'Abweichung'},'Lagerleitung',false,true,originalHtml));
+ await assert.rejects(w.createQrFunnelDossier(raw,page,'test@example.invalid',false,true,originalHtml));
+ await assert.rejects(qr.buildTouchpointWebsite(source.replace('Muster & Nord','<img src=x onerror=alert(1)>'),()=>idea));
+ const minors=await w.createQrFunnelDossier(raw,page,'Kinder und Jugendliche',true,true,originalHtml);assert.match(minors.html,/Minderjährige einbezogen/);
+});
