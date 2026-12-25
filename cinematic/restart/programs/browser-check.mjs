@@ -314,6 +314,8 @@ try{
   assert.ok(overflow.scrollWidth<=overflow.width,JSON.stringify(overflow));
   await page.goto(origin+'/programs/crm.html');
   await page.locator('#crm-demo').click();await result('crm-kpis',/Vorgänge: 3 · Offen: 2/);
+  // The due/filter/transition expectations below are for the fixture's historical reference date, not the current browser day.
+  await page.locator('#crm-date').fill('2026-12-15');assert.equal(await page.locator('#crm-date').inputValue(),'2026-12-15');
   await result('crm-kpis',/Fällige Wiedervorlagen: 1/);
   await page.locator('#crm-filter').selectOption('due');
   assert.equal(await page.locator('#crm-rows tr').count(),1);
