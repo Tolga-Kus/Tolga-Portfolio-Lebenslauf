@@ -7,6 +7,8 @@ import {mountHandoff} from './mos-handoff-ui.mjs';
 const $=id=>document.getElementById(id),form=$('page-form');
 let current=null,html='',previewUrl=null,media=null,mediaGeneration=0,editorRevision=0,importGeneration=0;
 const previewDocuments=new WeakSet();
+let renderedEditor=null;
+const editorSnapshot=()=>JSON.stringify([...new FormData(form)]);
 async function checkMediaDimensions(assets){if(!assets)return;for(const src of [assets.before,assets.after]){const img=new Image();img.src=src;await img.decode();if(!img.naturalWidth||!img.naturalHeight||img.naturalWidth*img.naturalHeight>16000000)throw Error('Auflösung ungültig.');}}
 function mediaStatus(text){$('media-status').textContent=text;}
 function setMedia(next){mediaGeneration++;media=next;$('media-before-file').value='';$('media-after-file').value='';mediaStatus(media?'Zwei lokale Bilder bereit.':'Keine eigenen Bilder geladen.');invalidate();}
@@ -25,7 +27,7 @@ function updateFunnelBrief(){
  try{currentFunnelBrief();$('download-funnel-brief').disabled=false;$('funnel-brief-status').textContent='Lokales Briefing prüfbar. Keine aktive native Verbindung.';}
  catch(e){$('funnel-brief-status').textContent=e instanceof Error?e.message:'Funnel-Briefing prüfen.';}
 }
-function invalidate(){editorRevision++;$('qr-website-binding').hidden=true;$('qr-website-binding').textContent='';resetFunnelBrief();current=null;html='';const frame=$('preview');frame.setAttribute('inert','');frame.setAttribute('aria-busy','true');delete frame.dataset.previewReady;frame.removeAttribute('src');if(previewUrl){URL.revokeObjectURL(previewUrl);previewUrl=null;}$('download-html').disabled=$('download-project').disabled=true;}
+function invalidate(){editorRevision++;renderedEditor=null;$('qr-website-binding').hidden=true;$('qr-website-binding').textContent='';resetFunnelBrief();current=null;html='';const frame=$('preview');frame.setAttribute('inert','');frame.setAttribute('aria-busy','true');delete frame.dataset.previewReady;frame.removeAttribute('src');if(previewUrl){URL.revokeObjectURL(previewUrl);previewUrl=null;}$('download-html').disabled=$('download-project').disabled=true;}
 // Only our escaped, CSP-restricted generated document is rendered. The iframe has
 // allow-same-origin solely so the trusted parent can handle internal anchors;
 // allow-scripts, allow-forms, popups and top navigation remain absent.
@@ -65,11 +67,18 @@ function render(qrOrigin=null){try{const next=collect();let markup=generatePage(
   if(media!==null||JSON.stringify(qrOrigin.page)!==JSON.stringify(next)||!/^sha256:[a-f0-9]{64}$/.test(qrOrigin.sourceSha256)||!/^sha256:[a-f0-9]{64}$/.test(qrOrigin.integritySha256))throw Error('QR-Quellversion passt nicht.');
   markup=markup.replace('</head>','<meta name="mos-qr-source-sha256" content="'+qrOrigin.sourceSha256+'"><meta name="mos-qr-transfer-sha256" content="'+qrOrigin.integritySha256+'"></head>');
  }
- invalidate();current=next;html=markup;previewUrl=URL.createObjectURL(new Blob([markup],{type:'text/html;charset=utf-8'}));$('preview').src=previewUrl;$('download-html').disabled=$('download-project').disabled=false;status('HTML-Entwurf erstellt. Vorschau und Dateien verfügbar. Nicht veröffentlicht.');updateFunnelBrief();if(qrOrigin){$('qr-website-binding').hidden=false;$('qr-website-binding').textContent='QR-Quelle (lokaler SHA-256): '+qrOrigin.sourceSha256+'. Exakte importierte Entwurfsversion; alte Zieladresse nicht verbunden. Original-Übergabedatei für Nachweis behalten. Bei Bearbeitung endet diese Bindung.';}}catch{invalidate();status('Eingaben prüfen: Textgrenzen und drei bis fünf Vorteile beachten.');}}
+ invalidate();current=next;renderedEditor=editorSnapshot();html=markup;previewUrl=URL.createObjectURL(new Blob([markup],{type:'text/html;charset=utf-8'}));$('preview').src=previewUrl;$('download-html').disabled=$('download-project').disabled=false;status('HTML-Entwurf erstellt. Vorschau und Dateien verfügbar. Nicht veröffentlicht.');updateFunnelBrief();if(qrOrigin){$('qr-website-binding').hidden=false;$('qr-website-binding').textContent='QR-Quelle (lokaler SHA-256): '+qrOrigin.sourceSha256+'. Exakte importierte Entwurfsversion; alte Zieladresse nicht verbunden. Original-Übergabedatei für Nachweis behalten. Bei Bearbeitung endet diese Bindung.';}}catch{invalidate();status('Eingaben prüfen: Textgrenzen und drei bis fünf Vorteile beachten.');}}
 function download(name,data,type){const url=URL.createObjectURL(new Blob([data],{type}));const a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
 $('funnel-minors').addEventListener('change',()=>{editorRevision++;updateFunnelBrief();});
 $('download-funnel-brief').addEventListener('click',()=>{try{download('funnel-briefing.json',JSON.stringify(currentFunnelBrief(),null,2),'application/json')}catch{updateFunnelBrief();}});
-form.addEventListener('submit',e=>{e.preventDefault();render();});for(const event of ['input','change','reset'])form.addEventListener(event,()=>{invalidate();status('Eingaben geändert. Bitte neu erzeugen.');});
+form.addEventListener('submit',e=>{e.preventDefault();render();});for(const event of ['input','change','reset'])form.addEventListener(event,()=>{
+ // A previously focused input can commit a deferred change when focus moves
+ // to the iframe after an explicit import/programmatic render. If every raw
+ // editor field still matches that exact render, nothing has become stale.
+ // Real input, reset and any changed raw field still revoke the entire preview.
+ if(event==='change'&&current&&renderedEditor!==null&&editorSnapshot()===renderedEditor)return;
+ invalidate();status('Eingaben geändert. Bitte neu erzeugen.');
+});
 $('load-page-demo').addEventListener('click',()=>{if(!confirm('Eingaben durch Beispiel ersetzen?'))return;fill(example());render();});
 $('download-html').addEventListener('click',()=>{if(current)download(current.layout==='funnel'?'funnel-entwurf.html':'landingpage-entwurf.html',html,'text/html;charset=utf-8');});
 $('download-project').addEventListener('click',()=>{if(current)download(current.layout==='funnel'?'funnel-projekt.json':'landingpage-projekt.json',media?exportMediaProject(current,media):exportProject(current),'application/json');});

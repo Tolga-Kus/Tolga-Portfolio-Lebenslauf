@@ -164,19 +164,26 @@ try{
      outerViewport:{w:innerWidth,h:innerHeight,x:scrollX,y:scrollY},innerViewport:{w:now?.defaultView?.innerWidth,h:now?.defaultView?.innerHeight,x:now?.defaultView?.scrollX,y:now?.defaultView?.scrollY},
      frame:fb,framePointer:getComputedStyle(frame).pointerEvents,link:ab?{rect:ab,href:a.getAttribute('href'),resolved:a.href}:null,
      innerHit:ab?describe(now.elementFromPoint(x,y)):null,outerHit:ab&&fb?describe(document.elementFromPoint(fb.x+frame.clientLeft+x,fb.y+frame.clientTop+y)):null,
-     activeElement:describe(now?.activeElement),target:box(t),marker:t?.getAttribute('data-preview-active'),hashTarget:describe(now?.querySelector(':target'))};
+     parentActiveElement:{...describe(document.activeElement),name:document.activeElement?.name||null},activeElement:describe(now?.activeElement),target:box(t),marker:t?.getAttribute('data-preview-active'),hashTarget:describe(now?.querySelector(':target'))};
    };
-   const trace={before:snap(),events:[]};
+   const trace={before:snap(),events:[],editorEvents:[]};
+   const form=document.querySelector('#page-form');
+   for(const type of ['blur','change','input','reset'])for(const capture of [true,false])form.addEventListener(type,e=>{
+    if(trace.editorEvents.length<40)trace.editorEvents.push({type,capture,isTrusted:e.isTrusted,field:e.target.name||null,previewSrc:frame.src,qrBound:!document.querySelector('#qr-website-binding').hidden});
+   },{capture,passive:true});
    for(const [label,target] of [['parent',document],['frame',doc]])for(const type of ['pointerdown','pointerup','mousedown','mouseup','click'])for(const capture of [true,false]){
     target.addEventListener(type,e=>{if(trace.events.length<40)trace.events.push({label,type,capture,defaultPrevented:e.defaultPrevented,isTrusted:e.isTrusted,target:describe(e.target),x:e.clientX,y:e.clientY});},{capture,passive:true});
    }
    window.__qrNavigationTrace={trace,snap};
   });
+  const originalBoundPreview=await page.locator('#preview').getAttribute('src');
   const qrProblem=qrWebFrame.locator('#problem[data-preview-active="true"]');
   try{
    await qrWebFrame.locator('#start a').click();
    console.log('QR preview exact-click trace',JSON.stringify(await page.evaluate(()=>({...window.__qrNavigationTrace.trace,after:window.__qrNavigationTrace.snap()}))));
    await qrProblem.waitFor();
+   assert.equal(await page.locator('#preview').getAttribute('src'),originalBoundPreview,'deferred field commit must preserve exact imported preview');
+   assert.equal(await page.locator('#qr-website-binding').isHidden(),false,'deferred unchanged commit must preserve source binding');
    assert.equal(await qrProblem.evaluate(el=>{const r=el.getBoundingClientRect();return r.top<innerHeight&&r.bottom>0;}),true,'first QR funnel stage must actually be visible');
   }catch(e){
    console.log('QR preview failure trace',JSON.stringify(await page.evaluate(()=>({...window.__qrNavigationTrace.trace,failed:window.__qrNavigationTrace.snap()}))));
@@ -193,6 +200,10 @@ try{
   assert.equal(await page.locator('#preview').getAttribute('inert'),'');assert.equal(await page.locator('#preview').getAttribute('data-preview-ready'),null);assert.equal(await page.locator('#preview').getAttribute('aria-busy'),'true');
   await page.getByRole('button',{name:'HTML-Entwurf erzeugen'}).click();await qrWebFrame.getByRole('heading',{name:'Bearbeiteter Entwurf'}).waitFor();
   const changedHtmlDownload=page.waitForEvent('download');await page.locator('#download-html').click();const changedHtml=await readFile(await(await changedHtmlDownload).path(),'utf8');assert.doesNotMatch(changedHtml,/mos-qr-source-sha256|mos-qr-transfer-sha256/);
+  // Change-only updates must invalidate a genuine raw field difference. An
+  // unchanged change event is the only one that may preserve a rendered snapshot.
+  await page.locator('#page-form [name=theme]').evaluate(el=>{el.value=el.value==='light'?'forest':'light';el.dispatchEvent(new Event('change',{bubbles:true}));});
+  assert.equal(await page.locator('#preview').getAttribute('data-preview-ready'),null);assert.equal(await page.locator('#download-html').isDisabled(),true);
   assert.deepEqual(errors,[]);assert.deepEqual(unexpected,[]);
   console.log('QR project to actual editable website funnel PASS',viewport.width,'px: tamper, decline, stale editor, exact source-bound local HTML, four-step navigation and binding revoked after edit');
 
