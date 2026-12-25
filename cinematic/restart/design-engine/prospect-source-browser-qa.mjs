@@ -111,6 +111,7 @@ try{
      assert.ok(await page.locator('[aria-invalid=true]').count()>0);await page.locator('#reset').click();await page.locator('#validate').click();
      assert.equal(await page.locator('#missing').innerText(),'7');
     }else if(name==='ceogpt-preview.html'){
+     assert.equal(await page.locator('#export').innerText(),'JSON lokal herunterladen');
      assert.equal(await page.locator('#runTests').isDisabled(),true);for(const key of ['wissen','mail','kalender','crm'])await page.locator('#src-'+key).selectOption('ready');
      await page.locator('#runTests').click();assert.equal(await page.locator('#testCount').innerText(),'4/4');assert.equal(await page.locator('#makeHandoff').isDisabled(),true);
      for(const box of await page.locator('input[type=checkbox]').all())await box.check();await page.locator('#makeHandoff').click();assert.equal(await page.locator('#export').isDisabled(),false);

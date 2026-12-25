@@ -127,6 +127,10 @@ test('Direct-link previews are non-indexed, offline and unlisted', async () => {
     const policy=html.match(/<meta http-equiv="Content-Security-Policy" content="([^"]+)"/)[1];
     const scripts=[...html.matchAll(/<script[^>]*>([\s\S]*?)<\/script>/g)];
     assert.ok(scripts.length>0);assert.doesNotMatch(policy,/script-src[^;]*unsafe-inline/);
+    const visibleMarkup=html.replace(/<script[^>]*>[\s\S]*?<\/script>/g,'');
+    for(const script of scripts)assert.ok(!visibleMarkup.includes(script[1]),name+' must not duplicate script source into visible markup');
+    for(const button of html.matchAll(/<button\b[^>]*>([\s\S]*?)<\/button>/gi))assert.ok(button[1].length<=200,name+' must have a bounded readable label');
+    if(name==='ceogpt-preview.html')assert.match(html,/<button id="export" type="button">JSON lokal herunterladen<\/button>/);
     for(const script of scripts)assert.ok(policy.includes("'sha256-"+createHash('sha256').update(script[1]).digest('base64')+"'"));
     assert.ok(installer.includes(name));assert.ok(!studio.includes(name));
   }
