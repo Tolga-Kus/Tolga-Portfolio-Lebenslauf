@@ -116,6 +116,7 @@ function premiumSlot(f,anchor,slot,hero,contact,enhanceServiceScenes){
  if(enhanceServiceScenes&&anchor===hero&&f.template==='murmur')return murmurSlot(f,n);
  if(enhanceServiceScenes&&anchor===hero&&f.template==='merge')return mergeSlot(f,n);
  if(enhanceServiceScenes&&anchor===hero&&f.template==='footnote'&&n===1)return f.name;
+ if(enhanceServiceScenes&&anchor===hero&&f.template==='onda'&&n===2)return 'Hallo';
  if(anchor===hero)return tr(heroSlots[f.template]?.[n-1]??neutral[(n-1)%neutral.length]);
  if(anchor===contact)return 'Kontaktweg ansehen';
  if(anchor==='shades'){if(n===1)return 'Leistungen im Überblick';if(n===2)return 'Öffentliche Fakten bzw. gekennzeichnete Testwerte.';const i=Math.floor((n-3)/4),k=(n-3)%4;return [i< f.services.length?'Leistung':'Offen',selectText(f,i),'Illustratives Motiv','Preis offen'][k]}
@@ -189,6 +190,26 @@ function mergeSlot(f,n){
  const i=Math.floor((n-4)/4),k=(n-4)%4,step=mergeSteps[i];
  return step?[String(i+1).padStart(2,'0'),...step][k]:'Vorschlag';
 }
+// Native hero links targeting unselected sections are correctly removed by
+// the composer. For these three public demos, provide actual local targets
+// inside the retained scene, not a decorative or dead link.
+const heroActionsStyle='<style data-mos-hero-actions>.mos-hero-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;min-width:0;max-width:100%}.mos-hero-actions a{display:inline-flex;align-items:center;min-height:44px;max-width:100%;padding:8px 12px;border:1px solid currentColor;color:inherit;text-decoration:underline;overflow-wrap:anywhere;font:600 .9rem/1.25 system-ui,sans-serif}.mos-hero-actions a:focus-visible{outline:2px solid currentColor;outline-offset:3px}@media(max-width:600px){.mos-hero-actions{justify-self:start;gap:6px}.mos-hero-actions a{font-size:.875rem}}</style>';
+function restoreLocalHeroActions(markup,f){
+ const targets={
+  sillage:{className:'hero__go',pattern:/(<div class="hero__info">[\s\S]*?<\/p>\s*)(<\/div>)/},
+  onda:{className:'hero__link',pattern:/(<div class="hero__intro">[\s\S]*?<\/p>\s*)(<\/div>)/},
+  fellgate:{className:'opening__links',pattern:/(<div class="opening__lead-in">[\s\S]*?<\/p>\s*)(<\/div>)/}
+ };
+ const t=targets[f.template];if(!t.pattern.test(markup)||markup.includes('mos-hero-actions'))throw Error('Lokale Hero-Navigation nicht eindeutig.');
+ const nav='<nav class="mos-hero-actions '+t.className+'" aria-label="Demo-Navigation"><a href="#mos-kontakt">Anfrageablauf ausprobieren</a><a href="#mos-fakten">Leistungen ansehen</a></nav>';
+ markup=markup.replace(t.pattern,(_,open,close)=>open+nav+close);
+ if(f.template==='onda'){
+  const title=/<h1 class="m-text-2 hero__title" id="hero-title" style="--len:5">/;
+  if(!title.test(markup))throw Error('Onda Hero-Titel nicht eindeutig.');
+  markup=markup.replace(title,'<h1 class="m-text-2 hero__title" id="hero-title" aria-label="'+esc(f.name)+' – Designstudie" style="--len:5">');
+ }
+ return markup;
+}
 function ownArt(theme,i){
  const {paper,ink,accent}=theme,angle=(i*17)%90;
  const svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 1400"><defs><linearGradient id="a" x2="1" y2="1"><stop stop-color="'+paper+'"/><stop offset="1" stop-color="'+ink+'"/></linearGradient><radialGradient id="b"><stop stop-color="'+accent+'"/><stop offset=".6" stop-color="'+ink+'"/><stop offset="1" stop-color="'+paper+'"/></radialGradient></defs><rect width="1200" height="1400" fill="url(#a)"/><g transform="translate(600 700) rotate('+angle+')"><ellipse rx="420" ry="545" fill="url(#b)"/>'+Array.from({length:18},(_,j)=>'<ellipse rx="'+(120+20*j)+'" ry="'+(230+18*j)+'" fill="none" stroke="'+paper+'" opacity="'+(.15+j*.025)+'" stroke-width="2" transform="rotate('+j*4+')"/>').join('')+'<path d="M-485 250L0-560 485 250 0 540Z" fill="none" stroke="'+accent+'" stroke-width="9"/></g></svg>';
@@ -212,6 +233,7 @@ export function renderPremiumProspect(input,registry,templates,assetBase='/desig
  if(enhanceServiceScenes&&f.template==='undertone')scenes=undertoneServiceCount(scenes,f.services.length);
  if(enhanceServiceScenes&&f.template==='murmur')scenes=personalizeMurmurScene(scenes);
  if(enhanceServiceScenes&&f.template==='footnote')scenes=footnoteServiceCount(scenes,f.services.length);
+ if(enhanceServiceScenes&&['sillage','onda','fellgate'].includes(f.template))scenes=restoreLocalHeroActions(scenes,f);
  if(f.template==='sillage'){
   const observed=[];
   scenes=scenes.replace(/(<span class="m-mark__ink" data-glyph=")[^"]+(">)([DESIGN·])(<\/span>)/g,(_match,open,mid,glyph,close)=>{observed.push(glyph);return open+glyph+mid+glyph+close});
@@ -224,7 +246,7 @@ export function renderPremiumProspect(input,registry,templates,assetBase='/desig
  const flowScript='<script data-mos-local-flow>(()=>{const box=document.querySelector("#mos-kontakt details"),btn=box?.querySelector("[data-mos-check]"),out=box?.querySelector("[data-mos-result]");if(!box||!btn||!out)return;const selections=[...box.querySelectorAll("select")];selections.forEach(select=>select.addEventListener("change",()=>{out.textContent="Auswahl geändert – bitte erneut prüfen."}));btn.addEventListener("click",()=>{if(selections[0].selectedIndex===0){out.textContent="Bitte eine Leistung wählen.";return}out.textContent="Testfall vorbereitet: "+selections.map(x=>x.options[x.selectedIndex].textContent).join(" · ")+". Keine Buchung, kein Versand; fachliche Freigabe offen.";});})();</script>';
  const interactiveMock=mock.replace('</details>','<button type="button" data-mos-check>Testfall lokal prüfen</button><p role="status" aria-live="polite" data-mos-result>Noch kein Testfall vorbereitet.</p></details>');
  const body='<body><aside class="mos-banner"><strong>Unabhängiger MASCHINE-OS-Prototyp · keine offizielle Unternehmenswebsite · nicht beauftragt.</strong><p><a href="#mos-fakten">Fakten und Quellen</a> · <a href="#mos-kontakt">Kontakt-Demo</a> · abstrakte Originalgrafiken, keine Aufnahmen des Unternehmens.</p></aside><main id="main">'+scenes+'<section class="mos-premium" id="mos-fakten"><p>01 / Leistungen</p><h2>'+esc(f.name)+'</h2><p>'+ (f.mode==='synthetic'?'Fiktive Leistungsbeispiele.':'Aus öffentlich recherchierten Angaben; fachlich zu prüfen.')+'</p><div class="stage"><ul>'+f.services.map(v=>'<li>'+esc(v.label)+'</li>').join('')+'</ul></div><p>Räumlicher Scroll-Effekt (CSS-Perspektive), kein WebGL-Modell. Ohne unterstützte Scrollanimation bleiben alle Inhalte sichtbar.</p></section><section class="mos-premium" id="mos-kontakt"><p>02 / Kontaktprozess</p><h2>Ein möglicher Ablauf.</h2>'+interactiveMock+'</section>'+safeBody+'</main><p class="mos-banner">Design-Grundlage: 8B / MIT. Unabhängige Studie, nicht veröffentlicht.</p>'+templates.get(f.template).runtime+flowScript+'</body></html>';
- let html=r.html.split(/<body[^>]*>/)[0].replace('<head>','<head>'+csp).replace('</head>',css+(enhanceServiceScenes?(f.template==='ashlar'?ashlarServiceStyle(f.services.length):f.template==='undertone'?undertoneServiceStyle(f.services.length):f.template==='murmur'?murmurMobileStyle:f.template==='footnote'?footnoteStyle(f.services.length):''):'')+'</head>')+body;
+ let html=r.html.split(/<body[^>]*>/)[0].replace('<head>','<head>'+csp).replace('</head>',css+(enhanceServiceScenes?(f.template==='ashlar'?ashlarServiceStyle(f.services.length):f.template==='undertone'?undertoneServiceStyle(f.services.length):f.template==='murmur'?murmurMobileStyle:f.template==='footnote'?footnoteStyle(f.services.length):['sillage','onda','fellgate'].includes(f.template)?heroActionsStyle:''):'')+'</head>')+body;
  // Only one audited pinned runtime, no network-capable form, frame or external link.
  const scripts=[...html.matchAll(/<script\b[\s\S]*?<\/script>/gi)].map(m=>m[0]);if(scripts.length!==2||scripts[0]!==templates.get(f.template).runtime||scripts[1]!==flowScript||/<(?:form|iframe|object|embed)\b/i.test(html)||/<a\b[^>]*\bhref="(?!#)/i.test(html)||/<img\b[^>]*\bsrc="(?!data:)/i.test(html))throw Error('Native Vorschau enthält unerwartete Aktion oder Ressource.');
  return {...fallback,html,report:r.report,premium:{nativeScenes:selected.filter(a=>a!==contact),pinnedRuntime:true,spatial:'css-perspective',reducedMotion:true}};
