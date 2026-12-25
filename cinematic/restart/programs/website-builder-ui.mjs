@@ -5,7 +5,7 @@ import {generatePage,validatePage,example,exportProject,exportMediaProject,impor
 import {websiteBuilderHandoff,websiteFunnelPreviewInput} from './website-handoff.mjs';
 import {mountHandoff} from './mos-handoff-ui.mjs';
 const $=id=>document.getElementById(id),form=$('page-form');
-let current=null,html='',previewUrl=null,media=null,mediaGeneration=0;
+let current=null,html='',previewUrl=null,media=null,mediaGeneration=0,editorRevision=0,importGeneration=0;
 async function checkMediaDimensions(assets){if(!assets)return;for(const src of [assets.before,assets.after]){const img=new Image();img.src=src;await img.decode();if(!img.naturalWidth||!img.naturalHeight||img.naturalWidth*img.naturalHeight>16000000)throw Error('Auflösung ungültig.');}}
 function mediaStatus(text){$('media-status').textContent=text;}
 function setMedia(next){mediaGeneration++;media=next;$('media-before-file').value='';$('media-after-file').value='';mediaStatus(media?'Zwei lokale Bilder bereit.':'Keine eigenen Bilder geladen.');invalidate();}
@@ -24,7 +24,7 @@ function updateFunnelBrief(){
  try{currentFunnelBrief();$('download-funnel-brief').disabled=false;$('funnel-brief-status').textContent='Lokales Briefing prüfbar. Keine aktive native Verbindung.';}
  catch(e){$('funnel-brief-status').textContent=e instanceof Error?e.message:'Funnel-Briefing prüfen.';}
 }
-function invalidate(){resetFunnelBrief();current=null;html='';$('preview').removeAttribute('src');if(previewUrl){URL.revokeObjectURL(previewUrl);previewUrl=null;}$('download-html').disabled=$('download-project').disabled=true;}
+function invalidate(){editorRevision++;resetFunnelBrief();current=null;html='';$('preview').removeAttribute('src');if(previewUrl){URL.revokeObjectURL(previewUrl);previewUrl=null;}$('download-html').disabled=$('download-project').disabled=true;}
 // Only our escaped, CSP-restricted generated document is rendered. The iframe has
 // allow-same-origin solely so the trusted parent can handle internal anchors;
 // allow-scripts, allow-forms, popups and top navigation remain absent.
@@ -51,13 +51,27 @@ function collect(){const data=Object.fromEntries(new FormData(form));data.benefi
 function fill(v,assets=null){setMedia(assets);form.elements.namedItem('audience').value=v.audience??'';for(const [k,val] of Object.entries(v))form.elements.namedItem(k).value=Array.isArray(val)?val.join('\n'):val;invalidate();}
 function render(){try{const next=collect(),markup=generatePage(next,media);invalidate();current=next;html=markup;previewUrl=URL.createObjectURL(new Blob([markup],{type:'text/html;charset=utf-8'}));$('preview').src=previewUrl;$('download-html').disabled=$('download-project').disabled=false;status('HTML-Entwurf erstellt. Vorschau und Dateien verfügbar. Nicht veröffentlicht.');updateFunnelBrief();}catch{invalidate();status('Eingaben prüfen: Textgrenzen und drei bis fünf Vorteile beachten.');}}
 function download(name,data,type){const url=URL.createObjectURL(new Blob([data],{type}));const a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
-$('funnel-minors').addEventListener('change',updateFunnelBrief);
+$('funnel-minors').addEventListener('change',()=>{editorRevision++;updateFunnelBrief();});
 $('download-funnel-brief').addEventListener('click',()=>{try{download('funnel-briefing.json',JSON.stringify(currentFunnelBrief(),null,2),'application/json')}catch{updateFunnelBrief();}});
-form.addEventListener('submit',e=>{e.preventDefault();render();});form.addEventListener('input',()=>{invalidate();status('Eingaben geändert. Bitte neu erzeugen.');});
+form.addEventListener('submit',e=>{e.preventDefault();render();});for(const event of ['input','change','reset'])form.addEventListener(event,()=>{invalidate();status('Eingaben geändert. Bitte neu erzeugen.');});
 $('load-page-demo').addEventListener('click',()=>{if(!confirm('Eingaben durch Beispiel ersetzen?'))return;fill(example());render();});
 $('download-html').addEventListener('click',()=>{if(current)download(current.layout==='funnel'?'funnel-entwurf.html':'landingpage-entwurf.html',html,'text/html;charset=utf-8');});
 $('download-project').addEventListener('click',()=>{if(current)download(current.layout==='funnel'?'funnel-projekt.json':'landingpage-projekt.json',media?exportMediaProject(current,media):exportProject(current),'application/json');});
-$('import-project').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{if(f.size>6*1024*1024)throw Error();const v=importBuilderProject(await f.text());await checkMediaDimensions(v.media);if(!confirm('Eingaben durch Projekt ersetzen?'))return;fill(v.page,v.media);render();}catch{status('Projektdatei ungültig. Eingaben unverändert.');}finally{e.target.value='';}});
+$('import-project').addEventListener('change',async e=>{
+ const input=e.target,ticket=++importGeneration,revision=editorRevision,f=input.files[0];if(!f)return;
+ const fresh=()=>ticket===importGeneration&&revision===editorRevision;
+ const stale=()=>{if(ticket===importGeneration)status('Daten geändert – Projektdatei nicht übernommen.');};
+ try{
+  if(f.size>6*1024*1024)throw Error();const raw=await f.text();
+  if(!fresh()){stale();return;}
+  const v=importBuilderProject(raw);await checkMediaDimensions(v.media);
+  if(!fresh()){stale();return;}
+  if(!confirm('Eingaben durch Projekt ersetzen?'))return;
+  if(!fresh()){stale();return;}
+  fill(v.page,v.media);render();
+ }catch{if(fresh())status('Projektdatei ungültig. Eingaben unverändert.');else stale();}
+ finally{if(ticket===importGeneration)input.value='';}
+});
 $('load-media').addEventListener('click',async()=>{
  const ticket=++mediaGeneration;
  const before=$('media-before-file').files[0],after=$('media-after-file').files[0];
