@@ -6,6 +6,8 @@ on:
       - 'cinematic/restart/customer/hosted-release-smoke.mjs'
       - 'cinematic/restart/customer/hosted-release-waiter.mjs'
       - 'cinematic/restart/customer/hosted-release-waiter.test.mjs'
+      - 'cinematic/restart/customer/hosted-release-pair.mjs'
+      - 'cinematic/restart/customer/hosted-release-pair.test.mjs'
       - '.github/workflows/hosted-release-smoke.yml'
   push:
     branches: [portfolio-v21-explorable-universe]
@@ -21,7 +23,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: node --test cinematic/restart/customer/hosted-release-waiter.test.mjs
+      - run: node --test cinematic/restart/customer/hosted-release-waiter.test.mjs cinematic/restart/customer/hosted-release-pair.test.mjs
       - name: Verify exact deployed release (PR checks deployed base only)
         env:
           EXPECTED_RELEASE_COMMIT: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.sha }}
