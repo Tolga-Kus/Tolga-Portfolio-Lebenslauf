@@ -219,6 +219,34 @@ try{
    assert.match(await page.locator('#journey-pilot').textContent(),/STOPP.*Briefing/);
    assert.equal(await page.locator('#journey-save').isDisabled(),true);
    row.checks.push('creative briefing identity and audience bound through storyboard and website; legacy contradictory drafts explicitly stopped');
+   // Advisor -> pilot preserves exact reviewed inputs once, without exposing problem/goal in the URL.
+   assert.equal((await page.goto(base+'/jarvis/')).status(),200);
+   await page.getByRole('button',{name:'Unternehmensberatung',exact:true}).click();
+   const advisor=page.locator('#advisor[data-ready=true]');await advisor.waitFor({state:'visible'});
+   const af=name=>advisor.locator('[name='+name+']');
+   await af('sector').selectOption('industrie');await af('service').selectOption('logistik');
+   await af('problem').fill('Muster Browser doppelte Lieferscheine');
+   await af('goal').fill('Muster Browser weniger Nacharbeit');
+   await advisor.locator('details summary').click();
+   for(const [name,value] of [['volume','900'],['current','8.25'],['target','5'],['rate','32']])await af(name).fill(value);
+   await advisor.locator('#advisor-run').click();
+   assert.match(await advisor.locator('#advisor-brief').inputValue(),/48,75 Std/);
+   await page.getByRole('link',{name:'Pilot konfigurieren ↗',exact:true}).click();
+   await page.getByRole('button',{name:'Beratungsdaten übernehmen',exact:true}).waitFor();
+   assert.ok(!page.url().includes('Lieferscheine'));assert.ok(!page.url().includes('Nacharbeit'));
+   const pilotForm=page.locator('#pilot-form'),pf=name=>pilotForm.locator('[name='+name+']');
+   assert.equal(await pf('problem').inputValue(),'');assert.equal(await pf('volumen').inputValue(),'');
+   assert.equal(await page.evaluate(()=>sessionStorage.getItem('mos.advisor.pilot.v1')),null);
+   await page.getByRole('button',{name:'Beratungsdaten übernehmen',exact:true}).click();
+   assert.equal(await pf('problem').inputValue(),'Muster Browser doppelte Lieferscheine');assert.equal(await pf('ziel').inputValue(),'Muster Browser weniger Nacharbeit');
+   assert.equal(await pf('volumen').inputValue(),'900');assert.equal(await pf('minuten').inputValue(),'8.25');
+   await page.getByRole('button',{name:'Projektbrief erstellen',exact:true}).click();assert.match(await page.locator('#brief').inputValue(),/48,75 Std/);
+   const advDownload=page.waitForEvent('download');await page.getByRole('button',{name:'Als Textdatei speichern',exact:true}).click();
+   const advText=await readFile(await (await advDownload).path(),'utf8');assert.match(advText,/Muster Browser doppelte Lieferscheine/);assert.match(advText,/48,75 Std/);
+   await pf('ziel').fill('Muster Browser Ziel korrigiert');assert.equal(await page.locator('#brief-download').isDisabled(),true);
+   await page.getByRole('button',{name:'Projektbrief erstellen',exact:true}).click();assert.doesNotMatch(await page.locator('#brief').inputValue(),/48,75 Std/);
+   await page.reload();await page.getByRole('button',{name:'Beratungsdaten übernehmen',exact:true}).waitFor();assert.equal(await page.getByRole('button',{name:'Beratungsdaten übernehmen',exact:true}).isDisabled(),true);
+   row.checks.push('advisor same-tab transfer: review, precise fields, exact export, edit invalidation, one-time receipt and no data in URL');
   }
   assert.equal((await page.goto(base+'/lab/learning-pilot.html')).status(),200);
   await fit('learning pilot');
