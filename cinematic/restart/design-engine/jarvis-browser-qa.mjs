@@ -1,5 +1,6 @@
 // Runs against the actual built studio via intercepted pinned origins; no remote side effects.
 import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
 import { chromium } from 'playwright';
 const CORE='https://maschine-ui-pro.vercel.app', STUDIO='https://maschine-os-portfolio-preview.onrender.com';
 const draft={topic_title:'MASCHINE OS',hero:{headline:'Automatisierung für Unternehmen',subheadline:'Ihre Abläufe klar organisieren'},problem:'Viele manuelle Schritte',solution:'Abläufe zentral planen',benefits:['Zeit sparen','Übersicht behalten'],how_it_works:['Prozesse erfassen','Entwurf prüfen'],faq:[{question:'Für wen?',answer:'Für Unternehmen.'}],cta:'Projekt besprechen'};
@@ -349,6 +350,18 @@ try{
   // Wait for this exact new document, then assert real card count and controls.
   await shop.getByRole('heading',{name:'Muster Shop Nord',exact:true}).waitFor({timeout:30000});
   assert.equal(await shop.locator('[data-product]').count(),2);
+  assert.match(await shop.locator('.facts').innerText(),/Test-Anfragekorb mit Mengen/);
+  assert.match(await shop.locator('.facts').innerText(),/Desktop und Mobil/);
+  await popup.locator('#review').check();
+  const offerExport=popup.waitForEvent('download');await popup.locator('#json').click();
+  const offerPackage=JSON.parse(await readFile(await (await offerExport).path(),'utf8'));
+  assert.match(offerPackage.draft.solution,/lokalem Test-Anfragekorb/);
+  assert.equal(offerPackage.draft.cta,'Test-Anfragekorb ansehen');
+  assert.match(offerPackage.offer.scope.join(' '),/Test-Anfragekorb mit Mengen/);
+  assert.deepEqual(offerPackage.facts.services.map(x=>x.label),['Fiktives Produkt A','Fiktives Produkt B']);
+  assert.equal(offerPackage.offer.externalActions,false);
+  assert.equal(offerPackage.published,false);
+
   assert.equal(await shop.locator('form').count(),0);
   await shop.getByRole('link',{name:'Sortiment entdecken ↓'}).click();
   const collection=await shop.locator('#collection').evaluate(el=>({url:document.URL,focused:document.activeElement===el,visible:el.getBoundingClientRect().bottom>0&&el.getBoundingClientRect().top<innerHeight}));

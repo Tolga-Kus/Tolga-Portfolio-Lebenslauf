@@ -34,13 +34,18 @@ export function normalizeProspect(input){
  if(new Set(services.map(v=>v.label.toLocaleLowerCase('de-DE'))).size!==services.length)throw Error('Doppelte Leistungen entfernen.');
  return {mode:input.mode,template:input.template,name:input.name,officialUrl:url,checkedOn:input.checkedOn,services};
 }
-export function prospectPackage(input){
- const facts=normalizeProspect(input),p=facts.template==='isle-thorne'?{required:['Produktdetails, Preis und Bestand prüfen','Rechte an Produktbildern freigeben','Shop-/Versand-/Zahlungssystem separat qualifizieren']}:branchProfile(facts.template),sample=facts.mode==='synthetic';
+export function prospectPackage(input,enhanceCommerceOffer=true){
+ const facts=normalizeProspect(input),commerceTemplate=facts.template==='isle-thorne',commerce=commerceTemplate&&enhanceCommerceOffer,p=commerceTemplate?{required:['Produktdetails, Preis und Bestand prüfen','Rechte an Produktbildern freigeben','Shop-/Versand-/Zahlungssystem separat qualifizieren']}:branchProfile(facts.template),sample=facts.mode==='synthetic';
+ // The commerce adapter has a real, local request cart. Name that demonstrated
+ // capability in its own offer without claiming a deployed checkout or measured revenue.
  const draft=validateDraft({topic_title:facts.name,hero:{headline:facts.name,subheadline:sample?'Fiktives Branchenbeispiel · '+types[facts.template]+'.':'Individuelle Designstudie für '+facts.name+' · unabhängiger Entwurf, keine offizielle Website.'},
-  problem:'Vorschlag für eine klarere Leistungsübersicht und einen nachvollziehbaren Kontaktweg.',solution:'Vorgeschlagen werden eine responsive Website, strukturierte Leistungen und ein später separat abzustimmender Anfrageprozess.',
-  benefits:facts.services.map(v=>(sample?'Beispiel: ':'Öffentlich recherchiert: ')+v.label),
-  how_it_works:['Leistungsbereich auswählen','Anliegen vorab strukturieren','Kontaktweg nach Unternehmensfreigabe anschließen'],faq:[{question:'Ist das die offizielle Unternehmenswebsite?',answer:'Nein. Dies ist ein unabhängiger Designvorschlag. Preise, Bewertungen, Team, Öffnungszeiten, Kontaktdaten und Buchungsbedingungen sind nicht bestätigt und werden nicht dargestellt.'}],cta:'Kontaktweg ansehen'});
- const offer={status:'proposal_not_sent',scope:['Responsive Website mit der gewählten Studio-Designsprache','Leistungsübersicht und klarer Anfrageweg','Fachliche Abnahme sowie spätere technische Anbindung nach separater Vereinbarung'],open:['Umfang und Preis individuell abstimmen','Rechte an eigenen Bildern und Markenmaterial bestätigen','Rechtliche Angaben, Kontaktweg und Veröffentlichung separat freigeben',...p.required],externalActions:false};
+  problem:commerce?'Vorschlag für eine übersichtliche Produktauswahl und eine strukturierte unverbindliche Testanfrage.':'Vorschlag für eine klarere Leistungsübersicht und einen nachvollziehbaren Kontaktweg.',
+  solution:commerce?'Responsiver Produktkatalog mit lokalem Test-Anfragekorb: Produkte auswählen, Mengen zusammenstellen, Positionen entfernen und Testanfrage prüfen. Ziel sind klarere Produktanfragen; der wirtschaftliche Nutzen ist noch zu messen. Preise, Bestand, Versand, Zahlung und echter Kontakt bleiben bis zur separaten Freigabe offen.':'Vorgeschlagen werden eine responsive Website, strukturierte Leistungen und ein später separat abzustimmender Anfrageprozess.',
+  benefits:facts.services.map(v=>(sample?(commerce?'Testposition: ':'Beispiel: '):'Öffentlich recherchiert: ')+v.label),
+  how_it_works:commerce?['Produkt aus dem Testsortiment auswählen','Menge im lokalen Test-Anfragekorb zusammenstellen oder Position entfernen','Testanfrage prüfen; Preis, Bestand und Liefertermin bleiben offen']:['Leistungsbereich auswählen','Anliegen vorab strukturieren','Kontaktweg nach Unternehmensfreigabe anschließen'],
+  faq:[commerce?{question:'Ist das ein bestellbarer Shop?',answer:'Nein. Dies ist ein unabhängiger Designvorschlag mit lokalem Test-Anfragekorb, kein Live-Shop. Keine Bestellung, Zahlungsabwicklung, Speicherung oder Kontaktaufnahme. Produktdaten, Rechte, Preise, Bestand und Versand müssen separat geprüft werden.'}:{question:'Ist das die offizielle Unternehmenswebsite?',answer:'Nein. Dies ist ein unabhängiger Designvorschlag. Preise, Bewertungen, Team, Öffnungszeiten, Kontaktdaten und Buchungsbedingungen sind nicht bestätigt und werden nicht dargestellt.'}],
+  cta:commerce?'Test-Anfragekorb ansehen':'Kontaktweg ansehen'});
+ const offer={status:'proposal_not_sent',scope:commerce?['Responsiver Shop-Prototyp mit dokumentiertem Produktkatalog und eigenen abstrakten Motiven','Interaktiver lokaler Test-Anfragekorb mit Mengen, Entfernen und Vorprüfung','Fachliche Abnahme auf Desktop und Mobil; Shop, Versand, Zahlung und Kontakt erst separat anbinden']:['Responsive Website mit der gewählten Studio-Designsprache','Leistungsübersicht und klarer Anfrageweg','Fachliche Abnahme sowie spätere technische Anbindung nach separater Vereinbarung'],open:['Umfang und Preis individuell abstimmen','Rechte an eigenen Bildern und Markenmaterial bestätigen','Rechtliche Angaben, Kontaktweg und Veröffentlichung separat freigeben',...p.required],externalActions:false};
  return {schemaVersion:1,facts,draft,offer,reviewRequired:true,published:false};
 }
 export function renderProspect(input,registry,templates,assetBase='/design-engine/'){
@@ -218,7 +223,7 @@ function ownArt(theme,i){
 }
 // Private Core v1 archive remains pinned; enhancements are browser-only until versioned rollout.
 export function renderPremiumProspect(input,registry,templates,assetBase='/design-engine/',enhanceServiceScenes=true){
- if(input?.template==='isle-thorne')return renderCommerceProspect(prospectPackage(input));
+ if(input?.template==='isle-thorne')return renderCommerceProspect(prospectPackage(input,enhanceServiceScenes));
  const fallback=renderProspect(input,registry,templates,assetBase),f=fallback.facts,t=registry.templates.find(v=>v.id===f.template),hero=t.sections.find(s=>s.role==='hook').anchor,contact=t.sections.find(s=>s.role==='kontakt').anchor;
  const selected=[hero,...(extraScenes[f.template]??[]),contact],brief={slug:'prospect-premium',mode:'demo',lang:'de',base:f.template,business:{name:f.name,niche:t.niche},sections:selected.map(a=>f.template+'#'+a),material:{prices:false,references:false,team:false},meta:{title:f.name+' · Unabhängige Designstudie',description:'Unabhängiger MASCHINE-OS-Prototyp'},texts:{}};
  const baseline=render(brief,registry,templates,{assetBase});
