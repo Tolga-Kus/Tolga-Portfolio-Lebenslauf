@@ -293,4 +293,34 @@ try{
   }finally{await context.close()}
  }
  console.log(JSON.stringify({check:'avelune-four-page-built-site',viewport_motion_cases:6,pages:4,external_requests:0,external_effects:false,verdict:'pass'}));
+ // Full native Undertone sample: same vendor assets and native runtime, no custom layout or external submit.
+ const nativePath='/design-engine/branchen/muster-studio-nord/';
+ const nativeRoot='http://127.0.0.1:8080'+nativePath;
+ const nativeSource=readFileSync(new URL('./vendor/templates/undertone/index.html',import.meta.url),'utf8');
+ const {renderNativeProspect}=await import('./composer/native-prospect.mjs');
+ assert.equal(readFileSync(new URL('../../../public'+nativePath+'index.html',import.meta.url),'utf8'),
+  renderNativeProspect('undertone',nativeSource,{sampleName:'Muster Studio Nord'}).html);
+ for(const width of [375,1440])for(const reducedMotion of ['no-preference','reduce']){
+  const context=await browser.newContext({viewport:{width,height:900},reducedMotion,serviceWorkers:'block'}),blocked=[],errors=[];
+  try {
+   await context.route('**/*',async route=>{
+    const url=new URL(route.request().url()),root=new URL(nativeRoot);
+    if(url.origin===root.origin&&(url.pathname===nativePath||url.pathname===nativePath+'index.html'||url.pathname.startsWith('/design-engine/templates/undertone/img/')||url.pathname.startsWith('/design-engine/fonts/')))await route.continue();
+    else {blocked.push(url.href);await route.abort();}
+   });
+   const page=await context.newPage();page.on('pageerror',e=>errors.push(e.message));
+   await page.goto(nativeRoot);assert.equal(await page.locator('[data-8b-section]').count(),12);
+   assert.equal(await page.locator('meta[name=robots]').getAttribute('content'),'noindex, nofollow, noarchive');
+   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'native salon overflow '+width);
+   assert.match(await page.locator('#opening').textContent(),/Muster Studio Nord/);
+   assert.equal(await page.locator('#contact input[name=name]').inputValue(),'Musterperson');
+   assert.equal(await page.locator('#contact input[name=name]').getAttribute('readonly'),'');
+   await page.locator('#contact select[name=service]').selectOption({label:'Colour'});
+   await page.locator('#contact button[type=submit]').click();
+   assert.match(await page.locator('#contact [role=status]').textContent(),/no message was sent/i);
+   assert.equal(new URL(page.url()).pathname,nativePath);
+   assert.deepEqual(blocked,[]);assert.deepEqual(errors,[]);
+  }finally{await context.close()}
+ }
+ console.log(JSON.stringify({check:'native-full-salon-built-site',viewport_motion_cases:4,sections:12,external_requests:0,external_effects:false,verdict:'pass'}));
 }finally{await browser.close()}
