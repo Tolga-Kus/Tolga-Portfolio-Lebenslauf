@@ -73,7 +73,7 @@ try{
   const context=await browser.newContext({viewport:{width,height:900},reducedMotion,serviceWorkers:'block'}),requests=[],errors=[];
   try{
    await context.route('**/*',async route=>{requests.push(route.request().url());await route.abort()});
-   for(const name of ['multiplexo-preview.html','multiplexo-invoice-preview.html','kuwezu-preview.html','alpine-preview.html','ceogpt-preview.html','europamaut-preview.html','cesarz-preview.html','contective-preview.html','webstra-preview.html','genup-preview.html','westermann-preview.html','sherpa-preview.html','erfolgsazubi-preview.html']){
+   for(const name of ['multiplexo-preview.html','multiplexo-invoice-preview.html','kuwezu-preview.html','alpine-preview.html','ceogpt-preview.html','europamaut-preview.html','cesarz-preview.html','contective-preview.html','webstra-preview.html','genup-preview.html','westermann-preview.html','sherpa-preview.html','erfolgsazubi-preview.html','onedot-preview.html','synatix-preview.html','nextstrategy-preview.html']){
     const page=await context.newPage();page.on('pageerror',e=>errors.push(e.message));
     await page.setContent(readFileSync(new URL('./studio/'+name,import.meta.url),'utf8'),{waitUntil:'load'});
     assert.match(await page.locator('meta[name=robots]').getAttribute('content'),/^noindex, nofollow(?:, noarchive)?$/);
@@ -183,11 +183,40 @@ try{
      const [download]=await Promise.all([page.waitForEvent('download'),page.locator('#download').click()]);
      const report=JSON.parse(readFileSync(await download.path(),'utf8'));assert.equal(report.caseId,'A');assert.equal(report.completed,4);assert.equal(report.firstTryCorrect,3);assert.equal(report.personalDataCollected,false);assert.equal(report.externalEffects,false);
      await page.locator('#practice').click();assert.equal(await page.locator('#case-title').innerText(),'Wareneingang B');assert.equal(await page.locator('#download').isDisabled(),true);
+    }else if(name==='onedot-preview.html'){
+     assert.equal(await page.locator('#download').isDisabled(),true);await page.locator('#validate').click();
+     await page.locator('#add').click();await page.locator('#plus').click();await page.locator('#overstock').click();
+     assert.equal(await page.locator('#quantity').innerText(),'2');assert.match(await page.locator('#cartStatus').innerText(),/Abgelehnt/);
+     await page.locator('#reviewProduct').check();await page.locator('#reviewCart').check();await page.locator('#review').click();
+     const [download]=await Promise.all([page.waitForEvent('download'),page.locator('#download').click()]);
+     assert.equal(download.suggestedFilename(),'MASCHINE_OS_Commerce_QA_Report.json');
+     const report=JSON.parse(readFileSync(await download.path(),'utf8'));assert.equal(report.cart.subtotalMinor,5980);assert.equal(report.checkout,false);assert.equal(report.externalEffects,false);assert.equal(report.cart.attempts.at(-1).allowed,false);
+     await page.locator('#price').fill('0.999');assert.equal(await page.locator('#download').isDisabled(),true);await page.locator('#validate').click();assert.match(await page.locator('#validation').innerText(),/Preis/);
+     await page.locator('#reset').click();assert.equal(await page.locator('#download').isDisabled(),true);
+    }else if(name==='synatix-preview.html'){
+     assert.equal(await page.locator('#export').isDisabled(),true);await page.locator('#normalize').click();await page.locator('#reviewed').check();await page.locator('#approve').click();
+     const [download]=await Promise.all([page.waitForEvent('download'),page.locator('#export').click()]);
+     const csv=readFileSync(await download.path(),'utf8');assert.match(csv,/"A";"Musterportal";"TEST-1001"/);assert.match(csv,/"synthetic_local_human_review";"false"/);
+     await page.locator('button[data-key=B]').click();await page.locator('#normalize').click();assert.match(await page.locator('#notice').innerText(),/Dringlichkeit fehlt/);assert.equal(await page.locator('#approve').isDisabled(),true);
+     await page.locator('#urgency').selectOption('high');await page.locator('#normalize').click();await page.locator('#reviewed').check();await page.locator('#approve').click();
+     await page.locator('button[data-key=C]').click();await page.locator('#normalize').click();assert.match(await page.locator('#notice').innerText(),/Dublettenverdacht/);assert.equal(await page.locator('#approve').isDisabled(),true);
+     await page.locator('#reset-all').click();assert.equal(await page.locator('#export').isDisabled(),true);
+    }else if(name==='nextstrategy-preview.html'){
+     assert.equal(await page.locator('#export').isDisabled(),true);await page.locator('#analyze').focus();await page.keyboard.press('Enter');
+     assert.equal(await page.locator('#intact').innerText(),'21');assert.match(await page.locator('#proof').innerText(),/Zeile 2: Soll: 24 Stück/);
+     assert.equal(await page.locator('#approve').isDisabled(),true);await page.locator('#review').check();await page.locator('#approve').click();
+     const [download]=await Promise.all([page.waitForEvent('download'),page.locator('#export').click()]);
+     assert.equal(download.suggestedFilename(),'MASCHINE_OS_Evidence_Desk_Pruefbericht.json');
+     const report=JSON.parse(readFileSync(await download.path(),'utf8'));assert.equal(report.totals.missing,2);assert.equal(report.totals.intact,21);assert.equal(report.modelUsed,false);assert.equal(report.bookingAuthorized,false);assert.equal(report.externalEffects,false);
+     await page.locator('#review').uncheck();assert.equal(await page.locator('#export').isDisabled(),true);
+     await page.locator('[data-case=B]').click();await page.locator('#analyze').click();assert.match(await page.locator('#issues').innerText(),/Soll fehlt/);assert.equal(await page.locator('#approve').isDisabled(),true);
+     await page.locator('[data-case=C]').click();await page.locator('#analyze').click();assert.match(await page.locator('#issues').innerText(),/mehrfach/);assert.equal(await page.locator('#export').isDisabled(),true);
+     await page.locator('#reset').click();assert.equal(await page.locator('#expected').innerText(),'–');
     }
     await page.close();
    }
    assert.deepEqual(requests,[]);assert.deepEqual(errors,[]);
   }finally{await context.close()}
  }
- console.log(JSON.stringify({check:'direct-work-sample-preview-browser',viewport_motion_cases:78,network_requests:0,external_actions:false,verdict:'pass'}));
+ console.log(JSON.stringify({check:'direct-work-sample-preview-browser',viewport_motion_cases:96,network_requests:0,external_actions:false,verdict:'pass'}));
 }finally{await browser.close()}
