@@ -6,6 +6,9 @@ import {websiteBuilderHandoff,websiteFunnelPreviewInput} from './website-handoff
 import {mountHandoff} from './mos-handoff-ui.mjs';
 const $=id=>document.getElementById(id),form=$('page-form');
 let current=null,html='',previewUrl=null,media=null,mediaGeneration=0,editorRevision=0,importGeneration=0;
+const previewDocuments=new WeakSet();
+let renderedEditor=null;
+const editorSnapshot=()=>JSON.stringify([...new FormData(form)]);
 async function checkMediaDimensions(assets){if(!assets)return;for(const src of [assets.before,assets.after]){const img=new Image();img.src=src;await img.decode();if(!img.naturalWidth||!img.naturalHeight||img.naturalWidth*img.naturalHeight>16000000)throw Error('Auflösung ungültig.');}}
 function mediaStatus(text){$('media-status').textContent=text;}
 function setMedia(next){mediaGeneration++;media=next;$('media-before-file').value='';$('media-after-file').value='';mediaStatus(media?'Zwei lokale Bilder bereit.':'Keine eigenen Bilder geladen.');invalidate();}
@@ -24,36 +27,58 @@ function updateFunnelBrief(){
  try{currentFunnelBrief();$('download-funnel-brief').disabled=false;$('funnel-brief-status').textContent='Lokales Briefing prüfbar. Keine aktive native Verbindung.';}
  catch(e){$('funnel-brief-status').textContent=e instanceof Error?e.message:'Funnel-Briefing prüfen.';}
 }
-function invalidate(){editorRevision++;resetFunnelBrief();current=null;html='';$('preview').removeAttribute('src');if(previewUrl){URL.revokeObjectURL(previewUrl);previewUrl=null;}$('download-html').disabled=$('download-project').disabled=true;}
+function invalidate(){editorRevision++;renderedEditor=null;$('qr-website-binding').hidden=true;$('qr-website-binding').textContent='';resetFunnelBrief();current=null;html='';const frame=$('preview');frame.setAttribute('inert','');frame.setAttribute('aria-busy','true');delete frame.dataset.previewReady;frame.removeAttribute('src');if(previewUrl){URL.revokeObjectURL(previewUrl);previewUrl=null;}$('download-html').disabled=$('download-project').disabled=true;}
 // Only our escaped, CSP-restricted generated document is rendered. The iframe has
 // allow-same-origin solely so the trusted parent can handle internal anchors;
 // allow-scripts, allow-forms, popups and top navigation remain absent.
 $('preview').addEventListener('load',()=>{
- const frame=$('preview');
- if(!current||!previewUrl||frame.src!==previewUrl)return;
+ const frame=$('preview'),loadedUrl=previewUrl;
+ if(!current||!loadedUrl||frame.src!==loadedUrl)return;
  const doc=frame.contentDocument;
- if(!doc||doc.URL!==previewUrl)return;
+ // A placeholder about:blank or an old load event must not unlock a new preview.
+ if(!doc||doc.URL!==loadedUrl)return;
  const allowed=new Set(['start','problem','loesung','vorteile','angebot','transformation']);
- doc.addEventListener('click',event=>{
-  const link=event.target.closest?.('a[href]');
-  if(!link)return;
-  event.preventDefault();
-  const href=link.getAttribute('href');
-  if(!href?.startsWith('#')||!allowed.has(href.slice(1)))return;
-  const target=doc.getElementById(href.slice(1));
-  if(!target)return;
-  for(const old of doc.querySelectorAll('[data-preview-active]'))old.removeAttribute('data-preview-active');
-  target.setAttribute('data-preview-active','true');
-  target.scrollIntoView({block:'start',behavior:'instant'});
- });
+ if(!previewDocuments.has(doc)){
+  previewDocuments.add(doc);
+  doc.addEventListener('click',event=>{
+   const link=event.target.closest?.('a[href]');
+   if(!link)return;
+   event.preventDefault();
+   // Only the exact currently selected generated document may navigate.
+   if(!current||previewUrl!==loadedUrl||frame.src!==loadedUrl||frame.contentDocument!==doc||frame.dataset.previewReady!==loadedUrl)return;
+   const href=link.getAttribute('href');
+   if(!href?.startsWith('#')||!allowed.has(href.slice(1)))return;
+   const target=doc.getElementById(href.slice(1));
+   if(!target)return;
+   for(const old of doc.querySelectorAll('[data-preview-active]'))old.removeAttribute('data-preview-active');
+   target.setAttribute('data-preview-active','true');
+   target.scrollIntoView({block:'start',behavior:'instant'});
+  },true);
+ }
+ // The DOM may be visible before the iframe load event. Only allow interaction
+ // once this exact preview has its navigation guard, not just a rendered heading.
+ frame.dataset.previewReady=loadedUrl;
+ frame.setAttribute('aria-busy','false');frame.removeAttribute('inert');
 });
 function collect(){const data=Object.fromEntries(new FormData(form));data.benefits=data.benefits.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);return validatePage(data);}
 function fill(v,assets=null){setMedia(assets);form.elements.namedItem('audience').value=v.audience??'';for(const [k,val] of Object.entries(v))form.elements.namedItem(k).value=Array.isArray(val)?val.join('\n'):val;invalidate();}
-function render(){try{const next=collect(),markup=generatePage(next,media);invalidate();current=next;html=markup;previewUrl=URL.createObjectURL(new Blob([markup],{type:'text/html;charset=utf-8'}));$('preview').src=previewUrl;$('download-html').disabled=$('download-project').disabled=false;status('HTML-Entwurf erstellt. Vorschau und Dateien verfügbar. Nicht veröffentlicht.');updateFunnelBrief();}catch{invalidate();status('Eingaben prüfen: Textgrenzen und drei bis fünf Vorteile beachten.');}}
+function render(qrOrigin=null){try{const next=collect();let markup=generatePage(next,media);
+ if(qrOrigin){
+  if(media!==null||JSON.stringify(qrOrigin.page)!==JSON.stringify(next)||!/^sha256:[a-f0-9]{64}$/.test(qrOrigin.sourceSha256)||!/^sha256:[a-f0-9]{64}$/.test(qrOrigin.integritySha256))throw Error('QR-Quellversion passt nicht.');
+  markup=markup.replace('</head>','<meta name="mos-qr-source-sha256" content="'+qrOrigin.sourceSha256+'"><meta name="mos-qr-transfer-sha256" content="'+qrOrigin.integritySha256+'"></head>');
+ }
+ invalidate();current=next;renderedEditor=editorSnapshot();html=markup;previewUrl=URL.createObjectURL(new Blob([markup],{type:'text/html;charset=utf-8'}));$('preview').src=previewUrl;$('download-html').disabled=$('download-project').disabled=false;status('HTML-Entwurf erstellt. Vorschau und Dateien verfügbar. Nicht veröffentlicht.');updateFunnelBrief();if(qrOrigin){$('qr-website-binding').hidden=false;$('qr-website-binding').textContent='QR-Quelle (lokaler SHA-256): '+qrOrigin.sourceSha256+'. Exakte importierte Entwurfsversion; alte Zieladresse nicht verbunden. Original-Übergabedatei für Nachweis behalten. Bei Bearbeitung endet diese Bindung.';}}catch{invalidate();status('Eingaben prüfen: Textgrenzen und drei bis fünf Vorteile beachten.');}}
 function download(name,data,type){const url=URL.createObjectURL(new Blob([data],{type}));const a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
 $('funnel-minors').addEventListener('change',()=>{editorRevision++;updateFunnelBrief();});
 $('download-funnel-brief').addEventListener('click',()=>{try{download('funnel-briefing.json',JSON.stringify(currentFunnelBrief(),null,2),'application/json')}catch{updateFunnelBrief();}});
-form.addEventListener('submit',e=>{e.preventDefault();render();});for(const event of ['input','change','reset'])form.addEventListener(event,()=>{invalidate();status('Eingaben geändert. Bitte neu erzeugen.');});
+form.addEventListener('submit',e=>{e.preventDefault();render();});for(const event of ['input','change','reset'])form.addEventListener(event,()=>{
+ // A previously focused input can commit a deferred change when focus moves
+ // to the iframe after an explicit import/programmatic render. If every raw
+ // editor field still matches that exact render, nothing has become stale.
+ // Real input, reset and any changed raw field still revoke the entire preview.
+ if(event==='change'&&current&&renderedEditor!==null&&editorSnapshot()===renderedEditor)return;
+ invalidate();status('Eingaben geändert. Bitte neu erzeugen.');
+});
 $('load-page-demo').addEventListener('click',()=>{if(!confirm('Eingaben durch Beispiel ersetzen?'))return;fill(example());render();});
 $('download-html').addEventListener('click',()=>{if(current)download(current.layout==='funnel'?'funnel-entwurf.html':'landingpage-entwurf.html',html,'text/html;charset=utf-8');});
 $('download-project').addEventListener('click',()=>{if(current)download(current.layout==='funnel'?'funnel-projekt.json':'landingpage-projekt.json',media?exportMediaProject(current,media):exportProject(current),'application/json');});
@@ -64,6 +89,15 @@ $('import-project').addEventListener('change',async e=>{
  try{
   if(f.size>6*1024*1024)throw Error();const raw=await f.text();
   if(!fresh()){stale();return;}
+  const parsed=JSON.parse(raw.replace(/^\ufeff/,''));
+  if(parsed?.schema==='mos-qr-website-brief-v1'){
+   const {readTouchpointWebsite}=await import('./touchpoint-review.mjs');
+   const qrOrigin=await readTouchpointWebsite(raw);
+   if(!fresh()){stale();return;}
+   if(!confirm('Geprüften QR-Webseitenentwurf für „'+qrOrigin.page.headline+'“ übernehmen und aktuelle Editor-Eingaben ersetzen? Alte QR-Zieladresse bleibt unverknüpft.'))return;
+   if(!fresh()){stale();return;}
+   fill(qrOrigin.page,null);render(qrOrigin);return;
+  }
   const v=importBuilderProject(raw);await checkMediaDimensions(v.media);
   if(!fresh()){stale();return;}
   if(!confirm('Eingaben durch Projekt ersetzen?'))return;
