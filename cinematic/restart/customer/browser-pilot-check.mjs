@@ -11,6 +11,7 @@ const a='11111111-1111-4111-8111-111111111111',b='22222222-2222-4222-8222-222222
 const qaA='55555555-5555-4555-8555-555555555555',qaB='66666666-6666-4666-8666-666666666666',qaNew='77777777-7777-4777-8777-777777777777';
 let durable=[{id:qaA,tenant_id:a,slot:1,created_by:id,domain:'logistics',goal:'Auftrag A',status:'draft',created_at:'2026-01-01T00:00:00Z'},{id:qaB,tenant_id:b,slot:1,created_by:id,domain:'office',goal:'Auftrag B',status:'draft',created_at:'2026-01-01T00:00:00Z'}];
 let workerStarts=0,workerResult=null,nativeExchanges=[],productCalls=0,corruptProduct=false,shopPages=0;
+let nativeHistoryPause=null;
 const template={template:'rampencontrol-de-tr'},validProduct=buildShopHandoff(template);
 const invalidFiles=buildProductKit(template).files.map(f=>f.name==='ANLEITUNG.md'?{...f,content:f.content+'altered'}:f);
 const badBytes=Buffer.from(storedZip(invalidFiles,s=>Buffer.from(s,'utf8')));
@@ -62,7 +63,7 @@ await context.route('**/*',async route=>{
   if(p==='/account/native-jarvis/history'||p==='/account/native-jarvis/exchange'){
    const v=req.postDataJSON();assert.equal(req.headers().authorization,'Bearer synthetic-browser-only-token');
    assert.equal(v.tenantId,a);assert.equal(v.orderId,qaA);
-   if(p.endsWith('/history'))return json({tenantId:a,orderId:qaA,exchanges:[...nativeExchanges].reverse()});
+   if(p.endsWith('/history')){if(nativeHistoryPause)await nativeHistoryPause;return json({tenantId:a,orderId:qaA,exchanges:[...nativeExchanges].reverse()})}
    assert.equal(v.approved,true);
    const slot=nativeExchanges.length+1;assert.ok(slot<=2);
    const common={tenantId:a,orderId:qaA,approvalId:id,requestId:slot===1?qaB:qaNew};
@@ -196,9 +197,32 @@ try{
  assert.equal(nativeExchanges.length,2);assert.ok(!JSON.stringify(exportedProject).includes(qaA));
  console.log('V128 native website handoff PASS: confirmed fixture, actual HTML and project downloads, no extra native calls.');
 
- await native.getByRole('button',{name:'Jarvis-Verlauf abrufen'}).click();
+ // Keep the existing history visible while a real async read is deliberately held. Queue actions must not appear operable or be replayed.
+ const queueSave=page.locator('#aq-panel').getByRole('button',{name:'Beratungsauftrag dauerhaft speichern'});
+ const queueGoal=page.locator('#aq-goal'),queueBusy=page.locator('#aq-lock-controls'),queueNotice=page.locator('#aq-lock-status');
+ await queueGoal.fill('Neuer QA-Entwurf');
+ let releaseHistory;
+ nativeHistoryPause=new Promise(resolve=>{releaseHistory=resolve});
+ const historyResponse=page.waitForResponse(r=>r.url()===gateway+'/account/native-jarvis/history'&&r.request().method()==='POST'&&r.status()===200);
+ try{
+  await Promise.all([page.waitForRequest(r=>r.url()===gateway+'/account/native-jarvis/history'&&r.method()==='POST'),native.getByRole('button',{name:'Jarvis-Verlauf abrufen'}).click()]);
+  assert.equal(await page.locator('#tenant').isDisabled(),true);
+  assert.equal(await queueSave.isDisabled(),true);assert.equal(await queueGoal.isDisabled(),true);
+  assert.equal(await queueBusy.getAttribute('aria-busy'),'true');
+  assert.match(await queueNotice.textContent(),/gesperrt/);assert.equal(await queueNotice.getAttribute('role'),'status');
+  assert.equal(await queueBusy.locator('button').evaluateAll(nodes=>nodes.every(el=>el.matches(':disabled'))),true);
+  assert.equal(await native.getByText('QA native Landingpage A',{exact:true}).isVisible(),true);
+  await page.evaluate(()=>document.querySelector('#aq-lock-controls form button[type=submit]').click());
+  assert.equal(durable.some(x=>x.id===qaNew),false);assert.equal(nativeExchanges.length,2);
+ }finally{nativeHistoryPause=null;releaseHistory()}
+ assert.ok((await historyResponse).ok());
  await native.getByText('QA native Landingpage A',{exact:true}).waitFor();
- await page.locator('#aq-goal').fill('Neuer QA-Entwurf');await page.locator('#aq-panel').getByRole('button',{name:'Beratungsauftrag dauerhaft speichern'}).click();await text('#aq-list','Neuer QA-Entwurf');
+ await page.waitForFunction(()=>!document.getElementById('tenant').disabled);
+ assert.equal(await queueSave.isDisabled(),false);assert.equal(await queueGoal.isDisabled(),false);
+ assert.equal(await queueBusy.getAttribute('aria-busy'),'false');assert.equal(await queueNotice.textContent(),'');
+ assert.equal(await workerRow.getByRole('button',{name:'In Beratungsplanung öffnen'}).isDisabled(),true);
+ assert.equal(await queueGoal.inputValue(),'Neuer QA-Entwurf');assert.equal(durable.some(x=>x.id===qaNew),false);
+ await queueSave.click();await text('#aq-list','Neuer QA-Entwurf');
  const newOrder=page.locator('[data-queue-order="'+qaNew+'"]');
  page.once('dialog',d=>d.accept());await newOrder.getByRole('button',{name:'Entwurf abbrechen',exact:true}).click();
  await newOrder.getByText('Abgebrochen',{exact:false}).first().waitFor({state:'visible'});

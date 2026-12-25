@@ -487,6 +487,22 @@ try{
   assert.equal((await page.goto(base+'/programs/crm.html')).status(),200);
   if(await page.locator('#crm-rows tr').count())page.once('dialog',dialog=>dialog.accept()); // isolated synthetic context
   await page.locator('#crm-demo').click();
+  // Follow-ups should use the current browser-local calendar date by default.
+  const crmDate=page.locator('#crm-date');
+  const crmToday=await page.evaluate(()=>new Date().toLocaleDateString('sv-SE',{year:'numeric',month:'2-digit',day:'2-digit'}));
+  const defaultDue=['2026-12-15','2026-12-20'].filter(date=>date<=crmToday).length;
+  const dueText=page.locator('#crm-kpis');
+  assert.equal(await crmDate.inputValue(),crmToday);
+  assert.match(await dueText.textContent(),new RegExp('Fällige Wiedervorlagen: '+defaultDue+'$'));
+  await crmDate.fill('2026-12-15');
+  assert.equal(await crmDate.inputValue(),'2026-12-15');
+  assert.match(await dueText.textContent(),/Fällige Wiedervorlagen: 1$/);
+  await crmDate.fill('2026-12-25');
+  assert.match(await dueText.textContent(),/Fällige Wiedervorlagen: 2$/);
+  await crmDate.fill('');
+  assert.equal(await crmDate.inputValue(),crmToday);
+  assert.match(await dueText.textContent(),new RegExp('Fällige Wiedervorlagen: '+defaultDue+'$'));
+  row.checks.push('CRM default and blank-reset follow-up date use local today; explicit historical dates remain effective');
   const crmData=page.waitForEvent('download');await page.locator('#crm-export').click();
   const crmFile=await crmData;assert.equal(JSON.parse(await readFile(await crmFile.path(),'utf8')).records.length,3);
   assert.equal((await page.goto(base+'/programs/controlling.html')).status(),200);

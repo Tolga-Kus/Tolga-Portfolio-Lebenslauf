@@ -23,3 +23,6 @@ main.customer-active>.customer-intro{display:none}
 #ai-panel{margin-top:24px;padding-top:20px;border-top:1px solid #324a60}#ai-question{width:100%;padding:12px;border:1px solid #496178;border-radius:12px;background:#0a1321;color:inherit;font:inherit;resize:vertical}.ai-consent{display:flex;align-items:flex-start;gap:12px}.ai-consent input{width:auto;flex:none;margin-top:5px}#ai-output{white-space:pre-wrap;overflow-wrap:anywhere;max-height:520px;overflow:auto;background:#070c15;padding:16px;border:1px solid #324a60;border-radius:12px}#ai-output:empty{display:none}
 
 #co-panel{margin-top:24px;padding-top:20px;border-top:1px solid #324a60}#co-goal{width:100%;padding:12px;border:1px solid #496178;border-radius:12px;background:#0a1321;color:inherit;font:inherit;resize:vertical}#co-steps li{margin:12px 0;padding:12px;border:1px solid #324a60;border-radius:12px}#co-steps pre,#co-output{white-space:pre-wrap;overflow-wrap:anywhere}#co-output{max-height:680px;overflow:auto;background:#070c15;padding:16px;border:1px solid #324a60;border-radius:12px}#co-output:empty{display:none}
+
+/* Queue controls inherit native disabled semantics from the shared account busy lock. */
+#aq-lock-controls{border:0;margin:0;padding:0;min-width:0}#aq-lock-status:empty{display:none}#aq-lock-status{color:#d7e9f9}#aq-lock-controls button:disabled{opacity:.55;cursor:not-allowed}
