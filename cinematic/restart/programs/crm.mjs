@@ -80,3 +80,32 @@ export async function kickoffDraft(row,reviewed=[]){
   authority:'none',executionAuthorized:false,effects:{orderCreated:false,invoiceCreated:false,paymentReceived:false,projectStarted:false,sent:false},
   notice:'Interner lokaler Übergabeentwurf. Der manuelle CRM-Status und Prüfmarkierungen sind kein Vertrags-, Umsatz- oder Auftragsnachweis. Keine Ausführung oder externe Wirkung.'};
 }
+
+// Printable internal handover: revalidate the exact source and all denied-effect
+// fields before rendering. Markings are self-reported, never external proof.
+const escapeHtml=v=>String(v).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[ch]);
+const KICKOFF_NEXT=Object.freeze({
+ scope:'Leistungsbeschreibung, überprüfbare Abnahmekriterien und offene Fragen schriftlich abstimmen.',
+ access:'Nur benötigte Zugänge, berechtigte Ansprechpartner und erlaubte Testdaten klären.',
+ commercial:'Separaten Auftrag, Preis, laufende Kosten und erforderliche Freigaben vor jeder Verpflichtung prüfen.',
+ delivery:'Vorschlag für Starttermin, Pilotumfang, Übergabeweg und Verantwortliche abstimmen.'
+});
+export async function kickoffReportHtml(packet){
+ if(!packet||typeof packet!=='object'||Array.isArray(packet)||typeof packet.sourceRecordJson!=='string'||packet.sourceRecordJson.length>4000||
+  !Array.isArray(packet.readiness)||packet.readiness.length!==Object.keys(KICKOFF_GATES).length||
+  !packet.readiness.every(g=>g&&typeof g==='object'&&typeof g.operatorReviewed==='boolean'))throw Error('Ungültiger Übergabeentwurf.');
+ const row=validateRecord(JSON.parse(packet.sourceRecordJson));
+ const verified=await kickoffDraft(row,packet.readiness.filter(g=>g.operatorReviewed).map(g=>g.id));
+ if(JSON.stringify(packet)!==JSON.stringify(verified))throw Error('Übergabeentwurf verändert oder nicht exakt bestätigt.');
+ const checked=verified.readiness.filter(g=>g.operatorReviewed).length;
+ const gates=verified.readiness.map(g=>'<li><h3>'+escapeHtml(g.label)+'</h3><span class="status '+(g.operatorReviewed?'reviewed">Als geprüft markiert':'open">Offen')+'</span><p>'+escapeHtml(KICKOFF_NEXT[g.id])+'</p></li>').join('');
+ const numbers=[['Kalkulierter Nettopreis',row.netCents],['Kalkulierte variable Kosten',row.costCents],['Kalkulierter Deckungsbeitrag',row.netCents-row.costCents]].map(([k,v])=>'<div><dt>'+escapeHtml(k)+'</dt><dd>'+escapeHtml(euro(v))+'</dd></div>').join('');
+ return '<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; base-uri \'none\'; form-action \'none\'; connect-src \'none\'"><title>Interner Projektübergabeentwurf – '+escapeHtml(row.id)+'</title><style>'+
+ ':root{font:16px/1.5 system-ui,sans-serif;color:#14243a;background:#eef3f8}*{box-sizing:border-box}body{margin:0}main{max-width:850px;margin:24px auto;padding:clamp(16px,5vw,36px);background:#fff;border:1px solid #aebccd}h1{font-size:clamp(25px,4vw,36px);line-height:1.2}h2{font-size:22px;border-bottom:1px solid #b1c3d6;padding-bottom:5px;margin:22px 0 12px}h3{font-size:17px;margin:0 0 8px}p,dd{overflow-wrap:anywhere}dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:12px}dl div{padding:10px;border:1px solid #bcc9d7}dt{font-weight:600}dd{margin:8px 0 0}ol{padding-left:24px}li{padding:8px 0;border-bottom:1px solid #d5dee7;break-inside:avoid}li p{margin:8px 0}.status{display:inline-block;border:1px solid #527185;border-radius:6px;padding:3px 8px;font-weight:600}.open{color:#7a2c00;border-color:#ad5b2a}.reviewed{color:#164d36;border-color:#598a70}.warning{padding:12px;border:2px solid #985634;background:#fff2e4;color:#542a12;font-weight:600}.source{font-size:12px;overflow-wrap:anywhere}footer{border-top:1px solid #9eb2c7;margin-top:24px;padding-top:12px}@media print{:root{background:white;color:black}main{margin:0;max-width:none;padding:0;border:0}h2{break-after:avoid}.warning{background:white}a{color:inherit}@page{size:A4;margin:16mm}}'+
+ '</style></head><body><main><header><p>MASCHINE OS · Interne Vorbereitung · Nur Entwurf</p><h1>Projektübergabe – '+escapeHtml(row.company)+'</h1><p class="warning">'+(verified.allChecksMarked?'Alle Punkte lokal markiert – kein Freigabenachweis.':'Unvollständige lokale Prüfung – offene Punkte vor Projektbeginn separat klären.')+' '+checked+' von 4 Prüfmarkierungen.</p><p>Kein Auftrag, kein Vertrag und kein Umsatznachweis. Keine Rechnung, keine Zahlung, kein Projektstart. Nichts wurde gesendet.</p></header>'+
+ '<section><h2>Vorgang und Leistungsumfang</h2><dl><div><dt>Vorgangs-ID</dt><dd>'+escapeHtml(row.id)+'</dd></div><div><dt>Unternehmen (Beispieldaten)</dt><dd>'+escapeHtml(row.company)+'</dd></div><div><dt>Leistung laut CRM</dt><dd>'+escapeHtml(row.service)+'</dd></div><div><dt>CRM-Status</dt><dd>Gewonnen (manuell; kein Auftragsnachweis)</dd></div></dl><p><strong>Notiz:</strong> '+escapeHtml(row.note||'Keine Notiz erfasst.')+'</p><p>Leistungsumfang und Abnahmekriterien sind noch separat festzulegen.</p></section>'+
+ '<section><h2>Kaufmännische Annahmen (intern)</h2><dl>'+numbers+'</dl><p>Alle Werte sind ausschließlich aus dem aktuellen CRM-Snapshot kalkuliert. Kein bestätigter Umsatz, Gewinn, Zahlungseingang oder verbindlicher Preis.</p></section>'+
+ '<section><h2>Vier Vorbereitungsschritte</h2><p>Die Markierungen geben ausschließlich den lokalen Prüfstand des Bearbeiters wieder. Auch als geprüft markierte Punkte benötigen gegebenenfalls separate fachliche oder rechtliche Freigaben.</p><ol>'+gates+'</ol></section>'+
+ '<section><h2>Nächster sinnvoller Schritt</h2><p>'+escapeHtml(verified.allChecksMarked?'Die Prüfmarkierungen gemeinsam abgleichen, einen konkreten Leistungsumfang festhalten und notwendige separate Entscheidungen einholen. Kein automatischer Start.':'Zuerst die offenen Punkte abstimmen und dokumentieren; danach den aktuellen Stand erneut prüfen. Keine Verpflichtung eingehen.')+'</p></section>'+
+ '<footer><p class="source"><strong>Quellversion (lokaler SHA-256):</strong> '+escapeHtml(verified.sourceSha256)+'</p><p class="source">Der Hash bindet nur den normalisierten lokalen CRM-Snapshot; kein Nachweis einer Unterschrift, Freigabe, echten Kundenbestellung oder externen Ausführung. Intern aufbewahren. Nicht automatisch weiterleiten.</p></footer></main></body></html>';
+}
