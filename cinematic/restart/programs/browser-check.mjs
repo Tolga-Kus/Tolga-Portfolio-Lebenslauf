@@ -20,13 +20,42 @@ try{
   const origin='https://program-fixture.invalid';
   const assets={'/programs/':'index.html','/programs/programs.css':'programs.css','/programs/programs.mjs':'programs.mjs','/programs/program-logic.mjs':'program-logic.mjs','/programs/ramp-register.html':'ramp-register.html','/programs/ramp-register.mjs':'ramp-register.mjs','/programs/ramp-register-ui.mjs':'ramp-register-ui.mjs','/programs/logistics-workbench.html':'logistics-workbench.html','/programs/logistics-workbench.mjs':'logistics-workbench.mjs','/programs/logistics-workbench-ui.mjs':'logistics-workbench-ui.mjs','/programs/website-builder.html':'website-builder.html','/programs/website-builder.mjs':'website-builder.mjs','/programs/website-builder-ui.mjs':'website-builder-ui.mjs','/programs/website-offer-factory.mjs':'website-offer-factory.mjs','/programs/cinematic-scenes.mjs':'cinematic-scenes.mjs','/programs/cinematic-media.mjs':'cinematic-media.mjs','/programs/cinematic-barber-master.mjs':'cinematic-barber-master.mjs','/programs/automation-studio.html':'automation-studio.html','/programs/automation-studio.mjs':'automation-studio.mjs','/programs/automation-studio-ui.mjs':'automation-studio-ui.mjs','/programs/crm.html':'crm.html','/programs/crm.mjs':'crm.mjs','/programs/crm-ui.mjs':'crm-ui.mjs','/programs/controlling.html':'controlling.html','/programs/controlling.mjs':'controlling.mjs','/programs/controlling-ui.mjs':'controlling-ui.mjs'};
   // Exact generated local dependencies used by the updated program and Jarvis modules.
-  for(const name of ['local-store.mjs','mos-handoff.mjs','mos-handoff-ui.mjs','website-handoff.mjs','sections-studio.mjs'])assets['/programs/'+name]=name;
+  for(const name of ['local-store.mjs','mos-handoff.mjs','mos-handoff-ui.mjs','website-handoff.mjs','sections-studio.mjs','touchpoint-studio.html','touchpoint-studio.css','touchpoint-studio.js'])assets['/programs/'+name]=name;
   for(const name of ['logistics-experience.html','logistics-experience.css','logistics-experience.mjs'])assets['/design/'+name]=name;
   await context.route('**/*',async route=>{
    const r=route.request(),u=new URL(r.url()),file=assets[u.pathname];
    if(u.origin!==origin||r.method()!=='GET'||!file){unexpected.push(r.method()+' '+u.origin+u.pathname);return route.abort()}
    await route.fulfill({contentType:file.endsWith('.html')?'text/html':file.endsWith('.css')?'text/css':'text/javascript',body:await readFile(file.startsWith('logistics-experience.')?new URL('./'+file,import.meta.url):join(dir,file))});
   });
+  // QR touchpoint: real program, all 100 ideas, downloadable SVG and JSON, invalid schemes fail closed.
+  await page.goto(origin+'/programs/');
+  assert.equal(await page.getByRole('link',{name:'QR-Aufsteller gestalten'}).count(),1);
+  await page.getByRole('link',{name:'QR-Aufsteller gestalten'}).click();
+  await page.locator('#catalog .idea').last().waitFor();
+  assert.equal(await page.locator('#catalog .idea').count(),100);
+  await page.selectOption('#sector','Bau, Handwerk & Immobilien');
+  await page.selectOption('#idea','35');
+  assert.equal(await page.locator('#headline').inputValue(),'Mängelmeldung');
+  await page.fill('#url','javascript:alert(1)');
+  assert.equal(await page.locator('#export').isDisabled(),true);
+  assert.equal(await page.locator('#qr svg').count(),0);
+  await page.fill('#url','https://user:pass@example.com/');
+  assert.equal(await page.locator('#export').isDisabled(),true);
+  await page.fill('#url','https://example.com/angebot?x=1&y=2');
+  assert.equal(await page.locator('#export').isEnabled(),true);
+  assert.ok((await page.locator('#qr svg path').getAttribute('d')).length>400);
+  await page.click('#choose');assert.match(await page.locator('#result').textContent(),/nur lokal/);
+  await page.click('#feedback');assert.match(await page.locator('#result').textContent(),/keine echte Bewertung/);
+  const qrDownload=page.waitForEvent('download');await page.click('#export');
+  const qrFile=await qrDownload,qrBody=await readFile(await qrFile.path(),'utf8');
+  assert.match(qrBody,/width="90mm" height="150mm"/);assert.match(qrBody,/https:\/\/example\.com\/angebot\?x=1&amp;y=2/);
+  const qrProjectDownload=page.waitForEvent('download');await page.click('#project');
+  const qrProject=JSON.parse(await readFile(await (await qrProjectDownload).path(),'utf8'));
+  assert.equal(qrProject.idea_id,35);assert.equal(qrProject.target_url,'https://example.com/angebot?x=1&y=2');
+  assert.equal(qrProject.external_effect,false);assert.equal(qrProject.publish_authorized,false);
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1));
+  assert.deepEqual(errors,[]);assert.deepEqual(unexpected,[]);
+  console.log('Touchpoint Studio browser PASS',viewport.width,'px: 100 ideas, selection, QR validation, actual SVG/JSON downloads, local-only simulation.');
   // A saved local program may navigate without beforeunload. Do not leave a
   // once-listener around to accidentally accept the next destructive confirmation.
   const gotoAfterLocalWork=async path=>{
@@ -573,3 +602,4 @@ try{
   console.log('V110 public programs browser PASS',viewport.width,'px: real form input, invalid order, negative result, no payback, reload, no external requests.');
  }
 }finally{await browser?.close();await rm(dir,{recursive:true,force:true})}
+

@@ -9,11 +9,16 @@ test('V110 generated public tools execute the exact shared calculation functions
  const dir=await mkdtemp(join(tmpdir(),'mos-programs-'));
  try{
   await buildPrograms(dir);
-  assert.deepEqual((await readdir(dir)).sort(),['THIRD_PARTY_NOTICES.txt','automation-studio-ui.mjs','automation-studio.html','automation-studio.mjs','cinematic-barber-master.mjs','cinematic-media.mjs','cinematic-scenes.mjs','controlling-ui.mjs','controlling.html','controlling.mjs','crm-ui.mjs','crm.html','crm.mjs','daisyui-MIT.txt','index.html','local-store.mjs','logistics-workbench-ui.mjs','logistics-workbench.html','logistics-workbench.mjs','mos-handoff-ui.mjs','mos-handoff.mjs','program-logic.mjs','programs.css','programs.mjs','ramp-register-ui.mjs','ramp-register.html','ramp-register.mjs','sections-studio-ui.mjs','sections-studio.html','sections-studio.mjs','website-builder-ui.mjs','website-builder.html','website-builder.mjs','website-handoff.mjs','website-offer-factory.mjs']);
+  assert.deepEqual((await readdir(dir)).sort(),['THIRD_PARTY_NOTICES.txt','automation-studio-ui.mjs','automation-studio.html','automation-studio.mjs','cinematic-barber-master.mjs','cinematic-media.mjs','cinematic-scenes.mjs','controlling-ui.mjs','controlling.html','controlling.mjs','crm-ui.mjs','crm.html','crm.mjs','daisyui-MIT.txt','index.html','local-store.mjs','logistics-workbench-ui.mjs','logistics-workbench.html','logistics-workbench.mjs','mos-handoff-ui.mjs','mos-handoff.mjs','program-logic.mjs','programs.css','programs.mjs','ramp-register-ui.mjs','ramp-register.html','ramp-register.mjs','sections-studio-ui.mjs','sections-studio.html','sections-studio.mjs','touchpoint-studio.css','touchpoint-studio.html','touchpoint-studio.js','website-builder-ui.mjs','website-builder.html','website-builder.mjs','website-handoff.mjs','website-offer-factory.mjs']);
   const logic=await readFile(join(dir,'program-logic.mjs'),'utf8');
   assert.doesNotMatch(logic,/node:|process\.env|fetch\(|https?:\/\/|customer_private|createHash/);
   const html=await readFile(join(dir,'index.html'),'utf8');
   assert.match(html,/form-action 'none'/);assert.match(html,/connect-src|default-src 'none'/);
+  assert.match(html,/href="\.\/touchpoint-studio\.html"/);
+  const touchpoint=await readFile(join(dir,'touchpoint-studio.html'),'utf8');
+  assert.match(touchpoint,/script-src 'self'; style-src 'self'/);
+  assert.match(touchpoint,/connect-src 'none'/);assert.match(touchpoint,/form-action 'none'/);
+  assert.doesNotMatch(touchpoint,/unsafe-inline|<style>|<script>/);
   const {evaluate}=await import(pathToFileURL(join(dir,'programs.mjs')).href);
   const ramp={planned:'2026-12-15T08:00',arrival:'2026-12-15T08:10',start:'2026-12-15T08:25',end:'2026-12-15T09:00'};
   assert.match(evaluate('ramp',ramp),/Wartezeit: 15 min/);
@@ -356,3 +361,4 @@ test('website factory offer carries actual briefing goals and the three delivere
  assert.equal(pack.executionAuthorized,false);assert.equal(pack.offer.reviewRequired,true);
  assert.deepEqual(pack.effects,{published:false,sent:false,paymentReceived:false});
 });
+
