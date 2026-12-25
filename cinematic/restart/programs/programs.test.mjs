@@ -185,6 +185,41 @@ test('V110 generated public tools execute the exact shared calculation functions
   }
   assert.equal(automation.runWorkflow(qrWorkflow).status,'awaiting_review');assert.equal(automation.runWorkflow(qrWorkflow,['qr-ziel']).status,'awaiting_review');assert.equal(automation.runWorkflow(qrWorkflow,['qr-ziel','qr-druck']).status,'awaiting_review');
   const qrRun=automation.runWorkflow(qrWorkflow,['qr-ziel','qr-druck','qr-pilot']);assert.equal(qrRun.status,'completed');assert.equal(qrRun.results.at(-1).output.externalExecution,false);assert.ok(qrRun.results.at(-1).output.records.every(r=>r.output.note.includes(qrDigest)));
+  const qrPrinted=await automation.printWorkflowReport(qrWorkflow,['qr-ziel','qr-druck','qr-pilot'],qrRun,JSON.stringify(qrWorkflow,null,2));
+  assert.ok(qrPrinted.includes(qrDigest));assert.match(qrPrinted,/kein Nachweis echter Scans/);assert.doesNotMatch(qrPrinted,/<a\b|<script\b|<form\b/);
+  await assert.rejects(automation.printWorkflowReport(qrWorkflow,['qr-ziel'],automation.runWorkflow(qrWorkflow,['qr-ziel']),JSON.stringify(qrWorkflow,null,2)));
+  {
+   const lib=automation;
+   const {guidedWorkflow,runWorkflow,printWorkflowReport,demoWorkflow}=lib;
+   const sample=(kind,values)=>guidedWorkflow(kind,values);
+   const inputs=[
+    ['delivery',{planned:'2026-12-15T08:00',arrival:'2026-12-15T08:10',start:'2026-12-15T08:40',end:'2026-12-15T09:00',limit:'20'},/Durchschnittliche Wartezeit.*30/],
+    ['earnings',{price:'59',cost:'16',fixed:'800',units:'20'},/Ergebnis vor Steuern.*60,00/],
+    ['savings',{minutes:'5',runs:'300',hourly:'40',monthly:'0',setup:'790'},/Zeitwert abzüglich Monatskosten.*1.000,00/],
+    ['handover',{day:'2026-12-15',shift:'early',priority:'urgent',note:'<img src=x onerror=alert(1)>',expected:'24',received:'22',damaged:'1'},/Fehlmenge.*2/]
+   ];
+   for(const [kind,value,pattern] of inputs){
+    const w=sample(kind,value),snapshot=JSON.stringify(w,null,2),pending=runWorkflow(w);
+    await assert.rejects(printWorkflowReport(w,[],pending,snapshot));
+    const result=runWorkflow(w,['pruefung']),html=await printWorkflowReport(w,['pruefung'],result,snapshot);
+    assert.match(html,pattern);assert.match(html,/Nur lokale Berechnung/);assert.match(html,/kein bestätigter Umsatz/i);assert.match(html,/Keine externe Ausführung/);
+    assert.ok(html.includes('sha256:'+createHash('sha256').update(snapshot).digest('hex')));
+    assert.ok(html.includes('sha256:'+createHash('sha256').update(JSON.stringify(result,null,2)).digest('hex')));
+    assert.doesNotMatch(html,/<script\b|<form\b|<img\b|<iframe\b/i);
+    if(kind==='handover')assert.match(html,/&lt;img src=x onerror=alert\(1\)&gt;/);
+    await assert.rejects(printWorkflowReport(w,['pruefung'],result,snapshot+' '));
+    const tampered=structuredClone(result);tampered.results.at(-1).output.externalExecution=true;
+    await assert.rejects(printWorkflowReport(w,['pruefung'],tampered,snapshot));
+    await assert.rejects(printWorkflowReport(w,[],result,snapshot));
+   }
+   const w=demoWorkflow(),snapshot=JSON.stringify(w,null,2),result=runWorkflow(w,['pruefung']);
+   const changed=structuredClone(w);changed.steps[0].input.rows[0].planned='2026-12-16T08:00';changed.steps[0].input.rows[0].arrival='2026-12-16T08:10';changed.steps[0].input.rows[0].start='2026-12-16T08:40';changed.steps[0].input.rows[0].end='2026-12-16T09:00';
+   assert.deepEqual(runWorkflow(changed,['pruefung']),result);await assert.rejects(printWorkflowReport(changed,['pruefung'],result,snapshot));
+   const stop=structuredClone(w);stop.steps[1].input.value=31;await assert.rejects(printWorkflowReport(stop,['pruefung'],runWorkflow(stop,['pruefung']),JSON.stringify(stop,null,2)));
+   const failed=structuredClone(w);failed.steps[0].input.rows=[];await assert.rejects(printWorkflowReport(failed,[],runWorkflow(failed),JSON.stringify(failed,null,2)));
+   
+   
+  }
   const pending=automation.runWorkflow(workflow);assert.equal(pending.status,'awaiting_review');assert.equal(pending.results.length,4);
   assert.equal(pending.results[0].output.averageWait,30);assert.equal(pending.results[2].output.paybackMonths,0.79);
   const completed=automation.runWorkflow(workflow,['pruefung']);assert.equal(completed.status,'completed');

@@ -1,4 +1,4 @@
-import {LABELS,validateWorkflow,runWorkflow,readWorkflow,demoWorkflow,handoffPayload,GUIDED_GOALS,guidedWorkflow} from './automation-studio.mjs';
+import {LABELS,validateWorkflow,runWorkflow,readWorkflow,demoWorkflow,handoffPayload,GUIDED_GOALS,guidedWorkflow,printWorkflowReport} from './automation-studio.mjs';
 import {makeStore} from './local-store.mjs';
 import {QR_REVIEW_SCHEMA,readTouchpointReview} from './touchpoint-review.mjs';
 import {mountHandoff} from './mos-handoff-ui.mjs';
@@ -6,7 +6,7 @@ const store=makeStore('automation-studio',validateWorkflow);
 import {demoRows} from './ramp-register.mjs';
 import {demo} from './logistics-workbench.mjs';
 const $=id=>document.getElementById(id);
-let draft=demoWorkflow(),approved=[],result=null,revision=0,importGeneration=0,dirty=null,saved=true,storageWarning="",actionStatus="",guide=null,expert=false;
+let draft=demoWorkflow(),approved=[],result=null,revision=0,importGeneration=0,dirty=null,saved=true,storageWarning="",actionStatus="",guide=null,expert=false,resultSource=null,printGeneration=0,printImportPending=false;
 // Only valid workflows are persisted; an invalid intermediate state keeps the last valid copy.
 const persist=()=>{
  try{validateWorkflow(draft);const r=store.save(draft);saved=r.ok;storageWarning=r.ok?"":r.error+" Aktuelle Änderungen sind nur in diesem Tab. Bitte gültigen Workflow als Datei sichern.";}
@@ -16,7 +16,8 @@ const persist=()=>{
 const showStatus=()=>{$('flow-status').textContent=[actionStatus,storageWarning].filter(Boolean).join(" ");};
 const status=t=>{actionStatus=t;showStatus();};
 const states={completed:'Abgeschlossen',awaiting_review:'Freigabe erforderlich',condition_stopped:'Bedingung nicht erfüllt – gestoppt',failed:'Fehler – gestoppt'};
-function clearResult(){revision++;approved=[];result=null;$('flow-results').replaceChildren();$('flow-approve').hidden=true;$('flow-report').disabled=true;}
+function invalidatePrint(){printGeneration++;resultSource=null;$('flow-print').disabled=true;}
+function clearResult(){revision++;approved=[];result=null;invalidatePrint();$('flow-results').replaceChildren();$('flow-approve').hidden=true;$('flow-report').disabled=true;}
 function apply(next){draft=next;dirty=null;closeGuide();clearResult();render();}
 function defaults(type){
  if(type==='ramp')return {rows:demoRows(),day:'',waitLimit:30};
@@ -124,9 +125,10 @@ function showResult(){
  for(const r of result.results){const item=el('section','',list);el('h3',(expert?LABELS[r.type]:plainStageLabels[r.type])+' · '+states[r.status],item);readableResult(r,item);const pre=el('pre',JSON.stringify(r.output,null,2),item);pre.hidden=!expert;}
  $('flow-approve').hidden=result.status!=='awaiting_review';
  $('flow-report').disabled=result.status!=='completed';
+ printGeneration++;$('flow-print').disabled=result.status!=='completed'||resultSource===null||printImportPending;
  status(states[result.status]+'. Nur lokale Berechnung, keine externe Ausführung.');
 }
-function run(){if(dirty!==null||guide)return;try{result=runWorkflow(draft,approved);showResult();}catch{clearResult();status('Workflow ungültig. Reihenfolge, Eingaben oder Referenzen prüfen.');}}
+function run(){if(dirty!==null||guide)return;try{const source=JSON.stringify(validateWorkflow(draft),null,2);result=runWorkflow(draft,approved);resultSource=source;showResult();}catch{clearResult();status('Workflow ungültig. Reihenfolge, Eingaben oder Referenzen prüfen.');}}
 $('flow-name').addEventListener('input',e=>{draft={...draft,name:e.target.value};clearResult();persist();status('Name geändert.');});
 $('flow-add').addEventListener('click',()=>{
  if(draft.steps.length>=12){status('Maximal 12 Schritte.');return;}
@@ -140,11 +142,24 @@ $('flow-approve').addEventListener('click',()=>{
  if(!pending||pending.status!=='awaiting_review'||!confirm('Lokale Ergebnisse prüfen und Workflow fortsetzen? Keine externe Aktion.'))return;
  if(ticket!==revision)return;approved.push(pending.id);run();
 });
-function download(name,data){const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
+function downloadFile(name,text,type){const url=URL.createObjectURL(new Blob([text],{type}));const a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
+function download(name,data){downloadFile(name,JSON.stringify(data,null,2),'application/json');}
 $('flow-save').addEventListener('click',()=>{if(guide||dirty!==null)return;try{download('workflow.json',validateWorkflow(draft));}catch{status('Workflow ungültig. Kein Export.');}});
 $('flow-report').addEventListener('click',()=>{if(result?.status==='completed')download('workflow-ergebnis.json',result);});
+$('flow-print').addEventListener('click',async()=>{
+ if(!resultSource||result?.status!=='completed'||dirty!==null||guide||printImportPending)return;
+ const generation=++printGeneration,ticket=revision,snapshot=result,source=resultSource,marks=[...approved];
+ $('flow-print').disabled=true;
+ try{
+  const html=await printWorkflowReport(draft,marks,snapshot,source);
+  if(generation!==printGeneration||ticket!==revision||snapshot!==result||source!==resultSource||dirty!==null||guide||printImportPending||JSON.stringify(marks)!==JSON.stringify(approved))return;
+  downloadFile('workflow-ergebnis.html',html,'text/html');
+  status('Druckbarer interner Ergebnisbericht gesichert. Nur lokale Berechnung, keine externe Ausführung.');
+ }catch{if(generation===printGeneration){invalidatePrint();status('Bericht nicht erstellt. Bitte aktuellen Ablauf erneut auswerten und prüfen.');}}
+ finally{if(generation===printGeneration)$('flow-print').disabled=false;}
+});
 $('flow-demo').addEventListener('click',()=>{if(confirm('Workflow durch synthetisches Beispiel ersetzen?')){apply(demoWorkflow());status('Beispiel geladen.');}});
-$('flow-import').addEventListener('change',async e=>{const f=e.target.files[0],ticket=revision;if(!f)return;const generation=++importGeneration;try{if(f.size>250000)throw Error();const raw=await f.text();if(generation!==importGeneration)return;if(ticket!==revision){status('Daten geändert – Datei nicht übernommen. Bestehender Workflow unverändert.');return;}const header=JSON.parse(raw.replace(/^\ufeff/,''));const qr=header?.schema===QR_REVIEW_SCHEMA?await readTouchpointReview(raw):null;if(generation!==importGeneration)return;if(ticket!==revision){status('Daten geändert – Datei nicht übernommen. Bestehender Workflow unverändert.');return;}const next=qr?qr.workflow:readWorkflow(raw);const question=qr?'QR-Prüfworkflow mit dieser exakten Quelle übernehmen?\nIdee '+qr.project.idea_id+' · '+qr.project.brand+' · '+qr.project.headline+'\nZieladresse: '+qr.project.target_url+'\n'+qr.sourceSha256+'\nNur lokale Prüfung. Bestehenden Workflow und noch nicht übernommene Eingaben ersetzen? Keine Zielseite geöffnet.':'Workflow und noch nicht übernommene Eingaben ersetzen?';if(confirm(question)){apply(next);status(qr?'QR-Prüfworkflow importiert. '+qr.sourceSha256+' · Keine Freigaben übernommen, keine Zielseite geöffnet.':'Workflow importiert. Keine Freigaben übernommen.');}}catch{if(generation===importGeneration)status('Import ungültig. Bestehender Workflow unverändert.');}finally{if(generation===importGeneration)e.target.value='';}});
+$('flow-import').addEventListener('change',async e=>{const f=e.target.files[0],ticket=revision;if(!f)return;printImportPending=true;invalidatePrint();const generation=++importGeneration;try{if(f.size>250000)throw Error();const raw=await f.text();if(generation!==importGeneration)return;if(ticket!==revision){status('Daten geändert – Datei nicht übernommen. Bestehender Workflow unverändert.');return;}const header=JSON.parse(raw.replace(/^\ufeff/,''));const qr=header?.schema===QR_REVIEW_SCHEMA?await readTouchpointReview(raw):null;if(generation!==importGeneration)return;if(ticket!==revision){status('Daten geändert – Datei nicht übernommen. Bestehender Workflow unverändert.');return;}const next=qr?qr.workflow:readWorkflow(raw);const question=qr?'QR-Prüfworkflow mit dieser exakten Quelle übernehmen?\nIdee '+qr.project.idea_id+' · '+qr.project.brand+' · '+qr.project.headline+'\nZieladresse: '+qr.project.target_url+'\n'+qr.sourceSha256+'\nNur lokale Prüfung. Bestehenden Workflow und noch nicht übernommene Eingaben ersetzen? Keine Zielseite geöffnet.':'Workflow und noch nicht übernommene Eingaben ersetzen?';if(confirm(question)){apply(next);status(qr?'QR-Prüfworkflow importiert. '+qr.sourceSha256+' · Keine Freigaben übernommen, keine Zielseite geöffnet.':'Workflow importiert. Keine Freigaben übernommen.');}}catch{if(generation===importGeneration)status('Import ungültig. Bestehender Workflow unverändert.');}finally{if(generation===importGeneration){printImportPending=false;invalidatePrint();e.target.value='';}}});
 {const l=store.load();if(l.value)draft=l.value;render();status(l.ok?(l.value?'Lokal gespeicherten Workflow geladen.':''):l.error);}
 window.addEventListener('beforeunload',e=>{if(!saved||dirty!==null||guide){e.preventDefault();e.returnValue='';}});
 mountHandoff({program:'automation-studio',collect:()=>{if(dirty!==null||guide)throw Error('Bitte zuerst die geänderten Eingaben übernehmen.');return handoffPayload(draft,result);}});

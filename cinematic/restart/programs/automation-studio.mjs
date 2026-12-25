@@ -102,3 +102,50 @@ export function guidedWorkflow(goal,values){
  }
  return validateWorkflow({version:1,name:g.label,trigger:'manual',steps:[{id:'auswertung',type,input},{id:'pruefung',type:'review',input:{note:'Werte und Annahmen fachlich prüfen. Nur lokale Berechnung, keine externe Aktion.'}},{id:'bericht',type:'report',input:{}}]});
 }
+
+// Printable A4 report for the exact completed local run. The caller must pass
+// the canonical workflow snapshot captured at evaluation time, never a later edit.
+const reportEscape=v=>String(v).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[ch]);
+const REPORT_METRICS=Object.freeze({count:'Lieferungen',late:'Verspätet',waiting:'Wartezeit-Grenze erreicht',averageWait:'Durchschnittliche Wartezeit (Min.)',averageHandling:'Durchschnittliche Entladung (Min.)',totalWait:'Gesamte Wartezeit (Min.)',revenueCents:'Kalkulierter Nettoerlös',variableCostCents:'Variable Kosten',contributionCents:'Deckungsbeitrag',resultBeforeTaxCents:'Ergebnis vor Steuern',minutesSavedPerMonth:'Minutenersparnis pro Monat',estimatedTimeValueCents:'Kalkulatorischer Zeitwert',estimatedNetValueCents:'Zeitwert abzüglich Monatskosten',paybackMonths:'Rechnerische Amortisation (Monate)',shiftTotal:'Übergabeaufgaben',shiftOpen:'Offene Aufgaben',urgentOpen:'Dringende offene Aufgaben',returnsTotal:'Retourenvorgänge',returnsOpen:'Offene Retouren',received:'Erhaltene Menge',damaged:'Beschädigte Menge',shortage:'Fehlmenge',excess:'Mehrmenge'});
+const fmtReport=(k,v)=>v===null?'Nicht erreichbar':typeof v==='number'?(k.endsWith('Cents')?(v/100).toLocaleString('de-DE',{style:'currency',currency:'EUR'}):v.toLocaleString('de-DE',{maximumFractionDigits:2})):String(v);
+const dlReport=pairs=>'<dl>'+pairs.map(([label,value])=>'<div><dt>'+reportEscape(label)+'</dt><dd>'+reportEscape(value)+'</dd></div>').join('')+'</dl>';
+const pReport=v=>'<p>'+reportEscape(v)+'</p>';
+const euroReport=v=>fmtReport('amountCents',v);
+const previewRows=(rows,render)=>'<ul>'+rows.slice(0,10).map(r=>'<li>'+reportEscape(render(r))+'</li>').join('')+'</ul>'+(rows.length>10?pReport('Auszug: 10 von '+rows.length+' Einträgen. Der vollständige Eingabestand ist im separat gespeicherten Ablauf enthalten.'):'');
+const operatorLabels={gt:'größer als',gte:'mindestens',lt:'kleiner als',lte:'höchstens',eq:'gleich'};
+const shiftLabels={early:'Früh',late:'Spät',night:'Nacht',normal:'Normal',high:'Hoch',urgent:'Dringend',open:'Offen',working:'In Arbeit',done:'Erledigt',review:'In Prüfung',resolved:'Abgeschlossen'};
+function renderReportStep(s,r){
+ const i=s.input,o=r.output,metrics=()=>dlReport(Object.entries(o).filter(([k])=>Object.hasOwn(REPORT_METRICS,k)).map(([k,v])=>[REPORT_METRICS[k],fmtReport(k,v)]));
+ if(s.type==='ramp')return pReport('Wartezeit = Entladebeginn minus Ankunft; Verspätung = Ankunft minus Termin. Alle Zeiten UTC.')+
+  dlReport([['Wartezeit-Grenze (Min.)',i.waitLimit],['Filtertag',i.day||'Alle Tage'],['Eingetragene Lieferungen',i.rows.length]])+
+  previewRows(i.rows,x=>x.id+' · Termin '+x.planned+' · Ankunft '+x.arrival+' · Beginn '+x.start+' · Ende '+x.end)+metrics();
+ if(s.type==='margin')return dlReport([['Nettoverkaufspreis je Stück',euroReport(i.netRevenueCents)],['Variable Kosten je Stück',euroReport(i.variableCostCents)],['Fixkosten insgesamt',euroReport(i.fixedCostCents)],['Verkaufsmenge',fmtReport('units',i.units)]])+
+  pReport('Nettoerlös = Preis × Menge; Deckungsbeitrag = Nettoerlös minus variable Kosten; Ergebnis vor Steuern = Deckungsbeitrag minus Fixkosten. Nur kalkulierte Werte, keine Steuerabrechnung.')+metrics();
+ if(s.type==='roi')return dlReport([['Minutenersparnis je Vorgang',i.minutesSaved],['Vorgänge im Monat',i.runsPerMonth],['Stundenwert',euroReport(i.hourlyCents)],['Monatliche Kosten',euroReport(i.monthlyCostCents)],['Einrichtungskosten',euroReport(i.setupCents)]])+
+  pReport('Monatliche Minuten = Minuten je Vorgang × Vorgänge; Zeitwert = Stunden × Stundenwert. Amortisation = Einrichtungskosten / positiver monatlicher Nettozeitwert. Modellannahmen, keine gemessenen Einsparungen.')+metrics();
+ if(s.type==='handover')return pReport('Offene Aufgaben und Retouren aus den eingegebenen Testdaten. Fehlmenge = erwartete minus erhaltene Menge, soweit positiv; Mehrmenge umgekehrt. Beschädigt wird separat gezählt.')+
+  pReport('Schichtaufgaben: '+i.shift.length)+previewRows(i.shift,x=>x.id+' · '+x.day+' · '+(shiftLabels[x.shift]||x.shift)+' · '+(shiftLabels[x.priority]||x.priority)+' · '+(shiftLabels[x.state]||x.state)+' · '+x.note)+
+  pReport('Retouren: '+i.returns.length)+previewRows(i.returns,x=>x.id+' · '+x.sku+' · Soll '+x.expected+' · Ist '+x.received+' · Beschädigt '+x.damaged+' · '+(shiftLabels[x.state]||x.state)+' · '+x.note)+metrics();
+ if(s.type==='condition')return dlReport([['Vorheriger Rechenschritt',i.source],['Kennzahl',REPORT_METRICS[i.field]||i.field],['Bedingung',operatorLabels[i.operator]+' '+fmtReport(i.field,i.value)],['Berechneter Wert',fmtReport(i.field,o.actual)],['Ergebnis',o.passed?'Erfüllt':'Nicht erfüllt']]);
+ if(s.type==='review')return pReport(o.note)+pReport('Lokal als geprüft markiert. Kein Freigabe- oder Ausführungsnachweis.');
+ return pReport(o.completedSteps+' vorherige Schritte abgeschlossen. Keine externe Ausführung, kein Versand oder Serverjob.');
+}
+async function reportDigest(text){
+ const bytes=await globalThis.crypto.subtle.digest('SHA-256',new TextEncoder().encode(text));
+ return 'sha256:'+Array.from(new Uint8Array(bytes),b=>b.toString(16).padStart(2,'0')).join('');
+}
+export async function printWorkflowReport(workflow,approvedIds,result,sourceSnapshot){
+ const w=validateWorkflow(workflow),source=JSON.stringify(w,null,2);
+ if(sourceSnapshot!==source||!result||result.status!=='completed')throw Error('Kein aktueller abgeschlossener Ablauf.');
+ // Recalculate with the same validated local engine, not caller-supplied metrics.
+ const calculated=runWorkflow(w,approvedIds);
+ if(calculated.status!=='completed'||JSON.stringify(calculated)!==JSON.stringify(result)||calculated.results.at(-1)?.output?.externalExecution!==false)throw Error('Ergebnis oder Prüfung stimmt nicht mit dem aktuellen Ablauf überein.');
+ const output=JSON.stringify(calculated,null,2);
+ const [sourceSha,resultSha]=await Promise.all([reportDigest(source),reportDigest(output)]);
+ const manual=w.steps.filter(s=>s.type==='review').length;
+ const sections=w.steps.map((s,index)=>'<section><h2>'+String(index+1)+' · '+reportEscape(LABELS[s.type])+'</h2>'+renderReportStep(s,calculated.results[index])+'</section>').join('');
+ return '<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; base-uri \'none\'; form-action \'none\'; connect-src \'none\'"><title>Lokaler Ergebnisbericht – '+reportEscape(w.name)+'</title><style>'+
+ ':root{font:16px/1.5 system-ui,sans-serif;color:#14243a;background:#eef3f8}*{box-sizing:border-box}body{margin:0}main{max-width:850px;margin:24px auto;padding:clamp(16px,5vw,36px);background:#fff;border:1px solid #aebccd}h1{font-size:clamp(24px,4vw,36px);line-height:1.2}h2{font-size:22px;border-bottom:1px solid #b1c3d6;padding-bottom:5px;margin:22px 0 12px}p,dd,li{overflow-wrap:anywhere}dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:10px}dl div{padding:10px;border:1px solid #bcc9d7;break-inside:avoid}dt{font-weight:600}dd{margin:8px 0 0}li{margin:4px 0}.warning{padding:12px;border:2px solid #985634;background:#fff2e4;color:#542a12;font-weight:600}.source{font-size:12px;overflow-wrap:anywhere}footer{border-top:1px solid #9eb2c7;margin-top:24px;padding-top:12px}@media print{:root{background:white;color:black}main{margin:0;max-width:none;padding:0;border:0}h2{break-after:avoid}.warning{background:white}@page{size:A4;margin:16mm}}'+
+ '</style></head><body><main><header><p>MASCHINE OS · Interner lokaler Bericht</p><h1>'+reportEscape(w.name)+'</h1><p class="warning">Nur lokale Berechnung mit Beispiel- oder eingegebenen Testdaten. Modellannahmen und kalkulierte Werte sind kein bestätigter Umsatz, Gewinn, Zahlungseingang oder gemessener Geschäftserfolg.</p><p>Keine externe Ausführung, keine Buchung, kein Versand, keine Veröffentlichung und kein Serverjob. '+(manual?manual+' lokale Prüfschritte wurden selbst markiert.':'Keine manuelle Prüfung definiert.')+' Auch QR-Prüfmarkierungen sind kein Nachweis echter Scans, erreichbarer Zieladressen oder Freigaben.</p></header>'+
+ sections+'<footer><p class="source"><strong>Quellversion des aktuellen Ablaufs:</strong> '+reportEscape(sourceSha)+'</p><p class="source"><strong>Prüfsumme des neu berechneten Ergebnisses:</strong> '+reportEscape(resultSha)+'</p><p class="source">Die Hashes binden die jeweiligen lokalen JSON-Versionen; sie sind keine Signatur und kein externer Autorisierungsnachweis. Vollständige Eingaben und Ergebnisse können separat als JSON gesichert werden.</p></footer></main></body></html>';
+}
