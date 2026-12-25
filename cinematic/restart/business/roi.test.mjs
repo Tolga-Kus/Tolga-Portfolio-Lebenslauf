@@ -153,3 +153,19 @@ test('printable manual observations show exact selected rows, safe text and no a
  assert.equal(out.receipt.independent_execution_verified,false);assert.equal(out.receipt.customer_acceptance,false);assert.equal(out.receipt.external_effect,false);
  await assert.rejects(p.makePilotObservationReport(source,[{...a[0],note:'mail@example.invalid'},a[1]]));
 });
+
+test('observation report prioritizes failed, unchecked and passed next work without changing the technical receipt',async()=>{
+ const p=await import('./pilot-observations.mjs');
+ const source={sector:'industrie',project:'logistik',volume:24,before:12,roi:null,problem:'Wareneingang prüfen.',goal:'Soll-Ist-Abgleich.',qr:null,scope:{project:'logistik',selected:['wareneingang','inventur','uebergabe']}};
+ const a=[{id:'wareneingang',status:'pass',note:'Differenz sichtbar.'},{id:'inventur',status:'unchecked',note:''},{id:'uebergabe',status:'fail',note:'Dringender Vorgang fehlt.'}];
+ const out=await p.makePilotObservationReport(source,a);
+ const list=out.html.match(/<section class="followup"[\s\S]*?<\/section>/)[0];
+ assert.deepEqual([...list.matchAll(/<li data-status="([^"]+)"><strong>([^<]+)<\/strong>/g)].map(m=>[m[1],m[2]]),[['fail','Schichtübergabe strukturieren'],['unchecked','Bestandsabweichung prüfen'],['pass','Wareneingang abstimmen']]);
+ assert.match(list,/Korrekturbedarf klären und erneut prüfen/);assert.match(list,/Testdaten und Freigabe klären/);assert.match(list,/Nachweis gegenprüfen/);
+ assert.match(list,/keine Aufgaben erstellt oder abgeschlossen/);assert.doesNotMatch(list,/Dringender Vorgang fehlt|Differenz sichtbar|<input|<button/);
+ assert.deepEqual(out.receipt,await p.makePilotObservationReceipt(source,a));
+ assert.deepEqual(out.receipt.rows.map(row=>row.status),['pass','unchecked','fail']);assert.equal(out.receipt.customer_acceptance,false);assert.equal(out.receipt.execution_authorized,false);
+ assert.match(out.html,/Dringender Vorgang fehlt/);assert.match(out.html,/Differenz sichtbar/);
+ const passed=await p.makePilotObservationReport({...source,scope:{project:'logistik',selected:['wareneingang']}},[a[0]]);
+ assert.match(passed.html,/<li data-status="pass"><strong>Wareneingang abstimmen<\/strong>/);assert.doesNotMatch(passed.html,/<li data-status="(?:fail|unchecked)"|Bestandsabweichung prüfen|Schichtübergabe strukturieren/);
+});
