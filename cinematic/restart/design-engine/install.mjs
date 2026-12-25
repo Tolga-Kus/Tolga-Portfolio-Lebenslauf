@@ -181,6 +181,10 @@ export function install(publicDir) {
   const avelune = join(prospect, 'avelune');
   mkdirSync(avelune, {recursive:true});
   for(const name of ['index.html','leistungen.html','beratung.html','ergebnis.html','style.css','app.js','motion.js','crew.js','portrait.svg']) cpSync(join(STUDIO,'avelune',name),join(avelune,name));
+  // Independent Searchfield multi-page sample: closed asset set, not in navigation.
+  const camedia = join(prospect, 'camedia');
+  mkdirSync(camedia,{recursive:true});
+  for(const name of ['index.html','audit.html','intent.html','report.html','app.js','crew.js','style.css','search-art.svg']) cpSync(join(STUDIO,'camedia',name),join(camedia,name));
   writeFileSync(join(studio, 'index.html'), renderStudio(readFileSync(join(STUDIO, 'index.template.html'), 'utf8'), reviewedRegistry, composed));
   writeFileSync(index, addSidebarLink(readFileSync(index, 'utf8')));
 }

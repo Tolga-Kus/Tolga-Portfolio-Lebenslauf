@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "route": "/frontend-studio/prospect/camedia/",
+  "classification": "fictional_independent_demo",
+  "externalEffects": false,
+  "assets": {
+    "index.html": {
+      "sha256": "4766f56ced84a1e73cd0d2d274ff3ec4c90e20cf066d5a98082d15a7c1e63ef1",
+      "bytes": 4823
+    },
+    "audit.html": {
+      "sha256": "aeaa4915b318f7972af2b7a2e9123e18e5bdd48fd370207a3c3c919ea5874cdd",
+      "bytes": 3858
+    },
+    "intent.html": {
+      "sha256": "851fec21e5e3a926e53f78a7665fda9289c999c3bdefc43540d7ce1e912cc839",
+      "bytes": 4224
+    },
+    "report.html": {
+      "sha256": "6f34afc3f1a912ec4ea7dc9fd0c7e0702f9db41bb895a58b80f2f9f76f645f77",
+      "bytes": 6241
+    },
+    "app.js": {
+      "sha256": "04f5c6878e9d235179099076dcb79dc7a6ed546866820a1982b686965b8c1f5b",
+      "bytes": 12226
+    },
+    "crew.js": {
+      "sha256": "56c68956b72c21683368fd932ee164fbc51db921335f89e4c5f6ace880555b68",
+      "bytes": 3405
+    },
+    "style.css": {
+      "sha256": "e9e7e7372ffeaf9529e6e07f3422652c2028d6b82459f21ec3a9d98d666bfeae",
+      "bytes": 18892
+    },
+    "search-art.svg": {
+      "sha256": "2e48c063a7f51f1449b873bbd02c964a5829d5a942b7e3b90de893e84bf1bd47",
+      "bytes": 2373
+    }
+  }
+}
