@@ -192,6 +192,33 @@ try{
    assert.match(await page.locator('#journey-report').textContent(),/STOPP.*Produktzuordnung/);
    assert.equal(await page.locator('#journey-save').isDisabled(),true);
    row.checks.push('product identity remains bound; zero-cent margin blocks real campaign; old unbound checkpoint remains clearly stopped');
+   // Exact previously reproduced mismatch: the video and website must use the original campaign identity.
+   await page.locator('[data-chain=creative]').click();
+   for(const [name,value] of Object.entries({product:'Muster Browser Bestandsplaner',audience:'Muster Lagerleitung',channel:'YouTube',goal:'Testanfragen'}))await jfField(name).fill(value);
+   await jf.locator('button[type=submit]').click();await page.locator('#journey-next').click();
+   assert.equal(await jfField('topic').inputValue(),'Muster Browser Bestandsplaner');
+   assert.equal(await jfField('audience').inputValue(),'Muster Lagerleitung');
+   assert.equal(await jfField('topic').evaluate(e=>e.readOnly),true);
+   assert.equal(await jfField('audience').evaluate(e=>e.readOnly),true);
+   await jf.getByRole('button',{name:'60-Sekunden-Produktvorstellung laden',exact:true}).click();
+   assert.equal(await jfField('topic').inputValue(),'Muster Browser Bestandsplaner');
+   assert.equal(await jfField('audience').inputValue(),'Muster Lagerleitung');
+   await jfField('duration').fill('37');
+   await page.reload();await page.waitForFunction(()=>document.documentElement.dataset.journeyReady==='true');
+   assert.equal(await jfField('duration').inputValue(),'37');assert.equal(await jfField('topic').inputValue(),'Muster Browser Bestandsplaner');
+   await jf.locator('button[type=submit]').click();await page.locator('#journey-next').click();
+   assert.equal(await jfField('offer').inputValue(),'Muster Browser Bestandsplaner');assert.equal(await jfField('offer').evaluate(e=>e.readOnly),true);
+   await jfField('benefit').fill('Muster: Bestandsabweichungen sichtbar machen');await jf.locator('button[type=submit]').click();await page.locator('#journey-next').click();
+   const mediaExport=page.waitForEvent('download');await page.locator('#journey-export').click();
+   const mediaText=await readFile(await (await mediaExport).path(),'utf8');
+   for(const expected of ['Briefing: Muster Browser Bestandsplaner','Storyboard: Muster Browser Bestandsplaner','Landingpage: Muster Browser Bestandsplaner','Zielgruppe: Muster Lagerleitung','26–37 s','Keine reale Ausführung'])assert.ok(mediaText.includes(expected),expected);
+   assert.doesNotMatch(mediaText,/STOPP/);
+   await page.evaluate(()=>localStorage.setItem('mos.saas.journey.checkpoint.v1',JSON.stringify({version:1,chain:'creative',parts:[{values:{product:'Original A',audience:'Original B',channel:'YouTube',goal:'Test'}},{values:{topic:'Widerspruch',audience:'Falsche Gruppe',duration:'37'}},{values:{offer:'Anderes Angebot',problem:'Test',benefit:'Test'}}],draft:null,saved:true,assignments:{}})));
+   await page.reload();await page.waitForFunction(()=>document.documentElement.dataset.journeyReady==='true');
+   assert.match(await page.locator('#journey-report').textContent(),/STOPP.*Briefing/);assert.match(await page.locator('#journey-report').textContent(),/Widerspruch/);
+   assert.match(await page.locator('#journey-pilot').textContent(),/STOPP.*Briefing/);
+   assert.equal(await page.locator('#journey-save').isDisabled(),true);
+   row.checks.push('creative briefing identity and audience bound through storyboard and website; legacy contradictory drafts explicitly stopped');
   }
   assert.equal((await page.goto(base+'/lab/learning-pilot.html')).status(),200);
   await fit('learning pilot');
