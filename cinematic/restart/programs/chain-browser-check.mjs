@@ -345,6 +345,29 @@ try{
   await page.getByRole('textbox',{name:'Motiv'}).fill('Neue synthetische Eingabe');
   assert.equal(await page.locator('#media-plan-download').isDisabled(),true);
   row.checks.push('media studio follows explicit light direction, exports exact local plan and invalidates stale export');
+  assert.equal((await page.goto(base+'/programs/crm.html')).status(),200);
+  if(await page.locator('#crm-rows tr').count())page.once('dialog',dialog=>dialog.accept()); // isolated synthetic context
+  await page.locator('#crm-demo').click();
+  const crmData=page.waitForEvent('download');await page.locator('#crm-export').click();
+  const crmFile=await crmData;assert.equal(JSON.parse(await readFile(await crmFile.path(),'utf8')).records.length,3);
+  assert.equal((await page.goto(base+'/programs/controlling.html')).status(),200);
+  await page.locator('#import-crm').setInputFiles(await crmFile.path());
+  await page.waitForFunction(()=>document.querySelector('#control-sources').textContent.includes('1 von 3'));
+  await page.locator('#control-date').fill('2026-12-25');
+  await page.locator('#mos-handoff-build').click();
+  await page.waitForFunction(()=>!document.querySelector('#mos-handoff-download').disabled);
+  const controlData=page.waitForEvent('download');await page.locator('#mos-handoff-download').click();
+  const controlPacket=JSON.parse(await readFile(await (await controlData).path(),'utf8'));
+  assert.equal(controlPacket.capabilityId,'budget.plan.save');assert.equal(controlPacket.effect,'none');
+  const ci=controlPacket.input;
+  assert.equal(ci.scope,'all_imported_records');assert.equal(ci.asOfAppliesTo,'crm_followup_only');
+  assert.deepEqual(ci.sourceOrigins,{ramp:'missing',logistics:'missing',crm:'imported_unverified'});
+  assert.equal(ci.crm.openNetCents,199000);assert.equal(ci.crm.wonNetCents,50000);assert.equal(ci.crm.dueCount,2);
+  assert.equal(ci.verifiedRevenue,false);assert.equal(ci.fundingVerified,false);assert.equal(ci.availableBudgetCents,null);
+  await page.locator('#clear-crm').click();assert.equal(await page.locator('#control-export').isDisabled(),true);
+  await page.waitForFunction(()=>document.querySelector('#mos-handoff-download').disabled);
+  row.checks.push('CRM actual exported file to controlling, partial provenance, follow-up-only date and no inferred budget');
+
  // Dedicated isolated browser context with a simulated quota failure. No real user data.
  const faultContext=await browser.newContext({viewport:{width:1024,height:900}});
  await faultContext.route('**/*',route=>{const url=route.request().url();if(url.startsWith(base+'/'))return route.continue();row.externalRequests.push(url);return route.abort();});
