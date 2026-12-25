@@ -151,8 +151,37 @@ try{
   assert.equal(await page.locator('#page-form [name=layout]').inputValue(),'funnel');assert.equal(await page.locator('#page-form [name=brand]').inputValue(),'Musterlager Nord');
   const qrWebFrame=page.frameLocator('#preview');await qrWebFrame.getByRole('heading',{name:'Rampen-Anmeldung vorbereiten'}).waitFor();
   await page.waitForFunction(()=>{const f=document.querySelector('#preview');return !!f?.dataset.previewReady&&f.dataset.previewReady===f.src&&f.contentDocument?.URL===f.src&&!f.hasAttribute('inert')&&f.getAttribute('aria-busy')==='false';});
-  await qrWebFrame.locator('#start a').click();const qrProblem=qrWebFrame.locator('#problem[data-preview-active="true"]');await qrProblem.waitFor();
-  assert.equal(await qrProblem.evaluate(el=>{const r=el.getBoundingClientRect();return r.top<innerHeight&&r.bottom>0;}),true,'first QR funnel stage must actually be visible');
+  // Keep the real click and exact visible-marker assertion. Capture the precise
+  // cross-frame hit target, event chain and document state to identify a failure.
+  await page.evaluate(()=>{
+   const frame=document.querySelector('#preview'),doc=frame.contentDocument;
+   const box=el=>{if(!el)return null;const r=el.getBoundingClientRect();return {x:r.x,y:r.y,w:r.width,h:r.height};};
+   const describe=el=>el?{tag:el.tagName,id:el.id||null,href:el.closest?.('a[href]')?.getAttribute('href')||null}:null;
+   const snap=()=>{
+    const now=frame.contentDocument,a=now?.querySelector('#start a'),t=now?.querySelector('#problem'),fb=box(frame),ab=box(a);
+    const x=ab?ab.x+ab.w/2:0,y=ab?ab.y+ab.h/2:0;
+    return {src:frame.src,ready:frame.dataset.previewReady||null,inert:frame.hasAttribute('inert'),busy:frame.getAttribute('aria-busy'),docUrl:now?.URL,docReady:now?.readyState,sameDocument:now===doc,
+     outerViewport:{w:innerWidth,h:innerHeight,x:scrollX,y:scrollY},innerViewport:{w:now?.defaultView?.innerWidth,h:now?.defaultView?.innerHeight,x:now?.defaultView?.scrollX,y:now?.defaultView?.scrollY},
+     frame:fb,framePointer:getComputedStyle(frame).pointerEvents,link:ab?{rect:ab,href:a.getAttribute('href'),resolved:a.href}:null,
+     innerHit:ab?describe(now.elementFromPoint(x,y)):null,outerHit:ab&&fb?describe(document.elementFromPoint(fb.x+frame.clientLeft+x,fb.y+frame.clientTop+y)):null,
+     activeElement:describe(now?.activeElement),target:box(t),marker:t?.getAttribute('data-preview-active'),hashTarget:describe(now?.querySelector(':target'))};
+   };
+   const trace={before:snap(),events:[]};
+   for(const [label,target] of [['parent',document],['frame',doc]])for(const type of ['pointerdown','pointerup','mousedown','mouseup','click'])for(const capture of [true,false]){
+    target.addEventListener(type,e=>{if(trace.events.length<40)trace.events.push({label,type,capture,defaultPrevented:e.defaultPrevented,isTrusted:e.isTrusted,target:describe(e.target),x:e.clientX,y:e.clientY});},{capture,passive:true});
+   }
+   window.__qrNavigationTrace={trace,snap};
+  });
+  const qrProblem=qrWebFrame.locator('#problem[data-preview-active="true"]');
+  try{
+   await qrWebFrame.locator('#start a').click();
+   console.log('QR preview exact-click trace',JSON.stringify(await page.evaluate(()=>({...window.__qrNavigationTrace.trace,after:window.__qrNavigationTrace.snap()}))));
+   await qrProblem.waitFor();
+   assert.equal(await qrProblem.evaluate(el=>{const r=el.getBoundingClientRect();return r.top<innerHeight&&r.bottom>0;}),true,'first QR funnel stage must actually be visible');
+  }catch(e){
+   console.log('QR preview failure trace',JSON.stringify(await page.evaluate(()=>({...window.__qrNavigationTrace.trace,failed:window.__qrNavigationTrace.snap()}))));
+   throw e;
+  }
   await qrWebFrame.locator('#problem').getByRole('link',{name:'Weiter'}).click();await qrWebFrame.locator('#loesung[data-preview-active="true"]').waitFor();
   await qrWebFrame.locator('#loesung').getByRole('link',{name:'Weiter'}).click();await qrWebFrame.locator('#vorteile[data-preview-active="true"]').waitFor();
   await qrWebFrame.locator('#vorteile').getByRole('link',{name:'Weiter'}).click();await qrWebFrame.locator('#angebot[data-preview-active="true"]').waitFor();
