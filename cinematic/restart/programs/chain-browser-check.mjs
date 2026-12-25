@@ -222,13 +222,15 @@ try{
    // Advisor -> pilot preserves exact reviewed inputs once, without exposing problem/goal in the URL.
    assert.equal((await page.goto(base+'/jarvis/')).status(),200);
    await page.getByRole('button',{name:'Unternehmensberatung',exact:true}).click();
-   await page.getByLabel('Branche',{exact:true}).selectOption('industrie');await page.getByLabel('Schwerpunkt',{exact:true}).selectOption('logistik');
-   await page.getByLabel('Ausgangsproblem',{exact:true}).fill('Muster Browser doppelte Lieferscheine');
-   await page.getByLabel('Gewünschtes Ergebnis',{exact:true}).fill('Muster Browser weniger Nacharbeit');
-   await page.getByText('Optional: Wirtschaftlichkeit schätzen',{exact:true}).click();
-   for(const [label,value] of [['Vorgänge/Monat','900'],['Minuten heute','8.25'],['Minuten als Ziel','5'],['Interner Stundensatz in EUR','32']])await page.getByLabel(label,{exact:true}).fill(value);
-   await page.getByRole('button',{name:'Lösungsweg erstellen ↗',exact:true}).click();
-   assert.match(await page.getByLabel('Ihr Projektbrief').inputValue(),/48,75 Std/);
+   const advisor=page.locator('#advisor[data-ready=true]');await advisor.waitFor({state:'visible'});
+   const af=name=>advisor.locator('[name='+name+']');
+   await af('sector').selectOption('industrie');await af('service').selectOption('logistik');
+   await af('problem').fill('Muster Browser doppelte Lieferscheine');
+   await af('goal').fill('Muster Browser weniger Nacharbeit');
+   await advisor.locator('details summary').click();
+   for(const [name,value] of [['volume','900'],['current','8.25'],['target','5'],['rate','32']])await af(name).fill(value);
+   await advisor.locator('#advisor-run').click();
+   assert.match(await advisor.locator('#advisor-brief').inputValue(),/48,75 Std/);
    await page.getByRole('link',{name:'Pilot konfigurieren ↗',exact:true}).click();
    await page.getByRole('button',{name:'Beratungsdaten übernehmen',exact:true}).waitFor();
    assert.ok(!page.url().includes('Lieferscheine'));assert.ok(!page.url().includes('Nacharbeit'));
