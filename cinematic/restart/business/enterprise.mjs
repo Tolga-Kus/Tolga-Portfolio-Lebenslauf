@@ -3,6 +3,46 @@ const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 if(window.gsap&&window.Flip&&window.ScrollTrigger&&!reduced.matches&&matchMedia('(min-width:851px)').matches){gsap.registerPlugin(Flip,ScrollTrigger);for(const el of document.querySelectorAll('[data-expand-1]')){const img=el.querySelector('img');img.decode().catch(()=>{}).then(()=>{new ExpandImageEffect(el);document.documentElement.dataset.imageExpansion='ready'}).catch(e=>console.warn('image expansion fallback',e))}}
 const form=document.querySelector('#pilot-form');if(form){const q=new URLSearchParams(location.search);for(const k of ['branche','projekt'])if(q.has(k)&&[...form.elements[k].options].some(o=>o.value===q.get(k)))form.elements[k].value=q.get(k);
  const result=document.querySelector('#pilot-result'),brief=document.querySelector('#brief'),status=document.querySelector('#brief-status');
- form.addEventListener('submit',e=>{e.preventDefault();const f=form.elements,selected=k=>f[k].selectedOptions[0]?.value?f[k].selectedOptions[0].textContent:'Noch offen';brief.value=['MASCHINE OS – Unverbindlicher Pilotbrief','Branche: '+selected('branche'),'Projekt: '+selected('projekt'),'Vorgänge/Monat: '+(f.volumen.value||'Noch zu messen'),'Minuten/Vorgang: '+(f.minuten.value||'Noch zu messen'),'Ausgangsproblem: '+(f.problem.value.trim()||'Noch zu definieren'),'Ziel: '+(f.ziel.value.trim()||'Noch zu definieren'),'Nächster Schritt: Testdaten, Verantwortlichkeiten, Erfolgskriterien und Freigaben gemeinsam festlegen.'].join('\n\n');result.hidden=false;status.textContent='Projektbrief lokal erstellt. Noch nicht versendet.';result.scrollIntoView({block:'start',behavior:reduced.matches?'auto':'smooth'})});
- document.querySelector('#brief-copy').onclick=async()=>{try{await navigator.clipboard.writeText(brief.value);status.textContent='Kopiert.'}catch{brief.select();status.textContent='Text ausgewählt. Bitte manuell kopieren.'}};
- document.querySelector('#brief-download').onclick=()=>{const a=document.createElement('a'),u=URL.createObjectURL(new Blob([brief.value],{type:'text/plain;charset=utf-8'}));a.href=u;a.download='MASCHINE-OS-Pilotbrief.txt';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)};}
+ const copy=document.querySelector('#brief-copy'),download=document.querySelector('#brief-download');
+ let saved=null,revision=0;
+ function currentBrief(){
+  const f=form.elements,selected=k=>f[k].selectedOptions[0]?.value?f[k].selectedOptions[0].textContent:'Noch offen';
+  if(!form.checkValidity())return null;
+  for(const key of ['volumen','minuten']){
+   const field=f[key];
+   if(field.value!==''&&(!Number.isFinite(field.valueAsNumber)||field.valueAsNumber<0||
+       (key==='volumen'&&!Number.isSafeInteger(field.valueAsNumber))))return null;
+  }
+  return ['MASCHINE OS – Unverbindlicher Pilotbrief','Branche: '+selected('branche'),'Projekt: '+selected('projekt'),'Vorgänge/Monat: '+(f.volumen.value||'Noch zu messen'),'Minuten/Vorgang: '+(f.minuten.value||'Noch zu messen'),'Ausgangsproblem: '+(f.problem.value.trim()||'Noch zu definieren'),'Ziel: '+(f.ziel.value.trim()||'Noch zu definieren'),'Nächster Schritt: Testdaten, Verantwortlichkeiten, Erfolgskriterien und Freigaben gemeinsam festlegen.'].join('\n\n');
+ }
+ function invalidate(){
+  const hadBrief=saved!==null;
+  saved=null;revision++;brief.value='';result.hidden=true;copy.disabled=true;download.disabled=true;
+  if(hadBrief)status.textContent='Eingaben geändert. Bitte Projektbrief neu erstellen.';
+ }
+ function verified(){
+  if(saved===null)return null;
+  if(currentBrief()!==saved||brief.value!==saved){invalidate();return null}
+  return saved;
+ }
+ form.addEventListener('input',invalidate);
+ form.addEventListener('change',invalidate);
+ form.addEventListener('reset',invalidate);
+ form.addEventListener('submit',e=>{
+  e.preventDefault();const next=currentBrief();
+  if(next===null){invalidate();status.textContent='Bitte gültige Werte eingeben.';return}
+  saved=next;revision++;brief.value=next;result.hidden=false;copy.disabled=false;download.disabled=false;
+  status.textContent='Projektbrief lokal erstellt. Noch nicht versendet.';
+  result.scrollIntoView({block:'start',behavior:reduced.matches?'auto':'smooth'});
+ });
+ copy.onclick=async()=>{
+  const text=verified(),version=revision;if(text===null)return;
+  try{await navigator.clipboard.writeText(text);if(revision===version&&verified()===text)status.textContent='Kopiert.'}
+  catch{if(revision===version&&verified()===text){brief.select();status.textContent='Text ausgewählt. Bitte manuell kopieren.'}}
+ };
+ download.onclick=()=>{
+  const text=verified();if(text===null)return;
+  const a=document.createElement('a'),u=URL.createObjectURL(new Blob([text],{type:'text/plain;charset=utf-8'}));
+  a.href=u;a.download='MASCHINE-OS-Pilotbrief.txt';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);
+ };
+}
