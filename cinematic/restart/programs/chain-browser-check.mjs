@@ -155,6 +155,8 @@ try{
   await page.locator('[data-station="consultation"]').click();
   assert.equal(await page.locator('#journey-progress').getAttribute('max'),'3');
   assert.equal(await page.locator('#journey-progress').evaluate(e=>e.value),3);
+  assert.equal(await page.locator('#journey-progress').textContent(),'3 von 3');
+  assert.equal(await page.locator('#journey-progress').getAttribute('aria-valuetext'),'3 von 3 Stationen besucht');
   await page.locator('#pilot-brand').fill('Browser Test Akademie');
   await page.locator('#pilot-form button[type=submit]').click();
   await page.locator('#pilot-preview').waitFor({state:'visible'});
@@ -167,11 +169,22 @@ try{
   const htmlDownload=page.waitForEvent('download');await page.locator('#pilot-download').click();
   const exported=await htmlDownload;assert.equal(exported.suggestedFilename(),'maschine-os-lernraum-entwurf.html');
   assert.match(await readFile(await exported.path(),'utf8'),/Browser Test Akademie/);
+  const learningProjectDownload=page.waitForEvent('download');await page.locator('#pilot-project-download').click();
+  const learningProjectFile=await learningProjectDownload;
+  assert.equal(learningProjectFile.suggestedFilename(),'maschine-os-lernraum-projekt.json');
+  const learningProjectText=await readFile(await learningProjectFile.path(),'utf8');
+  const learningProject=JSON.parse(learningProjectText);
+  assert.equal(learningProject.version,1);assert.equal(learningProject.page.layout,'funnel');
+  assert.equal(learningProject.page.brand,'Browser Test Akademie');
+  assert.equal(learningProject.page.audience,'Bildungsträger und Weiterbildungseinrichtungen');
+  assert.equal(Object.hasOwn(learningProject.page,'minorsInvolved'),false);
+
   await page.locator('#pilot-brand').fill('Andere Akademie');
   assert.equal(await page.locator('#pilot-download').isDisabled(),true);
+  assert.equal(await page.locator('#pilot-project-download').isDisabled(),true);
   assert.equal(await page.locator('#pilot-preview').isVisible(),false);
   await fit('learning pilot interaction');await page.screenshot({path:out+`/learning-pilot-${width}-${mode}.png`});
-  row.checks.push('learning stations, local generator, isolated preview, HTML export, invalidation');
+  row.checks.push('learning stations accessible progress, local generator, isolated preview, HTML/project export, invalidation');
   assert.equal((await page.goto(base+'/business/#wirtschaftlichkeit')).status(),200);
   await page.waitForFunction(()=>document.documentElement.dataset.businessReady==='true');
   const roi=page.locator('#roi'), values={volume:'900',before:'12',after:'9',rate:'32',monthly:'120',setup:'2640'};
@@ -243,6 +256,32 @@ try{
   assert.equal(await readFile(await briefFile.path(),'utf8'),await page.locator('#brief').inputValue());
   row.checks.push('ROI local file export, reviewed import, recomputed pilot brief, stale invalidation, exact regenerated download');
   assert.equal((await page.goto(base+'/programs/website-builder.html')).status(),200);
+  if(width===1440&&mode==='normal'){
+   page.once('dialog',dialog=>dialog.accept()); // replace only the isolated demonstration editor
+   await page.locator('#import-project').setInputFiles(await learningProjectFile.path());
+   await page.waitForFunction(()=>document.querySelector('#page-form [name=brand]').value==='Browser Test Akademie'&&!document.querySelector('#download-project').disabled);
+   assert.equal(await page.locator('#page-form [name=audience]').inputValue(),'Bildungsträger und Weiterbildungseinrichtungen');
+   assert.equal(await page.locator('#page-form [name=layout]').inputValue(),'funnel');
+   assert.equal(await page.locator('#funnel-minors').inputValue(),'');
+   assert.equal(await page.locator('#download-funnel-brief').isDisabled(),true);
+   const recreated=page.waitForEvent('download');await page.locator('#download-html').click();
+   assert.equal(await readFile(await (await recreated).path(),'utf8'),await readFile(await exported.path(),'utf8'));
+   // A previous file read may finish only after a newer local edit. It must not be applied or ask to replace.
+   const race=await page.evaluate(async(raw)=>{
+    const picker=document.querySelector('#import-project'),brand=document.querySelector('#page-form [name=brand]');
+    let release,prompts=0;const oldConfirm=window.confirm;window.confirm=()=>{prompts++;return true;};
+    try{
+     Object.defineProperty(picker,'files',{configurable:true,value:[{size:raw.length,text:()=>new Promise(r=>release=r)}]});
+     picker.dispatchEvent(new Event('change',{bubbles:true}));
+     brand.value='Neuere synthetische Eingabe';brand.dispatchEvent(new Event('input',{bubbles:true}));
+     release(raw);await Promise.resolve();await Promise.resolve();
+     return {brand:brand.value,prompts,status:document.querySelector('#builder-status').textContent};
+    }finally{delete picker.files;window.confirm=oldConfirm;}
+   },learningProjectText);
+   assert.equal(race.brand,'Neuere synthetische Eingabe');assert.equal(race.prompts,0);assert.match(race.status,/Daten geändert.*nicht übernommen/);
+   page.once('dialog',dialog=>dialog.accept());await page.locator('#load-page-demo').click();
+   row.checks.push('learning editable file imported to website editor, HTML byte parity, minors choice remains explicit, delayed import rejected after newer edit');
+  }
   const handoff=page.locator('#mos-handoff'),handoffSave=page.locator('#mos-handoff-download'),handoffMake=page.locator('#mos-handoff-build');
   await handoffMake.click();
   await page.waitForFunction(()=>!document.querySelector('#mos-handoff-download').disabled);

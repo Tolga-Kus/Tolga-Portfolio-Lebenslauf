@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {pilotInput,STATIONS} from './learning-pilot.mjs';
-import {generatePage} from '../programs/website-builder.mjs';
+import {generatePage,exportProject,importBuilderProject} from '../programs/website-builder.mjs';
 test('exactly three illustrative stations',()=>assert.deepEqual(Object.keys(STATIONS),['orientation','formats','consultation']));
 test('all supported focus options use existing export generator',()=>{
  for(const focus of ['professional','technical','language']){
@@ -22,4 +22,15 @@ test('page CSP lets the injected visitor assistant load its same-origin data',as
  const connect=csp.split(';').map(s=>s.trim()).find(s=>s.startsWith('connect-src'));
  assert.ok(!connect||/'self'/.test(connect),connect);
  assert.doesNotMatch(connect??'',/\*|https?:/);
+});
+
+test('learning project is editable in the shared builder without changing generated HTML or authorizing execution',()=>{
+ for(const focus of ['professional','technical','language']){
+  const input=pilotInput('Muster Akademie',focus),serialized=exportProject(input),project=importBuilderProject(serialized);
+  assert.equal(project.page.audience,'Bildungsträger und Weiterbildungseinrichtungen');
+  assert.equal(project.page.layout,'funnel');assert.equal(project.media,null);
+  assert.equal(generatePage(project.page),generatePage(input));
+  assert.equal(Object.hasOwn(project.page,'minorsInvolved'),false);
+  assert.equal(Object.hasOwn(JSON.parse(serialized),'executionAuthorized'),false);
+ }
 });
