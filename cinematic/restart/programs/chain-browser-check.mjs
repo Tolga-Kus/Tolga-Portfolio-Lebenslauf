@@ -415,6 +415,9 @@ try{
   assert.equal(await pilotForm.getAttribute('method'),'dialog');
   await pilotForm.locator('[name=branche]').selectOption({label:'Industrie & Logistik'});
   await pilotForm.locator('[name=projekt]').selectOption({label:'Logistik & Warenfluss'});
+  assert.equal(await page.locator('#pilot-scope-options input[type=checkbox]').count(),3);
+  await page.locator('[data-pilot-test=wareneingang]').check();await page.locator('[data-pilot-test=uebergabe]').check();
+  assert.match(await page.locator('#pilot-scope-status').textContent(),/2 Prüfschritte ausgewählt – noch nicht durchgeführt/);
   await pilotForm.locator('[name=volumen]').fill('300');
   await pilotForm.locator('[name=minuten]').fill('7');
   await page.locator('#pilot-roi-file').setInputFiles(await roiFile.path());
@@ -482,6 +485,9 @@ try{
   assert.equal(reportFile.suggestedFilename(),'MASCHINE-OS-Kunden-Pilotbrief.html');assert.doesNotMatch(reportHtml,/example\.invalid|https?:\/\/|<script\b|<form\b|<iframe\b/);
   const reportPage=await context.newPage(),reportRequests=[];reportPage.on('pageerror',e=>row.errors.push(e.message));reportPage.on('request',r=>{if(/^https?:/.test(r.url()))reportRequests.push(r.url())});
   await reportPage.setContent(reportHtml);await reportPage.getByRole('heading',{name:'Logistik & Warenfluss',exact:true}).waitFor();assert.match(await reportPage.locator('main').textContent(),/Vollständige Rampenanfragen/);assert.match(await reportPage.locator('main').textContent(),/1200|1\.200/);
+  assert.match(await reportPage.locator('main').textContent(),/Ausgewählte Pilotprüfungen · noch nicht durchgeführt/);
+  assert.match(await reportPage.locator('main').textContent(),/Wareneingang abstimmen/);assert.match(await reportPage.locator('main').textContent(),/Schichtübergabe strukturieren/);assert.doesNotMatch(await reportPage.locator('main').textContent(),/Bestandsabweichung prüfen/);
+  assert.match(qrBrief,/Vorgeschlagene Pilotprüfungen – ausgewählt, noch nicht durchgeführt/);
   assert.match(await reportPage.locator('main').textContent(),/Keine validierten Messwerte/);assert.doesNotMatch(await reportPage.locator('main').textContent(),/1\.320,00/);
   assert.ok(await reportPage.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'pilot customer brief overflows viewport');
   if(mode==='normal'){const pdf=await reportPage.pdf({preferCSSPageSize:true,printBackground:true});assert.equal((pdf.toString('latin1').match(/\/Type\s*\/Page\b/g)||[]).length,1,'pilot customer A4 should fit one page');await reportPage.emulateMedia({media:'print'});assert.equal(await reportPage.locator('.provenance').isHidden(),true);}
@@ -490,9 +496,14 @@ try{
   // manual fields change during local proof hashing.
   await page.evaluate(()=>{delete window.releaseQrPilot;const original=crypto.subtle.digest.bind(crypto.subtle);crypto.subtle.digest=(...args)=>new Promise(resolve=>{window.releaseQrPilot=async()=>{crypto.subtle.digest=original;resolve(await original(...args));};});});
   const oldReports=[],trackReport=d=>oldReports.push(d);page.on('download',trackReport);await page.locator('#brief-report').click();await page.waitForFunction(()=>typeof window.releaseQrPilot==='function');
-  await pilotForm.locator('[name=ziel]').fill('Soll-Ist-Abgleich ergänzt');await page.evaluate(async()=>{await window.releaseQrPilot();await new Promise(r=>setTimeout(r,60));});
+  await page.locator('[data-pilot-test=wareneingang]').uncheck();await page.evaluate(async()=>{await window.releaseQrPilot();await new Promise(r=>setTimeout(r,60));});
   assert.equal(oldReports.length,0);page.off('download',trackReport);assert.equal(await page.locator('#brief-report').isDisabled(),true);
   await pilotForm.locator('button[type=submit]').click();assert.equal(await page.locator('#brief-report').isEnabled(),true);
+  assert.doesNotMatch(await page.locator('#brief').inputValue(),/Wareneingang abstimmen/);assert.match(await page.locator('#brief').inputValue(),/Schichtübergabe strukturieren/);
+  await pilotForm.locator('[name=projekt]').selectOption({label:'Webseiten & Funnel'});assert.equal(await page.locator('#brief-report').isDisabled(),true);assert.equal(await page.locator('#pilot-scope-options input:checked').count(),0);assert.equal(await page.locator('[data-pilot-test=ansicht]').count(),1);
+  await pilotForm.locator('[name=projekt]').selectOption({label:'Logistik & Warenfluss'});assert.equal(await page.locator('#pilot-scope-options input:checked').count(),0);await page.locator('[data-pilot-test=wareneingang]').check();await page.locator('[data-pilot-test=uebergabe]').check();await pilotForm.locator('button[type=submit]').click();
+  await page.locator('[data-pilot-test=wareneingang]').evaluate(el=>{el.checked=false;});await page.locator('#brief-report').click();assert.equal(await page.locator('#brief-report').isDisabled(),true);assert.equal(await page.locator('#pilot-result').isVisible(),false);
+  await page.locator('[data-pilot-test=wareneingang]').check();await pilotForm.locator('button[type=submit]').click();assert.equal(await page.locator('#brief-report').isEnabled(),true);
 
   await fit('QR pilot review and brief');
   await page.locator('#pilot-qr-remove').click();assert.equal(await page.locator('#brief-download').isDisabled(),true);await pilotForm.locator('button[type=submit]').click();assert.doesNotMatch(await page.locator('#brief').inputValue(),/QR-Konzept – getrennte/);
@@ -523,7 +534,7 @@ try{
    const urlWait=page.waitForURL(u=>u.pathname==='/programs/crm.html');await page.locator('#brief-crm-transfer').click();await urlWait;
    await page.locator('#crm-pilot-apply').waitFor({state:'visible'});await page.waitForFunction(()=>!document.querySelector('#crm-pilot-apply').disabled);
    const pilotPreview=await page.locator('#crm-pilot-preview').textContent();
-   assert.match(pilotPreview,/45 Std/);assert.match(pilotPreview,/1\.320,00/);assert.doesNotMatch(pilotPreview,/Synthetische Prüfung|Soll-Ist-Abgleich|Lagerleitung|QR-Konzept|Rampen-Anmeldung/);
+   assert.match(pilotPreview,/45 Std/);assert.match(pilotPreview,/1\.320,00/);assert.doesNotMatch(pilotPreview,/Synthetische Prüfung|Soll-Ist-Abgleich|Lagerleitung|QR-Konzept|Rampen-Anmeldung|Wareneingang abstimmen|Schichtübergabe strukturieren/);
    assert.equal(await page.locator('#crm-form [name=service]').inputValue(),'');
    assert.equal(await page.evaluate(()=>localStorage.getItem('mos.program.crm.v1')),crmBefore);
    const sourceSha=pilotPreview.match(/sha256:[a-f0-9]{64}/)?.[0];assert.ok(sourceSha);
