@@ -73,6 +73,27 @@ for(const mode of ['synthetic','public-source'])for(const count of [1,2,3,4])tes
  assert.match(r.html,/data-mos-local-flow/);
 });
 
+const logisticsValues=['Wareneingang prüfen','Rampenplanung','Digitale Schichtübergabe','Retourenprüfung'];
+for(const mode of ['synthetic','public-source'])for(const count of [1,3,4])test('Murmur '+mode+' '+count+' explicit services and useful labeled process',()=>{
+ const url=mode==='synthetic'?'':'https://example.com/';
+ const input={mode,template:'murmur',name:'Muster Logistik Nord',officialUrl:url,checkedOn:url?'2026-12-24':'',services:logisticsValues.slice(0,count).map(label=>({label,sourceUrl:url}))};
+ const r=renderPremiumProspect(input,registry,templates);
+ const scene=r.html.match(/<section id="noise"[\s\S]*?<\/section>/)?.[0];assert(scene);
+ const chips=[...scene.matchAll(/<li class="m-chip(?:-2)?"[^>]*>([^<]+)<\/li>/g)].map(m=>m[1]);
+ assert.equal(chips.length,18);assert.equal(new Set(chips).size,18);
+ assert.match(scene,/aria-label="Vorgeschlagene Arbeitsschritte – keine Live-Daten"/);
+ assert.match(scene,/aria-label="Beispielprozess – keine Live-Daten"/);
+ assert.match(scene,/Vorgeschlagener Ablauf/);
+ assert.match(scene,/Keine Live-Daten/);
+ assert.match(scene,/<a class="m-btn" href="#mos-kontakt">Anfrageablauf ausprobieren<\/a>/);
+ assert.match(scene,/<a class="m-link" href="#mos-fakten">Leistungen ansehen<\/a>/);
+ const reasons=scene.match(/<ul class="m-text-3 noise__reasons"[^>]*>([\s\S]*?)<\/ul>/)?.[1];
+ assert.deepEqual([...reasons.matchAll(/<li>([^<]+)<\/li>/g)].map(m=>m[1]).slice(0,Math.min(3,count)),logisticsValues.slice(0,Math.min(3,count)));
+ assert.doesNotMatch(scene,/Signals .*read this week|This week's note|>Details offen<|>Muster<|>Vorschau<|>Projektentwurf</);
+ assert.match(r.html,/<style data-mos-murmur-mobile-flow>/);
+ assert.equal(r.premium.pinnedRuntime,true);assert.equal(r.published,false);
+});
+
 test('v1 stored Core archive content hash remains unchanged independently of browser service enhancements',async()=>{
  const r=await renderPrivateSourcedProspect(request,prospectScope,prospectSource.conversation,async()=>structuredClone(prospectSource),engine);
  assert.equal(r.contentHash,'97b9d95d8e3dfcbeabd6a36681fc832eff7c95c11163fee5a3c657eabd079b16');
