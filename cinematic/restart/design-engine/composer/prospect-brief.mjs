@@ -100,6 +100,29 @@ function premiumSlot(f,anchor,slot,hero,contact){
  if(anchor==='process'){if(n<5)return ['','Vom Anliegen zum Auftrag','03','Vorgeschlagener Ablauf','Testdarstellung – keine verbindlichen Termine.'][n];const i=Math.floor((n-5)/4);return [String(i+1).padStart(2,'0'),['Anfrage','Prüfung','Besichtigung','Angebot','Freigabe'][i]??'Offen','Vorgeschlagener Prozessschritt','Offen'][(n-5)%4]}
  return neutral[(n-1)%neutral.length];
 }
+// Ashlar's licensed scene pairs five sticky images with five service rows.
+// Keep only supplied services, never show an invented or empty service card.
+function ashlarServiceCount(markup,count){
+ const section=/(<section id="services"[^>]*>)([\s\S]*?)(<\/section>)/;
+ if(!section.test(markup))throw Error('Ashlar Leistungsszene fehlt.');
+ return markup.replace(section,(_,open,body,close)=>{
+  const frame=body.match(/(<div class="services__frame" data-8b-items data-8b-fixed=")5(">)([\s\S]*?)(<\/div>)/);
+  const list=body.match(/(<ul class="services__list" data-8b-items>)([\s\S]*?)(<\/ul>)/);
+  const images=frame?.[3].match(/<img\b[^>]*>/g),rows=list?.[2].match(/<li class="svc">[\s\S]*?<\/li>/g);
+  if(images?.length!==5||rows?.length!==5)throw Error('Ashlar Leistungsdarstellung nicht eindeutig.');
+  return open+body.replace(frame[0],frame[1]+count+frame[2]+images.slice(0,count).join('\n')+frame[4])
+   .replace(list[0],list[1]+rows.slice(0,count).join('\n')+list[3])+close;
+ });
+}
+function ashlarServiceStyle(count){
+ const rules=count===1
+  ?'#services .services__frame,#services .services__list>li{animation:none;opacity:1}#services .services__frame{clip-path:none}'
+  :[[801,55.8,54,32.4,16.2,27],[800,53.399,41.9951,25.1971,12.5985,21]].map(([width,start,step,frameDuration,rowDuration,inset])=>{
+   const last=start+step*(count-2),range=(a,b)=>'cover '+(a+inset).toFixed(4)+'vh cover '+(b+inset).toFixed(4)+'vh';
+   return '@media ('+(width===801?'min':'max')+'-width:'+width+'px){#services .services__frame{animation-range:'+range(start,last+frameDuration)+'}#services .services__list>li:last-of-type{animation-range:'+range(last,last+rowDuration)+'}}';
+  }).join('');
+ return '<style data-mos-ashlar-service-count>@media(prefers-reduced-motion:no-preference) and (scripting:enabled){@supports(animation-timeline:view()) and (order:sibling-index()){'+rules+'}}</style>';
+}
 function ownArt(theme,i){
  const {paper,ink,accent}=theme,angle=(i*17)%90;
  const svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 1400"><defs><linearGradient id="a" x2="1" y2="1"><stop stop-color="'+paper+'"/><stop offset="1" stop-color="'+ink+'"/></linearGradient><radialGradient id="b"><stop stop-color="'+accent+'"/><stop offset=".6" stop-color="'+ink+'"/><stop offset="1" stop-color="'+paper+'"/></radialGradient></defs><rect width="1200" height="1400" fill="url(#a)"/><g transform="translate(600 700) rotate('+angle+')"><ellipse rx="420" ry="545" fill="url(#b)"/>'+Array.from({length:18},(_,j)=>'<ellipse rx="'+(120+20*j)+'" ry="'+(230+18*j)+'" fill="none" stroke="'+paper+'" opacity="'+(.15+j*.025)+'" stroke-width="2" transform="rotate('+j*4+')"/>').join('')+'<path d="M-485 250L0-560 485 250 0 540Z" fill="none" stroke="'+accent+'" stroke-width="9"/></g></svg>';
@@ -118,6 +141,7 @@ export function renderPremiumProspect(input,registry,templates,assetBase='/desig
  let scenes=heroMarkup.replace(/<!--[\s\S]*?-->/g,'').replace(/<img\b[^>]*>/gi,(tag,i)=>tag.replace(/\ssrcset="[^"]*"/gi,'').replace(/\ssrc="[^"]*"/i,' src="'+ownArt(r.report.theme,i)+'"').replace(/\salt="[^"]*"/i,' alt="Abstraktes Designmotiv – kein Unternehmensfoto"'))
  .replace(/<a\b[^>]*>/gi,tag=>tag.replace(/\shref="[^"]*"/i,' href="#mos-kontakt"'))
  .replace(/<form\b[\s\S]*?<\/form>/gi,'').replace(/\sdata-(?:value|label)="[^"]*"/gi,'');
+ if(f.template==='ashlar')scenes=ashlarServiceCount(scenes,f.services.length);
  if(f.template==='sillage'){
   const observed=[];
   scenes=scenes.replace(/(<span class="m-mark__ink" data-glyph=")[^"]+(">)([DESIGN·])(<\/span>)/g,(_match,open,mid,glyph,close)=>{observed.push(glyph);return open+glyph+mid+glyph+close});
@@ -130,7 +154,7 @@ export function renderPremiumProspect(input,registry,templates,assetBase='/desig
  const flowScript='<script data-mos-local-flow>(()=>{const box=document.querySelector("#mos-kontakt details"),btn=box?.querySelector("[data-mos-check]"),out=box?.querySelector("[data-mos-result]");if(!box||!btn||!out)return;const selections=[...box.querySelectorAll("select")];selections.forEach(select=>select.addEventListener("change",()=>{out.textContent="Auswahl geändert – bitte erneut prüfen."}));btn.addEventListener("click",()=>{if(selections[0].selectedIndex===0){out.textContent="Bitte eine Leistung wählen.";return}out.textContent="Testfall vorbereitet: "+selections.map(x=>x.options[x.selectedIndex].textContent).join(" · ")+". Keine Buchung, kein Versand; fachliche Freigabe offen.";});})();</script>';
  const interactiveMock=mock.replace('</details>','<button type="button" data-mos-check>Testfall lokal prüfen</button><p role="status" aria-live="polite" data-mos-result>Noch kein Testfall vorbereitet.</p></details>');
  const body='<body><aside class="mos-banner"><strong>Unabhängiger MASCHINE-OS-Prototyp · keine offizielle Unternehmenswebsite · nicht beauftragt.</strong><p><a href="#mos-fakten">Fakten und Quellen</a> · <a href="#mos-kontakt">Kontakt-Demo</a> · abstrakte Originalgrafiken, keine Aufnahmen des Unternehmens.</p></aside><main id="main">'+scenes+'<section class="mos-premium" id="mos-fakten"><p>01 / Leistungen</p><h2>'+esc(f.name)+'</h2><p>'+ (f.mode==='synthetic'?'Fiktive Leistungsbeispiele.':'Aus öffentlich recherchierten Angaben; fachlich zu prüfen.')+'</p><div class="stage"><ul>'+f.services.map(v=>'<li>'+esc(v.label)+'</li>').join('')+'</ul></div><p>Räumlicher Scroll-Effekt (CSS-Perspektive), kein WebGL-Modell. Ohne unterstützte Scrollanimation bleiben alle Inhalte sichtbar.</p></section><section class="mos-premium" id="mos-kontakt"><p>02 / Kontaktprozess</p><h2>Ein möglicher Ablauf.</h2>'+interactiveMock+'</section>'+safeBody+'</main><p class="mos-banner">Design-Grundlage: 8B / MIT. Unabhängige Studie, nicht veröffentlicht.</p>'+templates.get(f.template).runtime+flowScript+'</body></html>';
- let html=r.html.split(/<body[^>]*>/)[0].replace('<head>','<head>'+csp).replace('</head>',css+'</head>')+body;
+ let html=r.html.split(/<body[^>]*>/)[0].replace('<head>','<head>'+csp).replace('</head>',css+(f.template==='ashlar'?ashlarServiceStyle(f.services.length):'')+'</head>')+body;
  // Only one audited pinned runtime, no network-capable form, frame or external link.
  const scripts=[...html.matchAll(/<script\b[\s\S]*?<\/script>/gi)].map(m=>m[0]);if(scripts.length!==2||scripts[0]!==templates.get(f.template).runtime||scripts[1]!==flowScript||/<(?:form|iframe|object|embed)\b/i.test(html)||/<a\b[^>]*\bhref="(?!#)/i.test(html)||/<img\b[^>]*\bsrc="(?!data:)/i.test(html))throw Error('Native Vorschau enthält unerwartete Aktion oder Ressource.');
  return {...fallback,html,report:r.report,premium:{nativeScenes:selected.filter(a=>a!==contact),pinnedRuntime:true,spatial:'css-perspective',reducedMotion:true}};

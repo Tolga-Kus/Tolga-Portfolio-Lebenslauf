@@ -33,3 +33,23 @@ test('Sillage preserves seven single-letter animated DESIGN glyphs and an access
  assert.equal(r.receipt.browserQa,'not_run');
  assert.equal(r.receipt.published,false);
 });
+
+import {renderPremiumProspect} from './prospect-brief.mjs';
+const {registry,templates}=engine;
+const services=['Dachsanierung','Dachabdichtung','Dämmarbeiten','Dachfenster'];
+for(const mode of ['synthetic','public-source'])for(const count of [1,2,3,4])test('Ashlar '+mode+' '+count+' services, no placeholder scenes',()=>{
+ const url=mode==='synthetic'?'':'https://example.com/';
+ const input={mode,template:'ashlar',name:'Muster Handwerk Süd',officialUrl:url,checkedOn:url?'2026-12-24':'',services:services.slice(0,count).map(label=>({label,sourceUrl:url}))};
+ const r=renderPremiumProspect(input,registry,templates);
+ const scene=r.html.match(/<section id="services"[\s\S]*?<\/section>/)?.[0];
+ assert(scene);
+ assert.deepEqual([...scene.matchAll(/<h3 class="m-text-7">([^<]+)<\/h3>/g)].map(m=>m[1]),services.slice(0,count));
+ assert.equal((scene.match(/<img\b/g)||[]).length,count);
+ assert.match(scene,new RegExp('data-8b-fixed="'+count+'"'));
+ assert.match(r.html,/<style data-mos-ashlar-service-count>/);
+ assert.match(r.html,/id="process"/);
+ assert.match(r.html,/data-mos-local-flow/);
+ assert.equal(r.published,false);
+ assert.equal(r.premium.pinnedRuntime,true);
+ assert.match(r.html,/script-src 'sha256-/);
+});

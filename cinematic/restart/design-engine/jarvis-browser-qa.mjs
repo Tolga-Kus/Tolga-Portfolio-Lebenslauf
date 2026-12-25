@@ -128,6 +128,24 @@ try{
   await premium.locator('.mos-prospect-mock select').nth(0).selectOption({index:1});
   await premium.locator('[data-mos-check]').click();
   await premium.locator('[data-mos-result]').filter({hasText:'Fiktive Sanierung'}).waitFor();
+  const assertAshlarServices=async(labels)=>{
+    assert.deepEqual(await premium.locator('#services .services__list .svc h3').allTextContents(),labels);
+    assert.equal(await premium.locator('#services .services__frame img').count(),labels.length);
+    assert.equal(await premium.locator('#services').getByText('Weitere Angaben offen',{exact:true}).count(),0);
+    await premium.locator('#services .svc').last().scrollIntoViewIfNeeded();
+    const row=await premium.locator('#services .svc').last().evaluate(el=>({width:el.getBoundingClientRect().width,height:el.getBoundingClientRect().height,opacity:Number(getComputedStyle(el).opacity)}));
+    assert.ok(row.width>0&&row.height>0&&row.opacity>0,'Supplied service must stay visible');
+  };
+  await assertAshlarServices(['Fiktive Sanierung']);
+  await popup.setViewportSize({width:1440,height:900});
+  await popup.getByRole('button',{name:'Desktop',exact:true}).click();
+  await popup.emulateMedia({reducedMotion:'no-preference'});
+  await popup.locator('[name=services]').fill('Fiktive Sanierung\nFiktive Dämmung\nFiktives Dachfenster\nFiktive Abdichtung');
+  await popup.getByRole('button',{name:'Animierten Entwurf erzeugen'}).click();
+  await premium.locator('#services .svc h3').filter({hasText:'Fiktive Abdichtung'}).waitFor({state:'visible',timeout:15000});
+  await assertAshlarServices(['Fiktive Sanierung','Fiktive Dämmung','Fiktives Dachfenster','Fiktive Abdichtung']);
+  await assertLocalAnchor('Kontakt-Demo','#mos-kontakt','Muster Handwerk Süd');
+  console.log('Ashlar: exact service count, paired artwork, no empty cards, reduced-motion mobile and animated desktop verified.');
   console.log('Prospect: 2 native scene sets, sandbox local actions, mobile/reduced motion and cross-data isolation verified.');
 
   const manifest=await (await fetch('http://127.0.0.1:8080/design-engine/prospect-registry.json')).json();
