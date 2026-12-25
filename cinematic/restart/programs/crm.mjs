@@ -145,3 +145,35 @@ export async function printOfferHtml(row,packet,sourceSnapshot){
  '<section><h2>Nächster Schritt</h2><p>Leistungsumfang und Konditionen gemeinsam abstimmen, vollständige Angaben prüfen und erforderliche Freigaben einholen. Keine Rechnung, keine Bestellung, keine Zahlung und kein automatischer Versand.</p></section>'+
  '<footer><p class="source"><strong>Quellversion des CRM-Vorgangs:</strong> '+escapeHtml(verified.sourceSha256)+'</p><p>Prüfversion des Textentwurfs: '+escapeHtml(verified.reviewSha256)+'</p><p>Lokale SHA-256-Prüfsummen des CRM-Quellstands und der lokalen Textprüfung. Kein Unterschrifts- oder Freigabenachweis. Ausschließlich interner Entwurf mit Beispiel- oder ausdrücklich erlaubten Daten.</p></footer></main></body></html>';
 }
+
+/* Local working list derived from the exact unmarked kickoff gates, not an assignment or project. */
+export const TASK_PRIORITIES=Object.freeze({normal:'Normal',high:'Hoch',low:'Niedrig'});
+export const TASK_STATUSES=Object.freeze({open:'Offen',clarify:'In Klärung',waiting:'Wartet auf Rückmeldung'});
+export const TASK_ROLES=Object.freeze({scope:'Fachliche Abstimmung',access:'Technische Abstimmung / Datenverantwortung',commercial:'Kaufmännische Abstimmung',delivery:'Koordination der Übergabe'});
+export const kickoffTaskAction=id=>Object.hasOwn(KICKOFF_NEXT,id)?KICKOFF_NEXT[id]:'';
+export async function kickoffTasks(row,reviewed,selections){
+ const draft=await kickoffDraft(row,reviewed);
+ const open=draft.readiness.filter(g=>!g.operatorReviewed).map(g=>g.id);
+ if(!Array.isArray(selections)||!selections.length||selections.length>open.length||
+  !selections.every(x=>exact(x,['id','priority','status'])&&open.includes(x.id)&&typeof x.priority==='string'&&Object.hasOwn(TASK_PRIORITIES,x.priority)&&typeof x.status==='string'&&Object.hasOwn(TASK_STATUSES,x.status))||
+  new Set(selections.map(x=>x.id)).size!==selections.length)throw Error('Nur eindeutige offene Vorbereitungspunkte können ausgewählt werden.');
+ const byId=new Map(selections.map(x=>[x.id,x]));
+ const tasks=open.filter(id=>byId.has(id)).map(id=>({id,priority:byId.get(id).priority,status:byId.get(id).status}));
+ const r=validateRecord(row);
+ const body={schemaVersion:1,kind:'mos.customer.kickoff_task_draft',status:'DRAFT_ONLY',sourceSha256:draft.sourceSha256,
+  recordId:r.id,company:r.company,service:r.service,reviewedIds:draft.readiness.filter(g=>g.operatorReviewed).map(g=>g.id),openCount:open.length,
+  unselectedOpenCount:open.length-tasks.length,tasks,authority:'none',executionAuthorized:false,
+  effects:{projectCreated:false,taskAssigned:false,calendarCreated:false,orderCreated:false,invoiceCreated:false,paymentReceived:false,sent:false}};
+ const bytes=await globalThis.crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify(body)));
+ return {...body,planSha256:'sha256:'+Array.from(new Uint8Array(bytes),b=>b.toString(16).padStart(2,'0')).join('')};
+}
+export async function kickoffTasksHtml(row,reviewed,packet){
+ if(!packet||typeof packet!=='object'||Array.isArray(packet))throw Error('Arbeitsliste fehlt.');
+ const verified=await kickoffTasks(row,reviewed,packet.tasks);
+ if(JSON.stringify(packet)!==JSON.stringify(verified))throw Error('Arbeitsliste verändert oder nicht aktuell.');
+ const ordered=[...verified.tasks].sort((a,b)=>['high','normal','low'].indexOf(a.priority)-['high','normal','low'].indexOf(b.priority));
+ const cards=ordered.map(t=>'<li><h2>'+escapeHtml(KICKOFF_GATES[t.id])+'</h2><p><strong>'+escapeHtml(TASK_PRIORITIES[t.priority])+'</strong> · '+escapeHtml(TASK_STATUSES[t.status])+'</p><p>'+escapeHtml(KICKOFF_NEXT[t.id])+'</p><p>Vorgeschlagener Abstimmungsbereich: '+escapeHtml(TASK_ROLES[t.id])+' (Person noch offen).</p></li>').join('');
+ return '<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; base-uri \'none\'; form-action \'none\'; connect-src \'none\'"><title>Interne Arbeitsliste – '+escapeHtml(verified.recordId)+'</title><style>'+
+ ':root{font:16px/1.5 system-ui,sans-serif;color:#14243a;background:#edf2f7}*{box-sizing:border-box}body{margin:0}main{max-width:760px;margin:20px auto;background:#fff;padding:clamp(16px,5vw,36px);border:1px solid #b1c2d5}header{border-top:5px solid #186f73}h1{font-size:clamp(25px,4vw,36px);line-height:1.15}h2{font-size:17px;margin:0 0 5px}p{overflow-wrap:anywhere;margin:5px 0}ol{padding-left:22px}li{padding:9px 0;border-bottom:1px solid #b1c2d5;break-inside:avoid}.warning{border-left:4px solid #a85824;padding:8px;background:#fff1df}footer{margin-top:16px;font-size:12px;overflow-wrap:anywhere}@media print{:root{background:white;color:black;font-size:10.5pt;line-height:1.35}main{margin:0;padding:0;max-width:none;border:0}h1{font-size:22pt}.warning{background:white}@page{size:A4;margin:14mm}}'+
+ '</style></head><body><main><header><p>MASCHINE OS · Interne Vorbereitung · Nur Entwurf</p><h1>Arbeitsliste für '+escapeHtml(verified.company)+'</h1><p>'+escapeHtml(verified.recordId)+' · '+escapeHtml(verified.service)+'</p><p class="warning">'+verified.tasks.length+' ausgewählt von '+verified.openCount+' offenen Punkten. '+verified.unselectedOpenCount+' offene Punkte nicht eingeplant; Auswahl ist keine Erledigung.</p><p>Keine Aufgabe zugewiesen. Kein Projekt, Termin, Auftrag, Vertrag, Umsatz, Zahlung oder Versand ausgelöst.</p></header><ol>'+cards+'</ol><footer><p>Quellversion des CRM-Vorgangs: '+escapeHtml(verified.sourceSha256)+'</p><p>Version der Arbeitsliste: '+escapeHtml(verified.planSha256)+'</p><p>Lokale SHA-256-Prüfsummen; keine Signatur oder Freigabe. Arbeitsliste intern verwenden und Verantwortliche, Termine und notwendige Entscheidungen separat abstimmen.</p></footer></main></body></html>';
+}
