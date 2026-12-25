@@ -179,3 +179,29 @@ test('Avelune direct-link routes and assets are exact, offline and accessible', 
  assert.doesNotMatch(read('portrait.svg'),/<(?:script|foreignObject|image|use)\b|\bon[a-z]+=|(?:href|src)="[^"]*"/i);
  assert.ok(!readFileSync(join(HERE,'studio','index.template.html'),'utf8').includes('avelune'));
 });
+// Searchfield is a separate exact four-page bundle. Do not loosen existing direct-link tests.
+test('Camedia direct-link routes, resources and SRI are exact and offline',async()=>{
+ const {createHash}=await import('node:crypto'),root=join(HERE,'studio','camedia'),manifest=JSON.parse(readFileSync(join(root,'manifest.json'),'utf8'));
+ const pages=['index.html','audit.html','intent.html','report.html'],names=[...pages,'app.js','crew.js','style.css','search-art.svg'];
+ assert.equal(manifest.route,'/frontend-studio/prospect/camedia/');assert.deepEqual(Object.keys(manifest.assets).sort(),[...names].sort());assert.deepEqual(readdirSync(root).sort(),[...names,'manifest.json'].sort());
+ const read=name=>readFileSync(join(root,name),'utf8'),digest=(s,enc='hex')=>createHash('sha256').update(s).digest(enc),sri=name=>'sha256-'+digest(read(name),'base64');
+ for(const name of names){const bytes=readFileSync(join(root,name));assert.equal(manifest.assets[name].sha256,digest(bytes));assert.equal(manifest.assets[name].bytes,bytes.byteLength);}
+ const allowedLinks=new Set([...pages,'#main-content']);
+ for(const name of pages){
+  const html=read(name);assert.match(html,/<meta name="robots" content="noindex, nofollow, noarchive">/);assert.match(html,/<meta name="referrer" content="no-referrer">/);
+  const csp=html.match(/<meta http-equiv="Content-Security-Policy" content="([^"]+)"/)[1];
+  for(const rule of ["default-src 'none'","connect-src 'none'","form-action 'none'","base-uri 'none'","object-src 'none'","style-src 'self'","img-src 'self'"])assert.ok(csp.includes(rule));
+  assert.ok(csp.includes("script-src '"+sri('app.js')+"'"+(name==='index.html'?" '"+sri('crew.js')+"'":"")));
+  assert.doesNotMatch(html,/<(?:form|iframe|object|embed)\b|\sstyle=|\son[a-z]+=|<(?:a|script|link|img)\b[^>]*(?:src|href)="(?:https?:|mailto:|tel:)/i);
+  assert.equal((html.match(/aria-current="page"/g)||[]).length,1);assert.match(html,/<a[^>]*href="#main-content"[^>]*>/);assert.match(html,/<main[^>]*id="main-content"[^>]*tabindex="-1"/);
+  for(const link of html.matchAll(/<a\b[^>]*href="([^"]+)"[^>]*>/gi))assert.ok(allowedLinks.has(link[1]),name+' '+link[1]);
+  assert.deepEqual([...html.matchAll(/<script src="([^"]+)" integrity="([^"]+)"><\/script>/g)].map(m=>[m[1],m[2]]),[['app.js',sri('app.js')],...(name==='index.html'?[['crew.js',sri('crew.js')]]:[])]);
+  assert.deepEqual([...html.matchAll(/<link\b[^>]*href="([^"]+)"[^>]*>/g)].map(m=>m[1]),['style.css','search-art.svg']);assert.ok(html.includes('integrity="'+sri('style.css')+'"'));
+  const images=[...html.matchAll(/<img[^>]*src="([^"]+)"/g)].map(m=>m[1]);assert.deepEqual(images,name==='index.html'?['search-art.svg']:[]);
+ }
+ assert.doesNotMatch(read('style.css'),/url\(|@import/i);assert.match(read('style.css'),/prefers-reduced-motion/);
+ assert.doesNotMatch(read('search-art.svg'),/<(?:script|foreignObject|image|use)\b|\bon[a-z]+=|(?:href|src)="[^"]*"/i);
+ assert.match(read('app.js'),/raw\.replaceAll\('src="papier\.svg"','data-source="papier\.svg"'\)/);
+ assert.match(read('report.html'),/Stoppbedingungen/);assert.match(read('index.html'),/CAMEDIA/);
+ assert.ok(!readFileSync(join(HERE,'studio','index.template.html'),'utf8').includes('camedia'));
+});

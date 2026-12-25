@@ -43,6 +43,8 @@ export const SKIP_PAGES = Object.freeze([
   // Exact independent cinematic bundle pages: keep their reviewed HTML and local asset manifest intact.
   'frontend-studio/prospect/avelune/index.html', 'frontend-studio/prospect/avelune/leistungen.html',
   'frontend-studio/prospect/avelune/beratung.html', 'frontend-studio/prospect/avelune/ergebnis.html',
+  'frontend-studio/prospect/camedia/index.html', 'frontend-studio/prospect/camedia/audit.html',
+  'frontend-studio/prospect/camedia/intent.html', 'frontend-studio/prospect/camedia/report.html',
 ]);
 // Rollout scope, page families in the order they were brought onto the skin (one wave per commit).
 export const SCOPE = Object.freeze(['business/', 'uebersicht.html', 'overview.html', 'funnel-v52.html', 'functions/', 'programs/', 'design/',

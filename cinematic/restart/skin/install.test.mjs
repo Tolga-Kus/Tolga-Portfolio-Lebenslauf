@@ -155,3 +155,15 @@ test('only the four named Avelune pages are excluded from generic platform skin'
  assert.equal(shouldSkin('frontend-studio/prospect/avelune-other/index.html',otherwiseSkinnable),true);
  assert.equal(shouldSkin('frontend-studio/prospect/index.html',otherwiseSkinnable),true);
 });
+// Camedia is an exact asset-isolated demo; do not broaden the exclusion to arbitrary prospect pages.
+test('only the four named Camedia pages are excluded from generic platform skin',()=>{
+ const root='frontend-studio/prospect/camedia/';
+ for(const name of ['index.html','audit.html','intent.html','report.html']){
+  const html=readFileSync(join(HERE,'../design-engine/studio/camedia',name),'utf8');
+  assert.equal(cspMode(html),'style');assert.equal(shouldSkin(root+name,html),false,name);
+ }
+ const otherwiseSkinnable=page('', '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'self\'">');
+ assert.equal(shouldSkin(root+'other.html',otherwiseSkinnable),true);
+ assert.equal(shouldSkin('frontend-studio/prospect/camedia-other/index.html',otherwiseSkinnable),true);
+ assert.equal(shouldSkin('frontend-studio/prospect/index.html',otherwiseSkinnable),true);
+});

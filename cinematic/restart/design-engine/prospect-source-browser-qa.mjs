@@ -293,4 +293,51 @@ try{
   }finally{await context.close()}
  }
  console.log(JSON.stringify({check:'avelune-four-page-built-site',viewport_motion_cases:6,pages:4,external_requests:0,external_effects:false,verdict:'pass'}));
+ // Actual built-site Searchfield multi-page acceptance; only the eight closed assets may load.
+ const camediaRoot='http://127.0.0.1:8080/frontend-studio/prospect/camedia/';
+ const camediaAssets=new Set(['index.html','audit.html','intent.html','report.html','app.js','crew.js','style.css','search-art.svg']);
+ for(const name of camediaAssets){
+  const source=readFileSync(new URL('./studio/camedia/'+name,import.meta.url));
+  const built=readFileSync(new URL('../../../public/frontend-studio/prospect/camedia/'+name,import.meta.url));
+  assert.deepEqual(built,source,'exact built Camedia asset: '+name);
+ }
+ for(const width of [375,768,1440])for(const reducedMotion of ['no-preference','reduce']){
+  const mobile=width===375;
+  const context=await browser.newContext({viewport:{width,height:900},reducedMotion,serviceWorkers:'block',hasTouch:mobile,isMobile:mobile}),blocked=[],errors=[];
+  try{
+   await context.route('**/*',async route=>{
+    const url=new URL(route.request().url()),root=new URL(camediaRoot);
+    if(url.origin===root.origin&&url.pathname.startsWith(root.pathname)&&camediaAssets.has(url.pathname.slice(root.pathname.length)))await route.continue();
+    else {blocked.push(url.href);await route.abort();}
+   });
+   const page=await context.newPage();page.on('pageerror',e=>errors.push(e.message));const errorsCsp=[];
+   page.on('console',m=>{if(m.type()==='error'&&/Content Security Policy|integrity/i.test(m.text()))errorsCsp.push(m.text())});
+   const shape=async name=>{
+    assert.equal(new URL(page.url()).pathname,new URL(name,camediaRoot).pathname);assert.equal(await page.locator('meta[name=robots]').getAttribute('content'),'noindex, nofollow, noarchive');
+    assert.equal(await page.locator('nav a[aria-current=page]').count(),1);assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),name+' Camedia overflow '+width+'/'+reducedMotion);assert.equal(await page.locator('form,iframe,object,embed').count(),0);
+   };
+   await page.goto(camediaRoot+'index.html');await shape('index.html');assert.equal(await page.locator('img[src="search-art.svg"]').evaluate(e=>e.complete&&e.naturalWidth>0),true);
+   await page.keyboard.press('Tab');assert.equal(await page.evaluate(()=>document.activeElement.getAttribute('href')),'#main-content');assert.equal(await page.locator('#crewOrbit .crew-pointer').count(),20);
+   if(reducedMotion==='reduce'){assert.equal(await page.locator('#crewControls').isVisible(),false);assert.equal(await page.locator('#crewOrbit').isVisible(),false);assert.equal(await page.locator('#crewMobile').isVisible(),false);}
+   else if(width>=900){assert.equal(await page.locator('#crewOrbit').isVisible(),true);await page.locator('#crewToggle').click();assert.equal(await page.locator('#crewToggle').getAttribute('aria-pressed'),'true');}
+   else{assert.equal(await page.locator('#crewMobile').isVisible(),true);await page.locator('#crewToggle').click();const crewNames=new Set();for(let i=0;i<5;i++){assert.equal(await page.locator('#crewMobileList .crew-pointer').count(),4);for(const n of await page.locator('#crewMobileList .crew-pointer').evaluateAll(nodes=>nodes.map(e=>e.dataset.role)))crewNames.add(n);await page.locator('#crewNext').click();}assert.equal(crewNames.size,20);}
+   await page.locator('nav a[href="audit.html"]').click();await shape('audit.html');await page.locator('#runAudit').click();assert.equal(await page.locator('#auditResults .fail').count(),7);
+   await page.locator('[data-audit=after]').click();assert.equal(await page.locator('#auditNext').isVisible(),false);await page.locator('#runAudit').click();assert.equal(await page.locator('#auditResults .pass').count(),7);
+   await page.locator('#auditNext').click();await shape('intent.html');assert.match(await page.locator('#auditReadback').innerText(),/nach Bearbeitung/);
+   for(const topic of ['duration','material','cost']){await page.locator('#topic').selectOption(topic);await page.locator('#answerSelect').selectOption('invalid');await page.locator('#sourceCheck').check();await page.locator('#reviewFaq').click();assert.match(await page.locator('#intentStatus').innerText(),/Nicht freigabefähig/);assert.equal(await page.locator('#intentNext').isVisible(),false);await page.locator('#answerSelect').selectOption('valid');await page.locator('#reviewFaq').click();assert.equal(await page.locator('#intentNext').isVisible(),true);}
+   await page.locator('#intentNext').click();await shape('report.html');await page.locator('#calculate').click();assert.equal(await page.locator('#approveReport').isDisabled(),true);
+   for(const id of ['reviewAudit','reviewEditorial','reviewScope'])await page.locator('#'+id).check();await page.locator('#approveReport').click();
+   const [download]=await Promise.all([page.waitForEvent('download'),page.locator('#exportReport').click()]);assert.equal(download.suggestedFilename(),'Search_Studio_QA_Bericht.json');
+   const report=JSON.parse(readFileSync(await download.path(),'utf8'));assert.equal(report.synthetic,true);assert.equal(report.externalEffects,false);assert.equal(report.acceptance.open,0);assert.equal(report.model.basis,'hypothetische Annahmen');assert.equal(report.model.results.hours,40*7/60);assert.equal(report.model.results.value,40*7/60*32);
+   await page.locator('#afterMinutes').fill('15');assert.equal(await page.locator('#exportReport').isDisabled(),true);await page.locator('#calculate').click();assert.match(await page.locator('#modelStatus').innerText(),/Ungültiger Bereich/);await page.locator('#resetCalc').click();assert.equal(await page.locator('#metrics').isVisible(),false);
+   await page.goto(camediaRoot+'report.html?audit=before&topic=duration&answer=valid');await page.locator('#calculate').click();for(const id of ['reviewAudit','reviewEditorial','reviewScope'])await page.locator('#'+id).check();await page.locator('#approveReport').click();
+   const [openDownload]=await Promise.all([page.waitForEvent('download'),page.locator('#exportReport').click()]);const open=JSON.parse(readFileSync(await openDownload.path(),'utf8'));assert.equal(open.acceptance.open,7);assert.match(open.acceptance.status,/offene/);
+   for(const invalid of ['audit=after&topic=duration&answer=valid&answer=valid','audit=after&topic=duration&answer=invalid','audit=after&topic=duration&answer=valid&foo=bar']){
+    await page.goto(camediaRoot+'report.html?'+invalid);assert.match(await page.locator('#handoffStatus').innerText(),/Kein gültiger/);await page.locator('#calculate').click();for(const id of ['reviewAudit','reviewEditorial','reviewScope'])await page.locator('#'+id).check();assert.equal(await page.locator('#approveReport').isDisabled(),true);
+   }
+   await page.goto(camediaRoot+'intent.html?audit=after&audit=before');assert.match(await page.locator('#auditReadback').innerText(),/Kein gültiges/);await page.locator('#answerSelect').selectOption('valid');await page.locator('#sourceCheck').check();assert.equal(await page.locator('#reviewFaq').isDisabled(),true);
+   assert.deepEqual(blocked,[]);assert.deepEqual(errors,[]);assert.deepEqual(errorsCsp,[]);
+  }finally{await context.close()}
+ }
+ console.log(JSON.stringify({check:'camedia-four-page-built-site',viewport_motion_cases:6,pages:4,external_requests:0,external_effects:false,verdict:'pass'}));
 }finally{await browser.close()}
