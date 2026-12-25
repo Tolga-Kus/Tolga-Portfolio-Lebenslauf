@@ -1,19 +1,37 @@
 name: Hosted release HTTP acceptance
 on:
   pull_request:
+    branches: [portfolio-v21-explorable-universe]
     paths:
       - 'cinematic/restart/customer/hosted-release-smoke.mjs'
+      - 'cinematic/restart/customer/hosted-release-waiter.mjs'
+      - 'cinematic/restart/customer/hosted-release-waiter.test.mjs'
       - '.github/workflows/hosted-release-smoke.yml'
+  push:
+    branches: [portfolio-v21-explorable-universe]
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
   public-http:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: node cinematic/restart/customer/hosted-release-smoke.mjs
+      - run: node --test cinematic/restart/customer/hosted-release-waiter.test.mjs
+      - name: Verify exact deployed release (PR checks deployed base only)
+        env:
+          EXPECTED_RELEASE_COMMIT: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.sha }}
+          EVENT_NAME: ${{ github.event_name }}
+          RELEASE_BRANCH: ${{ github.ref_name }}
+        run: |
+          if [ "$EVENT_NAME" = "pull_request" ]; then
+            echo "Baseline acceptance: deployed PR base, not unshipped candidate."
+          else
+            [ "$RELEASE_BRANCH" = "portfolio-v21-explorable-universe" ] || { echo "Hosted acceptance requires the release branch."; exit 1; }
+            echo "Post-release acceptance: exact release-branch commit."
+          fi
+          node cinematic/restart/customer/hosted-release-smoke.mjs
