@@ -47,6 +47,42 @@ try{
   assert.equal(download.suggestedFilename(),'CRM-003-projektuebergabe.json');assert.equal(JSON.parse(packet.sourceRecordJson).id,'CRM-003');
   assert.equal(packet.sourceSha256,'sha256:'+createHash('sha256').update(packet.sourceRecordJson).digest('hex'));
   assert.deepEqual(packet.readiness.map(x=>x.operatorReviewed),[true,false,false,false]);assert.equal(packet.executionAuthorized,false);assert.equal(packet.allChecksMarked,false);
+
+  // An actionable selection, not another all-gates status report; only unmarked gates.
+  assert.equal(await page.locator('#crm-task-items [data-task-id]').count(),3);
+  assert.equal(await page.locator('#crm-task-items [data-task-id="scope"]').count(),0);
+  await page.locator('[data-task-id="access"] [data-priority]').selectOption('high');
+  await page.locator('[data-task-id="access"] [data-status]').selectOption('clarify');
+  await page.locator('[data-task-id="delivery"] [data-status]').selectOption('waiting');
+  await page.locator('[data-task-id="commercial"] input').uncheck();
+  assert.equal(await page.locator('[data-task-id="commercial"] [data-status]').isDisabled(),true);
+  assert.match(await page.locator('#crm-task-summary').textContent(),/2 ausgewählt von 3/);
+  const listDownload=page.waitForEvent('download');await page.locator('#crm-task-download').click();
+  const taskFile=await listDownload,taskHtml=await readFile(await taskFile.path(),'utf8');
+  assert.equal(taskFile.suggestedFilename(),'CRM-003-arbeitsliste.html');
+  assert.ok(taskHtml.includes(packet.sourceSha256));assert.match(taskHtml,/2 ausgewählt von 3 offenen Punkten/);assert.match(taskHtml,/In Klärung/);assert.match(taskHtml,/Wartet auf Rückmeldung/);
+  assert.doesNotMatch(taskHtml,/Auftrag, Konditionen und Freigabe|Synthetischer Status, kein Umsatznachweis|<script\b|<form\b/);
+  const taskPage=await context.newPage();taskPage.on('pageerror',e=>errors.push(e.message));await taskPage.setContent(taskHtml);
+  await taskPage.getByRole('heading',{name:'Arbeitsliste für Musterbetrieb C'}).waitFor();
+  assert.equal(await taskPage.locator('ol li').count(),2);assert.match(await taskPage.locator('ol li').first().textContent(),/Zugänge.*Hoch.*In Klärung/);
+  await taskPage.emulateMedia({media:'print'});assert.ok(await taskPage.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'task sheet overflows viewport');await taskPage.close();
+  // A changed status while a digest is pending must suppress the superseded download.
+  await page.evaluate(()=>{delete window.releaseTaskDigest;const original=crypto.subtle.digest.bind(crypto.subtle);
+   crypto.subtle.digest=(...args)=>new Promise(resolve=>{window.releaseTaskDigest=async()=>{crypto.subtle.digest=original;resolve(await original(...args));};});
+  });
+  const oldTasks=[],trackTasks=d=>oldTasks.push(d);page.on('download',trackTasks);
+  await page.locator('#crm-task-download').click();await page.waitForFunction(()=>typeof window.releaseTaskDigest==='function');
+  await page.locator('[data-task-id="access"] [data-status]').selectOption('waiting');
+  await page.evaluate(async()=>{await window.releaseTaskDigest();await new Promise(r=>setTimeout(r,50));});
+  assert.equal(oldTasks.length,0);page.off('download',trackTasks);
+  for(const input of await page.locator('#crm-task-items input').all())await input.uncheck();
+  assert.equal(await page.locator('#crm-task-download').isDisabled(),true);
+  assert.match(await page.locator('#crm-task-summary').textContent(),/0 ausgewählt von 3/);
+  await page.locator('[data-task-id="access"] input').check();
+  await page.locator('#crm-kickoff-gates input').nth(1).check();
+  assert.equal(await page.locator('[data-task-id="access"]').count(),0);assert.equal(await page.locator('#crm-task-download').isDisabled(),true);
+  await page.locator('#crm-kickoff-gates input').nth(1).uncheck();
+  assert.equal(await page.locator('[data-task-id="access"] input').isChecked(),true);
   // Actual partial report is a printable document, not a JSON dump or a false acceptance.
   const printable=page.waitForEvent('download');await page.locator('#crm-kickoff-print').click();
   const reportFile=await printable,reportHtml=await readFile(await reportFile.path(),'utf8');
@@ -76,6 +112,7 @@ try{
   assert.equal(oldPrintable.length,0);page.off('download',trackOld);
   await page.locator('#crm-cancel').click();await page.getByRole('button',{name:'Projektübergabe CRM-003'}).click();
   for(const input of await page.locator('#crm-kickoff-gates input').all())await input.check();
+  assert.equal(await page.locator('#crm-task-items [data-task-id]').count(),0);assert.equal(await page.locator('#crm-task-download').isDisabled(),true);
   const next=page.waitForEvent('download');await page.locator('#crm-kickoff-export').click();
   const all=JSON.parse(await readFile(await (await next).path(),'utf8'));assert.equal(all.sourceSha256,packet.sourceSha256);assert.equal(all.allChecksMarked,true);assert.equal(all.executionAuthorized,false);assert.ok(Object.values(all.effects).every(x=>x===false));
   const completePrint=page.waitForEvent('download');await page.locator('#crm-kickoff-print').click();
@@ -125,7 +162,7 @@ try{
   await page.getByRole('button',{name:'Druckangebot CRM-001'}).click();assert.equal(await page.locator('#crm-offer-scope').inputValue(),'');assert.equal(await page.locator('#crm-offer-reviewed').isChecked(),false);
   await page.locator('#crm-offer-reviewed').check();const changedOffer=page.waitForEvent('download');await page.locator('#crm-offer-download').click();
   const changedHtml=await readFile(await(await changedOffer).path(),'utf8');assert.match(changedHtml,/791,00/);assert.match(changedHtml,/Leistungsumfang noch abzustimmen/);assert.doesNotMatch(changedHtml,new RegExp(expectedSource));
-  assert.deepEqual(external,[]);assert.deepEqual(errors,[]);console.log('CRM kickoff and printable offer PASS '+width+'px');
+  assert.deepEqual(external,[]);assert.deepEqual(errors,[]);console.log('CRM kickoff, actionable task sheet and printable offer PASS '+width+'px');
   await context.close();
  }
 }finally{await browser?.close();await new Promise(r=>server.close(r));}

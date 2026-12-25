@@ -1,4 +1,4 @@
-import {STAGES,validateRecord,validateList,upsert,metrics,quote,offer,exportBackup,importBackup,demo,euro,pipelineCsv,handoffPayload,KICKOFF_GATES,kickoffSource,kickoffDraft,kickoffReportHtml,offerSource,reviewOfferDraft,printOfferHtml} from './crm.mjs';
+import {STAGES,validateRecord,validateList,upsert,metrics,quote,offer,exportBackup,importBackup,demo,euro,pipelineCsv,handoffPayload,KICKOFF_GATES,kickoffSource,kickoffDraft,kickoffReportHtml,kickoffTasks,kickoffTasksHtml,kickoffTaskAction,TASK_PRIORITIES,TASK_STATUSES,TASK_ROLES,offerSource,reviewOfferDraft,printOfferHtml} from './crm.mjs';
 import {makeStore} from './local-store.mjs';
 import {takePilotCrmReceipt,pilotCrmPreview,pilotCrmDraft} from '../business/pilot-crm-transfer.mjs';
 import {mountHandoff} from './mos-handoff-ui.mjs';
@@ -6,18 +6,43 @@ const store=makeStore('crm',validateList);
 const $=id=>document.getElementById(id),form=$('crm-form');
 let rows=[],editing=null,revision=0,formRevision=0,saved=true,storageWarning='';
 let kickoff=null,kickoffTicket=0,offerReview=null,offerTicket=0;
-const disableKickoffExports=value=>{$('crm-kickoff-export').disabled=value;$('crm-kickoff-print').disabled=value;};
+const taskItems=() => [...$('crm-task-items').querySelectorAll('[data-task-id]')];
+const selectedTasks=()=>taskItems().filter(box=>box.querySelector('input').checked).map(box=>({id:box.dataset.taskId,priority:box.querySelector('[data-priority]').value,status:box.querySelector('[data-status]').value}));
+const disableKickoffExports=value=>{$('crm-kickoff-export').disabled=value;$('crm-kickoff-print').disabled=value;$('crm-task-download').disabled=value||!selectedTasks().length;};
+function taskSummary(){
+ const all=taskItems(),selected=selectedTasks();
+ $('crm-task-summary').textContent=all.length?selected.length+' ausgewählt von '+all.length+' offenen Punkten. Auswahl ist keine Erledigung.':'Keine unmarkierten Vorbereitungspunkte. Markierungen sind keine Freigabe.';
+ $('crm-task-download').disabled=!selected.length;
+}
+function renderTasks(){
+ const previous=new Map(taskItems().map(box=>[box.dataset.taskId,{selected:box.querySelector('input').checked,priority:box.querySelector('[data-priority]').value,status:box.querySelector('[data-status]').value}]));
+ const marked=new Set([...$('crm-kickoff-gates').querySelectorAll('input:checked')].map(e=>e.value));
+ const list=$('crm-task-items');list.replaceChildren();
+ for(const [id,title] of Object.entries(KICKOFF_GATES)){
+  if(marked.has(id))continue;
+  const old=previous.get(id),box=add('fieldset','',list);box.dataset.taskId=id;add('legend',title,box);
+  const checkLabel=add('label','',box),check=add('input','',checkLabel);check.type='checkbox';check.checked=old?.selected??true;checkLabel.append(document.createTextNode(' In Arbeitsliste aufnehmen'));
+  add('p',kickoffTaskAction(id),box);add('p','Vorgeschlagener Abstimmungsbereich: '+TASK_ROLES[id]+' (Person noch offen).',box);
+  for(const [attr,title,values,current] of [['priority','Priorität',TASK_PRIORITIES,old?.priority??'normal'],['status','Arbeitsstatus',TASK_STATUSES,old?.status??'open']]){
+   const label=add('label',title,box),select=add('select','',label);select.dataset[attr]='';
+   for(const [value,name] of Object.entries(values)){const option=add('option',name,select);option.value=value;}
+   select.value=current;select.disabled=!check.checked;
+  }
+  box.addEventListener('change',()=>{kickoffTicket++;for(const select of box.querySelectorAll('select'))select.disabled=!check.checked;taskSummary();disableKickoffExports(false);$('crm-task-status').textContent='';});
+ }
+ taskSummary();
+}
 function kickoffSummary(){const n=$('crm-kickoff-gates').querySelectorAll('input:checked').length;$('crm-kickoff-summary').textContent=n+' von 4 lokal markiert. '+(n===4?'Kein Auftrags- oder Freigabenachweis.':'Offene Punkte vor Projektbeginn separat klären.');}
-function closeKickoff(){kickoffTicket++;kickoff=null;$('crm-kickoff').hidden=true;$('crm-kickoff-gates').replaceChildren();$('crm-kickoff-status').textContent='';$('crm-kickoff-summary').textContent='';disableKickoffExports(false);}
+function closeKickoff(){kickoffTicket++;kickoff=null;$('crm-kickoff').hidden=true;$('crm-kickoff-gates').replaceChildren();$('crm-kickoff-status').textContent='';$('crm-kickoff-summary').textContent='';$('crm-task-items').replaceChildren();$('crm-task-summary').textContent='';$('crm-task-status').textContent='';disableKickoffExports(false);}
 function showKickoff(row){
  if(editing!==null){status('Bitte aktuelle Bearbeitung speichern oder abbrechen, bevor eine Projektübergabe vorbereitet wird.');return;}
  closeOffer();closeKickoff();kickoff={id:row.id,source:kickoffSource(row),revision};
  $('crm-kickoff-source').textContent=row.id+' · '+row.company+' · '+row.service+' · kalkulierter Nettopreis '+euro(row.netCents);
  for(const [id,title] of Object.entries(KICKOFF_GATES)){
   const label=add('label','',$('crm-kickoff-gates')),input=add('input','',label);
-  input.type='checkbox';input.value=id;label.append(document.createTextNode(' '+title));input.addEventListener('change',()=>{kickoffTicket++;disableKickoffExports(false);kickoffSummary();$('crm-kickoff-status').textContent='';});
+  input.type='checkbox';input.value=id;label.append(document.createTextNode(' '+title));input.addEventListener('change',()=>{kickoffTicket++;disableKickoffExports(false);kickoffSummary();renderTasks();$('crm-kickoff-status').textContent='';$('crm-task-status').textContent='';});
  }
- kickoffSummary();$('crm-kickoff').hidden=false;$('crm-kickoff-title').tabIndex=-1;$('crm-kickoff-title').focus();
+ kickoffSummary();renderTasks();$('crm-kickoff').hidden=false;$('crm-kickoff-title').tabIndex=-1;$('crm-kickoff-title').focus();
 }
 $('crm-kickoff-close').addEventListener('click',closeKickoff);
 async function exportKickoff(format){
@@ -40,6 +65,25 @@ async function exportKickoff(format){
 }
 $('crm-kickoff-export').addEventListener('click',()=>exportKickoff('json'));
 $('crm-kickoff-print').addEventListener('click',()=>exportKickoff('html'));
+$('crm-task-download').addEventListener('click',async()=>{
+ const snapshot=kickoff,ticket=++kickoffTicket,selections=selectedTasks();
+ if(!snapshot||editing!==null||!selections.length)return;
+ const reviewed=[...$('crm-kickoff-gates').querySelectorAll('input:checked')].map(e=>e.value);
+ disableKickoffExports(true);
+ try{
+  const row=rows.find(r=>r.id===snapshot.id);
+  if(!row||revision!==snapshot.revision||kickoffSource(row)!==snapshot.source)throw Error('stale');
+  const packet=await kickoffTasks(row,reviewed,selections);
+  if(ticket!==kickoffTicket||kickoff!==snapshot)return;
+  const body=await kickoffTasksHtml(row,reviewed,packet);
+  if(ticket!==kickoffTicket||kickoff!==snapshot)return;
+  const current=rows.find(r=>r.id===snapshot.id);
+  if(editing!==null||!current||revision!==snapshot.revision||kickoffSource(current)!==snapshot.source||JSON.stringify(selections)!==JSON.stringify(selectedTasks())||JSON.stringify(reviewed)!==JSON.stringify([...$('crm-kickoff-gates').querySelectorAll('input:checked')].map(e=>e.value)))throw Error('stale');
+  download(current.id+'-arbeitsliste.html',body,'text/html');
+  $('crm-task-status').textContent='Arbeitsliste für die aktuelle CRM-Version gesichert. Keine Aufgabe zugewiesen oder ein Projekt gestartet.';
+ }catch{if(ticket===kickoffTicket)$('crm-task-status').textContent='Arbeitsliste nicht erstellt. Aktuellen Stand und Auswahl erneut prüfen.';}
+ finally{if(ticket===kickoffTicket)disableKickoffExports(false);}
+});
 function closeOffer(){offerTicket++;offerReview=null;$('crm-offer-print').hidden=true;$('crm-offer-scope').value='';$('crm-offer-reviewed').checked=false;$('crm-offer-download').disabled=true;$('crm-offer-status').textContent='';}
 function showOffer(row){
  if(editing!==null){status('Bitte aktuelle Bearbeitung speichern oder abbrechen, bevor ein Druckangebot vorbereitet wird.');return;}

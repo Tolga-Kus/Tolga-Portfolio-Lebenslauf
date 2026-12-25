@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
-import {demo,kickoffSource,kickoffDraft,KICKOFF_GATES,kickoffReportHtml,offerSource,reviewOfferDraft,printOfferHtml} from '../../../public/programs/crm.mjs';
+import {demo,kickoffSource,kickoffDraft,KICKOFF_GATES,kickoffReportHtml,offerSource,reviewOfferDraft,printOfferHtml,kickoffTasks,kickoffTasksHtml} from '../../../public/programs/crm.mjs';
 test('won-only kickoff is exact-source local draft; no legal or execution authority', async()=>{
  const [proposal,qualified,won]=demo();
  for(const row of [proposal,qualified,{...won,stage:'lead'},{...won,stage:'lost'},{...won,executionAuthorized:true}])await assert.rejects(kickoffDraft(row));
@@ -56,4 +56,24 @@ await assert.rejects(printOfferHtml({...row,netCents:row.netCents+100},packet,so
 await assert.rejects(reviewOfferDraft(row,'x'.repeat(301),true,source));await assert.rejects(reviewOfferDraft(row,'1\n2\n3\n4',true,source));
 
 
+});
+
+test('open kickoff gates become selected owner-neutral task sheet, with no external action', async()=>{
+ const row={...demo()[2],company:'Muster <svg onload=alert(1)>',note:'INTERN_NICHT_EXPORTIEREN'};
+ const tasks=[{id:'access',priority:'high',status:'clarify'},{id:'delivery',priority:'normal',status:'waiting'}];
+ const packet=await kickoffTasks(row,['scope'],tasks);
+ assert.equal(packet.sourceSha256,'sha256:'+createHash('sha256').update(kickoffSource(row)).digest('hex'));
+ assert.deepEqual(packet.tasks.map(t=>[t.id,t.priority,t.status]),[['access','high','clarify'],['delivery','normal','waiting']]);
+ assert.equal(packet.unselectedOpenCount,1);assert.equal(packet.executionAuthorized,false);assert.equal(packet.authority,'none');
+ assert.ok(Object.values(packet.effects).every(v=>v===false));assert.doesNotMatch(JSON.stringify(packet),/INTERN_NICHT_EXPORTIEREN|netCents|costCents/);
+ const html=await kickoffTasksHtml(row,['scope'],packet);
+ assert.match(html,/Arbeitsliste/);assert.match(html,/Muster &lt;svg onload=alert\(1\)&gt;/);
+ assert.match(html,/2 ausgewählt von 3 offenen Punkten/);assert.match(html,/Zugänge/);assert.match(html,/In Klärung/);assert.match(html,/Wartet auf Rückmeldung/);assert.match(html,/Hoch/);
+ assert.ok(html.includes(packet.sourceSha256));assert.ok(html.includes(packet.planSha256));assert.match(html,/Keine Aufgabe zugewiesen/);
+ assert.doesNotMatch(html,/<svg\b|<form\b|<script\b|INTERN_NICHT_EXPORTIEREN|500,00|150,00/);
+ for(const bad of [[],[{...tasks[0],id:'scope'}],[tasks[0],tasks[0]],[{...tasks[0],status:'done'}],[{...tasks[0],priority:'urgent'}],[{...tasks[0],owner:'Person'}]])await assert.rejects(kickoffTasks(row,['scope'],bad));
+ for(const changed of [{...packet,executionAuthorized:true},{...packet,sourceSha256:'sha256:'+'1'.repeat(64)},{...packet,planSha256:'sha256:'+'1'.repeat(64)},{...packet,tasks:packet.tasks.map((t,i)=>i===0?{...t,status:'waiting'}:t)}])await assert.rejects(kickoffTasksHtml(row,['scope'],changed));
+ await assert.rejects(kickoffTasksHtml({...row,note:'changed'},['scope'],packet));
+ await assert.rejects(kickoffTasksHtml(row,['scope','commercial'],packet));
+ await assert.rejects(kickoffTasks(row,Object.keys(KICKOFF_GATES),tasks));
 });
