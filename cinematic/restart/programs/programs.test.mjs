@@ -342,3 +342,17 @@ test('section exports have one main heading and no self-link CTAs',async()=>{
   assert.match(preview,/Im HTML-Export führt diese Schaltfläche zu/);
  }
 });
+
+test('website factory offer carries actual briefing goals and the three delivered designs, without promising results',async()=>{
+ const {createWebsiteProposal,exportProductionPackage}=await import('./website-offer-factory.mjs');
+ const brief={brand:'Muster Logistik Nord',sector:'moving',audience:'Lagerleitung und Disposition',service:'Wareneingang und Schichtübergabe strukturieren',problem:'Im fiktiven Testfall fehlen klare Übergaben bei Bestandsabweichungen.',benefits:['Abweichungen nachvollziehbar darstellen','Rückfragen vor der Übergabe bündeln','Offene Prüfungen sichtbar machen'],price:''};
+ const proposal=createWebsiteProposal(brief),pack=JSON.parse(exportProductionPackage(brief,'funnel'));
+ for(const benefit of brief.benefits)assert.ok(proposal.offer.body.includes('- '+benefit));
+ assert.match(proposal.offer.body,/Ziele.*noch.*mess/i);
+ for(const variant of proposal.variants)assert.ok(proposal.offer.body.includes(variant.label));
+ assert.match(proposal.offer.body,/keine.*(Kontakt|Veröffentlichung)/i);
+ assert.match(proposal.offer.body,/Preis: nach Abstimmung/);
+ assert.equal(pack.offer.body,proposal.offer.body);assert.equal(pack.selectedVariant,'funnel');
+ assert.equal(pack.executionAuthorized,false);assert.equal(pack.offer.reviewRequired,true);
+ assert.deepEqual(pack.effects,{published:false,sent:false,paymentReceived:false});
+});
