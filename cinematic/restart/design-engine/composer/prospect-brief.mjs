@@ -193,7 +193,7 @@ function mergeSlot(f,n){
 // Native hero links targeting unselected sections are correctly removed by
 // the composer. For these three public demos, provide actual local targets
 // inside the retained scene, not a decorative or dead link.
-const heroActionsStyle='<style data-mos-hero-actions>.mos-hero-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;min-width:0;max-width:100%}.mos-hero-actions a{display:inline-flex;align-items:center;min-height:44px;max-width:100%;padding:8px 12px;border:1px solid currentColor;color:inherit;text-decoration:underline;overflow-wrap:anywhere;font:600 .9rem/1.25 system-ui,sans-serif}.mos-hero-actions a:focus-visible{outline:2px solid currentColor;outline-offset:3px}@media(max-width:600px){.mos-hero-actions{justify-self:start;gap:6px}.mos-hero-actions a{font-size:.875rem}}</style>';
+const heroActionsStyle='<style data-mos-hero-actions>.mos-hero-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;min-width:0;max-width:100%}.mos-hero-actions a{display:inline-flex;align-items:center;min-height:44px;max-width:100%;padding:8px 12px;border:1px solid currentColor;color:inherit;text-decoration:underline;overflow-wrap:anywhere;font:600 .9rem/1.25 system-ui,sans-serif}.mos-hero-actions a:focus-visible{outline:2px solid currentColor;outline-offset:3px}#hero .hero__title .hero__period,#hero .hero__title .hero__period *{pointer-events:none}#hero .mos-hero-actions.hero__link{position:relative;z-index:3;pointer-events:auto}@media(max-width:600px){.mos-hero-actions{justify-self:start;gap:6px}.mos-hero-actions a{font-size:.875rem}}</style>';
 function restoreLocalHeroActions(markup,f){
  const targets={
   sillage:{className:'hero__go',pattern:/(<div class="hero__info">[\s\S]*?<\/p>\s*)(<\/div>)/},

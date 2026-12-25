@@ -139,6 +139,8 @@ for(const template of ['sillage','onda','fellgate'])for(const mode of ['syntheti
   assert.match(hero,/<h1[^>]*aria-label="Muster Studio Nord – Designstudie"[^>]*>/);
   assert.match(hero,/<span class="hero__glyphs">Hallo<\/span>/);
   assert.doesNotMatch(hero,/<span class="hero__glyphs">Kontaktablauf ansehen<\/span>/);
+  assert.match(r.html,/#hero \.hero__title \.hero__period,#hero \.hero__title \.hero__period \*\{pointer-events:none\}/);
+  assert.match(r.html,/#hero \.mos-hero-actions\.hero__link\{position:relative;z-index:3;pointer-events:auto\}/);
  }
  if(template==='sillage'){
   assert.equal([...hero.matchAll(/data-glyph="([^"]+)"/g)].map(m=>m[1]).join(''),'DESIGN·');
