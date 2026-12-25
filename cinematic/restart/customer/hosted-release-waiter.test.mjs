@@ -34,6 +34,7 @@ test('hosted smoke preserves all positive/negative checks and never retries a fa
  globalThis.fetch=async (url,options)=>{
   const path=new URL(url).pathname,origin=options.headers?.Origin||null;calls.push({path,origin});
   if(path==='/health')return response(expected,200,{access:mode==='public'?'public':'invite_only',available:false});
+  if(path==='/version.json')return {status:200,headers:{get:()=> 'application/json'},json:async()=>({commit:mode==='static-changed'&&calls.filter(x=>x.path==='/version.json').length>1?newer:expected})};
   if(path==='/customer/')return {status:200,headers:{get:()=> 'text/html'},text:async()=> 'account.mjs dashboard'};
   if(path==='/customer/account.mjs')return {ok:true,text:async()=> 'native-jarvis-ui.mjs'};
   if(path==='/customer/native-jarvis-ui.mjs')return {ok:true,text:async()=> 'mountNativeOrder'};
@@ -43,12 +44,14 @@ test('hosted smoke preserves all positive/negative checks and never retries a fa
  };
  try{
   process.exitCode=0;await import('./hosted-release-smoke.mjs?fixture=ok');
-  assert.equal(process.exitCode,0);assert.equal(calls.filter(x=>x.path==='/health').length,2);
+  assert.equal(process.exitCode,0);assert.equal(calls.filter(x=>x.path==='/health').length,2);assert.equal(calls.filter(x=>x.path==='/version.json').length,2);
   assert.equal(calls.filter(x=>x.path==='/account/config').length,2);assert.equal(calls.filter(x=>x.path==='/account/me').length,1);
   mode='config-down';calls=[];await import('./hosted-release-smoke.mjs?fixture=config-down');
   assert.equal(process.exitCode,1);assert.equal(calls.filter(x=>x.path==='/account/config').length,1);assert.equal(calls.filter(x=>x.path==='/account/me').length,0);
   mode='public';calls=[];await import('./hosted-release-smoke.mjs?fixture=public');
-  assert.equal(process.exitCode,1);assert.deepEqual(calls.map(x=>x.path),['/health']);
+  assert.equal(process.exitCode,1);assert.deepEqual(calls.map(x=>x.path),['/version.json','/health']);
+  mode='static-changed';calls=[];await import('./hosted-release-smoke.mjs?fixture=static-changed');
+  assert.equal(process.exitCode,1);assert.equal(calls.filter(x=>x.path==='/version.json').length,2);assert.equal(calls.filter(x=>x.path==='/account/me').length,1);
  }finally{
   globalThis.fetch=originalFetch;
   if(originalExpected===undefined)delete process.env.EXPECTED_RELEASE_COMMIT;else process.env.EXPECTED_RELEASE_COMMIT=originalExpected;
