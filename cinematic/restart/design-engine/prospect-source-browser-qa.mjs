@@ -232,6 +232,12 @@ try{
  // Actual built-site multi-page acceptance: only the eight exact local assets may load.
  const aveluneRoot='http://127.0.0.1:8080/frontend-studio/prospect/avelune/';
  const allowedAssets=new Set(['index.html','leistungen.html','beratung.html','ergebnis.html','style.css','app.js','motion.js','crew.js','portrait.svg']);
+ // Build pipeline integrity: generic menu/scroll/skin passes must never modify these manifest assets.
+ for(const name of allowedAssets){
+  const source=readFileSync(new URL('./studio/avelune/'+name,import.meta.url));
+  const built=readFileSync(new URL('../../../public/frontend-studio/prospect/avelune/'+name,import.meta.url));
+  assert.deepEqual(built,source,'Avelune built asset differs from reviewed source: '+name);
+ }
  for(const width of [375,768,1440])for(const reducedMotion of ['no-preference','reduce']){
   const mobile=width===375;
   const context=await browser.newContext({viewport:{width,height:900},reducedMotion,serviceWorkers:'block',hasTouch:mobile,isMobile:mobile}),blocked=[],errors=[];
