@@ -4,6 +4,7 @@ import {mountHandoff} from './mos-handoff-ui.mjs';
 const store=makeStore('crm',validateList);
 const $=id=>document.getElementById(id),form=$('crm-form');
 let rows=[],editing=null,revision=0,saved=true,storageWarning='';
+const localToday=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};
 const status=t=>{$('crm-status').textContent=[t,storageWarning].filter(Boolean).join(' ');};
 function reset(){editing=null;form.reset();$('crm-submit').textContent='Vorgang hinzufügen';$('crm-cancel').hidden=true;}
 const add=(tag,text,parent)=>{const e=document.createElement(tag);e.textContent=text;parent.append(e);return e;};
@@ -28,12 +29,12 @@ function cents(s){if(typeof s!=='string'||!/^\d{1,7}(?:\.\d{1,2})?$/.test(s))thr
 form.addEventListener('submit',e=>{e.preventDefault();try{const v=Object.fromEntries(new FormData(form));v.netCents=cents(v.netCents);v.costCents=cents(v.costCents);rows=upsert(rows,validateRecord(v),editing);revision++;reset();render();status('Vorgang in der aktuellen Liste übernommen.');}catch{status('Eingaben oder doppelte ID prüfen.');}});
 $('crm-cancel').addEventListener('click',reset);
 $('crm-filter').addEventListener('change',render);$('crm-search').addEventListener('input',render);
-$('crm-date').addEventListener('change',()=>{if(!$('crm-date').value)$('crm-date').value='2026-12-15';render();});
+$('crm-date').addEventListener('change',()=>{if(!$('crm-date').value)$('crm-date').value=localToday();render();});
 $('crm-demo').addEventListener('click',()=>{if(rows.length&&!confirm('Bestehende Daten durch synthetische Beispiele ersetzen?'))return;rows=demo();revision++;reset();render();status('Synthetische Beispiele geladen.');});
 $('crm-export').addEventListener('click',()=>download('crm-sicherung.json',exportBackup(rows),'application/json'));
 $('crm-csv').addEventListener('click',()=>download('crm-pipeline.csv',pipelineCsv(rows),'text/csv'));
 $('crm-clear').addEventListener('click',()=>{if(!confirm('Alle lokal gespeicherten Vorgänge löschen?'))return;rows=[];revision++;reset();render();status(saved?'Lokale Daten gelöscht.':'Aktuelle Liste geleert.');});
 $('crm-import').addEventListener('change',async e=>{const f=e.target.files[0],ticket=revision;if(!f)return;try{if(f.size>500000)throw Error();const next=importBackup(await f.text());if(ticket!==revision)throw Error();if(rows.length&&!confirm('Lokale Vorgänge durch Sicherung ersetzen?'))return;rows=next;revision++;reset();render();status('Sicherung geprüft und übernommen.');}catch{status('Import ungültig oder Daten geändert. Bestehende Daten unverändert.');}finally{e.target.value='';}});
 window.addEventListener('beforeunload',e=>{if(!saved){e.preventDefault();e.returnValue='';}});
-{const l=store.load();if(l.value)rows=l.value;render();status(l.ok?(l.value?'Lokal gespeicherte Vorgänge geladen ('+l.value.length+').':''):l.error);}
+{$('crm-date').value=localToday();const l=store.load();if(l.value)rows=l.value;render();status(l.ok?(l.value?'Lokal gespeicherte Vorgänge geladen ('+l.value.length+').':''):l.error);}
 mountHandoff({program:'crm',collect:()=>handoffPayload(rows,$('crm-date').value)});
