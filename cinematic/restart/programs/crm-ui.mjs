@@ -3,8 +3,8 @@ import {makeStore} from './local-store.mjs';
 import {mountHandoff} from './mos-handoff-ui.mjs';
 const store=makeStore('crm',validateList);
 const $=id=>document.getElementById(id),form=$('crm-form');
-let rows=[],editing=null,revision=0,saved=true;
-const status=t=>{$('crm-status').textContent=t;};
+let rows=[],editing=null,revision=0,saved=true,storageWarning='';
+const status=t=>{$('crm-status').textContent=[t,storageWarning].filter(Boolean).join(' ');};
 function reset(){editing=null;form.reset();$('crm-submit').textContent='Vorgang hinzufügen';$('crm-cancel').hidden=true;}
 const add=(tag,text,parent)=>{const e=document.createElement(tag);e.textContent=text;parent.append(e);return e;};
 function download(name,text,type='text/plain'){const u=URL.createObjectURL(new Blob([text],{type}));const a=document.createElement('a');a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);}
@@ -22,18 +22,18 @@ function render(){
   }
  }
  $('crm-export').disabled=$('crm-csv').disabled=$('crm-clear').disabled=!rows.length;
- if(revision>0){const r=store.save(rows);saved=r.ok;if(!r.ok)status(r.error);}
+ if(revision>0){const r=store.save(rows);const wasUnsaved=!saved;saved=r.ok;storageWarning=r.ok?'':r.error+' Aktuelle Änderungen sind nur in diesem Tab. Beim Neuladen können frühere Daten erscheinen; bitte vorhandene Einträge exportieren.';if(!r.ok)status('');else if(wasUnsaved)status('Änderungen jetzt im Browserspeicher gesichert.');}
 }
 function cents(s){if(typeof s!=='string'||!/^\d{1,7}(?:\.\d{1,2})?$/.test(s))throw Error();const [a,b='']=s.split('.');return Number(a)*100+Number(b.padEnd(2,'0'));}
-form.addEventListener('submit',e=>{e.preventDefault();try{const v=Object.fromEntries(new FormData(form));v.netCents=cents(v.netCents);v.costCents=cents(v.costCents);rows=upsert(rows,validateRecord(v),editing);revision++;reset();render();status('Vorgang lokal gespeichert.');}catch{status('Eingaben oder doppelte ID prüfen.');}});
+form.addEventListener('submit',e=>{e.preventDefault();try{const v=Object.fromEntries(new FormData(form));v.netCents=cents(v.netCents);v.costCents=cents(v.costCents);rows=upsert(rows,validateRecord(v),editing);revision++;reset();render();status('Vorgang in der aktuellen Liste übernommen.');}catch{status('Eingaben oder doppelte ID prüfen.');}});
 $('crm-cancel').addEventListener('click',reset);
 $('crm-filter').addEventListener('change',render);$('crm-search').addEventListener('input',render);
 $('crm-date').addEventListener('change',()=>{if(!$('crm-date').value)$('crm-date').value='2026-12-15';render();});
 $('crm-demo').addEventListener('click',()=>{if(rows.length&&!confirm('Bestehende Daten durch synthetische Beispiele ersetzen?'))return;rows=demo();revision++;reset();render();status('Synthetische Beispiele geladen.');});
 $('crm-export').addEventListener('click',()=>download('crm-sicherung.json',exportBackup(rows),'application/json'));
 $('crm-csv').addEventListener('click',()=>download('crm-pipeline.csv',pipelineCsv(rows),'text/csv'));
-$('crm-clear').addEventListener('click',()=>{if(!confirm('Alle lokal gespeicherten Vorgänge löschen?'))return;rows=[];revision++;reset();store.clear();render();status('Lokale Daten gelöscht.');});
+$('crm-clear').addEventListener('click',()=>{if(!confirm('Alle lokal gespeicherten Vorgänge löschen?'))return;rows=[];revision++;reset();render();status(saved?'Lokale Daten gelöscht.':'Aktuelle Liste geleert.');});
 $('crm-import').addEventListener('change',async e=>{const f=e.target.files[0],ticket=revision;if(!f)return;try{if(f.size>500000)throw Error();const next=importBackup(await f.text());if(ticket!==revision)throw Error();if(rows.length&&!confirm('Lokale Vorgänge durch Sicherung ersetzen?'))return;rows=next;revision++;reset();render();status('Sicherung geprüft und übernommen.');}catch{status('Import ungültig oder Daten geändert. Bestehende Daten unverändert.');}finally{e.target.value='';}});
-window.addEventListener('beforeunload',e=>{if(rows.length&&!saved){e.preventDefault();e.returnValue='';}});
+window.addEventListener('beforeunload',e=>{if(!saved){e.preventDefault();e.returnValue='';}});
 {const l=store.load();if(l.value)rows=l.value;render();status(l.ok?(l.value?'Lokal gespeicherte Vorgänge geladen ('+l.value.length+').':''):l.error);}
 mountHandoff({program:'crm',collect:()=>handoffPayload(rows,$('crm-date').value)});

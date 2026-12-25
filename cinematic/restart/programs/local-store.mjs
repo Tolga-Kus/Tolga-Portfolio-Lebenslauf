@@ -2,7 +2,8 @@
 // load() returns {ok,value,error}; a corrupt or foreign entry is reported, never used.
 const PREFIX='mos.program.';
 const MAX_CHARS=500000;
-export function makeStore(name,validate,storage=globalThis.localStorage){
+export function makeStore(name,validate,storage){
+ if(storage===undefined){try{storage=globalThis.localStorage;}catch{storage=null;}}
  if(!/^[a-z][a-z0-9-]{1,40}$/.test(name)||typeof validate!=='function')throw Error('Speicher nicht konfiguriert.');
  const key=PREFIX+name+'.v1';
  return Object.freeze({

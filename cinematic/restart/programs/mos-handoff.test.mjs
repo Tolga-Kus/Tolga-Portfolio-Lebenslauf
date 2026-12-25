@@ -188,3 +188,14 @@ test('handoff freshness compares the current canonical goal and input, not a sta
  assert.equal(handoffMatchesCurrent(request,()=>{throw Error('draft stale')}),false);
  assert.equal(handoffMatchesCurrent(null,()=>({goal:'Test',input:{a:1,b:2}})),false);
 });
+
+
+test('blocked localStorage getter is treated as an unavailable local store, not a startup crash',async()=>{
+ const {makeStore}=await load('local-store.mjs');
+ const prior=Object.getOwnPropertyDescriptor(globalThis,'localStorage');
+ try{
+  Object.defineProperty(globalThis,'localStorage',{configurable:true,get(){throw new Error('storage denied');}});
+  const local=makeStore('qa-blocked',x=>x);
+  assert.equal(local.load().ok,false);assert.equal(local.save([]).ok,false);
+ }finally{if(prior)Object.defineProperty(globalThis,'localStorage',prior);else delete globalThis.localStorage;}
+});

@@ -268,9 +268,35 @@ try{
   await page.waitForFunction(()=>document.querySelector('#mos-handoff-download').disabled);
   row.checks.push('website offer audience transfers to editor and local draft envelope; legacy reset clears audience');
 
+  if(width===1440&&mode==='normal'){
+ // Dedicated isolated browser context with a simulated quota failure. No real user data.
+ const faultContext=await browser.newContext({viewport:{width:1024,height:900}});
+ await faultContext.route('**/*',route=>{const url=route.request().url();if(url.startsWith(base+'/'))return route.continue();row.externalRequests.push(url);return route.abort();});
+ await faultContext.addInitScript(()=>{
+  const original=Storage.prototype.setItem;
+  window.testStorageBlocked=true;
+  Storage.prototype.setItem=function(key,value){if(window.testStorageBlocked)throw new DOMException('test quota','QuotaExceededError');return original.call(this,key,value);};
+ });
+ const faultPage=await faultContext.newPage();faultPage.on('pageerror',error=>row.errors.push(error.message));
+ for(const [name,trigger,status,list] of [['ramp-register','load-demo','register-status','delivery-rows'],['logistics-workbench','load-workbench-demo','workbench-status','shift-rows'],['crm','crm-demo','crm-status','crm-rows']]){
+  assert.equal((await faultPage.goto(base+'/programs/'+name+'.html')).status(),200);
+  assert.match(await faultPage.locator('header').textContent(),/Browserspeicher/);
+  await faultPage.locator('#'+trigger).click();
+  assert.match(await faultPage.locator('#'+status).textContent(),/Lokales Speichern fehlgeschlagen.*nur in diesem Tab/);
+  assert.ok(await faultPage.locator('#'+list+' tr').count()>0);
+  await faultPage.evaluate(()=>{window.testStorageBlocked=false;});
+  faultPage.once('dialog',dialog=>dialog.accept());
+  await faultPage.locator('#'+trigger).click();
+  assert.doesNotMatch(await faultPage.locator('#'+status).textContent(),/Lokales Speichern fehlgeschlagen/);
+  await faultPage.reload();assert.match(await faultPage.locator('#'+status).textContent(),/Lokal gespeicherte/);
+  row.checks.push(name+' discloses persistent browser storage, reports quota failure, recovers, and reloads saved data');
+ }
+ await faultContext.close();
+  }
   assert.deepEqual(row.errors,[]);
   row.result='PASS';console.log(JSON.stringify(row));await context.close();
  }
+
 }finally{
  await writeFile(out+'/results.json',JSON.stringify(rows,null,2)+'\n');
  await browser?.close();await new Promise(r=>server.close(r));
