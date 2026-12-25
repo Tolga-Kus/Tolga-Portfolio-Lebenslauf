@@ -1,5 +1,6 @@
 // QR Touchpoint → local manual review transfer. Integrity only, never authority or a target reachability check.
 import {validateWorkflow} from './automation-studio.mjs';
+import {validatePage} from './website-builder.mjs';
 export const QR_REVIEW_SCHEMA='mos-qr-touchpoint-review-v1';
 const PROJECT_KEYS=['schema','status','idea_id','brand','headline','target_url','theme','external_effect','publish_authorized'];
 const REVIEW_KEYS=['schema','status','source_project_json','source_sha256','external_effect','publish_authorized','execution_authorized'];
@@ -80,4 +81,52 @@ export async function buildTouchpointPilot(raw,svg,lookupIdea,matrixForUrl){
  '<section class="panel"><h2>Vorgehen für einen möglichen Pilot</h2><ol><li>Zielseite, Inhalte und Verantwortlichkeit fachlich prüfen. Keine echten Kundendaten in der Testphase.</li><li>Lesbarkeit, Druckgröße, Kontrast und Zieladresse mit einem echten Mobiltelefon am endgültigen Aufstellort prüfen.</li><li>Den vorgesehenen Kundenweg, Datenschutz und gegebenenfalls Einwilligungen separat abstimmen. Kein Tracking enthalten.</li><li>Ausgangswert, Messzeitraum und Erfolgskriterium gemeinsam definieren; erst danach Entscheidung über die Umsetzung.</li></ol><p><strong>Preis: nach Abstimmung.</strong> Kein verbindliches Angebot, kein Auftrag oder Freigabenachweis.</p></section>'+
  '<footer><p class="hash">Exakte Projekt-Quellversion: '+source_sha256+'</p><p class="hash">Exakte SVG-Version: '+svg_sha256+'</p><p class="hash">Katalogidee-Version: '+idea_sha256+'</p><p>Lokale SHA-256-Prüfsummen, keine Signatur. Keine externe Ausführung. QR-Erzeugung im Studio: Kazuhiko Arase (MIT) / qrcode-terminal Vendor (Apache-2.0).</p></footer></main></body></html>';
  return {source_sha256,svg_sha256,idea_sha256,html,external_effect:false,publish_authorized:false,execution_authorized:false};
+}
+
+/* User-controlled portable QR -> Website Builder handoff. No browser storage,
+ * automatic publishing or activation of the old QR target. Local checksum
+ * integrity binds the exact project, selected catalog projection and draft. */
+const WEB_SCHEMA='mos-qr-website-brief-v1';
+const WEB_KEYS=['schema','status','source_project_json','source_sha256','idea','idea_sha256','page','integrity_sha256','external_effect','publish_authorized','execution_authorized'];
+const IDEA_KEYS=['id','category','title','format','experience','measure'];
+const webFail=()=>{throw Error('QR-Webseitenübergabe ungültig oder verändert.');};
+function assertWebsitePrivacy(p){
+ const u=new URL(p.target_url);
+ if(u.href.includes('?')||u.href.includes('#')||obviousContact(decodeURIComponent(u.pathname))||[p.brand,p.headline].some(obviousContact))throw Error('Für die Übergabe eine HTTPS-Zielseite ohne Parameter oder Fragment und Angaben ohne Kontakt-/Personendaten verwenden.');
+}
+function websiteIdea(entry,id,strict=false){
+ if(!entry||entry.id!==id||(strict&&!exact(entry,IDEA_KEYS))||!IDEA_KEYS.slice(1).every(k=>text(entry[k],250)&&entry[k].trim()&&!obviousContact(entry[k])))webFail();
+ return Object.fromEntries(IDEA_KEYS.map(k=>[k,entry[k]]));
+}
+function qrWebsitePage(p,idea){
+ // The catalog describes an intended workflow, not an actual customer need
+ // or measured benefit. Keep the URL out of the generated page altogether.
+ return validatePage({
+  brand:p.brand.trim()||'Musterbetrieb',headline:p.headline.trim()||idea.title,
+  subheadline:'Geplanter QR-Kontaktpunkt: '+idea.title+'. Lokaler, unveröffentlichter Entwurf zur gemeinsamen Prüfung.',
+  problem:'Ausgangslage noch gemeinsam klären: Welche Informationen und welcher Ablauf werden für '+idea.title+' tatsächlich benötigt?',
+  solution:'Vorgesehener Ablauf laut ausgewählter Idee: '+idea.experience+'. Konkrete Zielseite und Kontaktweg sind noch zu prüfen.',
+  offer:'Unverbindlicher Pilotentwurf. Preis und Leistungsumfang nach Abstimmung. Keine Kontakt-, Bestell-, Buchungs- oder Trackingfunktion. QR-Zieladresse nicht verbunden oder geprüft.',
+  cta:'Konzept ansehen',theme:p.theme==='dark'?'midnight':p.theme==='warm'?'forest':'light',layout:'funnel',
+  benefits:['Ziel: relevante Informationen verständlich bereitstellen','Ziel: vorgesehenen Ablauf nachvollziehbar darstellen','Messgröße separat abstimmen: '+idea.measure]
+ });
+}
+async function websitePacket(raw,entry,strict=false){
+ const p=projectFromRaw(raw);assertWebsitePrivacy(p);
+ const idea=websiteIdea(entry,p.idea_id,strict),page=qrWebsitePage(p,idea);
+ const body={schema:WEB_SCHEMA,status:'local_website_draft',source_project_json:raw,source_sha256:await hash(raw),idea,idea_sha256:await hash(JSON.stringify(idea)),page,
+  external_effect:false,publish_authorized:false,execution_authorized:false};
+ return {...body,integrity_sha256:await hash(JSON.stringify(body))};
+}
+export async function buildTouchpointWebsite(raw,lookupIdea){
+ if(typeof lookupIdea!=='function')webFail();
+ const p=projectFromRaw(raw);return websitePacket(raw,lookupIdea(p.idea_id));
+}
+export async function readTouchpointWebsite(raw){
+ if(typeof raw!=='string'||new TextEncoder().encode(raw).length>16000)webFail();
+ const v=JSON.parse(raw);
+ if(!exact(v,WEB_KEYS)||v.schema!==WEB_SCHEMA||v.status!=='local_website_draft'||v.external_effect!==false||v.publish_authorized!==false||v.execution_authorized!==false)webFail();
+ const verified=await websitePacket(v.source_project_json,v.idea,true);
+ if(JSON.stringify(v)!==JSON.stringify(verified)||JSON.stringify(v,null,2)!==raw)webFail();
+ return {page:verified.page,sourceSha256:verified.source_sha256,ideaSha256:verified.idea_sha256,integritySha256:verified.integrity_sha256};
 }

@@ -198,6 +198,24 @@ await assert.rejects(qrReview.buildTouchpointPilot(raw,svg,lookup,()=>matrix.rep
 assert.throws(()=>qrReview.renderTouchpointPilotSvg(raw,matrix.replace('</svg>','<image href="https://evil.invalid"/></svg>'),idea.title));
 }
 
+
+{
+const project={schema:'mos-qr-touchpoint-v1',status:'local_draft',idea_id:71,brand:'Musterlager Nord',headline:'Rampen-Anmeldung vorbereiten',target_url:'https://example.invalid/rampen-anmeldung',theme:'dark',external_effect:false,publish_authorized:false};
+const qrRaw=JSON.stringify(project,null,2),idea={id:71,category:'Lager, Logistik & Industrie',title:'Rampen-Anmeldung',format:'Tor-Schild',experience:'Anlieferart und Slot sicher anfragen, keine Buchung ohne Prüfung',measure:'Vollständige Rampenanfragen',demo_url:'https://example.invalid/fixture'};
+const lookup=id=>id===idea.id?idea:null;
+const packet=await qrReview.buildTouchpointWebsite(qrRaw,lookup),transfer=JSON.stringify(packet,null,2),read=await qrReview.readTouchpointWebsite(transfer);
+const digest=s=>'sha256:'+createHash('sha256').update(s).digest('hex');
+assert.equal(packet.source_sha256,digest(qrRaw));assert.equal(read.sourceSha256,packet.source_sha256);assert.equal(read.ideaSha256,packet.idea_sha256);assert.equal(read.integritySha256,packet.integrity_sha256);
+assert.deepEqual(read.page,packet.page);assert.equal(read.page.layout,'funnel');assert.equal(read.page.theme,'midnight');assert.equal(read.page.brand,project.brand);assert.equal(read.page.headline,project.headline);
+assert.match(read.page.solution,/Anlieferart und Slot sicher anfragen/);assert.match(read.page.benefits[2],/Vollständige Rampenanfragen/);assert.match(read.page.problem,/noch gemeinsam klären/);assert.match(read.page.offer,/Preis und Leistungsumfang nach Abstimmung/);
+assert.doesNotMatch(JSON.stringify(read.page),/https?:\/\/|example\.invalid|790|bestätigter Umsatz/);
+assert.equal(packet.external_effect,false);assert.equal(packet.publish_authorized,false);assert.equal(packet.execution_authorized,false);
+for(const change of [{source_project_json:qrRaw+' '},{source_sha256:'sha256:'+'1'.repeat(64)},{idea:{...packet.idea,measure:'Falscher Nutzen'}},{idea:{...packet.idea,id:70}},{page:{...packet.page,offer:'Verbindlich 790 EUR'}},{integrity_sha256:'sha256:'+'1'.repeat(64)},{publish_authorized:true},{execution_authorized:true},{external_effect:true},{extra:true}])await assert.rejects(qrReview.readTouchpointWebsite(JSON.stringify({...packet,...change},null,2)));
+await assert.rejects(qrReview.readTouchpointWebsite(transfer+' '));
+for(const changed of [{target_url:'https://example.invalid/ramp?utm_source=x'},{target_url:'https://example.invalid/ramp#test'},{brand:'test@example.invalid'},{headline:'Telefon +49 123 456789'}])await assert.rejects(qrReview.buildTouchpointWebsite(JSON.stringify({...project,...changed},null,2),lookup));
+await assert.rejects(qrReview.buildTouchpointWebsite(qrRaw,()=>({...idea,id:70})));
+}
+
   const qrInput=await qrReview.readTouchpointReview(JSON.stringify(qrPacket)),qrWorkflow=qrInput.workflow;
   assert.deepEqual(qrInput.project,qrProject);assert.deepEqual(qrWorkflow.steps.map(s=>s.type),['review','review','review','report']);
   assert.deepEqual(automation.readWorkflow(JSON.stringify(qrWorkflow)),qrWorkflow);

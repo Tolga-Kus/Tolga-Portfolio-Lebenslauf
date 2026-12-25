@@ -24,7 +24,7 @@ function updateFunnelBrief(){
  try{currentFunnelBrief();$('download-funnel-brief').disabled=false;$('funnel-brief-status').textContent='Lokales Briefing prüfbar. Keine aktive native Verbindung.';}
  catch(e){$('funnel-brief-status').textContent=e instanceof Error?e.message:'Funnel-Briefing prüfen.';}
 }
-function invalidate(){editorRevision++;resetFunnelBrief();current=null;html='';$('preview').removeAttribute('src');if(previewUrl){URL.revokeObjectURL(previewUrl);previewUrl=null;}$('download-html').disabled=$('download-project').disabled=true;}
+function invalidate(){editorRevision++;$('qr-website-binding').hidden=true;$('qr-website-binding').textContent='';resetFunnelBrief();current=null;html='';$('preview').removeAttribute('src');if(previewUrl){URL.revokeObjectURL(previewUrl);previewUrl=null;}$('download-html').disabled=$('download-project').disabled=true;}
 // Only our escaped, CSP-restricted generated document is rendered. The iframe has
 // allow-same-origin solely so the trusted parent can handle internal anchors;
 // allow-scripts, allow-forms, popups and top navigation remain absent.
@@ -49,7 +49,12 @@ $('preview').addEventListener('load',()=>{
 });
 function collect(){const data=Object.fromEntries(new FormData(form));data.benefits=data.benefits.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);return validatePage(data);}
 function fill(v,assets=null){setMedia(assets);form.elements.namedItem('audience').value=v.audience??'';for(const [k,val] of Object.entries(v))form.elements.namedItem(k).value=Array.isArray(val)?val.join('\n'):val;invalidate();}
-function render(){try{const next=collect(),markup=generatePage(next,media);invalidate();current=next;html=markup;previewUrl=URL.createObjectURL(new Blob([markup],{type:'text/html;charset=utf-8'}));$('preview').src=previewUrl;$('download-html').disabled=$('download-project').disabled=false;status('HTML-Entwurf erstellt. Vorschau und Dateien verfügbar. Nicht veröffentlicht.');updateFunnelBrief();}catch{invalidate();status('Eingaben prüfen: Textgrenzen und drei bis fünf Vorteile beachten.');}}
+function render(qrOrigin=null){try{const next=collect();let markup=generatePage(next,media);
+ if(qrOrigin){
+  if(media!==null||JSON.stringify(qrOrigin.page)!==JSON.stringify(next)||!/^sha256:[a-f0-9]{64}$/.test(qrOrigin.sourceSha256)||!/^sha256:[a-f0-9]{64}$/.test(qrOrigin.integritySha256))throw Error('QR-Quellversion passt nicht.');
+  markup=markup.replace('</head>','<meta name="mos-qr-source-sha256" content="'+qrOrigin.sourceSha256+'"><meta name="mos-qr-transfer-sha256" content="'+qrOrigin.integritySha256+'"></head>');
+ }
+ invalidate();current=next;html=markup;previewUrl=URL.createObjectURL(new Blob([markup],{type:'text/html;charset=utf-8'}));$('preview').src=previewUrl;$('download-html').disabled=$('download-project').disabled=false;status('HTML-Entwurf erstellt. Vorschau und Dateien verfügbar. Nicht veröffentlicht.');updateFunnelBrief();if(qrOrigin){$('qr-website-binding').hidden=false;$('qr-website-binding').textContent='QR-Quelle (lokaler SHA-256): '+qrOrigin.sourceSha256+'. Exakte importierte Entwurfsversion; alte Zieladresse nicht verbunden. Original-Übergabedatei für Nachweis behalten. Bei Bearbeitung endet diese Bindung.';}}catch{invalidate();status('Eingaben prüfen: Textgrenzen und drei bis fünf Vorteile beachten.');}}
 function download(name,data,type){const url=URL.createObjectURL(new Blob([data],{type}));const a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
 $('funnel-minors').addEventListener('change',()=>{editorRevision++;updateFunnelBrief();});
 $('download-funnel-brief').addEventListener('click',()=>{try{download('funnel-briefing.json',JSON.stringify(currentFunnelBrief(),null,2),'application/json')}catch{updateFunnelBrief();}});
@@ -64,6 +69,15 @@ $('import-project').addEventListener('change',async e=>{
  try{
   if(f.size>6*1024*1024)throw Error();const raw=await f.text();
   if(!fresh()){stale();return;}
+  const parsed=JSON.parse(raw.replace(/^\ufeff/,''));
+  if(parsed?.schema==='mos-qr-website-brief-v1'){
+   const {readTouchpointWebsite}=await import('./touchpoint-review.mjs');
+   const qrOrigin=await readTouchpointWebsite(raw);
+   if(!fresh()){stale();return;}
+   if(!confirm('Geprüften QR-Webseitenentwurf für „'+qrOrigin.page.headline+'“ übernehmen und aktuelle Editor-Eingaben ersetzen? Alte QR-Zieladresse bleibt unverknüpft.'))return;
+   if(!fresh()){stale();return;}
+   fill(qrOrigin.page,null);render(qrOrigin);return;
+  }
   const v=importBuilderProject(raw);await checkMediaDimensions(v.media);
   if(!fresh()){stale();return;}
   if(!confirm('Eingaben durch Projekt ersetzen?'))return;

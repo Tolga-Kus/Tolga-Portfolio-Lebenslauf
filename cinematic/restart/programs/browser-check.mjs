@@ -105,6 +105,65 @@ try{
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1));
   assert.deepEqual(errors,[]);assert.deepEqual(unexpected,[]);
   console.log('Touchpoint Studio browser PASS',viewport.width,'px: 100 ideas, selection, QR validation, actual SVG/JSON downloads, local-only simulation.');
+
+  // QR -> existing Website Studio: portable exact source receipt, no storage or target navigation.
+  await page.fill('#brand','Musterlager Nord');await page.fill('#headline','Rampen-Anmeldung vorbereiten');
+  await page.fill('#url','https://example.invalid/rampen-anmeldung?utm_source=x');assert.equal(await page.locator('#web-export').isDisabled(),true);
+  await page.fill('#url','https://example.invalid/rampen-anmeldung');assert.equal(await page.locator('#web-export').isEnabled(),true);
+  await page.evaluate(()=>{const original=crypto.subtle.digest.bind(crypto.subtle);crypto.subtle.digest=(...args)=>new Promise(resolve=>{window.releaseQrWeb=async()=>{crypto.subtle.digest=original;resolve(await original(...args));};});});
+  const oldWeb=[],trackWeb=d=>oldWeb.push(d);page.on('download',trackWeb);
+  await page.click('#web-export');await page.waitForFunction(()=>typeof window.releaseQrWeb==='function');
+  await page.fill('#headline','Andere Aufschrift');
+  await page.evaluate(async()=>{await window.releaseQrWeb();await new Promise(r=>setTimeout(r,70));});
+  assert.equal(oldWeb.length,0);page.off('download',trackWeb);
+  await page.fill('#headline','Rampen-Anmeldung vorbereiten');
+  const sourceFile=page.waitForEvent('download');await page.click('#project');const webSource=await readFile(await(await sourceFile).path(),'utf8');
+  const qrWebDownload=page.waitForEvent('download');await page.click('#web-export');
+  const qrWebFile=await qrWebDownload,qrWebRaw=await readFile(await qrWebFile.path(),'utf8'),qrWebPacket=JSON.parse(qrWebRaw);
+  assert.equal(qrWebFile.suggestedFilename(),'MASCHINE_OS_QR_Webseitenentwurf.json');
+  assert.equal(qrWebPacket.source_project_json,webSource);assert.equal(qrWebPacket.source_sha256,'sha256:'+createHash('sha256').update(webSource).digest('hex'));
+  assert.equal(qrWebPacket.external_effect,false);assert.equal(qrWebPacket.publish_authorized,false);assert.equal(qrWebPacket.execution_authorized,false);
+  assert.equal(qrWebPacket.page.layout,'funnel');assert.doesNotMatch(JSON.stringify(qrWebPacket.page),/example\.invalid|https?:\/\//);
+  await page.goto(origin+'/programs/website-builder.html');
+  await page.frameLocator('#preview').getByRole('heading',{name:'Wartezeiten sichtbar machen.'}).waitFor();
+  const tamperedWeb={...qrWebPacket,page:{...qrWebPacket.page,offer:'Verbindlich 790 EUR'}};
+  await page.locator('#import-project').setInputFiles({name:'tampered-qr.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(tamperedWeb,null,2))});
+  await page.waitForFunction(()=>document.querySelector('#builder-status').textContent.includes('Projektdatei ungültig'));
+  assert.equal(await page.locator('#page-form [name=brand]').inputValue(),'RampenControl');
+  // Declining the explicit replacement preserves the existing preview and editor.
+  page.once('dialog',d=>d.dismiss());await page.locator('#import-project').setInputFiles({name:'qr-web.json',mimeType:'application/json',buffer:Buffer.from(qrWebRaw)});
+  await page.waitForFunction(()=>!document.querySelector('#import-project').value);
+  assert.equal(await page.locator('#page-form [name=brand]').inputValue(),'RampenControl');
+  await page.frameLocator('#preview').getByRole('heading',{name:'Wartezeiten sichtbar machen.'}).waitFor();
+  // Input changes during async validation reject the stale file, no replacement.
+  await page.evaluate(()=>{delete window.releaseQrWeb;const original=crypto.subtle.digest.bind(crypto.subtle);crypto.subtle.digest=(...args)=>new Promise(resolve=>{window.releaseQrWeb=async()=>{crypto.subtle.digest=original;resolve(await original(...args));};});});
+  await page.locator('#import-project').setInputFiles({name:'qr-web.json',mimeType:'application/json',buffer:Buffer.from(qrWebRaw)});
+  await page.waitForFunction(()=>typeof window.releaseQrWeb==='function');
+  await page.locator('#page-form [name=headline]').fill('Eigene ungespeicherte Änderung');
+  await page.evaluate(async()=>{await window.releaseQrWeb();await new Promise(r=>setTimeout(r,70));});
+  await page.waitForFunction(()=>document.querySelector('#builder-status').textContent.includes('Daten geändert'));
+  assert.equal(await page.locator('#page-form [name=headline]').inputValue(),'Eigene ungespeicherte Änderung');
+  // Explicit acceptance alone prepares the actual editable, offline four-step preview.
+  page.once('dialog',d=>d.accept());await page.locator('#import-project').setInputFiles({name:'qr-web.json',mimeType:'application/json',buffer:Buffer.from(qrWebRaw)});
+  await page.waitForFunction(()=>!document.querySelector('#qr-website-binding').hidden);
+  assert.match(await page.locator('#qr-website-binding').textContent(),/alte Zieladresse nicht verbunden/i);
+  assert.ok((await page.locator('#qr-website-binding').textContent()).includes(qrWebPacket.source_sha256));
+  assert.equal(await page.locator('#page-form [name=layout]').inputValue(),'funnel');assert.equal(await page.locator('#page-form [name=brand]').inputValue(),'Musterlager Nord');
+  const qrWebFrame=page.frameLocator('#preview');await qrWebFrame.getByRole('heading',{name:'Rampen-Anmeldung vorbereiten'}).waitFor();
+  await qrWebFrame.locator('#start a').click();await qrWebFrame.locator('#problem[data-preview-active="true"]').waitFor();
+  await qrWebFrame.locator('#problem').getByRole('link',{name:'Weiter'}).click();await qrWebFrame.locator('#loesung[data-preview-active="true"]').waitFor();
+  await qrWebFrame.locator('#loesung').getByRole('link',{name:'Weiter'}).click();await qrWebFrame.locator('#vorteile[data-preview-active="true"]').waitFor();
+  await qrWebFrame.locator('#vorteile').getByRole('link',{name:'Weiter'}).click();await qrWebFrame.locator('#angebot[data-preview-active="true"]').waitFor();
+  const boundHtmlDownload=page.waitForEvent('download');await page.locator('#download-html').click();const boundHtml=await readFile(await(await boundHtmlDownload).path(),'utf8');
+  assert.ok(boundHtml.includes('name="mos-qr-source-sha256" content="'+qrWebPacket.source_sha256+'"'));assert.ok(boundHtml.includes('name="mos-qr-transfer-sha256" content="'+qrWebPacket.integrity_sha256+'"'));
+  assert.doesNotMatch(boundHtml,/example\.invalid|<form\b|<script\b/);assert.match(boundHtml,/Preis und Leistungsumfang nach Abstimmung/);
+  const resultingProject=page.waitForEvent('download');await page.locator('#download-project').click();const resulting=JSON.parse(await readFile(await(await resultingProject).path(),'utf8'));assert.equal(resulting.version,1);assert.deepEqual(resulting.page,qrWebPacket.page);
+  await page.locator('#page-form [name=headline]').fill('Bearbeiteter Entwurf');assert.equal(await page.locator('#qr-website-binding').isHidden(),true);
+  await page.getByRole('button',{name:'HTML-Entwurf erzeugen'}).click();await qrWebFrame.getByRole('heading',{name:'Bearbeiteter Entwurf'}).waitFor();
+  const changedHtmlDownload=page.waitForEvent('download');await page.locator('#download-html').click();const changedHtml=await readFile(await(await changedHtmlDownload).path(),'utf8');assert.doesNotMatch(changedHtml,/mos-qr-source-sha256|mos-qr-transfer-sha256/);
+  assert.deepEqual(errors,[]);assert.deepEqual(unexpected,[]);
+  console.log('QR project to actual editable website funnel PASS',viewport.width,'px: tamper, decline, stale editor, exact source-bound local HTML, four-step navigation and binding revoked after edit');
+
   // A saved local program may navigate without beforeunload. Do not leave a
   // once-listener around to accidentally accept the next destructive confirmation.
   const gotoAfterLocalWork=async path=>{
