@@ -524,6 +524,10 @@ try{
   assert.doesNotMatch(ownReport,/Bestandsabweichung prüfen|example\.invalid|Vollständige Rampenanfragen|<script\b|<form\b|<iframe\b|https?:\/\//);
   const ownReportPage=await context.newPage(),ownRequests=[];ownReportPage.on('request',req=>{if(/^https?:/.test(req.url()))ownRequests.push(req.url());});
   await ownReportPage.setContent(ownReport);assert.equal(await ownReportPage.locator('article').count(),2);assert.equal(await ownReportPage.locator('h1').textContent(),'Eigene Pilotbeobachtungen');
+  const nextWork=ownReportPage.locator('.followup li');
+  assert.equal(await nextWork.count(),2);assert.equal(await nextWork.nth(0).getAttribute('data-status'),'unchecked');assert.equal(await nextWork.nth(1).getAttribute('data-status'),'pass');
+  assert.match(await nextWork.nth(0).textContent(),/Schichtübergabe strukturieren[\s\S]*Testdaten und Freigabe klären/);assert.match(await nextWork.nth(1).textContent(),/Wareneingang abstimmen[\s\S]*Nachweis gegenprüfen/);
+  assert.match(await ownReportPage.locator('.followup').textContent(),/keine Aufgaben erstellt oder abgeschlossen/);
   const ownPdf=await ownReportPage.pdf({preferCSSPageSize:true,printBackground:true});
   assert.equal((ownPdf.toString('latin1').match(/\/Type\s*\/Page\b/g)||[]).length,1,'representative two-row observation report fits one A4 page');
   await ownReportPage.emulateMedia({media:'print'});assert.equal(await ownReportPage.locator('.provenance').isVisible(),false);assert.equal(ownRequests.length,0);await ownReportPage.close();
