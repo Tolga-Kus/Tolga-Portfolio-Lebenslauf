@@ -222,6 +222,25 @@ try{
   assert.equal(briefFile.suggestedFilename(),'MASCHINE-OS-Pilotbrief.txt');
   assert.equal(await readFile(await briefFile.path(),'utf8'),await page.locator('#brief').inputValue());
   row.checks.push('pilot brief local creation, stale invalidation, exact regenerated download');
+  assert.equal((await page.goto(base+'/programs/website-builder.html')).status(),200);
+  const handoff=page.locator('#mos-handoff'),handoffSave=page.locator('#mos-handoff-download'),handoffMake=page.locator('#mos-handoff-build');
+  await handoffMake.click();
+  await page.waitForFunction(()=>!document.querySelector('#mos-handoff-download').disabled);
+  assert.match(await handoff.textContent(),/nur lokal vorbereitet/);
+  const titleField=page.getByRole('textbox',{name:'Überschrift',exact:true});
+  await titleField.fill('Synthetischer neuer Testentwurf');
+  await page.waitForFunction(()=>document.querySelector('#mos-handoff-download').disabled&&document.querySelector('#mos-handoff').dataset.state==='stale');
+  assert.match(await handoff.textContent(),/neu vorbereiten/);
+  await page.getByRole('button',{name:'HTML-Entwurf erzeugen',exact:true}).click();
+  await handoffMake.click();
+  await page.waitForFunction(()=>!document.querySelector('#mos-handoff-download').disabled);
+  const handoffDownload=page.waitForEvent('download');await handoffSave.click();
+  const handoffFile=await handoffDownload;
+  const envelope=JSON.parse(await readFile(await handoffFile.path(),'utf8'));
+  assert.equal(envelope.mode,'draft_only');assert.equal(envelope.effect,'none');
+  assert.equal(envelope.input.landingDraft.topic,'Synthetischer neuer Testentwurf');
+  assert.match(envelope.integrity,/^sha256:[a-f0-9]{64}$/);
+  row.checks.push('website handoff snapshot invalidation and exact locally regenerated draft-only envelope');
   assert.deepEqual(row.errors,[]);
   row.result='PASS';console.log(JSON.stringify(row));await context.close();
  }

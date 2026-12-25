@@ -176,3 +176,13 @@ test('controlling takes over same-device program data without estimating missing
  assert.equal(ctl.calculateReport(s,'2026-12-15').sourceCount,1);
  assert.throws(()=>ctl.localSources({crm:[{id:'bad'}]}));
 });
+
+test('handoff freshness compares the current canonical goal and input, not a stale valid hash',async()=>{
+ const {handoffMatchesCurrent}=await load('mos-handoff-ui.mjs')
+ const request={goal:'Test',input:{a:1,b:2}};
+ assert.equal(handoffMatchesCurrent(request,()=>({goal:' Test ',input:{b:2,a:1}})),true);
+ assert.equal(handoffMatchesCurrent(request,()=>({goal:'Test',input:{a:1,b:3}})),false);
+ assert.equal(handoffMatchesCurrent(request,()=>({goal:'Other',input:{a:1,b:2}})),false);
+ assert.equal(handoffMatchesCurrent(request,()=>{throw Error('draft stale')}),false);
+ assert.equal(handoffMatchesCurrent(null,()=>({goal:'Test',input:{a:1,b:2}})),false);
+});
