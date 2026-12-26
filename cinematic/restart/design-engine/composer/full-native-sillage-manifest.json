@@ -1,0 +1,203 @@
+{
+  "schemaVersion": 1,
+  "repositoryCommit": "05296c73be2d6ddf6e54161bb6635ecd24a157fb",
+  "template": "sillage",
+  "files": [
+    {
+      "path": "templates/sillage/img/photo-1662532577856-e8ee8b138a8b-w1600.webp",
+      "sha256": "0e82334d466aa9627aa254449d2c24cca655fce0b2392fa6764c9d3c65baed91",
+      "gitBlob": "f1d695074b54f2dc11c019cac10314b49c8b9a83",
+      "bytes": 62172
+    },
+    {
+      "path": "templates/sillage/img/photo-1608721279136-cd41b752fa41-w570.webp",
+      "sha256": "34a8c378806f82f619e38b9ca7cd792a4b4ef266ca74040101e86ef5471c5c46",
+      "gitBlob": "571c4d5aaef93df47dc35cebdfcc812604374a92",
+      "bytes": 29132
+    },
+    {
+      "path": "templates/sillage/img/photo-1548918901-9b31223c5c3a-w570.webp",
+      "sha256": "5a439a264121d7345b004a141468141d2ffb1a586493d6009a96dce75641cb3b",
+      "gitBlob": "e189f5b718a617c34accca646f251c7e0877295b",
+      "bytes": 36274
+    },
+    {
+      "path": "templates/sillage/img/photo-1611826585949-b0ccabd2c1a4-w570.webp",
+      "sha256": "9d4864e445460f3f6487538f046ee3cc07bde2594572cb27cc2ed7e5bc2735d9",
+      "gitBlob": "6f1e3f8b0eb6e117bd7d27e1b9bb3ebfc18e3c83",
+      "bytes": 35268
+    },
+    {
+      "path": "templates/sillage/img/photo-1568251478083-32c27296c2c2-w800.webp",
+      "sha256": "556fd4fdedd043b3bac7df55ec7455b85502a73fb7a2908e7bc98cafef9aa80e",
+      "gitBlob": "d6a6a664eb1f8bd4721482eca83500937c2e9793",
+      "bytes": 29808
+    },
+    {
+      "path": "templates/sillage/img/photo-1788499584620-0dc091a25743-w570.webp",
+      "sha256": "02de38ba1d1d88a8fa77b8862c6cad39d92aa3a15a134117d6801c7cdd2f806a",
+      "gitBlob": "8161bd3e356e395e49831839a46689359e95b1a2",
+      "bytes": 39930
+    },
+    {
+      "path": "templates/sillage/img/photo-1733660227163-01bc46e0d7d7-w570.webp",
+      "sha256": "706858c9e5799056dcb8b508053ce45d0841c10c50b8cc06e2975670935d4f8f",
+      "gitBlob": "d510bed550647905c13f5a4f921670b983324fce",
+      "bytes": 68136
+    },
+    {
+      "path": "templates/sillage/img/photo-1788999423880-6e271d7323d3-w570.webp",
+      "sha256": "514351d3dc5752529fbd23895286e811eb00647527fe9436a7554ad8bf6ea6a9",
+      "gitBlob": "6dd78476442364f61b5d1e349da72630cdea90bc",
+      "bytes": 51808
+    },
+    {
+      "path": "templates/sillage/img/photo-1664076423411-e570cfdfcbed-w570.webp",
+      "sha256": "2d2daf6ce9d66d6b5eb485ac4199e8ebdb691739fa80454fc4e86b6aa1de4f66",
+      "gitBlob": "0ae0546cfee7f4e8baafe79f10a8280bf068494b",
+      "bytes": 40420
+    },
+    {
+      "path": "templates/sillage/img/photo-1779398261180-9a8568c5a426-w1600.webp",
+      "sha256": "32c25a6f06f724014e0b2e3265b7c8ebede3df9471fb87206b4e2155af0a1e35",
+      "gitBlob": "33d85ddd32713ae737982072f2a8498e1ae3aade",
+      "bytes": 84174
+    },
+    {
+      "path": "templates/sillage/img/photo-1618566105831-d604c45a7316-w570.webp",
+      "sha256": "254a2c71eaed8cd743b8665b1464434735583fde0b71d2d70f8f5d2561c9f7aa",
+      "gitBlob": "76050af4eb5c39a44a470aeaf7ea60605c287c17",
+      "bytes": 16574
+    },
+    {
+      "path": "templates/sillage/img/photo-1613574558969-4ed93cabbb0a-w690.webp",
+      "sha256": "a079b9f03b2b94d5115fc64081e3debfd10c1b0ee64e5757beb6048425ba5046",
+      "gitBlob": "5b038af0777cfb30c499f336ae9e901784a91ae5",
+      "bytes": 35956
+    },
+    {
+      "path": "templates/sillage/img/photo-1603425013520-e0b30e6e37dc-w690.webp",
+      "sha256": "fc7fe8bc2c81674799025b71ae0f32e6e28141693aa58b01e3320ba9726aeec1",
+      "gitBlob": "63421675a53fabba971356abd1dd1ca1da0793cb",
+      "bytes": 37816
+    },
+    {
+      "path": "templates/sillage/img/photo-1580746353679-aa5dee1ac3e3-w690.webp",
+      "sha256": "a9eeb5e43f5f0fe76d67ee5bf958e7bc42a86f21ed0c90e271e72cf3f3cb028b",
+      "gitBlob": "2892db7c3f025af1978e9f1c0a1aed24de3f17d2",
+      "bytes": 20564
+    },
+    {
+      "path": "templates/sillage/img/photo-1609619385002-f40f1df9b7eb-w690.webp",
+      "sha256": "19131e36c5e98cb1a2b24bd97079897d4f75204e4a56a702baf66964c4af527b",
+      "gitBlob": "0cbc7e1487cc0fb4d8d6cbbf49e453d02cff5adb",
+      "bytes": 44342
+    },
+    {
+      "path": "templates/sillage/img/photo-1617463874381-85b513b3e991-w820.webp",
+      "sha256": "eb4c905ea0b56dac7c2f88c8955ea72e27b2d7f61c2d2f25fadd102f13de8659",
+      "gitBlob": "391113dbec92fa470d74172a8bd9970044dee1c4",
+      "bytes": 28346
+    },
+    {
+      "path": "templates/sillage/img/photo-1681455098628-ba27cc8a1b29-w390.webp",
+      "sha256": "2d2ccec9b41ac34f94dbf72c2c90ce595053de4ff6617c05e5d02ce329995e35",
+      "gitBlob": "c50c278d8e4b58b701a81d69f821318efa33e923",
+      "bytes": 14648
+    },
+    {
+      "path": "templates/sillage/img/photo-1587397845856-e6cf49176c70-w390.webp",
+      "sha256": "ddb5d7d78a97295d0d03b6fcd4446f3272bb649c7dba0bd9a277b9e55e13a87a",
+      "gitBlob": "a8e851bba5b1db03f0e2b191e75cac73d94666ab",
+      "bytes": 7762
+    },
+    {
+      "path": "templates/sillage/img/photo-1639572495229-92f12489b356-w390.webp",
+      "sha256": "d34a3c28f9251f788603af69447764b52b45df49ac197cf16a2df8117f99afca",
+      "gitBlob": "845abe4a3452205cb9e17dd584a784b2eeaa1ad8",
+      "bytes": 20320
+    },
+    {
+      "path": "templates/sillage/img/photo-1701721865389-9935778b40e3-w390.webp",
+      "sha256": "9e5e8d2e7a5ebd8d9c3e77a7d9318adf8ad294acca9f4107b97031dcaa3d2693",
+      "gitBlob": "8af86d58ecb6afce4bfab45ae06075cd3cba7529",
+      "bytes": 35390
+    },
+    {
+      "path": "templates/sillage/img/photo-1610804860619-b80031503734-w390.webp",
+      "sha256": "76ff17d015fa786f7d553148807efde9b10862a6dce9b5817c6695801c3c5f91",
+      "gitBlob": "2a0272d4e6b04408e69f609d18c1617e2ba0255e",
+      "bytes": 13970
+    },
+    {
+      "path": "templates/sillage/img/photo-1609797623185-9a0d472c827f-w390.webp",
+      "sha256": "399ddb61c985748abb4d4aa5c982f996087e5001cd2b5c4d52953eb4a5cb2a13",
+      "gitBlob": "748175b9168dad8d2a29875dc728e01227eae92e",
+      "bytes": 25554
+    },
+    {
+      "path": "fonts/instrumentsans-v4-7f598d2318.woff2",
+      "sha256": "c4fcfea41f2c1cfeea9211fa43679845454a1d0e0d7e95e069c7e73c4ae302d2",
+      "gitBlob": "0ea0da04cb2bdacb918460c16ca2863138a19f4d",
+      "bytes": 11144
+    },
+    {
+      "path": "fonts/instrumentsans-v4-345453b756.woff2",
+      "sha256": "2ee17598a98d8a59e4df8152d015bec9ab8e4d5672cc0ab42bef806b568e3971",
+      "gitBlob": "8611e41b14c75cfc8360e50d0d22a22d20a1de50",
+      "bytes": 30092
+    },
+    {
+      "path": "fonts/mozillaheadline-v1-64ce07a165.woff2",
+      "sha256": "544bede197baaabf1f92c8a557d46a8b4b13568396dfc6fb2f18598074f58eec",
+      "gitBlob": "d3bd46fd22b59145b7eb1fe8cb1f012f8ced3784",
+      "bytes": 6952
+    },
+    {
+      "path": "fonts/mozillaheadline-v1-bfadd45468.woff2",
+      "sha256": "60a2b5607369e054dcec3c2d85afef7c794da2ac76e9f81deeae997b9ab55437",
+      "gitBlob": "d5587c3e0f28b478d4f9097c2e335824b621a971",
+      "bytes": 14644
+    },
+    {
+      "path": "templates/sillage/index.html",
+      "sha256": "f7b3897a6d6d6d078710c6a5f64ea6a7ef872fb7ddccdd9a8d73fca703de12d7",
+      "gitBlob": "986e1a5cab62d1880deb7752b79333c3ea485823",
+      "bytes": 94372
+    },
+    {
+      "path": "templates/sillage/LICENSE",
+      "sha256": "bf6dc1ef87d6f84fe3962bf6a46179cd9bbeb4c713a6caf024add08be792578b",
+      "gitBlob": "f88bd5f31f9c756b28d741478845dd7d189c1efe",
+      "bytes": 1076
+    },
+    {
+      "path": "templates/sillage/CREDITS.md",
+      "sha256": "d9c876981bfff02547fcbaecb3593a0101c5b8840e4da192e462b0354e4ba5dc",
+      "gitBlob": "d422b0bd5b0dcac94cf1cf807281ad0edcf1161a",
+      "bytes": 6217
+    }
+  ],
+  "fontLicenses": [
+    {
+      "path": "instrumentsans-OFL.txt",
+      "sha256": "9e27a72ed30eb49a08678f6a5d6ed98ec7ba5368f541637ee0683ec9134ef966",
+      "gitBlob": "26bd2f954bfa282d235370728095db97d8a36f6f",
+      "bytes": 4403,
+      "source": "https://github.com/google/fonts/blob/main/ofl/instrumentsans/OFL.txt"
+    },
+    {
+      "path": "mozillaheadline-OFL.txt",
+      "sha256": "d0f4ab49be920e6c7b99a1b51d7f35aa85a38afdd4a22db9fd4b4dab2390d178",
+      "gitBlob": "e1a96b141ee77b3b983cc3e38d43d9f0291a25c1",
+      "bytes": 4407,
+      "source": "https://github.com/google/fonts/blob/main/ofl/mozillaheadline/OFL.txt"
+    }
+  ],
+  "designSource": {
+    "repo": "8bsite/creative-agency-website-template",
+    "commit": "87a71f0886b10cd090e8caf43d8f53c9a1d3c2dd",
+    "license": "MIT",
+    "copyright": "Copyright (c) 2026 8B (https://8b.com/)"
+  }
+}
