@@ -24,6 +24,7 @@ jobs:
           node --test cinematic/restart/design-engine/composer/owner-display.test.mjs cinematic/restart/design-engine/composer/prospect-source-render.test.mjs cinematic/restart/design-engine/composer/native-prospect.test.mjs
           node cinematic/restart/design-engine/registry.mjs --check
           node --test cinematic/restart/design-engine/composer/verified-studio-job-loader.test.mjs
+          node --test cinematic/restart/design-engine/composer/full-native-offline-proof.test.mjs
       - name: Full site build
         run: bash build.sh
       - name: Install browser

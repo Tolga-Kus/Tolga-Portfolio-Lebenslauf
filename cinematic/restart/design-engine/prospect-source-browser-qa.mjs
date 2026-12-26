@@ -332,4 +332,73 @@ try{
   }finally{await context.close()}
  }
  console.log(JSON.stringify({check:'native-full-salon-built-site',viewport_motion_cases:4,sections:12,external_requests:0,external_effects:false,verdict:'pass'}));
+ // Full-native offline Murmur: generate the bounded fictional artifact in memory,
+ // never serve or install a route, and verify the actual embedded assets in Chromium.
+ const {renderFullNativeOfflineProof}=await import('./composer/full-native-offline-proof.mjs');
+ const proof=renderFullNativeOfflineProof();
+ assert.equal(sha256(proof.html),proof.receipt.contentHash);
+ assert.equal(proof.receipt.published,false);
+ assert.equal(proof.receipt.externalActions,false);
+ assert.equal(proof.receipt.browserQa,'not_run');
+ for(const width of [390,1440])for(const reducedMotion of ['no-preference','reduce']){
+  const context=await browser.newContext({viewport:{width,height:900},reducedMotion,serviceWorkers:'block'}),blocked=[],errors=[],securityErrors=[],outgoing=[];
+  try{
+   await context.route('**/*',async route=>{
+    const url=route.request().url();
+    if(url.startsWith('data:'))await route.continue();
+    else{blocked.push(url);await route.abort();}
+   });
+   const page=await context.newPage();
+   page.on('pageerror',e=>errors.push(e.message));
+   page.on('console',m=>{if(m.type()==='error'&&/Content Security Policy|integrity|Failed to decode downloaded font|OTS parsing error/i.test(m.text()))securityErrors.push(m.text())});
+   page.on('request',r=>{if(!r.url().startsWith('data:')||r.method()!=='GET')outgoing.push({url:r.url(),method:r.method()})});
+   await page.setContent(proof.html,{waitUntil:'load'});
+   assert.equal(await page.locator('[data-8b-section]').count(),12);
+   assert.equal(await page.locator('meta[name=robots]').getAttribute('content'),'noindex, nofollow, noarchive');
+   assert.match(await page.locator('#noise').textContent(),/Muster Prozessstudio Nord/);
+   assert.equal(await page.locator('style[data-8b-part=motion]').count(),1);
+   assert.equal(await page.locator('style[data-8b-part=motion]').evaluate(el=>matchMedia(el.media).matches),reducedMotion==='no-preference');
+   // Force eager decode only in QA because the native file correctly uses lazy images.
+   // Check every ORIGINAL image node, not an independent Image() or fallback.
+   const media=await page.evaluate(async()=>{
+    const imgs=[...document.querySelectorAll('img')];
+    for(const img of imgs)img.loading='eager';
+    await Promise.all(imgs.map(img=>img.decode()));
+    const nativeFonts=[...document.fonts].filter(f=>['Gabarito','Rethink Sans'].includes(f.family.replace(/["']/g,'')));
+    await Promise.all(nativeFonts.map(f=>f.load()));
+    await document.fonts.ready;
+    return {images:imgs.map(img=>({embedded:img.src.startsWith('data:image/webp;base64,'),complete:img.complete,width:img.naturalWidth,height:img.naturalHeight})),fonts:nativeFonts.map(f=>({family:f.family.replace(/["']/g,''),status:f.status})),fontSet:document.fonts.status,viewport:innerWidth,scrollWidth:document.documentElement.scrollWidth};
+   });
+   assert.equal(media.images.length,11);
+   assert.ok(media.images.every(i=>i.embedded&&i.complete&&i.width>0&&i.height>0),'all native image nodes must decode');
+   assert.equal(media.fonts.length,4,'all four original font subsets must exist');
+   assert.deepEqual(media.fonts.map(f=>f.family).sort(),['Gabarito','Gabarito','Rethink Sans','Rethink Sans']);
+   assert.ok(media.fonts.every(f=>f.status==='loaded'),'all font subsets must load from embedded bytes');
+   assert.equal(media.fontSet,'loaded');
+   assert.ok(media.scrollWidth<=media.viewport+1,'full-native Murmur horizontal overflow '+width+'/'+reducedMotion);
+   if(width===390){
+    const toggle=page.locator('button[popovertarget=menu]:not([popovertargetaction])');
+    await toggle.click();
+    assert.equal(await page.locator('#menu:popover-open').count(),1);
+    await page.locator('#menu button[popovertargetaction=hide]').click();
+    assert.equal(await page.locator('#menu:popover-open').count(),0);
+   }
+   assert.equal(await page.locator('iframe,object,embed,base,video,audio').count(),0);
+   const form=page.locator('#contact form');
+   assert.equal(await form.count(),1);
+   assert.equal(await form.getAttribute('action'),null);
+   assert.equal(await form.getAttribute('method'),null);
+   assert.equal(await form.locator('input,textarea').count(),4);
+   assert.equal(await form.locator('input:not([readonly]),textarea:not([readonly])').count(),0);
+   assert.equal(await page.locator('a[href^="http"],a[href^="mailto:"],a[href^="tel:"]').count(),0);
+   const initialUrl=page.url();
+   await form.locator('button[type=submit]').click();
+   await form.locator('[role=status]').filter({hasText:/no message was sent/i}).waitFor({state:'visible'});
+   assert.equal(page.url(),initialUrl,'native local test must not navigate or submit');
+   await page.locator('#mos-native-license summary').click();
+   assert.equal(await page.locator('#mos-native-license[open]').count(),1);
+   assert.deepEqual(blocked,[]);assert.deepEqual(outgoing,[]);assert.deepEqual(errors,[]);assert.deepEqual(securityErrors,[]);
+  }finally{await context.close()}
+ }
+ console.log(JSON.stringify({check:'full-native-offline-murmur',viewport_motion_cases:4,sections:12,decodedImages:11,loadedFontSubsets:4,external_requests:0,external_effects:false,verdict:'pass'}));
 }finally{await browser.close()}
