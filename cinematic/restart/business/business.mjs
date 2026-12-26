@@ -1,0 +1,11 @@
+import {wireRoi} from './roi.mjs';
+import {triggerFlipOnScroll} from './flip.mjs';import {getInitialPosition,getDistance} from './grid-motion.mjs';
+const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+const search=document.querySelector('#phase-search'),chap=document.querySelector('#phase-chapter'),status=document.querySelector('#phase-status'),phase=[...document.querySelectorAll('.phase')],count=document.querySelector('#phase-count');
+function filter(){if(!search)return;const q=search.value.toLocaleLowerCase('de');let n=0;for(const el of phase){const show=(!q||el.textContent.toLocaleLowerCase('de').includes(q))&&(!chap.value||el.dataset.chapter===chap.value)&&(!status.value||el.dataset.status===status.value);el.hidden=!show;if(show)n++}count.textContent=n+' / '+phase.length+' Phasen'}
+[search,chap,status].forEach(el=>el?.addEventListener('input',filter));filter();
+wireRoi(document.querySelector('#roi'));
+const gallery=document.querySelector('.gallery');
+if(gallery&&window.gsap&&window.Flip&&window.ScrollTrigger&&!reduced.matches&&matchMedia('(min-width:851px)').matches){gsap.registerPlugin(Flip,ScrollTrigger);Promise.all([...gallery.querySelectorAll('img')].map(img=>img.decode().catch(()=>{}))).then(()=>{triggerFlipOnScroll(gallery,{scrollTrigger:{start:'top 85%',end:'bottom 25%',pin:false},flip:{props:'filter, opacity'},stagger:0});document.documentElement.dataset.layoutFlip='ready'}).catch(()=>{})}
+const toggle=document.querySelector('#reveal'),grid=document.querySelector('.reveal-grid');if(toggle&&grid){toggle.addEventListener('click',()=>{const open=grid.hidden;grid.hidden=!open;toggle.setAttribute('aria-expanded',String(open));toggle.textContent=open?'Projektübersicht einklappen':'Alle Projektbeispiele anzeigen';if(open&&window.gsap&&!reduced.matches){const cards=[...grid.querySelectorAll('.card')];cards.forEach(card=>{const {x,y}=getInitialPosition(card,90);const delay=Math.min(.35,getDistance(card)/3000);gsap.fromTo(card,{x,y,opacity:0},{x:0,y:0,opacity:1,duration:.65,delay,ease:'expo.out'})})}})}
+document.documentElement.dataset.businessReady='true';

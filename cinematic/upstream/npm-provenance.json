@@ -1,0 +1,38 @@
+[
+  {
+    "package": "gsap@3.13.0",
+    "provenance": "sha512-QL7MJ2WMjm1PHWsoFrAQH/J8wUeqZvMtHO58qdekHpCfhvhSL4gSiz6vJf5EeMP0LOn3ZCprL2ki/gjED8ghVw=="
+  },
+  {
+    "package": "gsap@3.12.5",
+    "provenance": "sha512-srBfnk4n+Oe/ZnMIOXt3gT605BX9x5+rh/prT2F1SsNJsU1XuMiP0E2aptW481OnonOGACZWBqseH5Z7csHxhQ=="
+  },
+  {
+    "package": "lenis@1.1.18",
+    "provenance": {
+      "gitHead": "bfe1d6d4183d12d842d9bfba5c1c78c49c14b795",
+      "dist.integrity": "sha512-hBJVN0o7ZWt6DqyLoCkYKLffgCqywX0Gf/ZWhWC8Ths1zN/lZHoAMC3faFjaTxnOEKokeV0q1Mlyu1aUr18xFQ=="
+    }
+  },
+  {
+    "package": "split-type@0.3.4",
+    "provenance": {
+      "gitHead": "36af092f7061ef9b6ea33261b688a3fe04b890fb",
+      "dist.integrity": "sha512-otEk9vnD8qwfLsk3Lx0gz+qRkNIJCx0mlyL47ImP/DjMuV39d75Lpfwjn9fHteDRz0aoOblSzQjSNT9+Sswxcg=="
+    }
+  },
+  {
+    "package": "three@0.128.0",
+    "provenance": {
+      "gitHead": "d4aa9e00ea29808534a3e082f602c544e5f2419c",
+      "dist.integrity": "sha512-i0ap/E+OaSfzw7bD1TtYnPo3VEplkl70WX5fZqZnfZsE3k3aSFudqrrC9ldFZfYFkn1zwDmBcdGfiIm/hnbyZA=="
+    }
+  },
+  {
+    "package": "three@0.180.0",
+    "provenance": {
+      "gitHead": "0af9729d0c143a86a1d725d6e2c3ad83301f3f34",
+      "dist.integrity": "sha512-o+qycAMZrh+TsE01GqWUxUIKR1AL0S8pq7zDkYOQw8GqfX8b8VoCKYUoHbhiX5j+7hr8XsuHDVU6+gkQJQKg9w=="
+    }
+  }
+]

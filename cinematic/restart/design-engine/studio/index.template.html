@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<!--
+  MASCHINE OS Frontend-Studio (#745 P0). Layout, motion engine and WebGL background: TSROW Studio Portfolio
+  (MIT, Copyright (c) 2026 TSROW Studio), self-hosted under ../cinematic-assets/tsrow/. Template sources and licences:
+  ../design-engine/NOTICES.txt
+-->
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Frontend-Studio — MASCHINE OS</title>
+    <meta name="description" content="Ein Designsystem für App, Plattform, Kundenportal und Kundenwebsites: alle Vorlagen, Abschnitte und Effekte live.">
+    <meta name="referrer" content="no-referrer">
+    <link rel="stylesheet" href="./fonts.css">
+    <link rel="stylesheet" href="../cinematic-assets/tsrow/styles.css">
+    <link rel="stylesheet" href="./studio.css">
+</head>
+<body>
+    <div class="page-transition" id="page-transition">
+        <div class="transition-panel transition-panel--left"></div>
+        <div class="transition-panel transition-panel--right"></div>
+    </div>
+
+    <div class="preloader" id="preloader">
+        <div class="preloader-inner">
+            <div class="preloader-logo">{{PRELOADER}}</div>
+            <div class="preloader-bar"><div class="preloader-progress" id="preloader-progress"></div></div>
+            <div class="preloader-count" id="preloader-count">000</div>
+        </div>
+    </div>
+
+    <div class="cursor" id="cursor" aria-hidden="true">
+        <div class="cursor-ball"></div>
+        <div class="cursor-label">LIVE</div>
+    </div>
+
+    <canvas id="gl-canvas" aria-hidden="true"></canvas>
+    <div class="bg-overlay"></div>
+
+    <div class="ui-frame">
+        <header class="ui-header">
+            <a href="../" class="logo magnetic" data-strength="30">MASCHINE OS</a>
+            <nav class="main-nav" aria-label="Frontend-Studio">
+                <a href="#work" class="nav-link magnetic" data-strength="20"><span>VORLAGEN</span></a>
+                <a href="#live" class="nav-link magnetic" data-strength="20"><span>LIVE-GALERIE</span></a>
+                <a href="#services" class="nav-link magnetic" data-strength="20"><span>ABSCHNITTE</span></a>
+                <a href="#contact" class="nav-link magnetic" data-strength="20"><span>ANFRAGE</span></a>
+            </nav>
+            <button class="menu-toggle" id="menu-toggle" aria-label="Menü öffnen"><span></span><span></span><span></span></button>
+        </header>
+        <nav class="mobile-nav" id="mobile-nav" aria-label="Frontend-Studio mobil">
+            <div class="mobile-nav-links">
+                <a href="#" class="mobile-nav-link">START</a>
+                <a href="#work" class="mobile-nav-link">VORLAGEN</a>
+                <a href="#live" class="mobile-nav-link">LIVE-GALERIE</a>
+                <a href="./prospect/" class="mobile-nav-link">KUNDENENTWURF ERSTELLEN</a>
+                <a href="#services" class="mobile-nav-link">ABSCHNITTE</a>
+                <a href="#contact" class="mobile-nav-link">ANFRAGE</a>
+            </div>
+        </nav>
+        <div class="ui-sidebar-left">
+            <div class="scene-indicator">
+                <span class="scene-current" id="scene-current">01</span>
+                <div class="scene-divider"></div>
+                <span class="scene-total">07</span>
+            </div>
+        </div>
+        <div class="ui-sidebar-right">
+            <div class="scroll-indicator"><span>SCROLL</span><div class="scroll-line"><div class="scroll-dot"></div></div></div>
+        </div>
+        <footer class="ui-footer">
+            <span class="time-display" id="time-display">--:--:--</span>
+            <span class="velocity-display">VEL: <span id="velocity">0.00</span></span>
+        </footer>
+    </div>
+
+    <main id="smooth-wrapper">
+        <div id="smooth-content">
+            <section class="section section-hero" data-scene="01" data-pace="fast">
+                <div class="hero-content">
+                    <h1 class="hero-title" data-animate="chars">
+                        <span class="line">frontend</span>
+                        <span class="line">studio</span>
+                        <span class="line">live.</span>
+                    </h1>
+                    <div class="hero-tagline">
+                        <p data-animate="words">Ein Designsystem für App, Plattform, Kundenportal und Ihre Website. Öffne eine vollständige Branchenvorlage mit Originalanimationen und redaktionell geprüften Beispielinhalten.</p>
+                    </div>
+                    <div class="hero-cta">
+                        <a href="#work" class="btn-primary magnetic" data-strength="40"><span class="btn-text">VORLAGEN</span><span class="btn-arrow">→</span></a>
+                        <a href="#live" class="btn-primary magnetic" data-strength="30"><span class="btn-text">LIVE-GALERIE</span><span class="btn-arrow">↓</span></a>
+                        <a href="./prospect/" class="btn-primary magnetic" data-strength="20"><span class="btn-text">KUNDENENTWURF</span><span class="btn-arrow">↗</span></a>
+                    </div>
+                    <div class="hero-scroll-hint"><span>SCROLLEN & ENTDECKEN</span><div class="scroll-arrow"></div></div>
+                </div>
+            </section>
+
+            <section class="section section-marquee" aria-hidden="true">
+                <div class="marquee">
+                    <div class="marquee-track">
+                        <span class="marquee-text">{{MARQUEE}}</span>
+                        <span class="marquee-text">{{MARQUEE}}</span>
+                    </div>
+                </div>
+            </section>
+
+            <section class="section section-about" id="about" data-scene="02" data-pace="slow">
+                <div class="container">
+                    <div class="about-grid">
+                        <div class="about-label"><span class="label-line"></span><span class="label-text">DESIGN-DNA</span></div>
+                        <div class="about-statement">
+                            <h2 data-animate="lines" data-speed="0.1">
+                                <span class="line">EIN DESIGN.</span>
+                                <span class="line">VIELE SEITEN.</span>
+                                <span class="line accent">EIN SYSTEM</span>
+                                <span class="line accent">DAHINTER.</span>
+                            </h2>
+                        </div>
+                        <div class="about-description">
+                            <p data-animate="fade">Jede Vorlage ist in Abschnitte zerlegt. Jeder Abschnitt kennt seine Rolle im Verkaufspfad: Einstieg, Leistung, Beweis, Ablauf, Preis, Fragen, Kontakt.</p>
+                            <p data-animate="fade">Abschnitte lassen sich über Vorlagengrenzen kombinieren und in Ihre Markenfarben umfärben. Fakten wie Preise, Team oder Öffnungszeiten werden erfragt, nie erfunden.</p>
+                            <ul class="about-bullets" data-animate="fade">
+                                <li>Alle Bilder, Schriften und Bibliotheken auf unseren Servern</li>
+                                <li>Jede Quelle auf einen festen Stand gepinnt, Lizenzen erhalten</li>
+                                <li>Ruhige Fassung für reduzierte Bewegung eingebaut</li>
+                            </ul>
+                            <div class="about-stats studio-stats" data-pace="crisp">
+                                {{STATS}}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="section section-work" id="work" data-scene="03" data-pace="fast">
+                <div class="container">
+                    <div class="section-header">
+                        <span class="section-index">03</span>
+                        <h2 class="section-title" data-animate="chars">BRANCHENKONZEPTE</h2>
+                        <span class="section-year">({{TEMPLATE_RANGE}})</span>
+                    </div>
+                </div>
+                <div class="work-gallery-wrapper">
+                    <div class="work-gallery-track" data-speed="-0.05">
+                        {{CARDS}}
+                    </div>
+                </div>
+            </section>
+
+            <section class="section section-quiet">
+                <div class="container">
+                    <div class="quiet-content">
+                        <span class="quiet-label">EFFEKTE</span>
+                        <p class="quiet-text">Bewegung, die erklärt. Zwei Effekte als eigene Bühne:</p>
+                        <p class="studio-effects">{{EFFECTS}}</p>
+                        <p class="quiet-text">Komponiert aus mehreren Vorlagen, ein Theme (Entwürfe mit Demo-Texten):</p>
+                        <p class="studio-effects">{{COMPOSED}}</p>
+                    </div>
+                </div>
+            </section>
+
+            <section class="section section-live" id="live" aria-labelledby="live-title">
+                <div class="container">
+                    <div class="section-header">
+                        <span class="section-index">04</span>
+                        <h2 class="section-title" id="live-title" data-animate="chars">LIVE-GALERIE</h2>
+                        <span class="section-year">({{SECTION_COUNT}} ABSCHNITTE)</span>
+                    </div>
+                    <div class="live-filter" role="group" aria-label="Nach Rolle filtern">
+                        {{FILTERS}}
+                    </div>
+                    <p class="live-note">Alle Abschnitte und Animationen der Originalvorlagen bleiben erhalten. Die überarbeiteten Texte, Preise, Namen und Referenzen sind illustrative Beispiele, keine bestätigten Unternehmensdaten. Fotos: Unsplash, selbst gehostet.</p>
+                    <div class="live-stage">
+                        <ol class="live-list" id="live-list" aria-label="Abschnitte">
+                            {{TILES}}
+                        </ol>
+                        <figure class="live-device" id="live-device" data-width="1440">
+                            <div class="live-bar">
+                                <span class="live-caption" id="live-caption" aria-live="polite">Abschnitt wählen</span>
+                                <span class="live-sizes" role="group" aria-label="Breite">
+                                    <button type="button" data-size="390" aria-pressed="false">390</button>
+                                    <button type="button" data-size="1440" aria-pressed="true">1440</button>
+                                </span>
+                                <a class="live-open" id="live-open" href="../design-engine/branchen/{{FIRST}}/" target="_blank" rel="noopener">Öffnen ↗</a>
+                            </div>
+                            <div class="live-handoff"><a class="live-open" id="live-brief" href="./prospect/?template={{FIRST}}">Gewählte Vorlage ins Briefing übernehmen ↗</a><span>Lokaler Entwurf · kein Versand</span></div>
+                            <div class="live-viewport" id="live-viewport">
+                                <iframe id="live-frame" title="Live-Vorschau der gewählten Vorlage" loading="lazy" data-src="../design-engine/branchen/{{FIRST}}/"></iframe>
+                            </div>
+                        </figure>
+                    </div>
+                </div>
+            </section>
+
+            <section class="section section-process" data-scene="05" data-pace="slow">
+                <div class="container">
+                    <div class="section-header">
+                        <span class="section-index">05</span>
+                        <h2 class="section-title" data-animate="chars">VOM BRIEF ZUR SEITE</h2>
+                    </div>
+                    <div class="process-grid">
+                        <div class="process-step" data-step="01"><div class="step-header"><span class="step-number">01</span><h3 class="step-title">FAKTEN</h3></div><p class="step-description">Ihre Angaben und unsere Recherche füllen die Liste der Fakten je Vorlage. Was fehlt, fragen wir nach.</p></div>
+                        <div class="process-step" data-step="02"><div class="step-header"><span class="step-number">02</span><h3 class="step-title">AUSWAHL</h3></div><p class="step-description">Nische, Markencharakter, Ziel und vorhandenes Material bestimmen Vorlage und Abschnitte.</p></div>
+                        <div class="process-step" data-step="03"><div class="step-header"><span class="step-number">03</span><h3 class="step-title">FUNNEL</h3></div><p class="step-description">Die Abschnitte folgen dem Pfad vom ersten Eindruck über den Beweis bis zur Anfrage.</p></div>
+                        <div class="process-step" data-step="04"><div class="step-header"><span class="step-number">04</span><h3 class="step-title">PRÜFUNG</h3></div><p class="step-description">Ladezeit, Barrierefreiheit, Handy bis Desktop und reduzierte Bewegung werden gemessen, bevor etwas live geht.</p></div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="section section-services" id="services" data-scene="06" data-pace="slow">
+                <div class="container">
+                    <div class="services-layout">
+                        <div class="services-header">
+                            <span class="section-index">06</span>
+                            <h2 class="section-title" data-animate="chars">ABSCHNITTE</h2>
+                            <p class="services-tagline">NACH ROLLE IM VERKAUFSPFAD</p>
+                            <p class="services-desc">Jede Rolle gibt es in mehreren Handschriften. Gemischt hält ein gemeinsames Farbschema sie zusammen.</p>
+                        </div>
+                        <div class="services-list">
+                            {{ROLES}}
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="section section-testimonial" data-scene="07" data-pace="slow">
+                <div class="container">
+                    <div class="testimonial-content">
+                        <blockquote class="testimonial-quote" data-animate="words">Wir bauen nicht nur die Seite. Wir bauen das System dahinter.</blockquote>
+                        <div class="testimonial-author">
+                            <span class="author-name">FORMULARE · BUCHUNG · JARVIS · FREIGABEN</span>
+                            <span class="author-role">Kundenformulare werden erst nach Anschluss und Freigabe mit MASCHINE OS verbunden.</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="section section-contact" id="contact" data-pace="fast">
+                <div class="container">
+                    <div class="contact-content">
+                        <div class="contact-header">
+                            <span class="section-index">08</span>
+                            <h2 class="contact-title" data-animate="chars">IHRE SEITE.<br>IHRE FARBEN.<br>LIVE.</h2>
+                        </div>
+                        <div class="contact-cta">
+                            <p class="studio-price">Preis: auf Anfrage.</p>
+                            <a href="../#kontakt" class="btn-primary magnetic" data-strength="40"><span class="btn-text">PROJEKT ANFRAGEN</span><span class="btn-arrow">→</span></a>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <footer class="section section-footer">
+                <div class="container">
+                    <div class="footer-grid">
+                        <div class="footer-col">
+                            <h4 class="footer-heading">STUDIO</h4>
+                            <ul class="footer-links">
+                                <li><a href="#work" class="magnetic" data-strength="15"><span>Vorlagen</span></a></li>
+                                <li><a href="#live" class="magnetic" data-strength="15"><span>Live-Galerie</span></a></li>
+                                <li><a href="#services" class="magnetic" data-strength="15"><span>Abschnitte</span></a></li>
+                                <li><a href="../" class="magnetic" data-strength="15"><span>Plattform</span></a></li>
+                            </ul>
+                        </div>
+                        <div class="footer-col">
+                            <h4 class="footer-heading">QUELLEN</h4>
+                            <ul class="footer-links">
+                                <li><a href="../design-engine/NOTICES.txt"><span>Lizenzen & Herkunft</span></a></li>
+                                <li><a href="../design-engine/registry.json"><span>Design-Registry (JSON)</span></a></li>
+                                <li><a href="../cinematic-assets/tsrow/LICENSE.txt"><span>Layout: TSROW Studio / MIT</span></a></li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="footer-bottom"><span>MASCHINE OS · Frontend-Studio</span></div>
+                </div>
+            </footer>
+        </div>
+    </main>
+
+    <noscript><style>.preloader{display:none!important}.hero-title,.section-title{visibility:visible!important;opacity:1!important}</style></noscript>
+    <script src="../cinematic-assets/tsrow/gsap.min.js"></script>
+    <script src="../cinematic-assets/tsrow/ScrollTrigger.min.js"></script>
+    <script src="../cinematic-assets/tsrow/lenis.min.js"></script>
+    <script src="../cinematic-assets/tsrow/split-type.min.js"></script>
+    <script src="../cinematic-assets/tsrow/three.min.js"></script>
+    <script src="../cinematic-assets/tsrow/background.js"></script>
+    <script src="../cinematic-assets/tsrow/app.js"></script>
+    <script type="module" src="./studio.mjs"></script>
+</body>
+</html>

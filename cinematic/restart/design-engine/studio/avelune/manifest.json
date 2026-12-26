@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 1,
+  "route": "/frontend-studio/prospect/avelune/",
+  "classification": "fictional_independent_demo",
+  "externalEffects": false,
+  "assets": {
+    "index.html": {
+      "sha256": "cc7f34996086c38975487960e4af03627eeadea3b9ed49d775ec87ce09bb72b0",
+      "bytes": 5689
+    },
+    "leistungen.html": {
+      "sha256": "535502fefab5f47618c4fe3752b405b3390f101703ae8e989c4e9b0c6a17ca2e",
+      "bytes": 5556
+    },
+    "beratung.html": {
+      "sha256": "888d5cd9e71f1897e45b4565b4dac68767fcdadd39937a46f014694d0bf033b3",
+      "bytes": 5765
+    },
+    "ergebnis.html": {
+      "sha256": "5177b27ea944688a3508cc441c0efe8d72ef70abf44ed6e2d5365d1e11ff58c9",
+      "bytes": 6952
+    },
+    "style.css": {
+      "sha256": "29c2ada657d1a575761fc36258693ca05d10e54db55f09adced45d0fb43d331d",
+      "bytes": 31408
+    },
+    "app.js": {
+      "sha256": "7e9d357e288581cb84b67cdcee30b07ce9d718b3d57289d575661ee82154fe6f",
+      "bytes": 6386
+    },
+    "motion.js": {
+      "sha256": "22a07cfbdd6b7896d87b81c54a319d0947bb4da9d82659d9d074d921c18e4da7",
+      "bytes": 5300
+    },
+    "crew.js": {
+      "sha256": "96b7e35487cb6ebeed1468097d3878cddbd32ddd3c2920d274d30f960f362f49",
+      "bytes": 3418
+    },
+    "portrait.svg": {
+      "sha256": "efbf04ca857c3ed3aae7e65bab39e99046dd3596ca1dfae07c83ab486d393e65",
+      "bytes": 3864
+    }
+  }
+}

@@ -1,0 +1,45 @@
+Third-party design references for the local Web Studio section kit
+==========================================================================
+
+No third-party HTML, CSS, JavaScript, images, fonts, or runtime package is copied or bundled by sections-studio. Each catalog item is an original local semantic HTML/CSS implementation based on a general component pattern. The source path is recorded in SECTION_CATALOG and in each exported section comment.
+
+Reference library: daisyUI
+Repository: https://github.com/saadeghi/daisyui
+Pinned source commit: 6b542047b900ec4c5a864c8397afc7486883b8be
+License: MIT, reproduced in daisyui-MIT.txt
+Source tree: https://github.com/saadeghi/daisyui/tree/6b542047b900ec4c5a864c8397afc7486883b8be/src/components
+
+Catalog-to-pattern mapping (source file at the pinned commit):
+hero-editorial -> hero.css
+hero-centered -> hero.css
+hero-3d -> hover3d.css (layout concept only; CSS illustration is original)
+services -> card.css
+gallery -> carousel.css
+before-after -> card.css
+pricing -> card.css
+process -> steps.css
+team -> avatar.css
+reviews -> rating.css
+faq -> collapse.css
+contact -> input.css
+hours -> list.css
+map -> card.css
+footer -> footer.css
+showroom -> hover3d.css (layout concept only; CSS illustration is original)
+announcement -> alert.css
+navigation -> navbar.css
+stats -> stat.css
+testimonial -> card.css
+logos -> avatar.css
+steps -> steps.css
+feature -> card.css
+feature-grid -> card.css
+team-member -> avatar.css
+service-card -> card.css
+gallery-item -> card.css
+faq-item -> collapse.css
+contact-cta -> alert.css
+hours-card -> list.css
+closing-cta -> hero.css
+
+No external runtime requests, fonts, tracking, paid services, or copied assets are used. This notice documents design references; it does not claim that daisyUI code is included.

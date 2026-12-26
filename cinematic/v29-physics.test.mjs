@@ -1,0 +1,1 @@
+import assert from 'node:assert/strict';import {makeBodies,stepBodies} from './v29-physics.mjs';const b=makeBodies();for(let i=0;i<600;i++)stepBodies(b,1/60,{active:true,x:0,y:0},i/60);assert(b.length===22);assert(b.every(x=>[x.x,x.y,x.z,x.vx,x.vy,x.vz].every(Number.isFinite)));assert(b.every(x=>Math.hypot(x.x,x.y,x.z)<6));console.log('V29 physics smoke test passed');

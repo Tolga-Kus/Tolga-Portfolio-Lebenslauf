@@ -1,0 +1,12 @@
+SplitType 0.3.4
+Author: Luke Peavey <lwpeavey@gmail.com>
+Source: https://github.com/lukePeavey/SplitType
+Commit (official npm registry gitHead): 36af092f7061ef9b6ea33261b688a3fe04b890fb
+File: package/umd/index.min.js from split-type@0.3.4, unchanged.
+License declared in package/package.json: ISC
+https://spdx.org/licenses/ISC.html
+The author's original header is retained in the distributed JavaScript.
+
+Neither the npm archive nor that repository commit includes a separate LICENSE
+file. This notice records the actual upstream declaration; it does not invent
+an upstream license document. Production review should resolve that gap.

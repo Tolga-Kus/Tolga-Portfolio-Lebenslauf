@@ -1,0 +1,122 @@
+{
+ "logistik": {
+  "file": "Warehouse interior showcasing organized shelving and packages.jpg",
+  "author": "Shixart1985",
+  "license": "CC BY 2.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+  "source": "https://commons.wikimedia.org/wiki/File:Warehouse_interior_showcasing_organized_shelving_and_packages.jpg",
+  "origin": null,
+  "alt": "Hohe Palettenregale mit Kartons in einer Lagerhalle",
+  "edit": "Bildausschnitt 3:2, skaliert, AVIF/WebP/JPEG",
+  "downloaded": "2026-12-23",
+  "sha256": "5098943e51b68135b42e335dd57187dacc1a4e6294dec62816a69ee52dbf7944"
+ },
+ "office": {
+  "file": "Office desk with computer and music player (Unsplash).jpg",
+  "author": "Jeff Sheldon",
+  "license": "CC0 1.0",
+  "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source": "https://commons.wikimedia.org/wiki/File:Office_desk_with_computer_and_music_player_(Unsplash).jpg",
+  "origin": "http://unsplash.com/photos/eOLpJytrbsQ",
+  "alt": "Aufgeräumter Schreibtisch mit Bildschirm, Lautsprecher und Kaffeetasse",
+  "edit": "Bildausschnitt 3:2, skaliert, AVIF/WebP/JPEG",
+  "downloaded": "2026-12-23",
+  "sha256": "ff08036376c134df62ae7f63979ec4864a5f2445547ccca065f069c5a6b4e6d1"
+ },
+ "sales": {
+  "file": "Minimalist meeting room (Unsplash).jpg",
+  "author": "Breather",
+  "license": "CC0 1.0",
+  "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source": "https://commons.wikimedia.org/wiki/File:Minimalist_meeting_room_(Unsplash).jpg",
+  "origin": "https://unsplash.com/photos/BlEfS8-wzHM",
+  "alt": "Heller Besprechungsraum mit langem Tisch für Kundengespräche",
+  "edit": "Bildausschnitt 3:2, skaliert, AVIF/WebP/JPEG",
+  "downloaded": "2026-12-23",
+  "sha256": "8d3df222b9ef0f71762701a566edbce142bab798d9f62019a299ed03a2a9f351"
+ },
+ "shop": {
+  "file": "Ships out today (Unsplash).jpg",
+  "author": "Bench Accounting",
+  "license": "CC0 1.0",
+  "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source": "https://commons.wikimedia.org/wiki/File:Ships_out_today_(Unsplash).jpg",
+  "origin": "https://unsplash.com/photos/MGaFENpDCsw",
+  "alt": "Hände verschnüren ein Versandpaket auf einem Packtisch",
+  "edit": "Ausschnitt ohne Markenlogo, skaliert, AVIF/WebP/JPEG",
+  "downloaded": "2026-12-23",
+  "sha256": "354e43cf3f9e255a5e5ce73d6d56f1e3d55f65aaf0c16d432e7ee9099cfa9c91"
+ },
+ "social": {
+  "file": "Cellphone (Unsplash).jpg",
+  "author": "Rodion Kutsaev",
+  "license": "CC0 1.0",
+  "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source": "https://commons.wikimedia.org/wiki/File:Cellphone_(Unsplash).jpg",
+  "origin": "https://unsplash.com/photos/0VGG7cqTwCo",
+  "alt": "Smartphone in der Hand vor farbigem Bokeh-Licht",
+  "edit": "Bildausschnitt 3:2, skaliert, AVIF/WebP/JPEG",
+  "downloaded": "2026-12-23",
+  "sha256": "df30a786c7dd179f40ef0de0677ae14777f17e7c0bbee1be4dd2f7947f36e643"
+ },
+ "web": {
+  "file": "Clean minimalist office (Unsplash).jpg",
+  "author": "Roman Bozhko",
+  "license": "CC0 1.0",
+  "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source": "https://commons.wikimedia.org/wiki/File:Clean_minimalist_office_(Unsplash).jpg",
+  "origin": "https://unsplash.com/photos/PypjzKTUqLo",
+  "alt": "Minimalistischer Arbeitsplatz mit Bildschirm und Wandkalender",
+  "edit": "Bildausschnitt 3:2, skaliert, AVIF/WebP/JPEG",
+  "downloaded": "2026-12-23",
+  "sha256": "ca4d1adba6a372076a829a2a772e8aaf062c0748795c569aba6c3f937c3d7660"
+ },
+ "dev": {
+  "file": "Coding workstation (Unsplash).jpg",
+  "author": "Farzad Nazifi",
+  "license": "CC0 1.0",
+  "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source": "https://commons.wikimedia.org/wiki/File:Coding_workstation_(Unsplash).jpg",
+  "origin": "https://unsplash.com/photos/p-xSl33Wxyc",
+  "alt": "Entwickler-Arbeitsplatz mit zwei Monitoren voller Quellcode",
+  "edit": "Bildausschnitt 3:2, skaliert, AVIF/WebP/JPEG",
+  "downloaded": "2026-12-23",
+  "sha256": "08fa84cd2eca5c4a7718dd53ab89dbfa847da6254137452bc30120a2c0682e9d"
+ },
+ "automation": {
+  "file": "Front of server racks at NERSC.jpg",
+  "author": "Derrick Coetzee",
+  "license": "CC0 1.0",
+  "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source": "https://commons.wikimedia.org/wiki/File:Front_of_server_racks_at_NERSC.jpg",
+  "origin": "https://www.flickr.com/photos/dcoetzee/6271167399/",
+  "alt": "Gang zwischen Serverschränken in einem Rechenzentrum",
+  "edit": "Bildausschnitt 3:2, skaliert, AVIF/WebP/JPEG",
+  "downloaded": "2026-12-23",
+  "sha256": "78304f1cbc13d10bea415b7b2fdff2b9c4da3e00962de1fd541d9dc737679c56"
+ },
+ "production": {
+  "file": "White music mixing dials (Unsplash).jpg",
+  "author": "Alexey Ruban",
+  "license": "CC0 1.0",
+  "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source": "https://commons.wikimedia.org/wiki/File:White_music_mixing_dials_(Unsplash).jpg",
+  "origin": "https://unsplash.com/photos/73o_FzZ5x-w",
+  "alt": "Nahaufnahme der Regler eines Audio-Mischpults",
+  "edit": "Bildausschnitt 3:2, skaliert, AVIF/WebP/JPEG",
+  "downloaded": "2026-12-23",
+  "sha256": "fa2431faa63be5930e039311e143f81400cb0360cd18a614711c7e2a59697eb0"
+ },
+ "control": {
+  "file": "Statistics on a laptop (Unsplash).jpg",
+  "author": "Carlos Muza",
+  "license": "CC0 1.0",
+  "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source": "https://commons.wikimedia.org/wiki/File:Statistics_on_a_laptop_(Unsplash).jpg",
+  "origin": "https://unsplash.com/photos/hpjSkU2UYSU",
+  "alt": "Laptop mit Kennzahlen-Dashboard und Diagrammen",
+  "edit": "Bildausschnitt 3:2, skaliert, AVIF/WebP/JPEG",
+  "downloaded": "2026-12-23",
+  "sha256": "499cc67ff420a58fdbb582518c005b8855334503d599bdcff167ef50af6ca4e9"
+ }
+}

@@ -1,0 +1,41 @@
+/* media-studio: the page CSP (style-src 'self') blocks inline style attributes, so the plan output wraps here. */
+#media-plan-output{white-space:pre-wrap;overflow-wrap:anywhere}
+:root{color-scheme:dark;font-family:system-ui,sans-serif;background:#0d1624;color:#eaf1fa}*{box-sizing:border-box}body{margin:0}main{max-width:1000px;margin:auto;padding:clamp(16px,4vw,36px)}nav{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}a{color:#8edcff}header{padding:42px 0 20px}h1{font-size:clamp(32px,6vw,60px);line-height:1.04;max-width:740px;margin:.3em 0}h2{font-size:24px}.eyebrow{letter-spacing:.16em;font-size:12px;color:#8edcff}section{border:1px solid #354760;border-radius:20px;padding:clamp(16px,3vw,26px);background:#152238;margin:20px 0}p{line-height:1.6}form{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:14px}label{display:flex;flex-direction:column;gap:6px;font-size:14px}input,button{font:inherit;border:1px solid #64748b;border-radius:9px;padding:12px;min-width:0}input{background:#0d1624;color:#fff}button{align-self:end;color:#081522;background:#9bdfff;font-weight:700;cursor:pointer}button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #facc15;outline-offset:3px}output{display:block;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.7;background:#0d1624;padding:16px;margin-top:16px;border-radius:10px;min-height:80px}.note,footer{font-size:14px;color:#bacbdf}footer{padding:20px 0}
+[hidden]{display:none!important}.filter-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:14px}select{font:inherit;background:#0d1624;color:#fff;border:1px solid #64748b;border-radius:9px;padding:12px;min-width:0}.table-scroll{overflow-x:auto;margin-top:16px;max-width:100%}table{border-collapse:collapse;width:100%;font-size:14px}th,td{text-align:left;padding:10px;border-bottom:1px solid #354760;white-space:nowrap}td button{margin:2px;padding:8px}button:disabled{opacity:.5;cursor:not-allowed}button{white-space:normal}
+
+.builder-preview{display:block;width:100%;height:650px;max-height:85vh;border:1px solid #64748b;border-radius:12px;background:#fff}textarea{font:inherit;background:#0d1624;color:#fff;border:1px solid #64748b;border-radius:9px;padding:12px;min-width:0;resize:vertical}
+
+.flow-step{margin:12px 0;padding:16px;border:1px solid #354760;border-radius:12px}.flow-step textarea{width:100%;font-family:ui-monospace,monospace;font-size:13px}.flow-step button{margin:4px}#flow-results pre{white-space:pre-wrap;overflow-wrap:anywhere;max-width:100%}
+
+/* V118: contain nested editor and native file input intrinsic widths on narrow screens. */
+#flow-steps,#flow-results,.flow-step{min-width:0;max-width:100%;overflow-wrap:anywhere}.flow-step label,.flow-step textarea{min-width:0;max-width:100%}.flow-step button{max-width:calc(100% - 8px);overflow-wrap:anywhere}#flow-import,#flow-name,#flow-type{width:100%;max-width:100%;min-width:0}#flow-results section{min-width:0;max-width:100%}#flow-results pre{min-width:0;word-break:break-word}
+
+/* Long German headings and button labels must wrap, not enlarge the viewport. */
+body:has(#flow-steps) main{width:100%;min-width:0;overflow-wrap:anywhere}body:has(#flow-steps) h1{max-width:100%;overflow-wrap:anywhere;hyphens:auto}body:has(#flow-steps) button,body:has(#flow-steps) input,body:has(#flow-steps) select{max-width:100%;min-width:0;overflow-wrap:anywhere}body:has(#flow-steps) button{white-space:normal}body:has(#flow-steps) section{min-width:0;max-width:100%}
+
+.crm-main{width:100%;min-width:0;overflow-wrap:anywhere}.crm-main h1{max-width:100%;overflow-wrap:anywhere;hyphens:auto}.crm-main input,.crm-main select,.crm-main button{max-width:100%;min-width:0;overflow-wrap:anywhere}.crm-main section{min-width:0;max-width:100%}.crm-main #crm-import{width:100%}
+
+.control-main{width:100%;min-width:0;overflow-wrap:anywhere}.control-main h1{max-width:100%;overflow-wrap:anywhere;hyphens:auto}.control-main input,.control-main button{max-width:100%;min-width:0;overflow-wrap:anywhere}.control-main section,.control-main .filter-grid>div{min-width:0;max-width:100%}.control-main input[type=file]{width:100%}
+
+/* Scoped Web Studio Pro layout; existing editor and isolated previews are retained. */
+.web-studio{background:radial-gradient(ellipse at 80% 0,#163e47,transparent 40%),#07151c;color:#edf6f6}.web-studio main{max-width:1560px;width:100%;overflow-wrap:anywhere}.web-studio header{padding:clamp(22px,4vw,56px) 0}.web-studio h1{max-width:none;font-size:clamp(42px,6vw,86px);letter-spacing:-.055em}.web-studio h1 span{color:#78ece5}.web-studio section{background:linear-gradient(145deg,#132f39,#0a2029);border-color:#335e68;min-width:0}.web-studio a{color:#a5f2ee}.web-studio button{background:linear-gradient(135deg,#a4f3e9,#68c5c7);border-color:#83d3d0}.web-studio input,.web-studio textarea,.web-studio select{background:#07171f;border-color:#41636d;max-width:100%}.web-studio fieldset{min-width:0;max-width:100%;border:1px solid #41636d}.web-studio .studio-link{display:inline-block;padding:11px 15px;border:1px solid #cfae78;border-radius:9px;text-decoration:none;color:#f1d7ae}.studio-workbench{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.45fr);gap:18px;align-items:start}.studio-workbench form{grid-template-columns:1fr}.studio-workbench #studio-preview{position:sticky;top:12px}.device-controls{display:flex;gap:8px;flex-wrap:wrap}.device-controls button{padding:8px 12px;background:#112d36;color:#e3f7f5}.device-controls button[aria-pressed=true]{color:#10232b;background:#94ebe4}.web-studio #preview-shell{width:100%;max-width:100%;margin:auto;min-width:0}.web-studio .builder-preview{height:clamp(440px,73vh,850px);max-height:none}.web-studio pre{max-width:100%;overflow-wrap:anywhere}@media(max-width:950px){.studio-workbench{grid-template-columns:1fr}.studio-workbench #studio-preview{position:static}}
+/* MASCHINE OS handoff panel (mos-handoff-ui.mjs): readable on light-themed program pages too. */
+.mos-handoff h2,.mos-handoff output{color:#eef4fb}
+.mos-handoff output{white-space:pre-line}
+/* Generated editor forms (automotive/fashion): fieldsets default to min-width:min-content and push 375px pages sideways. */
+fieldset{min-width:0;max-width:100%}
+fieldset input,fieldset select,fieldset textarea{max-width:100%}
+
+/* Guided local automation: scoped, plain-language task cards and visible steps. */
+#flow-goals{grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr))}
+#flow-goals button{text-align:left;align-self:stretch;background:#1f3850;color:#eaf1fa;line-height:1.55;border-color:#7893ab}
+#flow-goals button:hover{border-color:#9bdfff;background:#294c68}
+#flow-goals button strong{display:block;color:#9bdfff;font-size:1.05rem}
+#flow-goals button br{display:none}
+#flow-guide{margin-top:20px;padding:14px;border:1px solid #64748b;border-radius:12px}
+#flow-guide-form{display:grid;grid-template-columns:1fr}
+#flow-guide-fields{min-width:0;width:100%}
+#flow-guide-fields label input,#flow-guide-fields label select{width:100%;min-width:0}
+#flow-plan li{padding:.75rem 0;border-bottom:1px solid #354760}
+#flow-plan li p{margin:.4rem 0}
+#flow-results section p{margin:.4rem 0}

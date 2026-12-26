@@ -1,0 +1,1495 @@
+<!doctype html>
+<!--
+  Free website template by 8B: https://8b.com/templates/pipit/
+  Source: https://github.com/8bsite/speech-therapist-website-template
+  Copyright (c) 2026 8B (https://8b.com/). MIT License: free for any use; the only condition is to keep this notice.
+  Photos: Unsplash License, see CREDITS.md · Fonts: Google Fonts (OFL)
+  One HTML file, no build step. Notes for people and AI agents: README.md and AGENTS.md.
+  Scroll motion: CSS scroll-driven animations and an inline script, no libraries. A GSAP build of this page: index.gsap.html.
+-->
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pipit — children's speech and language therapy in Exeter</title>
+<meta name="description" content="Pipit is a small speech and language therapy practice for children in Exeter. Play-based sessions in our clinic, at home, at nursery or online, with the same therapist every week.">
+<meta name="generator" content="8B Templates">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Pipit — children's speech and language therapy in Exeter">
+<meta property="og:description" content="Pipit is a small speech and language therapy practice for children in Exeter. Play-based sessions in our clinic, at home, at nursery or online, with the same therapist every week.">
+<meta property="og:image" content="https://your-domain.example/preview.png" data-8b-placeholder="og-image">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2064%2064'%3E%3Crect%20width%3D'64'%20height%3D'64'%20rx%3D'14'%20fill%3D'%232f29a6'%2F%3E%3Ctext%20x%3D'32'%20y%3D'45'%20font-family%3D'Arial%2CHelvetica%2Csans-serif'%20font-size%3D'38'%20font-weight%3D'700'%20text-anchor%3D'middle'%20fill%3D'%23ffffff'%3EP%3C%2Ftext%3E%3C%2Fsvg%3E" data-8b-placeholder="favicon">
+<link rel="preload" href="../../fonts/platypi-v6-2cee03bf72.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../../fonts/mirandasans-v3-8ad3c65ea6.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+/* latin-ext */
+@font-face {
+  font-family: 'Miranda Sans';
+  font-style: normal;
+  font-weight: 400 600;
+  font-display: swap;
+  src: url(../../fonts/mirandasans-v3-be8eba5f02.woff2) format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* latin */
+@font-face {
+  font-family: 'Miranda Sans';
+  font-style: normal;
+  font-weight: 400 600;
+  font-display: swap;
+  src: url(../../fonts/mirandasans-v3-8ad3c65ea6.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* vietnamese */
+@font-face {
+  font-family: 'Platypi';
+  font-style: normal;
+  font-weight: 400 600;
+  font-display: swap;
+  src: url(../../fonts/platypi-v6-514f0cdf61.woff2) format('woff2');
+  unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB;
+}
+/* latin-ext */
+@font-face {
+  font-family: 'Platypi';
+  font-style: normal;
+  font-weight: 400 600;
+  font-display: swap;
+  src: url(../../fonts/platypi-v6-3f91def1c2.woff2) format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* latin */
+@font-face {
+  font-family: 'Platypi';
+  font-style: normal;
+  font-weight: 400 600;
+  font-display: swap;
+  src: url(../../fonts/platypi-v6-2cee03bf72.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+</style>
+<style data-8b-part="layers">
+@layer tokens, base, atoms, layout, sections, scenes;
+</style>
+<style data-8b-part="tokens">
+@layer tokens {
+:root {
+  --color-1: #ffffff;
+  --color-2: #1d1b5e;
+  --color-3: #2f29a6;
+  --color-4: #c9dcf2;
+  --color-5: #e6f0fb;
+  --color-6: #f2e8e0;
+  --color-7: #eef1f8;
+  --color-8: #47457c;
+  --font-1: "Platypi", "Platypi Fallback", Georgia, serif;
+  --font-2: "Miranda Sans", "Miranda Sans Fallback", Arial, sans-serif;
+  --radius-1: 32px;
+  --radius-2: 24px;
+  --radius-3: 999px;
+  --radius-4: 40% / 50%;
+  --shadow-1: 0 14px 34px -18px color-mix(in srgb, var(--color-2) 45%, transparent);
+  --space-1: 12px;
+}
+}
+</style>
+<style data-8b-part="base">
+@layer base {
+/* font fallbacks */
+@font-face { font-family: "Platypi Fallback"; src: local("Georgia Bold"), local("Georgia-Bold"); font-weight: 550 1000; size-adjust: 98.4%; ascent-override: 114.9%; descent-override: 25.4%; line-gap-override: 0%; }
+@font-face { font-family: "Platypi Fallback"; src: local("Georgia"); font-weight: 100 549; size-adjust: 109.7%; ascent-override: 103%; descent-override: 22.8%; line-gap-override: 0%; }
+@font-face { font-family: "Miranda Sans Fallback"; src: local("Arial"), local("ArialMT"), local("Helvetica"); font-weight: 100 549; size-adjust: 103.6%; ascent-override: 95.6%; descent-override: 23.2%; line-gap-override: 0%; }
+@font-face { font-family: "Miranda Sans Fallback"; src: local("Arial Bold"), local("Arial-BoldMT"), local("Helvetica Bold"); font-weight: 550 799; size-adjust: 104%; ascent-override: 95.2%; descent-override: 23.1%; line-gap-override: 0%; }
+/* end font fallbacks */
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body { margin: 0; background: var(--color-1); color: var(--color-2); font-family: var(--font-2); font-size: 1.0625rem; line-height: 1.55; -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+h1, h2, h3, h4, p, ul, ol, figure, blockquote, dl, dd { margin: 0; }
+ul, ol { padding: 0; list-style: none; }
+img { display: block; max-width: 100%; }
+a { color: inherit; }
+button, input, select, textarea { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--color-3); outline-offset: 3px; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+}
+</style>
+<style data-8b-part="8b-style">
+@property --i { syntax: '<number>'; inherits: true; initial-value: 0; }
+@property --n { syntax: '<number>'; inherits: true; initial-value: 0; }
+@layer base { [data-8b-items] > * { --i: calc(sibling-index() - 1); --n: sibling-count(); } }
+</style>
+<style data-8b-part="system">
+@layer atoms {
+.m-text { font-family: var(--font-2); font-size: 1.0625rem; font-weight: 400; line-height: 1.55; letter-spacing: 0; text-transform: none; font-style: normal; }
+.m-text-2 { font-family: var(--font-1); font-size: clamp(2.25rem, 4vw, 3.4rem); font-weight: 400; line-height: 1.1; letter-spacing: -0.015em; text-transform: none; font-style: normal; }
+.m-text-3 { font-family: var(--font-2); font-size: clamp(1.25rem, 1.75vw, 1.5rem); font-weight: 500; line-height: 1.2; letter-spacing: -0.01em; text-transform: none; font-style: normal; }
+.m-text-4 { font-family: var(--font-2); font-size: 0.875rem; font-weight: 400; line-height: 1.45; letter-spacing: 0; text-transform: none; font-style: normal; }
+.m-text-5 { font-family: var(--font-2); font-size: clamp(1.0625rem, 1.35vw, 1.1875rem); font-weight: 400; line-height: 1.5; letter-spacing: 0; text-transform: none; font-style: normal; }
+
+.m-btn { position: relative; isolation: isolate; display: inline-flex; align-items: center; gap: 0.6em; min-height: 52px; padding: 0 1.55em; border: 0; border-radius: var(--radius-3); background: var(--color-3); color: var(--color-1); font-family: var(--font-2); font-size: 1rem; font-weight: 500; line-height: 1; letter-spacing: 0; text-decoration: none; cursor: pointer; overflow: hidden; transition: color 0.35s ease; }
+.m-btn::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--color-4); clip-path: inset(46% 42% round 999px); opacity: 0; transition: clip-path 0.55s cubic-bezier(0.2, 0.7, 0.2, 1), opacity 0.2s ease; }
+.m-btn__icon { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; transition: transform 0.45s cubic-bezier(0.2, 0.7, 0.2, 1); }
+@media (hover: hover) {
+  .m-btn:hover { color: var(--color-2); }
+  .m-btn:hover::before { clip-path: inset(0 round 999px); opacity: 1; }
+  .m-btn:hover .m-btn__icon { transform: translateX(3px); }
+}
+.m-btn-2 { position: relative; isolation: isolate; display: inline-flex; align-items: center; min-height: 40px; padding: 0 1.15em; border: 0; border-radius: var(--radius-3); background: var(--color-3); color: var(--color-1); font-family: var(--font-2); font-size: 0.9rem; font-weight: 500; line-height: 1; letter-spacing: 0; text-decoration: none; white-space: nowrap; cursor: pointer; overflow: hidden; transition: color 0.35s ease; }
+.m-btn-2::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--color-4); clip-path: inset(46% 42% round 999px); opacity: 0; transition: clip-path 0.55s cubic-bezier(0.2, 0.7, 0.2, 1), opacity 0.2s ease; }
+@media (hover: hover) {
+  .m-btn-2:hover { color: var(--color-2); }
+  .m-btn-2:hover::before { clip-path: inset(0 round 999px); opacity: 1; }
+}
+.m-btn-3 { position: relative; isolation: isolate; display: inline-flex; align-items: center; gap: 0.6em; min-height: 52px; padding: 0 1.55em; border: 0; border-radius: var(--radius-3); background: var(--color-1); color: var(--color-2); font-family: var(--font-2); font-size: 1rem; font-weight: 500; line-height: 1; letter-spacing: 0; text-decoration: none; cursor: pointer; overflow: hidden; }
+.m-btn-3::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--color-7); clip-path: inset(46% 42% round 999px); opacity: 0; transition: clip-path 0.55s cubic-bezier(0.2, 0.7, 0.2, 1), opacity 0.2s ease; }
+@media (hover: hover) {
+  .m-btn-3:hover::before { clip-path: inset(0 round 999px); opacity: 1; }
+}
+
+.m-link { color: inherit; font-weight: 500; text-decoration: none; background: linear-gradient(var(--color-4), var(--color-4)) 0 100% / 100% 2px no-repeat; transition: background-size 0.4s cubic-bezier(0.2, 0.7, 0.2, 1); border-radius: 2px; }
+@media (hover: hover) { .m-link:hover { background-size: 100% 100%; } }
+.m-link-2 { display: inline-flex; align-items: center; min-height: 34px; padding: 0 0.95em; border-radius: var(--radius-3); color: var(--color-2); font-family: var(--font-2); font-size: 0.875rem; font-weight: 500; line-height: 1; letter-spacing: 0; text-decoration: none; white-space: nowrap; background: linear-gradient(var(--color-4), var(--color-4)) 0 100% / 100% 0 no-repeat, var(--color-7); transition: background-size 0.4s cubic-bezier(0.2, 0.7, 0.2, 1); }
+@media (hover: hover) { .m-link-2:hover { background-size: 100% 100%, auto; } }
+.m-link-3 { color: var(--color-1); text-decoration: none; background: linear-gradient(var(--color-5), var(--color-5)) 0 100% / 100% 1px no-repeat; transition: background-size 0.4s cubic-bezier(0.2, 0.7, 0.2, 1), color 0.3s ease; border-radius: 2px; }
+.m-link-3:focus-visible { outline-color: var(--color-4); }
+@media (hover: hover) { .m-link-3:hover { background-size: 100% 100%; color: var(--color-2); } }
+
+.m-icon-btn { position: relative; display: inline-grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 50%; background: var(--color-7); color: var(--color-2); cursor: pointer; overflow: hidden; transition: background-color 0.35s ease, color 0.35s ease; }
+.m-icon-btn svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+@keyframes m-icon-pass { 0% { transform: none; } 45% { transform: translateX(150%); } 46% { transform: translateX(-150%); } 100% { transform: none; } }
+@media (hover: hover) {
+  .m-icon-btn:hover { background: var(--color-3); color: var(--color-1); }
+  .m-icon-btn:hover svg { animation: m-icon-pass 0.6s cubic-bezier(0.5, 0, 0.2, 1); }
+}
+
+.m-surface { position: relative; background: var(--color-1); color: var(--color-2); border-radius: var(--radius-2); }
+.m-surface-2 { position: relative; background: linear-gradient(180deg, var(--color-4), var(--color-5)); color: var(--color-2); border-radius: var(--radius-2); }
+.m-surface-3 { position: relative; background: var(--color-6); color: var(--color-2); border-radius: var(--radius-2); }
+
+.m-badge { display: inline-flex; align-items: center; gap: 0.6em; padding: 0.4em 1em 0.4em 0.4em; border-radius: var(--radius-3); background: var(--color-1); color: var(--color-2); box-shadow: var(--shadow-1); font-family: var(--font-2); font-size: 0.875rem; font-weight: 500; line-height: 1.2; letter-spacing: 0; white-space: nowrap; }
+.m-badge__key { display: inline-grid; place-items: center; min-width: 28px; min-height: 28px; padding: 0 0.6em; border-radius: var(--radius-3); background: var(--color-5); color: var(--color-3); font-weight: 600; }
+.m-badge-2 { display: inline-flex; align-items: center; min-height: 28px; padding: 0 0.75em; border-radius: var(--radius-3); background: var(--color-7); color: var(--color-2); font-family: var(--font-2); font-size: 0.8125rem; font-weight: 500; line-height: 1; letter-spacing: 0; white-space: nowrap; }
+
+.m-field { display: grid; gap: 6px; }
+.m-field__label { font-family: var(--font-2); font-size: 0.875rem; font-weight: 500; line-height: 1.3; color: var(--color-2); }
+.m-field__control { width: 100%; min-height: 50px; padding: 12px 16px; border: 1px solid var(--color-4); border-radius: 16px; background: var(--color-1); color: var(--color-2); font-family: var(--font-2); font-size: 1rem; line-height: 1.4; transition: border-color 0.25s ease; }
+.m-field__control:focus-visible { outline: 2px solid var(--color-3); outline-offset: 2px; border-color: var(--color-3); }
+select.m-field__control { appearance: none; padding-right: 44px; background: var(--color-1) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 6l4 4 4-4' fill='none' stroke='%231d1b5e' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E") right 16px center / 16px no-repeat; }
+textarea.m-field__control { min-height: 120px; resize: vertical; }
+}
+</style>
+<style data-8b-part="layout">
+@layer layout {
+.l-wrap { width: min(1180px, 100% - 48px); margin-inline: auto; }
+@media (max-width: 599px) { .l-wrap { width: calc(100% - 32px); } }
+.l-head { display: grid; gap: 18px; max-width: 46rem; }
+.l-head .m-text-5 { color: var(--color-8); max-width: 36rem; }
+}
+</style>
+<style data-8b-part="section:nav">
+@layer sections {
+#nav { position: fixed; top: 0; left: 0; right: 0; z-index: 50; }
+#nav .nav__bar { width: min(1180px, 100% - 48px); margin: 24px auto 0; display: flex; align-items: center; gap: 14px; min-height: 56px; padding: 8px 8px 8px 22px; border-radius: var(--radius-3); background: var(--color-1); box-shadow: var(--shadow-1); transition: transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1); }
+:root #nav:where(#nav[data-8b-hidden]) .nav__bar { transform: translateY(calc(-100% - 32px)); }
+#nav:focus-within .nav__bar { transform: none; }
+#nav .nav__logo { display: inline-flex; align-items: baseline; font-family: var(--font-1); font-size: 1.375rem; line-height: 1; letter-spacing: -0.02em; text-decoration: none; color: var(--color-2); margin-right: 14px; }
+#nav .nav__logo-a { font-weight: 600; }
+#nav .nav__logo-b { font-weight: 400; color: var(--color-8); }
+#nav .nav__links { display: flex; gap: 6px; }
+#nav .nav__end { margin-left: auto; display: flex; align-items: center; gap: 18px; }
+#nav .nav__phone { font-size: 0.875rem; }
+#nav .nav__menu-btn { display: none; }
+#nav .nav__menu { position: fixed; inset: 0; z-index: 60; display: grid; align-content: start; gap: 28px; padding: 96px 24px 32px; background: linear-gradient(180deg, var(--color-4), var(--color-5)); overflow-y: auto; }
+#nav .nav__menu[hidden] { display: none; }
+#nav .nav__menu-close { position: absolute; top: 28px; right: 24px; background: var(--color-1); }
+#nav .nav__menu-links { display: grid; gap: 6px; }
+#nav .nav__menu-links a { font-family: var(--font-1); font-size: 2.25rem; line-height: 1.2; text-decoration: none; color: var(--color-2); justify-self: start; }
+#nav .nav__menu-foot { display: grid; gap: 14px; justify-items: start; }
+@media (max-width: 1023px) {
+  #nav .nav__links, #nav .nav__phone { display: none; }
+  #nav .nav__menu-btn { display: inline-grid; }
+  #nav .nav__end { gap: 8px; }
+}
+@media (max-width: 599px) {
+  #nav .nav__bar { width: calc(100% - 24px); margin-top: 12px; padding-left: 18px; min-height: 52px; }
+  #nav .nav__end .m-btn-2 { display: none; }
+}
+}
+@layer sections {
+#nav #menu[popover]:not(:popover-open) { display: none; }
+}
+@layer base { #nav :where(#menu[popover]) { position: static; inset: auto; margin: 0; border: 0; padding: 0; width: auto; height: auto; max-width: none; max-height: none; overflow: visible; color: inherit; background-color: transparent; } }
+</style>
+<style data-8b-part="section:opening">
+@layer sections {
+#opening { position: relative; overflow-x: clip; }
+#opening .op__first { position: relative; min-height: 100svh; padding: var(--space-1); display: flex; }
+#opening .op__sky { position: absolute; inset: var(--space-1); z-index: 0; border-radius: var(--radius-1); background: linear-gradient(180deg, var(--color-4) 0%, var(--color-5) 100%); overflow: hidden; }
+#opening .op__field { position: absolute; border-radius: 50%; }
+#opening .op__field--1 { width: 62vmax; height: 62vmax; left: -18vmax; bottom: -30vmax; background: radial-gradient(closest-side, color-mix(in srgb, var(--color-1) 75%, transparent), transparent); }
+#opening .op__field--2 { width: 48vmax; height: 48vmax; right: -12vmax; top: -16vmax; background: radial-gradient(closest-side, color-mix(in srgb, var(--color-3) 16%, transparent), transparent); }
+#opening .op__grid { position: relative; z-index: 1; flex: 1; width: min(1180px, 100%); margin-inline: auto; padding: 128px 24px 40px; display: grid; grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr); gap: 40px; }
+#opening .op__col { display: flex; }
+#opening .op__text { display: flex; flex-direction: column; gap: 22px; width: 100%; }
+#opening .op__rating { display: flex; align-items: center; gap: 10px; color: var(--color-2); }
+#opening .op__stars { display: flex; gap: 2px; }
+#opening .op__stars svg { width: 17px; height: 17px; fill: var(--color-3); }
+#opening .op__rating b { font-weight: 600; }
+#opening .op__title { max-width: 11em; font-size: clamp(2.25rem, 3.75vw, 3.2rem); }
+#opening .op__sub { color: var(--color-8); max-width: 30em; }
+#opening .op__cta { margin-top: 6px; }
+#opening .op__features { margin-top: auto; padding-top: 32px; display: grid; gap: 12px; }
+#opening .op__features li { display: flex; align-items: center; gap: 12px; }
+#opening .op__features svg { flex: none; width: 20px; height: 20px; fill: none; stroke: var(--color-2); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+#opening .op__bento { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; align-content: start; }
+#opening .op__cell--wide { grid-column: 1 / -1; }
+#opening .op__card { height: 100%; overflow: hidden; padding: 22px 22px 20px; display: flex; flex-direction: column; align-items: flex-start; }
+#opening .op__cell--wide .op__card { aspect-ratio: 2.1; }
+#opening .op__cell:not(.op__cell--wide) .op__card { aspect-ratio: 1.02; }
+#opening .op__card-title, #opening .op__card-sub, #opening .op__card .m-icon-btn { position: relative; z-index: 2; }
+#opening .op__card-sub { margin-top: 6px; max-width: 16em; color: var(--color-8); }
+#opening .op__card .m-icon-btn { margin-top: auto; }
+#opening .op__pic { position: absolute; right: 22px; bottom: 0; z-index: 1; width: 44%; height: 84%; border-radius: 999px 999px 0 0; overflow: hidden; background: var(--color-7); }
+#opening .op__cell:not(.op__cell--wide) .op__pic { right: 18px; width: 54%; height: 70%; }
+#opening .op__pic img { width: 100%; height: 100%; object-fit: cover; }
+#opening .op__chip { position: absolute; right: 14px; bottom: 16px; z-index: 3; }
+#opening .op__chip img { width: 28px; height: 28px; border-radius: 50%; object-fit: cover; object-position: 50% 20%; }
+#opening .op__chip .m-badge__key { padding: 0; }
+#opening .op__chip svg { width: 14px; height: 14px; fill: none; stroke: var(--color-3); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+#opening .op__second { position: relative; z-index: 1; min-height: 100svh; padding: clamp(80px, 13vh, 140px) 0 clamp(56px, 9vh, 96px); display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+#opening .op__statement { max-width: 15.5em; font-size: clamp(2rem, 4.3vw, 3.6rem); line-height: 1.12; }
+#opening .op__lead { margin-top: 22px; max-width: 34em; color: var(--color-8); }
+#opening .op__row { margin-top: clamp(40px, 7vh, 72px); width: 100%; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2.05fr) minmax(0, 1fr); gap: 14px; text-align: left; }
+#opening .op__blue { border-radius: 40px; padding: 22px; display: grid; align-items: center; }
+#opening .op__stat { padding: 20px; display: grid; gap: 6px; justify-items: start; }
+#opening .op__stat-icon { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--color-6); margin-bottom: 10px; }
+#opening .op__stat-icon svg { width: 18px; height: 18px; fill: none; stroke: var(--color-3); stroke-width: 1.8; stroke-linecap: round; }
+#opening .op__stat-figure { font-size: clamp(2.4rem, 3.6vw, 3.1rem); line-height: 1; }
+#opening .op__stat-note { color: var(--color-8); max-width: 13em; }
+#opening .op__frame { position: relative; aspect-ratio: 1.68; border-radius: var(--radius-4); overflow: hidden; }
+#opening .op__frame img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 40%; }
+#opening .op__frame-chip { position: absolute; left: 0; right: 0; bottom: 9%; width: max-content; max-width: calc(100% - 24px); margin-inline: auto; }
+#opening .op__quote { border-radius: 40px; padding: 20px; display: flex; flex-direction: column; gap: 14px; }
+#opening .op__marks { display: flex; }
+#opening .op__marks span { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; font-family: var(--font-1); font-size: 1.5rem; line-height: 1; }
+#opening .op__mark-a { background: var(--color-3); color: var(--color-1); }
+#opening .op__mark-b { margin-left: -8px; background: var(--color-1); color: var(--color-3); }
+#opening .op__note { flex: 1; display: flex; flex-direction: column; justify-content: space-between; gap: 16px; padding: 18px; border-radius: 20px; background: color-mix(in srgb, var(--color-1) 72%, transparent); }
+#opening .op__note p:first-child { font-size: 1rem; line-height: 1.45; }
+#opening .op__who { color: var(--color-8); }
+#opening .op__who b { display: block; color: var(--color-2); font-weight: 500; }
+
+@keyframes op-rise { from { transform: translateY(22px); } }
+@keyframes op-card { from { transform: translateY(26px) scale(0.95); } }
+@keyframes op-drift-1 { to { transform: translate(9vmax, -5vmax); } }
+@keyframes op-drift-2 { to { transform: translate(-8vmax, 7vmax); } }
+@keyframes op-float { to { transform: translateY(-14px); } }
+
+@media (max-width: 1023px) {
+  #opening .op__grid { grid-template-columns: 1fr; padding-top: 112px; gap: 36px; }
+  #opening .op__features { margin-top: 8px; padding-top: 8px; }
+}
+@media (max-width: 599px) {
+  #opening .op__first { padding: 8px; }
+  #opening .op__sky { inset: 8px; border-radius: 26px; }
+  #opening .op__grid { padding: 96px 12px 20px; gap: 32px; }
+  #opening .op__text { gap: 18px; }
+  #opening .op__title { font-size: clamp(2.05rem, 9.4vw, 2.5rem); }
+  #opening .op__bento { gap: 8px; }
+  #opening .op__card { padding: 16px 16px 14px; border-radius: 20px; }
+  #opening .op__cell--wide .op__card { aspect-ratio: 1.45; }
+  #opening .op__cell:not(.op__cell--wide) .op__card { aspect-ratio: 0.82; }
+  #opening .op__card-title { font-size: 1.1rem; }
+  #opening .op__cell--wide .op__card-sub { max-width: 10em; }
+  #opening .op__cell:not(.op__cell--wide) .op__pic { right: 0; width: 76%; height: 62%; }
+  #opening .op__card .m-icon-btn { width: 40px; height: 40px; }
+  #opening .op__chip { right: 10px; bottom: 12px; }
+  #opening .op__second { padding-top: 88px; }
+  #opening .op__row { grid-template-columns: 1fr 1fr; gap: 10px; }
+  #opening .op__frame { grid-column: 1 / -1; grid-row: 1; aspect-ratio: 1.35; }
+  #opening .op__blue, #opening .op__quote { border-radius: 28px; padding: 12px; }
+  #opening .op__stat { padding: 14px; }
+  #opening .op__note { padding: 14px; }
+  #opening .op__note p:first-child { font-size: 0.9375rem; }
+}
+#opening .op__second .op__cta { margin-top: clamp(28px, 4.5vh, 44px); }
+}
+</style>
+<style data-8b-part="section:help">
+@layer sections {
+#help { padding: clamp(96px, 14vh, 160px) 0 clamp(80px, 12vh, 140px); overflow-x: clip; }
+#help .help__head { margin-bottom: clamp(40px, 6vw, 64px); }
+#help .help__bento { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; }
+#help .help__slot { display: flex; }
+#help .help__card { position: relative; overflow: hidden; flex: 1; padding: 26px 26px 24px; display: flex; gap: 24px; min-height: 360px; border: 1px solid var(--color-7); }
+#help .help__slot--a { grid-column: 1 / 4; }
+#help .help__slot--b { grid-column: 4 / 7; }
+#help .help__slot--c { grid-column: 1 / 3; }
+#help .help__slot--d { grid-column: 3 / 5; }
+#help .help__slot--e { grid-column: 5 / 7; }
+#help .help__slot--e .help__card { flex-direction: column; }
+#help .help__body { position: relative; z-index: 1; flex: 1; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+#help .help__say { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.15em 0.5em; margin: 6px 0 4px; font-family: var(--font-1); color: var(--color-2); }
+#help .help__was { display: inline-block; font-size: 1.5rem; line-height: 1; color: var(--color-8); text-decoration: line-through; text-decoration-thickness: 2px; text-decoration-color: color-mix(in srgb, currentColor calc(var(--help-strike, 1) * 100%), transparent); transform-origin: 0 100%; }
+#help .help__now { display: inline-block; font-size: clamp(2.4rem, 4.2vw, 3.5rem); line-height: 1.02; letter-spacing: -0.02em; }
+#help .help__copy { color: var(--color-2); max-width: 30em; }
+#help .help__age { margin-top: auto; color: var(--color-8); }
+#help .help__pic { position: relative; flex: none; overflow: hidden; background: var(--color-7); }
+#help .help__pic img { width: 100%; height: 100%; object-fit: cover; }
+#help .help__slot--b .help__pic { width: 42%; margin: -26px -26px -24px 0; border-radius: 999px 0 0 999px; }
+#help .help__slot--e .help__pic { order: -1; height: 120px; margin: -10px -10px 0; border-radius: var(--radius-4); }
+#help .help__slot--c .help__now, #help .help__slot--d .help__now, #help .help__slot--e .help__now { font-size: clamp(2.2rem, 3.3vw, 2.9rem); }
+@media (max-width: 1023px) {
+  #help .help__bento { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #help .help__slot--a, #help .help__slot--b { grid-column: 1 / -1; }
+  #help .help__slot--c, #help .help__slot--d { grid-column: auto; }
+  #help .help__slot--e { grid-column: 1 / -1; }
+}
+@media (max-width: 599px) {
+  #help .help__bento { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  #help .help__card { min-height: 0; padding: 22px 20px 20px; }
+  #help .help__slot--b .help__card { flex-direction: column; }
+  #help .help__slot--b .help__pic { order: -1; width: auto; height: 180px; margin: -12px -10px 0; border-radius: var(--radius-4); }
+  #help .help__slot--c, #help .help__slot--d, #help .help__slot--e { grid-column: auto; }
+}
+}
+</style>
+<style data-8b-part="section:visit">
+@layer sections {
+#visit { padding: 0 var(--space-1); }
+#visit .visit__panel { border-radius: var(--radius-1); background: var(--color-5); }
+#visit .visit__stage { display: grid; grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr); gap: clamp(32px, 5vw, 72px); padding: clamp(88px, 13vh, 140px) 0; }
+#visit .visit__copy { position: sticky; top: 120px; align-self: start; display: grid; gap: 20px; }
+#visit .visit__title { max-width: 9em; }
+#visit .visit__w { border-radius: 0.22em; padding: 0 0.08em; margin: 0 -0.08em; -webkit-box-decoration-break: clone; box-decoration-break: clone; background: linear-gradient(var(--color-3), var(--color-3)) 0 62% / 100% 0 no-repeat; transition: background-size 0.45s cubic-bezier(0.2, 0.7, 0.2, 1), color 0.45s ease; }
+#visit .visit__lead { color: var(--color-8); max-width: 26em; }
+#visit .visit__cards { display: grid; gap: 14px; }
+#visit .visit__card { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr); gap: 24px; padding: 14px; box-shadow: var(--shadow-1); }
+#visit .visit__pic { aspect-ratio: 0.95; border-radius: 18px; overflow: hidden; background: var(--color-7); }
+#visit .visit__pic img { width: 100%; height: 100%; object-fit: cover; }
+#visit .visit__body { display: flex; flex-direction: column; gap: 12px; padding: 12px 10px 12px 0; }
+#visit .visit__step { align-self: flex-start; }
+#visit .visit__body .m-text { color: var(--color-2); }
+@media (max-width: 899px) {
+  #visit .visit__stage { grid-template-columns: minmax(0, 1fr); }
+  #visit .visit__copy { position: static; }
+}
+@media (max-width: 599px) {
+  #visit { padding: 0 8px; }
+  #visit .visit__panel { border-radius: 26px; }
+  #visit .visit__stage { padding: 80px 0 56px; gap: 28px; }
+  #visit .visit__card { grid-template-columns: minmax(0, 1fr); gap: 14px; padding: 10px; }
+  #visit .visit__pic { aspect-ratio: 1.9; }
+  #visit .visit__body { padding: 4px 8px 10px; gap: 10px; }
+}
+}
+</style>
+<style data-8b-part="section:play">
+@layer sections {
+#play { padding: clamp(96px, 14vh, 160px) 0; }
+#play .play__grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 40px 20px; align-items: start; }
+#play .play__head { grid-column: 1 / 6; align-self: center; }
+#play .play__list { display: contents; }
+#play .play__item { display: grid; gap: 14px; }
+#play .play__item--a { grid-column: 7 / 13; }
+#play .play__item--b { grid-column: 1 / 5; }
+#play .play__item--c { grid-column: 5 / 9; margin-top: 60px; }
+#play .play__item--d { grid-column: 9 / 13; }
+#play .play__pic { overflow: hidden; background: var(--color-7); }
+#play .play__pic img { width: 100%; height: 100%; object-fit: cover; }
+#play .play__item--a .play__pic { aspect-ratio: 1.7; border-radius: var(--radius-4); }
+#play .play__item--b .play__pic { aspect-ratio: 1; border-radius: 50%; }
+#play .play__item--c .play__pic { aspect-ratio: 0.8; border-radius: 999px 999px var(--radius-2) var(--radius-2); }
+#play .play__item--d .play__pic { aspect-ratio: 1.05; border-radius: var(--radius-2); }
+#play .play__cap { color: var(--color-8); max-width: 24em; }
+#play .play__cap b { color: var(--color-2); font-weight: 500; }
+@media (max-width: 899px) {
+  #play .play__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px 14px; }
+  #play .play__head, #play .play__item--a { grid-column: 1 / -1; }
+  #play .play__item--b, #play .play__item--c, #play .play__item--d { grid-column: auto; margin-top: 0; }
+  #play .play__item--d { grid-column: 1 / -1; }
+  #play .play__item--d .play__pic { aspect-ratio: 1.6; }
+}
+}
+</style>
+<style data-8b-part="section:home">
+@layer sections {
+#home { padding: clamp(40px, 6vh, 72px) var(--space-1); }
+#home .home__panel { border-radius: var(--radius-1); background: var(--color-7); }
+#home .home__stage { display: grid; grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr); gap: clamp(32px, 5vw, 80px); align-items: center; padding: clamp(80px, 12vh, 128px) 0; }
+#home .home__side { display: grid; gap: 22px; }
+#home .home__side .m-text-5 { color: var(--color-8); max-width: 28em; }
+#home .home__gets { display: grid; gap: 12px; margin-top: 8px; }
+#home .home__gets li { display: flex; gap: 12px; align-items: flex-start; }
+#home .home__gets svg { flex: none; width: 22px; height: 22px; margin-top: 2px; fill: none; stroke: var(--color-3); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+#home .home__thread { display: flex; flex-direction: column; padding: 18px; box-shadow: var(--shadow-1); }
+#home .home__thread-head { display: flex; align-items: center; gap: 10px; padding: 2px 4px 16px; border-bottom: 1px solid var(--color-7); color: var(--color-8); }
+#home .home__thread-head b { color: var(--color-2); font-weight: 500; }
+#home .home__avatar { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--color-3); color: var(--color-1); font-family: var(--font-1); font-size: 1.1rem; }
+#home .home__window { position: relative; flex: 1; display: flex; flex-direction: column; justify-content: flex-end; padding-top: 16px; }
+#home .home__list { display: grid; gap: 10px; }
+#home .home__msg { max-width: 82%; padding: 12px 16px 10px; border-radius: 20px; display: grid; gap: 4px; }
+#home .home__msg--parent { justify-self: start; background: var(--color-5); border-bottom-left-radius: 6px; transform-origin: 0 100%; }
+#home .home__msg--team { justify-self: end; background: var(--color-3); color: var(--color-1); border-bottom-right-radius: 6px; transform-origin: 100% 100%; }
+#home .home__msg .m-text { font-size: 1rem; line-height: 1.45; }
+#home .home__time { opacity: 0.85; }
+@media (max-width: 899px) {
+  #home .home__stage { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 599px) {
+  #home { padding: 32px 8px; }
+  #home .home__panel { border-radius: 26px; }
+  #home .home__stage { padding: 72px 0 48px; }
+  #home .home__thread { padding: 12px; }
+  #home .home__msg { max-width: 90%; }
+}
+}
+</style>
+<style data-8b-part="section:team">
+@layer sections {
+#team { padding: clamp(96px, 14vh, 160px) 0 clamp(80px, 12vh, 140px); }
+#team .team__head { margin-bottom: clamp(40px, 6vw, 64px); }
+#team .team__grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+#team .team__card { position: relative; overflow: hidden; min-height: 500px; padding: 22px 22px 0; display: flex; flex-direction: column; gap: 10px; border: 1px solid var(--color-7); background: linear-gradient(180deg, var(--color-1) 55%, var(--color-5)); }
+#team .team__role { color: var(--color-8); }
+#team .team__days { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+#team .team__line { color: var(--color-2); font-size: 0.9375rem; line-height: 1.5; }
+#team .team__pic { margin: auto -22px 0 30%; aspect-ratio: 0.82; border-radius: 999px 999px 0 0; overflow: hidden; background: var(--color-7); }
+#team .team__pic img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 18%; }
+@media (max-width: 1023px) {
+  #team .team__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 599px) {
+  #team .team__grid { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  #team .team__card { min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 38%; grid-template-rows: auto auto auto 1fr; column-gap: 14px; padding: 18px 0 0 18px; }
+  #team .team__card > :not(.team__pic) { grid-column: 1; }
+  #team .team__pic { grid-column: 2; grid-row: 1 / -1; margin: 0; align-self: end; aspect-ratio: 0.7; }
+  #team .team__line { padding-bottom: 18px; }
+}
+}
+</style>
+<style data-8b-part="section:places">
+@layer sections {
+#places { padding: 0 var(--space-1); }
+#places .places__panel { border-radius: var(--radius-1); background: linear-gradient(180deg, var(--color-5), var(--color-1)); }
+#places .places__stage { padding: clamp(88px, 13vh, 140px) 0; display: grid; gap: clamp(36px, 5vw, 56px); }
+#places .places__head { display: grid; gap: 18px; max-width: 40rem; }
+#places .places__head .m-text-5 { color: var(--color-8); }
+#places .places__index { display: none; }
+#places .places__list { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+#places .places__item { display: grid; gap: 18px; align-content: start; }
+#places .places__pic { aspect-ratio: 0.9; overflow: hidden; background: var(--color-7); }
+#places .places__pic img { width: 100%; height: 100%; object-fit: cover; }
+#places .places__item--clinic .places__pic { border-radius: 999px 999px var(--radius-2) var(--radius-2); }
+#places .places__item--home .places__pic { border-radius: 50%; }
+#places .places__item--nursery .places__pic { border-radius: var(--radius-2); }
+#places .places__item--online .places__pic { border-radius: var(--radius-4); }
+#places .places__text { display: grid; gap: 8px; }
+#places .places__text .m-text { color: var(--color-8); }
+@media (max-width: 1023px) {
+  #places .places__list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px 14px; }
+}
+@media (max-width: 599px) {
+  #places { padding: 0 8px; }
+  #places .places__panel { border-radius: 26px; }
+  #places .places__stage { padding: 80px 0 56px; }
+  #places .places__list { gap: 28px 10px; }
+  #places .places__text .m-text { font-size: 0.9375rem; }
+}
+}
+</style>
+<style data-8b-part="section:stories">
+@layer sections {
+#stories { padding: clamp(96px, 14vh, 160px) 0 clamp(72px, 10vh, 120px); overflow-x: clip; }
+#stories .stories__head { margin-bottom: clamp(40px, 6vw, 64px); }
+#stories .stories__cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; align-items: start; }
+#stories .stories__col { display: grid; gap: 14px; }
+#stories .stories__col:nth-child(2) { margin-top: 72px; }
+#stories .stories__note { padding: 26px 24px 22px; border-radius: 32px; display: grid; gap: 22px; }
+#stories .stories__note blockquote p { font-size: 1.125rem; line-height: 1.5; }
+#stories .stories__who { color: var(--color-8); }
+#stories .stories__who b { display: block; color: var(--color-2); font-weight: 500; }
+#stories .stories__pic { aspect-ratio: 0.85; border-radius: 32px; overflow: hidden; background: var(--color-7); }
+#stories .stories__pic img { width: 100%; height: 100%; object-fit: cover; }
+@media (max-width: 899px) {
+  #stories .stories__cols { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  #stories .stories__col:nth-child(2) { margin-top: 0; }
+  #stories .stories__col:nth-child(3) { grid-column: 1 / -1; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+}
+@media (max-width: 599px) {
+  #stories .stories__cols, #stories .stories__col:nth-child(3) { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  #stories .stories__col { gap: 12px; }
+  #stories .stories__pic { aspect-ratio: 1.2; border-radius: 26px; }
+  #stories .stories__note { border-radius: 26px; padding: 22px 20px 20px; }
+}
+}
+</style>
+<style data-8b-part="section:fees">
+@layer sections {
+#fees { padding: 0 var(--space-1); }
+#fees .fees__panel { border-radius: var(--radius-1); background: var(--color-7); }
+#fees .fees__grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(32px, 5vw, 72px); padding: clamp(88px, 13vh, 140px) 0; align-items: start; }
+#fees .fees__intro { display: grid; gap: 20px; }
+#fees .fees__intro > .m-text-5 { color: var(--color-8); }
+#fees .fees__faq { display: grid; gap: 8px; margin-top: 16px; }
+#fees .fees__q { border-radius: 20px; background: var(--color-1); }
+#fees .fees__q summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 16px 18px 16px 22px; border-radius: 20px; }
+#fees .fees__q summary::-webkit-details-marker { display: none; }
+#fees .fees__q summary::after { content: ""; flex: none; width: 30px; height: 30px; border-radius: 50%; background: var(--color-7) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 8h10M8 3v10' fill='none' stroke='%231d1b5e' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E") center / 14px no-repeat; transition: transform 0.35s ease; }
+#fees .fees__q[open] summary::after { transform: rotate(45deg); }
+#fees .fees__a { padding: 0 22px 18px; color: var(--color-8); }
+#fees .fees__list { padding: 10px 28px; box-shadow: var(--shadow-1); }
+#fees .fees__row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 24px; align-items: baseline; padding: 20px 0; border-bottom: 1px solid var(--color-7); }
+#fees .fees__row:last-child { border-bottom: 0; }
+#fees .fees__name { font-weight: 500; }
+#fees .fees__note { grid-column: 1; color: var(--color-8); }
+#fees .fees__price { grid-column: 2; grid-row: 1; font-family: var(--font-1); font-size: 1.75rem; line-height: 1; }
+#fees .fees__small { padding: 4px 0 18px; color: var(--color-8); }
+@media (max-width: 899px) {
+  #fees .fees__grid { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 599px) {
+  #fees { padding: 0 8px; }
+  #fees .fees__panel { border-radius: 26px; }
+  #fees .fees__grid { padding: 80px 0 48px; }
+  #fees .fees__list { padding: 6px 18px; }
+  #fees .fees__price { font-size: 1.45rem; }
+}
+}
+</style>
+<style data-8b-part="section:contact">
+@layer sections {
+#contact { position: relative; padding: clamp(72px, 10vh, 120px) var(--space-1); }
+#contact .contact__sky { --contact-sky-r: var(--radius-1); position: absolute; inset: clamp(72px, 10vh, 120px) var(--space-1); border-radius: var(--contact-sky-r); background: linear-gradient(180deg, var(--color-4), var(--color-5)); }
+#contact .contact__grid { position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr); gap: clamp(32px, 5vw, 72px); padding: clamp(72px, 11vh, 120px) 0; align-items: start; }
+#contact .contact__intro { display: grid; gap: 20px; }
+#contact .contact__intro > .m-text-5 { color: var(--color-8); max-width: 28em; }
+#contact .contact__details { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 24px; margin-top: 14px; }
+#contact .contact__details dt { color: var(--color-8); margin-bottom: 4px; }
+#contact .contact__details dd { font-size: 1rem; line-height: 1.5; }
+#contact .contact__form { padding: clamp(22px, 3vw, 34px); display: grid; gap: 16px; box-shadow: var(--shadow-1); }
+#contact .contact__pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; }
+#contact .contact__send { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 20px; margin-top: 4px; }
+#contact .contact__send .m-text-4 { color: var(--color-8); max-width: 22em; }
+#contact .contact__done { padding: 14px 18px; border-radius: 16px; background: var(--color-5); font-weight: 500; }
+#contact .contact__done[hidden] { display: none; }
+@media (max-width: 899px) {
+  #contact .contact__grid { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 599px) {
+  #contact { padding: 56px 8px; }
+  #contact .contact__sky { inset: 56px 8px; --contact-sky-r: 26px; }
+  #contact .contact__grid { padding: 64px 0 20px; width: calc(100% - 24px); }
+  #contact .contact__pair, #contact .contact__details { grid-template-columns: minmax(0, 1fr); }
+  #contact .contact__form { padding: 18px; }
+}
+}
+</style>
+<style data-8b-part="section:footer">
+@layer sections {
+#footer { background: var(--color-2); color: var(--color-1); padding: clamp(72px, 10vh, 112px) 0 36px; }
+#footer .foot__grid { display: grid; grid-template-columns: minmax(0, 1.4fr) repeat(3, minmax(0, 1fr)); gap: 40px 32px; }
+#footer .foot__brand { display: grid; gap: 18px; align-content: start; }
+#footer .foot__logo { font-family: var(--font-1); font-size: 2.5rem; line-height: 1; letter-spacing: -0.02em; color: var(--color-1); text-decoration: none; justify-self: start; }
+#footer .foot__logo b { font-weight: 600; }
+#footer .foot__logo span { color: var(--color-4); }
+#footer .foot__logo:focus-visible { outline-color: var(--color-4); }
+#footer .foot__brand p { color: var(--color-5); max-width: 22em; }
+#footer .foot__col { display: grid; gap: 10px; align-content: start; }
+#footer .foot__col h2 { color: var(--color-4); font-weight: 500; }
+#footer .foot__col ul { display: grid; gap: 8px; }
+#footer .foot__col p { color: var(--color-1); }
+#footer .foot__base { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px 24px; margin-top: clamp(56px, 8vh, 88px); padding-top: 22px; border-top: 1px solid color-mix(in srgb, var(--color-1) 22%, transparent); color: var(--color-5); }
+@media (max-width: 899px) {
+  #footer .foot__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #footer .foot__brand { grid-column: 1 / -1; }
+}
+@media (max-width: 499px) {
+  #footer .foot__grid { grid-template-columns: minmax(0, 1fr); }
+}
+}
+</style>
+<style data-8b-part="motion" media="(prefers-reduced-motion: no-preference) and (scripting: enabled)">
+@supports (animation-timeline: view()) and (order: sibling-index()) {
+@layer scenes {
+html { --ease-power3-out: linear(0, 0.0776 2%, 0.1542 4.1%, 0.2259 6.2%, 0.2929 8.3%, 0.3555 10.4%, 0.4165 12.6%, 0.4731 14.8%, 0.5277 17.1%, 0.578 19.4%, 0.626 21.8%, 0.6699 24.2%, 0.7097 26.6%, 0.7473 29.1%, 0.7824 31.7%, 0.8137 34.3%, 0.8425 37%, 0.8669 39.6%, 0.8884 42.2%, 0.9085 45%, 0.9258 47.8%, 0.9409 50.7%, 0.9544 53.8%, 0.9658 57%, 0.9752 60.3%, 0.9883 67.1%, 0.9961 75%, 0.9994 84.3%, 1); --ease-back-out-2: linear(0, 0.1066 2.2%, 0.2067 4.4%, 0.3004 6.6%, 0.3878 8.8%, 0.4693 11%, 0.5482 13.3%, 0.621 15.6%, 0.6879 17.9%, 0.7491 20.2%, 0.8071 22.6%, 0.8594 25%, 0.908 27.5%, 0.951 30%, 0.9886 32.5%, 1.0223 35.1%, 1.0508 37.7%, 1.072 40%, 1.0896 42.3%, 1.1043 44.7%, 1.116 47.2%, 1.1242 49.7%, 1.1295 52.3%, 1.1316 54.9%, 1.1308 57.7%, 1.1233 62.4%, 1.1076 67.7%, 1.088 72.7%, 1.0377 84.3%, 1.017 90%, 1.0043 95.2%, 1.0011 97.6%, 1); }
+/* rise and chip: the blocks that share a parent are one group; the group starts when its first block is past the line (rise 92%, chip 94%), each next block 0.08 s later; they play once. */
+[data-8b-motion~="rise"] { animation-name: motion-rise; animation-duration: 0.9s; animation-delay: 0s; animation-timing-function: var(--ease-power3-out); animation-fill-mode: both; animation-play-state: paused; }
+[data-8b-motion~="rise"] ~ [data-8b-motion~="rise"] { animation-delay: 0.08s; }
+[data-8b-motion~="rise"] ~ [data-8b-motion~="rise"] ~ [data-8b-motion~="rise"] { animation-delay: 0.16s; }
+[data-8b-motion~="rise"] ~ [data-8b-motion~="rise"] ~ [data-8b-motion~="rise"] ~ [data-8b-motion~="rise"] { animation-delay: 0.24s; }
+[data-8b-motion~="rise"] ~ [data-8b-motion~="rise"] ~ [data-8b-motion~="rise"] ~ [data-8b-motion~="rise"] ~ [data-8b-motion~="rise"] { animation-delay: 0.32s; }
+:has(> [data-8b-motion~="rise"].is-in) > [data-8b-motion~="rise"] { animation-play-state: running; }
+@keyframes motion-rise { 0% { translate: 0 35%; opacity: 0; clip-path: inset(0% 0% 100% 0%); } 99.998% { translate: 0 0; opacity: 1; clip-path: inset(0% 0% -25% 0%); } 100% { translate: 0 0; opacity: 1; clip-path: none; } }
+[data-8b-motion~="chip"] { animation-name: motion-chip; animation-duration: 0.6s; animation-delay: 0s; animation-timing-function: var(--ease-back-out-2); animation-fill-mode: both; animation-play-state: paused; }
+[data-8b-motion~="chip"] ~ [data-8b-motion~="chip"] { animation-delay: 0.08s; }
+[data-8b-motion~="chip"] ~ [data-8b-motion~="chip"] ~ [data-8b-motion~="chip"] { animation-delay: 0.16s; }
+[data-8b-motion~="chip"] ~ [data-8b-motion~="chip"] ~ [data-8b-motion~="chip"] ~ [data-8b-motion~="chip"] { animation-delay: 0.24s; }
+[data-8b-motion~="chip"] ~ [data-8b-motion~="chip"] ~ [data-8b-motion~="chip"] ~ [data-8b-motion~="chip"] ~ [data-8b-motion~="chip"] { animation-delay: 0.32s; }
+:has(> [data-8b-motion~="chip"].is-in) > [data-8b-motion~="chip"] { animation-play-state: running; }
+@keyframes motion-chip { 0% { scale: 0.5; opacity: 0; translate: 0 10px; } 100% { scale: 1; opacity: 1; translate: 0 0; } }
+html { --ease-power3-inout: linear(0, 0.002 12.5%, 0.0058 16.4%, 0.0123 19.8%, 0.0228 23.1%, 0.0371 26.1%, 0.0558 28.9%, 0.0788 31.5%, 0.0949 33%, 0.112 34.4%, 0.1314 35.8%, 0.1516 37.1%, 0.1739 38.4%, 0.1987 39.7%, 0.2239 40.9%, 0.2513 42.1%, 0.2812 43.3%, 0.3109 44.4%, 0.3429 45.5%, 0.3773 46.6%, 0.4426 48.5%, 0.5426 51.1%, 0.5927 52.5%, 0.648 54.2%, 0.7002 56%, 0.729 57.1%, 0.7558 58.2%, 0.8033 60.4%, 0.8451 62.7%, 0.8827 65.2%, 0.9004 66.6%, 0.9172 68.1%, 0.9317 69.6%, 0.945 71.2%, 0.9662 74.5%, 0.9816 78.1%, 0.9912 81.8%, 0.9971 86.2%, 0.9995 91.3%, 1); }
+[data-8b-motion~="frame"] { animation-name: motion-frame-clippath; animation-duration: 1.15s; animation-delay: 0s; animation-timing-function: var(--ease-power3-inout); animation-fill-mode: both; animation-play-state: paused; }
+[data-8b-motion~="frame"].is-in { animation-play-state: running; }
+[data-8b-motion~="frame"] img { animation-name: motion-frame-img-scale; animation-duration: 1.4s; animation-delay: 0s; animation-timing-function: cubic-bezier(0.3333, 1, 0.6667, 1); animation-fill-mode: both; animation-play-state: paused; transform: none; }
+[data-8b-motion~="frame"].is-in img { animation-play-state: running; }
+@keyframes motion-frame-clippath { 0% { clip-path: inset(34% 28% round 999px); } 99.998% { clip-path: inset(0%); } 100% { clip-path: none; } }
+@keyframes motion-frame-img-scale { 0% { scale: 1.2; } 100% { scale: 1; } }
+}
+}
+</style>
+<style data-8b-part="scene:help" media="(prefers-reduced-motion: no-preference) and (scripting: enabled)">
+@property --help-strike { syntax: '<number>'; inherits: true; initial-value: 1; }
+@supports (animation-timeline: view()) and (order: sibling-index()) {
+@layer scenes {
+html { --ease-power1-inout: linear(0, 0.0019 3.1%, 0.0077 6.2%, 0.0173 9.3%, 0.0313 12.5%, 0.0487 15.6%, 0.0699 18.7%, 0.095 21.8%, 0.125 25%, 0.1602 28.3%, 0.201 31.7%, 0.2464 35.1%, 0.2964 38.5%, 0.3478 41.7%, 0.4032 44.9%, 0.4551 47.7%, 0.5713 53.7%, 0.6163 56.2%, 0.6589 58.7%, 0.7066 61.7%, 0.7508 64.7%, 0.7913 67.7%, 0.8295 70.8%, 0.8689 74.4%, 0.9041 78.1%, 0.933 81.7%, 0.9574 85.4%, 0.9758 89%, 0.9893 92.7%, 0.9973 96.3%, 1); }
+#help .help__bento > li { view-timeline: --help-item block; view-timeline-inset: 0; }
+#help .help__bento > li > .help__card { animation-timeline: --help-item; animation-range: cover 0% cover 48.4043vh; animation-timing-function: cubic-bezier(0.3333, 1, 0.6667, 1); animation-fill-mode: both; transform: none; }
+#help .help__bento > li > .help__card > .help__body > .help__say > .help__was { animation-name: help-s-help-was-scale, help-s-help-was---help-strike; animation-timeline: --help-item; animation-range: cover 34.5745vh cover 51.8617vh; animation-timing-function: var(--ease-power1-inout); animation-fill-mode: both; transform: none; }
+#help .help__bento > li > .help__card > .help__body > .help__say > .help__now { animation-name: help-span-help-now-translate, help-span-help-now-opacity; animation-timeline: --help-item; animation-range: cover 49.7872vh cover 65vh; animation-timing-function: cubic-bezier(0.3333, 1, 0.6667, 1); animation-fill-mode: both; transform: none; }
+@keyframes help-div-help-card-translate-d { 0% { translate: var(--help-div-help-card-translate-from, -120px) var(--help-div-help-card-translate-from-2, 200px); } 100% { translate: 0px 0px; } }
+@keyframes help-div-help-card-translate-m { 0% { translate: var(--help-div-help-card-translate-from-m, -36px) var(--help-div-help-card-translate-from-2, 200px); } 100% { translate: 0px 0px; } }
+@keyframes help-div-help-card-rotate-d { 0% { rotate: var(--help-div-help-card-rotate-from, -10deg); } 100% { rotate: 0deg; } }
+@keyframes help-div-help-card-rotate-m { 0% { rotate: var(--help-div-help-card-rotate-from-m, -5deg); } 100% { rotate: 0deg; } }
+@keyframes help-s-help-was-scale { 0% { scale: 1.45; } 100% { scale: 1; } }
+@keyframes help-s-help-was---help-strike { 0% { --help-strike: 0; } 100% { --help-strike: 1; } }
+@keyframes help-span-help-now-translate { 0% { translate: 0px 70%; } 0.002% { translate: 0px 69.905%; } 100% { translate: 0px 0px; } }
+@keyframes help-span-help-now-opacity { 0% { opacity: 0; } 100% { opacity: 1; } }
+@media (min-width: 600px) {
+  #help .help__bento > li > .help__card { animation-name: help-div-help-card-translate-d, help-div-help-card-rotate-d; }
+}
+@media (max-width: 599px) {
+  #help .help__bento > li > .help__card { animation-name: help-div-help-card-translate-m, help-div-help-card-rotate-m; }
+}
+}
+}
+</style>
+<style data-8b-part="scene:visit" media="(prefers-reduced-motion: no-preference) and (scripting: enabled)">
+@property --visit-land { syntax: '<number>'; inherits: false; initial-value: 1; }
+@property --visit-shrink { syntax: '<number>'; inherits: false; initial-value: 0; }
+@property --visit-p { syntax: '<number>'; inherits: true; initial-value: 0; }
+@property --visit-lit { syntax: '<number>'; inherits: false; initial-value: 0; }
+@supports (animation-timeline: view()) and (order: sibling-index()) {
+@layer scenes {
+#visit { --visit-ease-land: cubic-bezier(0.3333, 1, 0.6667, 1); --visit-ease-shrink: linear(0, 0.0019 3.1%, 0.0077 6.2%, 0.0173 9.3%, 0.0313 12.5%, 0.0487 15.6%, 0.0699 18.7%, 0.095 21.8%, 0.125 25%, 0.1602 28.3%, 0.201 31.7%, 0.2464 35.1%, 0.2964 38.5%, 0.3478 41.7%, 0.4032 44.9%, 0.4551 47.7%, 0.5713 53.7%, 0.6163 56.2%, 0.6589 58.7%, 0.7066 61.7%, 0.7508 64.7%, 0.7913 67.7%, 0.8295 70.8%, 0.8689 74.4%, 0.9041 78.1%, 0.933 81.7%, 0.9574 85.4%, 0.9758 89%, 0.9893 92.7%, 0.9973 96.3%, 1); }
+#visit .visit__track { height: 400svh; view-timeline: --visit-track block; }
+#visit .visit__stage { position: sticky; top: 0; height: 100svh; padding: 0; align-items: center; }
+#visit .visit__copy { position: static; align-self: center; }
+#visit .visit__cards { display: grid; }
+#visit .visit__card { grid-area: 1 / 1; transform-origin: 50% 0; --visit-from: calc(50svh + 50% + 40px);
+  translate: 0 calc(var(--visit-from) * (1 - var(--visit-land)) - 18px * var(--visit-shrink));
+  rotate: calc(4deg * (1 - var(--visit-land)));
+  scale: calc(1 - 0.06 * var(--visit-shrink));
+  animation-name: visit-land, visit-shrink; animation-duration: auto; animation-timeline: --visit-track, --visit-track; animation-fill-mode: both, both;
+  animation-timing-function: var(--visit-ease-land), var(--visit-ease-shrink);
+  animation-range-start: contain calc((var(--i) - 0.85) / (var(--n) - 0.75) * 100%), contain calc((var(--i) + 0.15) / (var(--n) - 0.75) * 100%);
+  animation-range-end: contain calc((var(--i) - 0.25) / (var(--n) - 0.75) * 100%), contain calc((var(--i) + 0.75) / (var(--n) - 0.75) * 100%); }
+#visit .visit__card:first-child { animation-name: none, visit-shrink; }
+#visit .visit__card:last-child { animation-name: visit-land, none; }
+#visit .visit__card:only-child { animation-name: none, none; }
+#visit .visit__title { animation-name: visit-p; animation-duration: auto; animation-timing-function: linear; animation-fill-mode: both; animation-timeline: --visit-track; animation-range: contain 0% contain 100%; }
+#visit .visit__w { --visit-k: calc(sibling-index() - 1); --visit-m: sibling-count(); --visit-lit: max(0, 1 - max(clamp(0, round(down, var(--visit-p) * (var(--visit-m) - 0.75) + 0.55, 1), var(--visit-m) - 1) - var(--visit-k), var(--visit-k) - clamp(0, round(down, var(--visit-p) * (var(--visit-m) - 0.75) + 0.55, 1), var(--visit-m) - 1)));
+  background-size: 100% calc(74% * var(--visit-lit)); color: color-mix(in srgb, var(--color-1) calc(100% * var(--visit-lit)), var(--color-2)); }
+@keyframes visit-land { 0% { --visit-land: 0; } 100% { --visit-land: 1; } }
+@keyframes visit-shrink { 0% { --visit-shrink: 0; } 100% { --visit-shrink: 1; } }
+@keyframes visit-p { 0% { --visit-p: 0; } 100% { --visit-p: 1; } }
+@media (max-width: 899px) {
+  #visit .visit__stage { align-content: center; gap: 22px; padding-top: 40px; }
+  #visit .visit__card { --visit-from: calc(50svh + 50% + 9px - var(--visit-copy-h, 0px) / 2); }
+}
+}
+}
+</style>
+<style data-8b-part="scene:home" media="(prefers-reduced-motion: no-preference) and (scripting: enabled)">
+@property --home-show { syntax: '<number>'; inherits: false; initial-value: 1; }
+@supports (animation-timeline: view()) and (order: sibling-index()) {
+@layer scenes {
+#home { --home-ease-in: linear(0, 0.0982 2.2%, 0.1906 4.4%, 0.2773 6.6%, 0.3621 8.9%, 0.4378 11.1%, 0.5113 13.4%, 0.5794 15.7%, 0.6449 18.1%, 0.7048 20.5%, 0.7595 22.9%, 0.809 25.3%, 0.8555 27.8%, 0.8969 30.3%, 0.9349 32.9%, 0.968 35.5%, 0.9974 38.2%, 1.0188 40.5%, 1.0376 42.9%, 1.0538 45.4%, 1.0666 47.9%, 1.0767 50.5%, 1.0839 53.2%, 1.0882 55.9%, 1.0898 58.8%, 1.0873 63%, 1.0795 67.6%, 1.0655 73%, 1.0281 84.7%, 1.0139 89.8%, 1.0034 95.2%, 1); --home-ease-lift: linear(0, 0.001 6.3%, 0.0052 10.9%, 0.0135 15%, 0.0266 18.8%, 0.0456 22.5%, 0.0703 26%, 0.1006 29.3%, 0.1373 32.5%, 0.1745 35.2%, 0.216 37.8%, 0.2638 40.4%, 0.3158 42.9%, 0.3645 45%, 0.4153 47%, 0.462 48.7%, 0.5521 51.8%, 0.6132 54.1%, 0.6753 56.7%, 0.7303 59.3%, 0.7822 62.1%, 0.8285 65%, 0.8689 68%, 0.9034 71.1%, 0.9289 73.9%, 0.9507 76.9%, 0.968 80%, 0.9814 83.3%, 0.9906 86.7%, 0.9965 90.4%, 0.9993 94.5%, 1); }
+@keyframes home-show { 0% { --home-show: 0; } 100% { --home-show: 1; } }
+@keyframes home-msg-opacity { 0% { opacity: 0; } 100% { opacity: 1; } }
+@keyframes home-msg-scale { 0% { scale: 0.8; } 100% { scale: 1; } }
+@keyframes home-msg-translate { 0% { translate: 0px 18px; } 100% { translate: 0px 0px; } }
+@media (min-width: 900px) {
+  #home .home__track { height: 300svh; view-timeline: --home-track block; }
+  #home .home__stage { position: sticky; top: 0; height: 100svh; padding: 0; }
+  #home .home__thread { height: min(76svh, 600px); }
+  #home .home__window { overflow: clip; min-height: 0; }
+  #home .home__list { gap: 0; }
+  #home .home__list > li + li { margin-top: 10px; }
+  #home .home__list > li { margin-bottom: calc(-1 * (var(--home-msg-h, 0px) + 10px) * (1 - var(--home-show)));
+    animation-name: home-show, home-msg-opacity, home-msg-scale, home-msg-translate; animation-duration: auto; animation-timeline: --home-track; animation-fill-mode: both;
+    animation-timing-function: var(--home-ease-lift), var(--home-ease-in), var(--home-ease-in), var(--home-ease-in);
+    animation-range: contain calc((var(--i) - 0.8) / (var(--n) - 1.05) * 100%) contain calc((var(--i) - 0.35) / (var(--n) - 1.05) * 100%); }
+  #home .home__list > li:first-child { animation-name: none; }
+}
+@media (max-width: 899px) {
+  #home .home__list > li { view-timeline: --home-item block; view-timeline-inset: 0; animation-name: home-msg-opacity, home-msg-scale, home-msg-translate; animation-duration: auto; animation-timeline: --home-item; animation-range: cover 4vh cover 28vh; animation-timing-function: var(--home-ease-in); animation-fill-mode: both; }
+}
+}
+}
+</style>
+<style data-8b-part="scene:places" media="(prefers-reduced-motion: no-preference) and (scripting: enabled)">
+@property --places-open { syntax: '<number>'; inherits: false; initial-value: 1; }
+@property --places-fade { syntax: '<number>'; inherits: false; initial-value: 0; }
+@property --places-in { syntax: '<number>'; inherits: false; initial-value: 1; }
+@property --places-out { syntax: '<number>'; inherits: false; initial-value: 0; }
+@property --places-p { syntax: '<number>'; inherits: true; initial-value: 0; }
+@property --places-lit { syntax: '<number>'; inherits: false; initial-value: 0; }
+@supports (animation-timeline: view()) and (order: sibling-index()) {
+@layer scenes {
+#places { --places-ease-open: linear(0, 0.001 6.3%, 0.0052 10.9%, 0.0135 15%, 0.0266 18.8%, 0.0456 22.5%, 0.0703 26%, 0.1006 29.3%, 0.1373 32.5%, 0.1745 35.2%, 0.216 37.8%, 0.2638 40.4%, 0.3158 42.9%, 0.3645 45%, 0.4153 47%, 0.462 48.7%, 0.5521 51.8%, 0.6132 54.1%, 0.6753 56.7%, 0.7303 59.3%, 0.7822 62.1%, 0.8285 65%, 0.8689 68%, 0.9034 71.1%, 0.9289 73.9%, 0.9507 76.9%, 0.968 80%, 0.9814 83.3%, 0.9906 86.7%, 0.9965 90.4%, 0.9993 94.5%, 1); --places-ease-out: cubic-bezier(0.3333, 1, 0.6667, 1); --places-off-bg: transparent; --places-off-ink: var(--color-8); }
+#places .places__track { height: 400svh; view-timeline: --places-track block; }
+#places .places__stage { position: sticky; top: 0; height: 100svh; padding: 0; grid-template-columns: minmax(0, 0.75fr) minmax(0, 1.25fr); grid-template-rows: auto auto; column-gap: clamp(32px, 5vw, 80px); row-gap: 28px; align-content: center; }
+#places .places__head { grid-column: 1; grid-row: 1; align-self: end; }
+#places .places__list:not(.is-copy) { grid-column: 2; grid-row: 1 / -1; align-self: center; display: grid; grid-template-columns: minmax(0, 1fr); }
+#places .places__list:not(.is-copy) > .places__item { grid-area: 1 / 1; grid-template-columns: minmax(0, 1fr) minmax(0, 0.45fr); align-items: end; gap: 24px; }
+#places .places__list:not(.is-copy) .places__pic { aspect-ratio: 0.92; width: 100%; max-height: 74svh;
+  opacity: calc(1 - var(--places-fade));
+  clip-path: inset(calc(50% * (1 - var(--places-open))) round calc(0.5px * min(var(--places-pic-w-n, 0), var(--places-pic-h-n, 0)) * (1 - var(--places-open))));
+  animation-name: places-open, places-fade; animation-duration: auto; animation-timeline: --places-track, --places-track; animation-fill-mode: both, both;
+  animation-timing-function: var(--places-ease-open), linear;
+  animation-range-start: contain calc((var(--i) - 0.85) / (var(--n) - 0.75) * 100%), contain calc((var(--i) + 0.75) / (var(--n) - 0.75) * 100%);
+  animation-range-end: contain calc((var(--i) - 0.25) / (var(--n) - 0.75) * 100%), contain calc((var(--i) + 0.9) / (var(--n) - 0.75) * 100%); }
+#places .places__list:not(.is-copy) > :first-child .places__pic { animation-name: none, places-fade; }
+#places .places__list:not(.is-copy) > :last-child .places__pic { animation-name: places-open, none; }
+#places .places__list:not(.is-copy) > :only-child .places__pic { animation-name: none, none; }
+#places .places__list:not(.is-copy) > :not(:first-child) .places__pic img { animation-name: places-zoom; animation-duration: auto; animation-timeline: --places-track; animation-fill-mode: both; animation-timing-function: var(--places-ease-out);
+  animation-range: contain calc((var(--i) - 0.85) / (var(--n) - 0.75) * 100%) contain calc((var(--i) - 0.15) / (var(--n) - 0.75) * 100%); }
+#places .places__list:not(.is-copy) .places__text { padding-bottom: 12px;
+  opacity: calc(var(--places-in) * (1 - var(--places-out)));
+  translate: 0 calc(24px * (1 - var(--places-in)) - 16px * var(--places-out));
+  animation-name: places-in, places-out; animation-duration: auto; animation-timeline: --places-track, --places-track; animation-fill-mode: both, both;
+  animation-timing-function: var(--places-ease-out), linear;
+  animation-range-start: contain calc((var(--i) - 0.6) / (var(--n) - 0.75) * 100%), contain calc((var(--i) + 0.15) / (var(--n) - 0.75) * 100%);
+  animation-range-end: contain calc((var(--i) - 0.25) / (var(--n) - 0.75) * 100%), contain calc((var(--i) + 0.4) / (var(--n) - 0.75) * 100%); }
+#places .places__list:not(.is-copy) > :first-child .places__text { animation-name: none, places-out; }
+#places .places__list:not(.is-copy) > :last-child .places__text { animation-name: places-in, none; }
+#places .places__list:not(.is-copy) > :only-child .places__text { animation-name: none, none; }
+#places .places__list.is-copy { grid-column: 1; grid-row: 2; align-self: start; display: grid; grid-template-columns: none; gap: 6px; justify-items: start;
+  animation-name: places-p; animation-duration: auto; animation-timing-function: linear; animation-fill-mode: both; animation-timeline: --places-track; animation-range: contain 0% contain 100%; }
+#places .places__list.is-copy > li { display: block; font-family: var(--font-1); font-size: clamp(1.4rem, 2.2vw, 2rem); line-height: 1.2; padding: 0.1em 0.45em; margin-left: -0.45em; border-radius: var(--radius-3); transition: background-color 0.4s ease, color 0.4s ease;
+  --places-lit: max(0, 1 - max(clamp(0, round(down, var(--places-p) * (var(--n) - 0.75) + 0.55, 1), var(--n) - 1) - var(--i), var(--i) - clamp(0, round(down, var(--places-p) * (var(--n) - 0.75) + 0.55, 1), var(--n) - 1)));
+  background-color: color-mix(in srgb, var(--color-3) calc(100% * var(--places-lit)), var(--places-off-bg));
+  color: color-mix(in srgb, var(--color-1) calc(100% * var(--places-lit)), var(--places-off-ink)); }
+#places .places__list.is-copy .places__pic, #places .places__list.is-copy .places__text > :not(.places__name) { display: none; }
+#places .places__list.is-copy .places__text { display: block; }
+#places .places__list.is-copy .places__name { font: inherit; letter-spacing: inherit; color: inherit; }
+@keyframes places-open { 0% { --places-open: 0; } 100% { --places-open: 1; } }
+@keyframes places-fade { 0% { --places-fade: 0; } 100% { --places-fade: 1; } }
+@keyframes places-in { 0% { --places-in: 0; } 100% { --places-in: 1; } }
+@keyframes places-out { 0% { --places-out: 0; } 100% { --places-out: 1; } }
+@keyframes places-zoom { 0% { scale: 1.25; } 100% { scale: 1; } }
+@keyframes places-p { 0% { --places-p: 0; } 100% { --places-p: 1; } }
+@media (max-width: 899px) {
+  #places { --places-off-bg: var(--color-1); --places-off-ink: var(--color-2); }
+  #places .places__stage { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; align-content: center; row-gap: 18px; padding-top: 48px; }
+  #places .places__head { grid-column: 1; grid-row: 1; gap: 10px; }
+  #places .places__list.is-copy { grid-column: 1; grid-row: 2; display: flex; flex-wrap: wrap; gap: 6px; }
+  #places .places__list:not(.is-copy) { grid-column: 1; grid-row: 3; }
+  #places .places__head .m-text-5 { font-size: 0.9375rem; line-height: 1.45; }
+  #places .places__list.is-copy > li { font-family: var(--font-2); font-size: 0.875rem; font-weight: 500; padding: 0.45em 0.9em; margin: 0; }
+  #places .places__list:not(.is-copy) > .places__item { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+  #places .places__list:not(.is-copy) .places__pic { aspect-ratio: 1.25; }
+}
+}
+}
+</style>
+<style data-8b-part="scene:stories" media="(prefers-reduced-motion: no-preference) and (scripting: enabled)">
+@supports (animation-timeline: view()) and (order: sibling-index()) {
+@layer scenes {
+@keyframes stories-ul-stories-col-translate { 0% { translate: 0px 220px; } 100% { translate: 0px 0px; } }
+@keyframes stories-ul-stories-col-translate-2 { 0% { translate: 0px 60px; } 100% { translate: 0px 0px; } }
+@keyframes stories-ul-stories-col-translate-3 { 0% { translate: 0px 320px; } 100% { translate: 0px 0px; } }
+@keyframes stories-li-stories-note-translate { 0% { translate: -46px 0px; } 100% { translate: 0px 0px; } }
+@keyframes stories-li-stories-note-rotate { 0% { rotate: -3deg; } 100% { rotate: 0deg; } }
+@keyframes stories-li-stories-pic-translate { 0% { translate: 46px 0px; } 100% { translate: 0px 0px; } }
+@keyframes stories-li-stories-pic-rotate { 0% { rotate: 3deg; } 100% { rotate: 0deg; } }
+@media (min-width: 600px) {
+  #stories .stories__cols { view-timeline: --stories-t1 block; view-timeline-inset: 0; }
+  #stories .stories__cols > ul:nth-of-type(-n+3) { animation-timeline: --stories-t1; animation-range: cover 0% cover calc(100% - 100vh); animation-timing-function: linear; animation-fill-mode: both; transform: none; }
+  #stories .stories__cols > ul:nth-of-type(1) { animation-name: stories-ul-stories-col-translate; }
+  #stories .stories__cols > ul:nth-of-type(2) { animation-name: stories-ul-stories-col-translate-2; }
+  #stories .stories__cols > ul:nth-of-type(3) { animation-name: stories-ul-stories-col-translate-3; }
+}
+@media (max-width: 599px) {
+  #stories .stories__cols > ul:nth-of-type(1) > li { view-timeline: --stories-item block; view-timeline-inset: 0; animation-timeline: --stories-item; animation-range: cover 0% cover 45vh; animation-timing-function: cubic-bezier(0.3333, 1, 0.6667, 1); animation-fill-mode: both; transform: none; }
+  #stories .stories__cols > ul:nth-of-type(1) > .m-surface-3 { animation-name: stories-li-stories-note-translate, stories-li-stories-note-rotate; }
+  #stories .stories__cols > ul:nth-of-type(1) > .stories__pic { animation-name: stories-li-stories-pic-translate, stories-li-stories-pic-rotate; }
+  #stories .stories__cols > ul:nth-of-type(1) > .m-surface-2 { animation-name: stories-li-stories-note-translate, stories-li-stories-note-rotate; }
+  #stories .stories__cols > ul:nth-of-type(2) > li { view-timeline: --stories-item-2 block; view-timeline-inset: 0; animation-timeline: --stories-item-2; animation-range: cover 0% cover 45vh; animation-timing-function: cubic-bezier(0.3333, 1, 0.6667, 1); animation-fill-mode: both; transform: none; }
+  #stories .stories__cols > ul:nth-of-type(2) > .m-surface-2 { animation-name: stories-li-stories-pic-translate, stories-li-stories-pic-rotate; }
+  #stories .stories__cols > ul:nth-of-type(2) > .m-surface-3 { animation-name: stories-li-stories-note-translate, stories-li-stories-note-rotate; }
+  #stories .stories__cols > ul:nth-of-type(2) > .stories__pic { animation-name: stories-li-stories-pic-translate, stories-li-stories-pic-rotate; }
+  #stories .stories__cols > ul:nth-of-type(3) > li { view-timeline: --stories-item-3 block; view-timeline-inset: 0; animation-timeline: --stories-item-3; animation-range: cover 0% cover 45vh; animation-timing-function: cubic-bezier(0.3333, 1, 0.6667, 1); animation-fill-mode: both; transform: none; }
+  #stories .stories__cols > ul:nth-of-type(3) > .m-surface-3 { animation-name: stories-li-stories-note-translate, stories-li-stories-note-rotate; }
+  #stories .stories__cols > ul:nth-of-type(3) > .stories__pic { animation-name: stories-li-stories-pic-translate, stories-li-stories-pic-rotate; }
+  #stories .stories__cols > ul:nth-of-type(3) > .m-surface-2 { animation-name: stories-li-stories-note-translate, stories-li-stories-note-rotate; }
+}
+}
+}
+</style>
+<style data-8b-part="scene:contact" media="(prefers-reduced-motion: no-preference) and (scripting: enabled)">
+@property --contact-open { syntax: '<number>'; inherits: false; initial-value: 1; }
+@supports (animation-timeline: view()) and (order: sibling-index()) {
+@layer scenes {
+#contact { container-type: inline-size; view-timeline: --contact-view block; --contact-ease-open: linear(0, 0.001 6.3%, 0.0052 10.9%, 0.0135 15%, 0.0266 18.8%, 0.0456 22.5%, 0.0703 26%, 0.1006 29.3%, 0.1373 32.5%, 0.1745 35.2%, 0.216 37.8%, 0.2638 40.4%, 0.3158 42.9%, 0.3645 45%, 0.4153 47%, 0.462 48.7%, 0.5521 51.8%, 0.6132 54.1%, 0.6753 56.7%, 0.7303 59.3%, 0.7822 62.1%, 0.8285 65%, 0.8689 68%, 0.9034 71.1%, 0.9289 73.9%, 0.9507 76.9%, 0.968 80%, 0.9814 83.3%, 0.9906 86.7%, 0.9965 90.4%, 0.9993 94.5%, 1); --contact-win: min(50cqw, 600px); }
+#contact .contact__sky { --contact-e: calc(1 - var(--contact-open));
+  clip-path: inset(calc((50% - var(--contact-win) / 3.36) * var(--contact-e)) calc((50% - var(--contact-win) / 2) * var(--contact-e))
+    round calc((var(--contact-win) * 0.4 * var(--contact-e) + var(--contact-sky-r) * var(--contact-open)) * round(up, var(--contact-e), 1)) / calc((var(--contact-win) / 3.36 * var(--contact-e) + var(--contact-sky-r) * var(--contact-open)) * round(up, var(--contact-e), 1)));
+  animation-name: contact-open; animation-duration: auto; animation-timeline: --contact-view; animation-fill-mode: both; animation-timing-function: var(--contact-ease-open); animation-range: cover 15vh cover 85vh; }
+#contact .contact__intro, #contact .contact__form { animation-name: contact-lift; animation-duration: auto; animation-timeline: --contact-view; animation-fill-mode: both; animation-timing-function: cubic-bezier(0.3333, 1, 0.6667, 1); }
+#contact .contact__intro { animation-range: cover 36vh cover 78vh; }
+#contact .contact__form { animation-range: cover 43vh cover 85vh; }
+@keyframes contact-open { 0% { --contact-open: 0; } 100% { --contact-open: 1; } }
+@keyframes contact-lift { 0% { translate: 0 60px; opacity: 0.3; } 100% { translate: 0 0; opacity: 1; } }
+}
+}
+</style>
+<style data-8b-part="scene:opening" media="(prefers-reduced-motion: no-preference) and (scripting: enabled)">
+@supports (animation-timeline: view()) and (order: sibling-index()) {
+@layer sections {
+  #opening .op__col { animation: op-rise 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) backwards; }
+  #opening .op__cell { animation: op-card 0.95s cubic-bezier(0.2, 0.7, 0.2, 1) backwards; animation-delay: calc(var(--op-i, 0) * 90ms); }
+  #opening .op__field--1 { animation: op-drift-1 7s ease-in-out infinite alternate; }
+  #opening .op__field--2 { animation: op-drift-2 8s ease-in-out infinite alternate; }
+  #opening .op__chip { animation: op-float 2.6s ease-in-out infinite alternate; }
+  #opening .op__statement, #opening .op__lead, #opening .op__second .op__cta { animation: op-rise .9s cubic-bezier(.2, .7, .2, 1) backwards; }
+  #opening .op__lead { animation-delay: .12s; }
+  #opening .op__second .op__cta { animation-delay: .24s; }
+}
+}
+</style>
+</head>
+<body>
+<!-- navigation: two-part wordmark, four links, phone, a Book a free call button and a menu overlay -->
+<header id="nav" class="nav" data-8b-section="navigation" data-8b-bar="hide" data-8b-bar-after="136px">
+  <div class="nav__bar">
+    <a class="nav__logo" href="#opening" aria-label="Pipit speech, back to the top"><span class="nav__logo-a">pipit</span><span class="nav__logo-b">speech</span></a>
+    <nav class="nav__links" aria-label="Main" data-8b-items>
+      <a class="m-link-2" href="#help">What we help with</a>
+      <a class="m-link-2" href="#visit">First visit</a>
+      <a class="m-link-2" href="#team">Therapists</a>
+      <a class="m-link-2" href="#fees">Fees</a>
+    </nav>
+    <div class="nav__end">
+      <a data-8b-placeholder="phone" class="m-link nav__phone" href="tel:+441630000000">01632 000 000</a>
+      <a class="m-btn-2" href="#contact">Book a free call</a>
+      <button class="m-icon-btn nav__menu-btn" type="button" aria-label="Open the menu" popovertarget="menu"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 5h12M2 11h12"/></svg></button>
+    </div>
+  </div>
+  <div class="nav__menu" id="menu" popover>
+    <button class="m-icon-btn nav__menu-close" type="button" aria-label="Close the menu" popovertarget="menu" popovertargetaction="hide" autofocus><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13"/></svg></button>
+    <nav class="nav__menu-links" aria-label="Menu" data-8b-items>
+      <a href="#help">What we help with</a>
+      <a href="#visit">First visit</a>
+      <a href="#places">Where we meet</a>
+      <a href="#team">Therapists</a>
+      <a href="#fees">Fees</a>
+      <a href="#contact">Contact</a>
+    </nav>
+    <div class="nav__menu-foot">
+      <a class="m-btn-2" href="#contact">Book a free call</a>
+      <a data-8b-placeholder="phone" class="m-link" href="tel:+441630000000">01632 000 000</a>
+    </div>
+  </div>
+</header>
+
+<main>
+<!-- opening: a sky-blue panel with the h1, a short lead and a Book a free call button (animation: scene:opening) -->
+<section id="opening" class="op" data-8b-section="opening">
+  <div class="op__sky" aria-hidden="true"><span class="op__field op__field--1"></span><span class="op__field op__field--2"></span></div>
+  <div class="op__second l-wrap">
+    <h1 class="op__statement m-text-2">Your child has so much to say. We help the words find their way out — together.</h1>
+    <p class="op__lead m-text-5">Most children we meet are simply on their own timetable. Some need more help. Either way, after one visit you'll know where you stand and what to do next.</p>
+    <p class="op__cta"><a class="m-btn" href="#contact"><span class="m-btn__label">Book a free call</span><svg class="m-btn__icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h11M9 4l4 4-4 4"/></svg></a></p>
+    
+  </div>
+</section>
+
+<!-- help: five cards of what the practice helps with, each showing a child's word today and soon (animation: scene:help) -->
+<section id="help" class="help" data-8b-section="help">
+  <div class="l-wrap">
+    <div class="help__head l-head">
+      <h2 class="m-text-2" data-8b-motion="rise" data-8b-enter="92%">What we help with</h2>
+      <p class="m-text-5" data-8b-motion="rise" data-8b-enter="92%">The five things parents ask us about most. Each card shows something a child might say today — and the word we're working towards.</p>
+    </div>
+    <ul class="help__bento" data-8b-items>
+      <li class="help__slot help__slot--a" style="--help-div-help-card-translate-from: -120px; --help-div-help-card-translate-from-2: 200px; --help-div-help-card-rotate-from: -10deg; --help-div-help-card-translate-from-m: -36px; --help-div-help-card-rotate-from-m: -5deg"><div class="help__card m-surface">
+        <div class="help__body">
+          <h3 class="m-text-3">First words</h3>
+          <p class="help__say"><span class="visually-hidden">Today:</span> <s class="help__was">ba</s> <span class="visually-hidden">Soon:</span> <span class="help__now">ball, please</span></p>
+          <p class="help__copy m-text">For toddlers who understand plenty but say little. We build sounds, signs and single words, then put two together.</p>
+          <p class="help__age m-text-4">From 18 months to 4 years</p>
+        </div>
+      </div></li>
+      <li class="help__slot help__slot--b" style="--help-div-help-card-translate-from: 140px; --help-div-help-card-translate-from-2: 260px; --help-div-help-card-rotate-from: 9deg; --help-div-help-card-translate-from-m: 42px; --help-div-help-card-rotate-from-m: 4.5deg"><div class="help__card m-surface">
+        <div class="help__body">
+          <h3 class="m-text-3">Speech sounds</h3>
+          <p class="help__say"><span class="visually-hidden">Today:</span> <s class="help__was">tat</s> <span class="visually-hidden">Soon:</span> <span class="help__now">cat</span></p>
+          <p class="help__copy m-text">Sounds swapped, missed or muddled — lisps, "w" for "r", "t" for "k". We train the ear first, then the mouth.</p>
+          <p class="help__age m-text-4">From 3 to 11 years</p>
+        </div>
+        <div class="help__pic"><img src="img/photo-1771727683903-e19df9f195fa-w530.webp" width="4000" height="6016" alt="A girl in a pink top smiling as she blows a bubble from a wand" loading="lazy" style="object-position: 50% 35%"></div>
+      </div></li>
+      <li class="help__slot help__slot--c" style="--help-div-help-card-translate-from: -100px; --help-div-help-card-translate-from-2: 230px; --help-div-help-card-rotate-from: 8deg; --help-div-help-card-translate-from-m: -30px; --help-div-help-card-rotate-from-m: 4deg"><div class="help__card m-surface">
+        <div class="help__body">
+          <h3 class="m-text-3">Stammering</h3>
+          <p class="help__say"><span class="visually-hidden">Today:</span> <s class="help__was">I w-w-want</s> <span class="visually-hidden">Soon:</span> <span class="help__now">my go!</span></p>
+          <p class="help__copy m-text">Calm, practical help for children who get stuck, repeat or stretch sounds — and for the grown-ups who listen.</p>
+          <p class="help__age m-text-4">From 2 to 11 years</p>
+        </div>
+      </div></li>
+      <li class="help__slot help__slot--d" style="--help-div-help-card-translate-from: 60px; --help-div-help-card-translate-from-2: 290px; --help-div-help-card-rotate-from: -9deg; --help-div-help-card-translate-from-m: 18px; --help-div-help-card-rotate-from-m: -4.5deg"><div class="help__card m-surface">
+        <div class="help__body">
+          <h3 class="m-text-3">Understanding</h3>
+          <p class="help__say"><span class="visually-hidden">Today:</span> <s class="help__was">him goed</s> <span class="visually-hidden">Soon:</span> <span class="help__now">he went</span></p>
+          <p class="help__copy m-text">For children who find it hard to follow instructions, find the right word or put a sentence in order.</p>
+          <p class="help__age m-text-4">From 3 to 11 years</p>
+        </div>
+      </div></li>
+      <li class="help__slot help__slot--e" style="--help-div-help-card-translate-from: 130px; --help-div-help-card-translate-from-2: 250px; --help-div-help-card-rotate-from: 11deg; --help-div-help-card-translate-from-m: 39px; --help-div-help-card-rotate-from-m: 5.5deg"><div class="help__card m-surface">
+        <div class="help__body">
+          <h3 class="m-text-3">Sharing and chatting</h3>
+          <p class="help__say"><span class="visually-hidden">Today:</span> <s class="help__was">(points)</s> <span class="visually-hidden">Soon:</span> <span class="help__now">look, a digger!</span></p>
+          <p class="help__copy m-text">Sharing attention, taking turns and telling you about their day, including support around an autism assessment.</p>
+          <p class="help__age m-text-4">From 18 months to 11 years</p>
+        </div>
+        <div class="help__pic"><img src="img/photo-1659352786602-cc3779db6690-w530.webp" width="6192" height="4128" alt="A boy cupping his hand to whisper a secret into his mother's ear" loading="lazy" style="object-position: 50% 30%"></div>
+      </div></li>
+    </ul>
+  </div>
+</section>
+
+<!-- visit: a held stage: four step cards stack up one over another while the heading words light in turn (animation: scene:visit) -->
+<section id="visit" class="visit" data-8b-section="visit">
+  <div class="visit__panel">
+    <div class="visit__track">
+      <div class="visit__stage l-wrap">
+        <div class="visit__copy" data-8b-box="visit-copy@section">
+          <h2 class="visit__title m-text-2">We <span class="visit__w">talk</span>, <span class="visit__w">play</span>, <span class="visit__w">plan</span> and <span class="visit__w">practise</span>.</h2>
+          <p class="visit__lead m-text-5">From the first phone call to the weekly routine, here's what happens and how much of your time each step takes.</p>
+        </div>
+        <ol class="visit__cards" data-8b-items>
+          <li class="visit__card m-surface">
+            <div class="visit__pic"><img src="img/photo-1758874960809-0a28d83ceb54-w510.webp" width="3840" height="2160" alt="A mother and her young daughter chatting over breakfast at the kitchen table" loading="lazy" style="object-position: 60% 50%"></div>
+            <div class="visit__body">
+              <p class="visit__step m-badge-2">Step 1 · 15 minutes</p>
+              <h3 class="m-text-3">A free call</h3>
+              <p class="m-text">Tell us what you've noticed. We'll say honestly whether to wait and watch or book an assessment, and nobody will chase you either way.</p>
+            </div>
+          </li>
+          <li class="visit__card m-surface">
+            <div class="visit__pic"><img src="img/photo-1728138127500-fb73c1313f76-w510.webp" width="3481" height="2320" alt="A therapist and a parent at a small table with a girl, looking at a picture book together" loading="lazy" style="object-position: 70% 50%"></div>
+            <div class="visit__body">
+              <p class="visit__step m-badge-2">Step 2 · 75 minutes</p>
+              <h3 class="m-text-3">A play-based assessment</h3>
+              <p class="m-text">On the floor with toys, books and bubbles while we listen and watch. You stay in the room the whole time.</p>
+            </div>
+          </li>
+          <li class="visit__card m-surface">
+            <div class="visit__pic"><img src="img/photo-1683921045416-3c511862e8de-w510.webp" width="5701" height="3801" alt="A blank spiral notepad and a pencil on a pale desk" loading="lazy"></div>
+            <div class="visit__body">
+              <p class="visit__step m-badge-2">Step 3 · within a week</p>
+              <h3 class="m-text-3">A plan you can read</h3>
+              <p class="m-text">Two or three goals in plain English, how we'll work on them, and what "better" will look like at home.</p>
+            </div>
+          </li>
+          <li class="visit__card m-surface">
+            <div class="visit__pic"><img src="img/photo-1728138240695-54ebc33215f2-w510.webp" width="3481" height="2320" alt="A therapist sitting on a low chair playing with a little boy and a stacking toy" loading="lazy" style="object-position: 35% 50%"></div>
+            <div class="visit__body">
+              <p class="visit__step m-badge-2">Step 4 · every week</p>
+              <h3 class="m-text-3">Sessions, then ten minutes a day</h3>
+              <p class="m-text">Forty-five minutes with the same therapist, plus a short game for each day. We review the plan every six sessions.</p>
+            </div>
+          </li>
+        </ol>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- play: four play photos with a caption each -->
+<section id="play" class="play" data-8b-section="play">
+  <div class="l-wrap play__grid">
+    <div class="play__head l-head">
+      <h2 class="m-text-2" data-8b-motion="rise" data-8b-enter="92%">Play is the method, not the reward.</h2>
+      <p class="m-text-5" data-8b-motion="rise" data-8b-enter="92%">Children talk most when they're busy having fun. Every game in our playrooms is chosen for the sounds and words it makes easy.</p>
+    </div>
+    <ul class="play__list" data-8b-items>
+      <li class="play__item play__item--a">
+        <div class="play__pic" data-8b-motion="frame"><img src="img/photo-1731922071636-ad7eff642658-w580.webp" width="6502" height="4336" alt="A teal sock puppet with googly eyes against an orange wall" loading="lazy"></div>
+        <p class="play__cap m-text-4" data-8b-motion="rise" data-8b-enter="92%"><b>Sock puppets.</b> Taking turns — my go, your go — without anyone being told to.</p>
+      </li>
+      <li class="play__item play__item--b">
+        <div class="play__pic" data-8b-motion="frame"><img src="img/photo-1633104317310-97e79f474285-w580.webp" width="4445" height="2959" alt="A toy telephone with a smiling face beside a toy truck" loading="lazy" style="object-position: 35% 50%"></div>
+        <p class="play__cap m-text-4" data-8b-motion="rise" data-8b-enter="92%"><b>A toy phone.</b> First conversations, with no pressure to look at anyone.</p>
+      </li>
+      <li class="play__item play__item--c">
+        <div class="play__pic" data-8b-motion="frame"><img src="img/photo-1779117864334-0ca453940e1c-w380.webp" width="5152" height="7728" alt="A toddler in a pink jumper blowing bubbles outdoors" loading="lazy" style="object-position: 50% 30%"></div>
+        <p class="play__cap m-text-4" data-8b-motion="rise" data-8b-enter="92%"><b>Bubbles.</b> Round lips for "oo" and "w", and a very good reason to say "more".</p>
+      </li>
+      <li class="play__item play__item--d">
+        <div class="play__pic" data-8b-motion="frame"><img src="img/photo-1713942590283-59867d5e3f8d-w570.webp" width="6000" height="4000" alt="A mother and her little boy lying in a play tent, laughing over a picture book" loading="lazy" style="object-position: 50% 40%"></div>
+        <p class="play__cap m-text-4" data-8b-motion="rise" data-8b-enter="92%"><b>Den reading.</b> Naming, pointing and waiting for the next page.</p>
+      </li>
+    </ul>
+  </div>
+</section>
+
+<!-- home: a held stage: a message thread between a parent and a therapist that plays out message by message (animation: scene:home) -->
+<section id="home" class="home" data-8b-section="home">
+  <div class="home__panel">
+    <div class="home__track">
+      <div class="home__stage l-wrap">
+        <div class="home__side">
+          <h2 class="m-text-2">Ten minutes a day, and someone to ask.</h2>
+          <p class="m-text-5">Between sessions you get a short game for each day and a direct line to your own therapist. Most questions are answered the same day.</p>
+          <ul class="home__gets m-text" data-8b-items>
+            <li><svg viewBox="0 0 22 22" aria-hidden="true"><path d="M4 11.5l4.5 4.5L18 6.5"/></svg><span>A game for each day, sent after every session</span></li>
+            <li><svg viewBox="0 0 22 22" aria-hidden="true"><path d="M4 11.5l4.5 4.5L18 6.5"/></svg><span>Messages answered by your therapist, not a call centre</span></li>
+            <li><svg viewBox="0 0 22 22" aria-hidden="true"><path d="M4 11.5l4.5 4.5L18 6.5"/></svg><span>A short video whenever a new sound needs showing</span></li>
+          </ul>
+        </div>
+        <div class="home__thread m-surface">
+          <p class="home__thread-head m-text-4"><span class="home__avatar" aria-hidden="true">E</span><span><b>Ellis</b> · Theo's therapist</span></p>
+          <div class="home__window">
+            <ol class="home__list" data-8b-items>
+              <li class="home__msg home__msg--parent" data-8b-box="home-msg"><p class="m-text">We did the sock game at bath time. He said "sock" with a proper s!</p><p class="home__time m-text-4">Monday 19:12 · Marcus</p></li>
+              <li class="home__msg home__msg--team" data-8b-box="home-msg"><p class="m-text">That's the one we've been waiting for. Five goes, then stop while it's still fun.</p><p class="home__time m-text-4">Monday 19:40 · Ellis</p></li>
+              <li class="home__msg home__msg--parent" data-8b-box="home-msg"><p class="m-text">He's started correcting his teddy: "Not tock — SOCK."</p><p class="home__time m-text-4">Wednesday 08:05 · Marcus</p></li>
+              <li class="home__msg home__msg--team" data-8b-box="home-msg"><p class="m-text">That's him hearing the difference. Next week we'll try s at the ends of words: bus, house, yes.</p><p class="home__time m-text-4">Wednesday 09:10 · Ellis</p></li>
+              <li class="home__msg home__msg--parent" data-8b-box="home-msg"><p class="m-text">Practice done in the car on the way to school. Ten minutes, every day this week.</p><p class="home__time m-text-4">Friday 08:40 · Marcus</p></li>
+              <li class="home__msg home__msg--team" data-8b-box="home-msg"><p class="m-text">Then he's earned a sticker and you've earned a cup of tea. See you both on Tuesday.</p><p class="home__time m-text-4">Friday 12:15 · Ellis</p></li>
+            </ol>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- team: four therapist cards with roles, working days and a photo -->
+<section id="team" class="team" data-8b-section="team">
+  <div class="l-wrap">
+    <div class="team__head l-head">
+      <h2 class="m-text-2" data-8b-motion="rise" data-8b-enter="92%">Who you'll see — every time</h2>
+      <p class="m-text-5" data-8b-motion="rise" data-8b-enter="92%">Four therapists, all registered with the HCPC and members of the Royal College of Speech and Language Therapists. Your child keeps the same one from the first call to the last session.</p>
+    </div>
+    <ul class="team__grid" data-8b-items>
+      <li class="team__card m-surface">
+        <h3 class="m-text-3">Ruth Adeyemi</h3>
+        <p class="team__role m-text-4">Founder · late talkers and early language</p>
+        <ul class="team__days" data-8b-items><li class="m-badge-2" data-8b-motion="chip" data-8b-enter="94%">Mon</li><li class="m-badge-2" data-8b-motion="chip" data-8b-enter="94%">Tue</li><li class="m-badge-2" data-8b-motion="chip" data-8b-enter="94%">Thu</li></ul>
+        <p class="team__line">Fourteen years in NHS community clinics before Pipit. Still gets down on the floor for every session.</p>
+        <div class="team__pic" data-8b-motion="frame"><img src="img/photo-1707109533624-0faecae2c3ba-w210.webp" width="4000" height="6000" alt="Ruth Adeyemi, smiling, in a white shirt" loading="lazy"></div>
+      </li>
+      <li class="team__card m-surface">
+        <h3 class="m-text-3">Ellis Moran</h3>
+        <p class="team__role m-text-4">Speech sounds and stammering</p>
+        <ul class="team__days" data-8b-items><li class="m-badge-2" data-8b-motion="chip" data-8b-enter="94%">Tue</li><li class="m-badge-2" data-8b-motion="chip" data-8b-enter="94%">Wed</li><li class="m-badge-2" data-8b-motion="chip" data-8b-enter="94%">Fri</li></ul>
+        <p class="team__line">Trained in the Lidcombe Program for young children who stammer. A very convincing dinosaur.</p>
+        <div class="team__pic" data-8b-motion="frame"><img src="img/photo-1585917170055-e40d30c73414-w210.webp" width="3648" height="5472" alt="Ellis Moran, grinning, in a dark jumper" loading="lazy"></div>
+      </li>
+      <li class="team__card m-surface">
+        <h3 class="m-text-3">Priya Sandhu</h3>
+        <p class="team__role m-text-4">Sharing and chatting · nursery visits</p>
+        <ul class="team__days" data-8b-items><li class="m-badge-2" data-8b-motion="chip" data-8b-enter="94%">Mon</li><li class="m-badge-2" data-8b-motion="chip" data-8b-enter="94%">Wed</li><li class="m-badge-2" data-8b-motion="chip" data-8b-enter="94%">Thu</li></ul>
+        <p class="team__line">Speaks Punjabi and Hindi, and works with nursery teams across Exeter so the same words are used all week.</p>
+        <div class="team__pic" data-8b-motion="frame"><img src="img/photo-1642449687660-edfa899f7618-w240.webp" width="5304" height="6630" alt="Priya Sandhu, laughing, one hand behind her head" loading="lazy"></div>
+      </li>
+      <li class="team__card m-surface">
+        <h3 class="m-text-3">Cerys Lloyd</h3>
+        <p class="team__role m-text-4">Older children · online clinic</p>
+        <ul class="team__days" data-8b-items><li class="m-badge-2" data-8b-motion="chip" data-8b-enter="94%">Wed</li><li class="m-badge-2" data-8b-motion="chip" data-8b-enter="94%">Thu</li><li class="m-badge-2" data-8b-motion="chip" data-8b-enter="94%">Fri</li></ul>
+        <p class="team__line">Runs our online sessions for families across Devon and Cornwall, and works in Welsh too.</p>
+        <div class="team__pic" data-8b-motion="frame"><img src="img/photo-1578412004177-21321e29f735-w220.webp" width="3254" height="4326" alt="Cerys Lloyd, laughing, arms folded, in a white top" loading="lazy"></div>
+      </li>
+    </ul>
+  </div>
+</section>
+
+<!-- places: a held stage: four places to meet open one after another in a single photo window (animation: scene:places) -->
+<section id="places" class="places" data-8b-section="places">
+  <div class="places__panel">
+    <div class="places__track">
+      <div class="places__stage l-wrap">
+        <div class="places__head">
+          <h2 class="m-text-2">Where we meet</h2>
+          <p class="m-text-5">Wherever your child talks most easily. Most families mix two: the clinic for the assessment, then home or nursery for the weekly work.</p>
+        </div>
+        <ul class="places__list" data-8b-items data-8b-copies="1">
+          <li class="places__item places__item--clinic">
+            <div class="places__pic" data-8b-box="places-pic"><img src="img/photo-1763310225537-f7161d5c93e9-w480.webp" width="6240" height="4160" alt="A bright playroom with small white tables, star-backed chairs and a play kitchen" loading="lazy" style="object-position: 40% 50%"></div>
+            <div class="places__text"><h3 class="places__name m-text-3">Our clinic</h3><p class="m-text">Two playrooms on Example Street, a quiet waiting room and parking behind the building.</p></div>
+          </li>
+          <li class="places__item places__item--home">
+            <div class="places__pic" data-8b-box="places-pic"><img src="img/photo-1758687126048-4790d3d7e4ea-w560.webp" width="3840" height="2160" alt="A father and his son lying on a living-room rug, grinning at each other" loading="lazy" style="object-position: 45% 50%"></div>
+            <div class="places__text"><h3 class="places__name m-text-3">At home</h3><p class="m-text">Where most children are most themselves. We bring the toys; you keep the kettle on.</p></div>
+          </li>
+          <li class="places__item places__item--nursery">
+            <div class="places__pic" data-8b-box="places-pic"><img src="img/photo-1779398422654-ea500a9649c3-w500.webp" width="5492" height="3452" alt="A group of young children sitting on a nursery carpet, listening closely" loading="lazy" style="object-position: 40% 50%"></div>
+            <div class="places__text"><h3 class="places__name m-text-3">At nursery or school</h3><p class="m-text">We work beside keyworkers and teachers, so the same words are used every day of the week.</p></div>
+          </li>
+          <li class="places__item places__item--online">
+            <div class="places__pic" data-8b-box="places-pic"><img src="img/photo-1758598738092-a7cd486baadd-w560.webp" width="3840" height="2160" alt="A mother and daughter on a sofa, smiling at a laptop screen" loading="lazy" style="object-position: 55% 50%"></div>
+            <div class="places__text"><h3 class="places__name m-text-3">Online</h3><p class="m-text">Live sessions on a laptop, with a box of games we post to you before the first one.</p></div>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- stories: three columns of parent quotes and photos moving at different speeds (animation: scene:stories) -->
+<section id="stories" class="stories" data-8b-section="stories">
+  <div class="l-wrap">
+    <div class="stories__head l-head">
+      <h2 class="m-text-2" data-8b-motion="rise" data-8b-enter="92%">Families, in their own words</h2>
+      <p class="m-text-5" data-8b-motion="rise" data-8b-enter="92%">From parents who started exactly where you are now.</p>
+    </div>
+    <div class="stories__cols">
+      <ul class="stories__col" data-8b-items data-8b-fixed="3">
+        <li class="stories__note m-surface-3"><blockquote><p class="m-text">"We'd waited eleven months for an appointment. Ruth saw Noah within a fortnight and gave us things to try that same evening."</p></blockquote><p class="stories__who m-text-4"><b>Laura Pike</b>Noah's mum · first words, age 2</p></li>
+        <li class="stories__pic"><img src="img/photo-1604241023927-f1449cb8a7e8-w710.webp" width="5184" height="3456" alt="A toddler with a hair clip gazing at her mother, cheek to cheek" loading="lazy" style="object-position: 35% 50%"></li>
+        <li class="stories__note m-surface-2"><blockquote><p class="m-text">"The nursery visits made all the difference. Priya and Mia's keyworker used the same picture cards every single day."</p></blockquote><p class="stories__who m-text-4"><b>Hannah Cole</b>Mia's mum · sharing and chatting, age 3</p></li>
+      </ul>
+      <ul class="stories__col" data-8b-items data-8b-fixed="3">
+        <li class="stories__note m-surface-2"><blockquote><p class="m-text">"Theo used to say 'tat' and 'dot' for cat and dog. Now he corrects his grandad."</p></blockquote><p class="stories__who m-text-4"><b>Marcus Bell</b>Theo's dad · speech sounds, age 4</p></li>
+        <li class="stories__note m-surface-3"><blockquote><p class="m-text">"Ellis never once told Jamie to slow down. He gave him room, and showed us how to give him room too."</p></blockquote><p class="stories__who m-text-4"><b>Fran O'Neill</b>Jamie's mum · stammering, age 6</p></li>
+        <li class="stories__pic"><img src="img/photo-1648171124585-fc179fe7f108-w710.webp" width="5472" height="3648" alt="A little boy kneeling on a sofa, pointing at a picture book" loading="lazy" style="object-position: 45% 50%"></li>
+      </ul>
+      <ul class="stories__col" data-8b-items data-8b-fixed="3">
+        <li class="stories__note m-surface-3"><blockquote><p class="m-text">"Online sounded odd for a five-year-old. It wasn't — Cerys had Arlo hunting for 's' words under the sofa."</p></blockquote><p class="stories__who m-text-4"><b>Owen Price</b>Arlo's dad · speech sounds, age 5</p></li>
+        <li class="stories__pic"><img src="img/photo-1758598738053-38fe05aa2f34-w840.webp" width="3840" height="2160" alt="A mother and daughter pulling round-mouthed faces at the camera on their sofa" loading="lazy" style="object-position: 62% 50%"></li>
+        <li class="stories__note m-surface-2"><blockquote><p class="m-text">"Clear, kind and honest. She even told us when it was time to stop, which we didn't expect."</p></blockquote><p class="stories__who m-text-4"><b>Grace Tanaka</b>Hugo's mum · understanding, age 7</p></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- fees: a price list of five items and four questions on one panel -->
+<section id="fees" class="fees" data-8b-section="fees">
+  <div class="fees__panel">
+    <div class="fees__grid l-wrap">
+      <div class="fees__intro">
+        <h2 class="m-text-2" data-8b-motion="rise" data-8b-enter="92%">Fees, plainly</h2>
+        <p class="m-text-5" data-8b-motion="rise" data-8b-enter="92%">No packages to sign up to, and no charge for cancelling with 48 hours' notice. You pay after each session.</p>
+        <div class="fees__faq" data-8b-items>
+          <details class="fees__q"><summary class="m-text-3">Do we need a referral?</summary><p class="fees__a m-text">No. Parents can book with us directly. If your GP or health visitor has written to you, bring the letter along.</p></details>
+          <details class="fees__q"><summary class="m-text-3">What if my child won't join in?</summary><p class="fees__a m-text">That's common, and it tells us something too. The first session is play on their terms, and you stay in the room.</p></details>
+          <details class="fees__q"><summary class="m-text-3">How many sessions will we need?</summary><p class="fees__a m-text">It varies. We review the plan every six sessions and tell you honestly when it's time to stop.</p></details>
+          <details class="fees__q"><summary class="m-text-3">Can we claim the cost back?</summary><p class="fees__a m-text">Some health insurers cover therapy from an HCPC-registered therapist. You'll get an itemised receipt for every session.</p></details>
+        </div>
+      </div>
+      <div class="fees__list m-surface">
+        <dl data-8b-items>
+          <div class="fees__row"><dt class="fees__name m-text">Free call with a therapist</dt><dd class="fees__price">£0</dd><dd class="fees__note m-text-4">15 minutes, by phone, at a time that suits you</dd></div>
+          <div class="fees__row"><dt class="fees__name m-text">First assessment and written plan</dt><dd class="fees__price">£165</dd><dd class="fees__note m-text-4">75 minutes in clinic or at home, plan within a week</dd></div>
+          <div class="fees__row"><dt class="fees__name m-text">Clinic or online session</dt><dd class="fees__price">£72</dd><dd class="fees__note m-text-4">45 minutes, with that week's games to take home</dd></div>
+          <div class="fees__row"><dt class="fees__name m-text">Home or nursery visit</dt><dd class="fees__price">£85</dd><dd class="fees__note m-text-4">45 minutes, travel included within Exeter</dd></div>
+          <div class="fees__row"><dt class="fees__name m-text">Report for school or an EHCP</dt><dd class="fees__price">£120</dd><dd class="fees__note m-text-4">From this price, quoted before we start</dd></div>
+        </dl>
+        <p class="fees__small m-text-4">Sibling sessions back to back are £10 off each. Ask us about reduced fees if cost is what's stopping you.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- contact: a sky panel that opens from a stadium window, with details and a call request form (animation: scene:contact) -->
+<section id="contact" class="contact" data-8b-section="contact">
+  <div class="contact__sky" aria-hidden="true"></div>
+  <div class="contact__grid l-wrap">
+    <div class="contact__intro">
+      <h2 class="m-text-2">Book a free call</h2>
+      <p class="m-text-5">Tell us a little about your child and we'll ring you back within one working day. Nothing to prepare, nothing to commit to.</p>
+      <dl class="contact__details">
+        <div><dt class="m-text-4">Clinic</dt><dd>1 Example Street<br>Exeter EX2 0ZZ</dd></div>
+        <div><dt class="m-text-4">Phone</dt><dd><a data-8b-placeholder="phone" class="m-link" href="tel:+441630000000">01632 000 000</a></dd></div>
+        <div><dt class="m-text-4">Email</dt><dd><a data-8b-placeholder="email" class="m-link" href="mailto:hello@pipit.example">hello@pipit.example</a></dd></div>
+        <div><dt class="m-text-4">Hours</dt><dd>Monday to Friday, 8:30–18:00<br>Saturday mornings by arrangement</dd></div>
+      </dl>
+    </div>
+    <form data-8b-placeholder="form" class="contact__form m-surface" action="#contact" method="post">
+      <div class="contact__pair">
+        <div class="m-field"><label class="m-field__label" for="cf-name">Your name</label><input class="m-field__control" id="cf-name" name="name" type="text" autocomplete="name" required></div>
+        <div class="m-field"><label class="m-field__label" for="cf-phone">Phone or email</label><input class="m-field__control" id="cf-phone" name="reach" type="text" autocomplete="tel" required></div>
+      </div>
+      <div class="m-field"><label class="m-field__label" for="cf-age">Your child's age</label><select class="m-field__control" id="cf-age" name="age"><option>Under 2</option><option>2 to 3 years</option><option selected>3 to 5 years</option><option>5 to 8 years</option><option>8 to 11 years</option></select></div>
+      <div class="m-field"><label class="m-field__label" for="cf-note">What have you noticed?</label><textarea class="m-field__control" id="cf-note" name="note" rows="4"></textarea></div>
+      <div class="contact__send">
+        <button class="m-btn" type="submit"><span class="m-btn__label">Request a call</span><svg class="m-btn__icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h11M9 4l4 4-4 4"/></svg></button>
+        <p class="m-text-4">We only use these details to call you back.</p>
+      </div>
+      <p class="contact__done m-text" role="status" hidden>Thank you — we'll call you within one working day.</p>
+      <p class="contact__error m-text-4" hidden>Please add your name and a phone number or email so we can reach you.</p>
+    </form>
+  </div>
+</section>
+</main>
+
+<!-- footer: wordmark with a line, address, contact, page links and the legal line -->
+<footer id="footer" class="foot" data-8b-section="footer">
+  <div class="l-wrap">
+    <div class="foot__grid">
+      <div class="foot__brand" data-8b-motion="rise" data-8b-enter="92%">
+        <a class="foot__logo" href="#opening" aria-label="Pipit speech, back to the top"><b>pipit</b><span>speech</span></a>
+        <p class="m-text">Speech and language therapy for children, in Exeter and online. A small practice, the same therapist, plenty of play.</p>
+      </div>
+      <div class="foot__col" data-8b-motion="rise" data-8b-enter="92%">
+        <h2 class="m-text-4">Visit</h2>
+        <p class="m-text">1 Example Street<br>Exeter EX2 0ZZ</p>
+        <p class="m-text-4">Parking behind the building and a step-free entrance.</p>
+      </div>
+      <div class="foot__col" data-8b-motion="rise" data-8b-enter="92%">
+        <h2 class="m-text-4">Talk to us</h2>
+        <ul class="m-text" data-8b-items>
+          <li><a data-8b-placeholder="phone" class="m-link-3" href="tel:+441630000000">01632 000 000</a></li>
+          <li><a data-8b-placeholder="email" class="m-link-3" href="mailto:hello@pipit.example">hello@pipit.example</a></li>
+          <li>Monday to Friday, 8:30–18:00</li>
+        </ul>
+      </div>
+      <div class="foot__col" data-8b-motion="rise" data-8b-enter="92%">
+        <h2 class="m-text-4">On this page</h2>
+        <ul class="m-text" data-8b-items>
+          <li><a class="m-link-3" href="#help">What we help with</a></li>
+          <li><a class="m-link-3" href="#visit">First visit</a></li>
+          <li><a class="m-link-3" href="#places">Where we meet</a></li>
+          <li><a class="m-link-3" href="#team">Therapists</a></li>
+          <li><a class="m-link-3" href="#fees">Fees</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="foot__base m-text-4">
+      <p>© 2026 Pipit Speech Ltd · Design: <a href="https://8b.com/" style="color:inherit" data-8b-credit>8B</a> · Registered in England and Wales · Our therapists are registered with the HCPC</p>
+      <a class="m-link-3" href="#contact">Book a free call</a>
+    </div>
+  </div>
+</footer>
+
+
+
+<script data-8b-part="8b">
+(() => {
+const root = document.documentElement;
+const live = matchMedia('(prefers-reduced-motion: no-preference)').matches
+&& CSS.supports('animation-timeline: view()') && CSS.supports('order: sibling-index()');
+const ready = fn => document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', fn, { once: true }) : fn();
+const sheet = css => { const s = new CSSStyleSheet(); s.replaceSync(css); document.adoptedStyleSheets = [...document.adoptedStyleSheets, s]; };
+const guard = (name, fn) => { try { fn(); } catch (error) { console.error(`[8b] ${name} failed`, error); } };
+const measures = new Set();
+let queued = false;
+const measure = fn => { measures.add(fn); guard('measure', fn); };
+const remeasure = () => { if (queued) return; queued = true; requestAnimationFrame(() => { queued = false; measures.forEach(fn => guard('measure', fn)); }); };
+const box = element => {
+if (!(element instanceof HTMLElement)) { const r = element.getBoundingClientRect(); return { x: r.left + scrollX, y: r.top + scrollY, w: r.width, h: r.height }; }
+let x = 0, y = 0, node = element;
+while (node) { x += node.offsetLeft; y += node.offsetTop; node = node.offsetParent; }
+return { x, y, w: element.offsetWidth, h: element.offsetHeight };
+};
+let settled;
+window.motionReady = new Promise(resolve => { settled = resolve; });
+
+ready(() => {
+if (live) guard('copies', () => document.querySelectorAll('[data-8b-copies]').forEach(element => {
+const [count, mode] = element.getAttribute('data-8b-copies').trim().split(/\s+/);
+const n = Math.max(0, parseInt(count, 10) || 0);
+const sources = mode === 'children' ? [...element.children] : [element];
+const clean = copy => {
+copy.removeAttribute('data-8b-copies');
+copy.setAttribute('aria-hidden', 'true');
+copy.setAttribute('inert', '');
+copy.classList.add('is-copy');
+[copy, ...copy.querySelectorAll('[id]')].forEach(node => node.removeAttribute('id'));
+[copy, ...copy.querySelectorAll('[data-8b-box]')].forEach(node => node.removeAttribute('data-8b-box'));
+copy.querySelectorAll('img').forEach(img => { img.alt = ''; img.removeAttribute('fetchpriority'); });
+if (copy.tagName === 'IMG') { copy.alt = ''; copy.removeAttribute('fetchpriority'); }
+};
+sources.forEach(source => { source.style.setProperty('--copy', 0); source.style.setProperty('--copies', n); });
+let anchor = element;
+for (let k = 1; k <= n; k++) {
+const made = sources.map(source => { const copy = source.cloneNode(true); clean(copy); copy.style.setProperty('--copy', k); return copy; });
+if (mode === 'children') element.append(...made);
+else { anchor.after(made[0]); anchor = made[0]; }
+}
+}));
+
+new ResizeObserver(remeasure).observe(document.body);
+document.fonts.ready.then(remeasure);
+addEventListener('load', remeasure);
+
+guard('box', () => {
+const boxes = [...document.querySelectorAll('[data-8b-box]')];
+measure(() => {
+const writes = [[root, '--doc-h', root.scrollHeight + 'px']], bases = new Map();
+for (const element of boxes) {
+const section = element.closest('[data-8b-section]') || root;
+if (!bases.has(section)) bases.set(section, box(section));
+const own = box(element), base = bases.get(section);
+const values = { x: own.x - base.x, y: own.y - base.y, px: own.x, py: own.y, w: own.w, h: own.h, cw: element.clientWidth, ch: element.clientHeight, sw: element.scrollWidth, sh: element.scrollHeight };
+for (const token of element.getAttribute('data-8b-box').trim().split(/\s+/)) {
+const [name, where] = token.split('@');
+const target = where === 'section' ? section : where === 'html' ? root : element;
+for (const [key, value] of Object.entries(values)) {
+const rounded = Math.round(value * 100) / 100;
+writes.push([target, `--${name}-${key}`, rounded + 'px'], [target, `--${name}-${key}-n`, rounded]);
+}
+}
+}
+for (const [target, name, value] of writes) target.style.setProperty(name, value);
+});
+});
+
+if (live && matchMedia('(pointer: fine)').matches) guard('wheel', () => {
+let target = scrollY, current = scrollY, last = 0, running = false;
+const inner = (node, dy) => {
+for (; node && node !== document.body && node !== root; node = node.parentElement) {
+if (!/(auto|scroll)/.test(getComputedStyle(node).overflowY) || node.scrollHeight <= node.clientHeight) continue;
+if (dy > 0 ? node.scrollTop + node.clientHeight < node.scrollHeight - 1 : node.scrollTop > 0) return true;
+}
+return false;
+};
+const step = now => {
+current += (target - current) * (1 - Math.exp(-5.3 * Math.min(0.05, (now - last) / 1000)));
+last = now;
+if (Math.abs(target - current) < 0.5) current = target;
+scrollTo({ top: current, behavior: 'instant' });
+if (current !== target) requestAnimationFrame(step); else running = false;
+};
+addEventListener('wheel', event => {
+if (event.ctrlKey || document.querySelector(':popover-open') || Math.abs(event.deltaX) > Math.abs(event.deltaY) || inner(event.target, event.deltaY)) return;
+event.preventDefault();
+if (!running) target = current = scrollY;
+const unit = event.deltaMode === 1 ? 40 : event.deltaMode === 2 ? innerHeight : 1;
+target = Math.max(0, Math.min(root.scrollHeight - innerHeight, target + event.deltaY * unit * 0.95));
+if (!running) { running = true; last = performance.now(); requestAnimationFrame(step); }
+}, { passive: false });
+});
+
+if (live) guard('enter', () => {
+const at = element => { const own = parseFloat(element.getAttribute('data-8b-enter')); return own >= 0 && own <= 100 ? own / 100 : 0.88; };
+let pending = [...document.querySelectorAll('[data-8b-motion]')].map(element => ({ element, y: 0, at: at(element), back: /\btoggle\b/.test(element.getAttribute('data-8b-enter')) }));
+let checking = false;
+const check = () => {
+checking = false;
+pending = pending.filter(item => { const out = item.y >= scrollY + innerHeight * item.at; item.element.classList.toggle('is-in', !out); return out || item.back; });
+};
+const queue = () => { if (!checking) { checking = true; requestAnimationFrame(check); } };
+measure(() => { pending.forEach(item => { item.y = box(item.element).y; }); queue(); });
+addEventListener('scroll', queue, { passive: true });
+});
+
+if (live) guard('split', () => {
+sheet('[data-8b-split=lines]>.line{display:block;overflow:clip;padding-block:.12em;margin-block:-.12em}[data-8b-split=lines]>.line:not(:last-child){margin-bottom:0}[data-8b-split=lines]>.line+.line{margin-top:-.24em}.line+.line>.line__in{text-indent:0}:where(h1,h2,h3,h4,h5,h6,p,div,blockquote,figcaption,dd,dt):where([data-8b-split="lines"]:has(>.line)){display:flow-root}.line__in{display:block}.kit-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}');
+const sources = new WeakMap(), widths = new WeakMap(), segmenter = new Intl.Segmenter(undefined, { granularity: 'grapheme' });
+const span = (className, text) => { const element = document.createElement('span'); element.className = className; if (text != null) element.textContent = text; return element; };
+const split = element => {
+const mode = element.getAttribute('data-8b-split'), again = sources.has(element);
+if (again) element.innerHTML = sources.get(element); else sources.set(element, element.innerHTML);
+const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT), texts = [];
+while (walker.nextNode()) texts.push(walker.currentNode);
+let index = 0;
+for (const node of texts) {
+const fragment = document.createDocumentFragment();
+for (const piece of node.data.split(/(\s+)/)) {
+if (!piece) continue;
+if (/^\s+$/.test(piece)) { fragment.append(piece); continue; }
+const word = span('w');
+if (mode === 'chars') {
+word.setAttribute('aria-hidden', 'true');
+for (const part of segmenter.segment(piece)) { const c = span('c', part.segment); c.style.setProperty('--i', index++); word.append(c); }
+} else { word.textContent = piece; if (mode === 'words') word.style.setProperty('--i', index++); }
+fragment.append(word);
+}
+node.replaceWith(fragment);
+}
+if (mode === 'chars') element.append(span('kit-sr', element.textContent.replace(/\s+/g, ' ').trim()));
+if (mode === 'lines') {
+const lines = [];
+let top = null;
+for (const child of [...element.childNodes]) {
+const probe = child.nodeType === 1 ? child : null;
+const y = probe ? probe.getBoundingClientRect().top : top;
+if (probe && (top === null || Math.abs(y - top) > 2)) { lines.push([]); top = y; }
+if (!lines.length) lines.push([]);
+lines.at(-1).push(child);
+}
+lines.forEach((nodes, i) => { const line = span('line'), inner = span('line__in'); line.style.setProperty('--i', i); nodes[0].before(line); inner.append(...nodes); line.append(inner); });
+index = lines.length;
+widths.set(element, element.clientWidth);
+}
+element.style.setProperty('--n', index);
+if (again) element.getAnimations({ subtree: true }).forEach(animation => { if (animation.timeline === document.timeline) try { animation.finish(); } catch {} });
+};
+const pending = [];
+let busy = false;
+const drain = () => {
+if (busy) return;
+const element = pending.shift();
+if (!element) return;
+busy = true;
+setTimeout(() => { guard('split', () => split(element)); busy = false; drain(); }, 0);
+};
+const near = new IntersectionObserver(entries => entries.forEach(entry => { if (!entry.isIntersecting) return; near.unobserve(entry.target); pending.push(entry.target); drain(); }), { rootMargin: '100% 0px' });
+document.fonts.ready.then(() => document.querySelectorAll('[data-8b-split]').forEach(element => near.observe(element)));
+measures.add(() => document.querySelectorAll('[data-8b-split="lines"]').forEach(element => { if (sources.has(element) && widths.get(element) !== element.clientWidth) { pending.push(element); drain(); } }));
+});
+
+if (live) guard('loops', () => {
+sheet('[data-8b-off],[data-8b-off]::before,[data-8b-off]::after{animation-play-state:paused!important}');
+const seen = new Set(), loops = new Map(), started = new Set();
+let looking = false;
+const watch = new IntersectionObserver(entries => {
+entries.forEach(entry => entry.isIntersecting ? seen.add(entry.target) : seen.delete(entry.target));
+loops.forEach((section, element) => element.toggleAttribute('data-8b-off', !seen.has(element) && !seen.has(section)));
+});
+const look = animations => animations.forEach(animation => {
+const element = animation.effect?.target;
+if (!element || loops.has(element) || animation.timeline !== document.timeline || animation.effect.getTiming().iterations !== Infinity) return;
+const section = element.closest('[data-8b-section],section,header,footer') || element;
+loops.set(element, section); watch.observe(element); watch.observe(section);
+});
+look(document.getAnimations());
+addEventListener('load', () => look(document.getAnimations()));
+document.addEventListener('animationstart', event => {
+started.add(event.target);
+if (!looking) { looking = true; requestAnimationFrame(() => { looking = false; started.forEach(element => look(element.getAnimations({ subtree: true }))); started.clear(); }); }
+}, true);
+});
+
+document.querySelectorAll('[data-8b-bar~="hide"]').forEach(bar => guard('bar', () => {
+let after = 0, last = scrollY, travel = 0, frame = 0;
+measure(() => {
+const value = (bar.getAttribute('data-8b-bar-after') || '0px').trim();
+if (/h$/.test(value)) after = parseFloat(value) * bar.offsetHeight;
+else if (/px$|^\d/.test(value)) after = parseFloat(value);
+else { const element = document.querySelector(value); after = element ? box(element).y + element.offsetHeight - bar.offsetHeight : 0; }
+});
+const update = () => {
+frame = 0;
+const y = scrollY, dy = y - last;
+last = y;
+if (y <= after || document.querySelector(':popover-open')) { bar.removeAttribute('data-8b-hidden'); travel = 0; return; }
+if (Math.sign(dy) !== Math.sign(travel)) travel = 0;
+travel += dy;
+if (travel > 6) bar.setAttribute('data-8b-hidden', '');
+else if (travel < -6) bar.removeAttribute('data-8b-hidden');
+};
+addEventListener('scroll', () => { if (!frame) frame = requestAnimationFrame(update); }, { passive: true });
+bar.addEventListener('focusin', () => bar.removeAttribute('data-8b-hidden'));
+update();
+}));
+
+document.addEventListener('click', event => {
+const link = event.target.closest?.('a[href]');
+const open = link?.closest(':popover-open');
+if (open) open.hidePopover();
+});
+
+if (live) document.fonts.ready.then(() => requestAnimationFrame(() => requestAnimationFrame(settled))); else settled();
+});
+})();
+</script>
+</body>
+</html>

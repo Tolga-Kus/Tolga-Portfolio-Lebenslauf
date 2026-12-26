@@ -1,0 +1,586 @@
+<!doctype html>
+<!--
+  Free website template by 8B: https://8b.com/templates/murmur/
+  Source: https://github.com/8bsite/saas-landing-page-template
+  Copyright (c) 2026 8B (https://8b.com/). MIT License: free for any use; the only condition is to keep this notice.
+  Photos: Unsplash License, see CREDITS.md · Fonts: Google Fonts (OFL)
+  One HTML file, no build step. Notes for people and AI agents: README.md and AGENTS.md.
+  Scroll motion: CSS scroll-driven animations and an inline script, no libraries. A GSAP build of this page: index.gsap.html.
+-->
+<html lang="de">
+<head><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-wGe8WoQJ+IOH7k2H+nSx+foQF5Cgz2PByca7qS6Rarw=' 'sha256-+vCcRWyOspo4gGIlqES+3OPDp/W6o/78DNiOECe1yao='; style-src 'unsafe-inline'; img-src data:; font-src 'none'; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Multiplexo GmbH · Unabhängige Designstudie</title>
+<meta name="description" content="Unabhängiger MASCHINE-OS-Prototyp">
+<meta name="generator" content="8B Templates">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Multiplexo GmbH · Unabhängige Designstudie">
+<meta property="og:description" content="Unabhängiger MASCHINE-OS-Prototyp">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2064%2064%27%3E%3Crect%20width%3D%2764%27%20height%3D%2764%27%20rx%3D%2714%27%20fill%3D%27%236e1c1a%27%2F%3E%3Ctext%20x%3D%2732%27%20y%3D%2745%27%20font-family%3D%27Arial%2CHelvetica%2Csans-serif%27%20font-size%3D%2738%27%20font-weight%3D%27700%27%20text-anchor%3D%27middle%27%20fill%3D%27%23fee7a6%27%3EM%3C%2Ftext%3E%3C%2Fsvg%3E" data-8b-placeholder="favicon">
+
+
+<style>
+/* latin-ext */
+
+/* latin */
+
+/* latin-ext */
+
+/* latin */
+
+</style>
+
+<style data-8b-part="layers">
+@layer tokens, base, atoms, layout, sections, scenes;
+</style>
+<style data-8b-part="tokens">
+@layer tokens {
+:root {
+  --color-1: #6e1c1a;
+  --color-2: #fee7a6;
+  --color-3: #3d2217;
+  --color-4: #8c4f25;
+  --color-5: #bb9657;
+  --color-6: #171616;
+  --font-1: "Gabarito", "Gabarito Fallback", "Arial Black", Arial, sans-serif;
+  --font-2: "Rethink Sans", "Rethink Sans Fallback", Arial, sans-serif;
+  --radius-1: 999px;
+  --radius-2: 28px;
+  --space-1: clamp(20px, 5vw, 72px);
+}
+}
+</style>
+<style data-8b-part="base">
+@layer base {
+
+
+
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--color-1);
+  color: var(--color-3);
+  font-family: var(--font-2);
+  font-size: 17px;
+  font-weight: 400;
+  line-height: 1.55;
+  overflow-x: clip;
+}
+h1, h2, h3, h4, p, ul, ol, figure, blockquote, dl, dd { margin: 0; }
+ul, ol { padding: 0; list-style: none; }
+img, svg { display: block; max-width: 100%; }
+img { height: auto; }
+a { color: inherit; }
+strong, b { font-weight: 600; }
+button, input, textarea, select { font: inherit; color: inherit; }
+:focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+}
+</style>
+<style data-8b-part="8b-style">
+@property --i { syntax: '<number>'; inherits: true; initial-value: 0; }
+@property --n { syntax: '<number>'; inherits: true; initial-value: 0; }
+@layer base { [data-8b-items] > * { --i: calc(sibling-index() - 1); --n: sibling-count(); } }
+</style>
+<style data-8b-part="system">
+@layer atoms {
+.m-text { font-family: var(--font-2); font-size: 17px; font-weight: 400; line-height: 1.55; letter-spacing: 0; text-transform: none; font-style: normal; }
+.m-text-2 { font-family: var(--font-1); font-size: clamp(38px, 5vw, 76px); font-weight: 800; line-height: 0.98; letter-spacing: -0.025em; text-transform: none; font-style: normal; text-wrap: balance; }
+.m-text-3 { font-family: var(--font-2); font-size: 13px; font-weight: 500; line-height: 1.45; letter-spacing: 0.01em; text-transform: none; font-style: normal; }
+.m-text-4 { font-family: var(--font-1); font-size: 26px; font-weight: 700; line-height: 1.12; letter-spacing: -0.01em; text-transform: none; font-style: normal; }
+.m-text-5 { font-family: var(--font-2); font-size: clamp(18px, 1.5vw, 21px); font-weight: 400; line-height: 1.45; letter-spacing: 0; text-transform: none; font-style: normal; }
+
+.m-btn { position: relative; isolation: isolate; overflow: hidden; display: inline-flex; align-items: center; justify-content: center; min-height: 52px; padding: 0 28px; border: 0; border-radius: var(--radius-1); background: var(--color-1); color: var(--color-2); font-family: var(--font-2); font-size: 16px; font-weight: 600; line-height: 1; letter-spacing: 0.005em; text-decoration: none; white-space: nowrap; cursor: pointer; transition: color .35s ease; }
+.m-btn::before { content: ""; position: absolute; inset: -2px 0 0; z-index: -1; border-radius: 50% 50% 0 0 / 70% 70% 0 0; background: var(--color-3); transform: translateY(102%); transition: transform .5s cubic-bezier(.2,.7,.2,1), border-radius .5s ease; }
+@media (hover: hover) {
+  .m-btn:hover::before { transform: translateY(0); border-radius: 0; }
+}
+.m-btn:focus-visible { outline: 3px solid var(--color-1); outline-offset: 3px; }
+.m-btn-2 { position: relative; isolation: isolate; overflow: hidden; display: inline-flex; align-items: center; justify-content: center; min-height: 52px; padding: 0 28px; border: 0; border-radius: var(--radius-1); background: var(--color-2); color: var(--color-1); font-family: var(--font-2); font-size: 16px; font-weight: 600; line-height: 1; letter-spacing: 0.005em; text-decoration: none; white-space: nowrap; cursor: pointer; transition: color .35s ease; }
+.m-btn-2::before { content: ""; position: absolute; inset: -2px 0 0; z-index: -1; border-radius: 50% 50% 0 0 / 70% 70% 0 0; background: var(--color-5); transform: translateY(102%); transition: transform .5s cubic-bezier(.2,.7,.2,1), border-radius .5s ease; }
+@media (hover: hover) {
+  .m-btn-2:hover { color: var(--color-3); }
+  .m-btn-2:hover::before { transform: translateY(0); border-radius: 0; }
+}
+.m-btn-2:focus-visible { outline: 3px solid var(--color-2); outline-offset: 3px; }
+
+.m-link { color: inherit; font-weight: 600; text-decoration: none; background-image: linear-gradient(currentColor, currentColor); background-repeat: no-repeat; background-position: 0 100%; background-size: 100% 2px; padding-bottom: 3px; transition: background-size .45s cubic-bezier(.6,0,.2,1), background-position 0s .45s; }
+@media (hover: hover) {
+  .m-link:hover { background-size: 0 2px; background-position: 100% 100%; }
+}
+.m-link:focus-visible { outline: 3px solid currentColor; outline-offset: 4px; border-radius: 4px; }
+
+.m-chip { display: inline-flex; align-items: center; min-height: 38px; padding: 7px 16px; border: 1.5px solid var(--color-3); border-radius: var(--radius-1); background: var(--color-2); color: var(--color-3); font-family: var(--font-2); font-size: 15px; font-weight: 500; line-height: 1.2; letter-spacing: 0; text-transform: none; font-style: normal; white-space: nowrap; }
+.m-chip-2 { display: inline-flex; align-items: center; min-height: 38px; padding: 7px 16px; border: 1.5px solid var(--color-1); border-radius: var(--radius-1); background: var(--color-1); color: var(--color-2); font-family: var(--font-2); font-size: 15px; font-weight: 600; line-height: 1.2; letter-spacing: 0; text-transform: none; font-style: normal; white-space: nowrap; }
+
+.m-field { display: block; width: 100%; min-height: 52px; padding: 13px 18px; border: 1.5px solid var(--color-3); border-radius: 18px; background: var(--color-2); color: var(--color-3); font-family: var(--font-2); font-size: 16px; font-weight: 400; line-height: 1.4; letter-spacing: 0; text-transform: none; font-style: normal; }
+.m-field:focus-visible { outline: 3px solid var(--color-1); outline-offset: 2px; }
+}
+</style>
+<style data-8b-part="section:navigation">
+@layer sections {
+#navigation { position: fixed; inset: 14px 14px auto; z-index: 50; display: flex; align-items: center; justify-content: space-between; gap: 12px; pointer-events: none; transition: transform .5s cubic-bezier(.2,.7,.2,1); }
+:root #navigation:where(#navigation[data-8b-hidden]) { transform: translateY(calc(-100% - 20px)); }
+#navigation > * { pointer-events: auto; }
+#navigation .nav__brand { border: 2px solid var(--color-2); display: inline-flex; align-items: center; height: 52px; padding: 0 22px; border-radius: var(--radius-1); background: var(--color-1); color: var(--color-2); }
+#navigation .nav__mark { width: 104px; height: auto; }
+#navigation .nav__menu { border: 2px solid var(--color-1); display: flex; align-items: center; gap: 28px; height: 52px; padding: 0 6px 0 28px; border-radius: var(--radius-1); background: var(--color-2); color: var(--color-3); }
+#navigation .nav__links { display: flex; gap: 24px; font-size: 15px; }
+#navigation .nav__menu .m-btn { min-height: 42px; padding: 0 20px; font-size: 15px; }
+#navigation .nav__toggle { display: none; }
+#navigation .nav__overlay { position: fixed; inset: 0; z-index: 60; display: flex; flex-direction: column; justify-content: space-between; padding: 22px 24px 32px; background: var(--color-1); color: var(--color-2); overflow-y: auto; }
+#navigation .nav__overlay[hidden] { display: none; }
+#navigation .nav__overlay-top { display: flex; align-items: center; justify-content: space-between; }
+#navigation .nav__overlay-links { display: grid; gap: 6px; margin: 40px 0; }
+#navigation .nav__overlay-links a { background-size: 100% 4px; font-family: var(--font-1); font-size: 40px; font-weight: 800; line-height: 1.1; letter-spacing: -0.02em; text-decoration: none; }
+#navigation .nav__overlay-links a:focus-visible { outline: 3px solid var(--color-2); outline-offset: 4px; border-radius: 6px; }
+@media (max-width: 960px) {
+  #navigation .nav__menu { display: none; }
+  #navigation .nav__toggle { display: inline-flex; }
+  #navigation .nav__brand { height: 48px; padding: 0 18px; }
+  #navigation .nav__mark { width: 88px; }
+  #navigation .nav__toggle { min-height: 48px; border: 2px solid var(--color-1); }
+}
+}
+@layer sections {
+#navigation #menu[popover]:not(:popover-open) { display: none; }
+}
+@layer base { #navigation :where(#menu[popover]) { position: static; inset: auto; margin: 0; border: 0; padding: 0; width: auto; height: auto; max-width: none; max-height: none; overflow: visible; color: inherit; background-color: transparent; } }
+</style>
+<style data-8b-part="section:noise">
+@layer sections {
+#noise { position: relative; z-index: 2; background: var(--color-2); color: var(--color-3); }
+#noise .noise__stage { position: relative; min-height: 100svh; display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); grid-template-rows: auto 1fr; gap: 28px 5vw; padding: 15svh var(--space-1) 8svh; background: var(--color-2); overflow: clip; }
+#noise .noise__head { position: relative; z-index: 1; grid-column: 1; grid-row: 1; display: grid; gap: 18px; max-width: 640px; }
+#noise .noise__cta { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 26px; margin-top: 6px; }
+#noise .noise__title { font-size: clamp(36px, 4.4vw, 66px); }
+#noise .noise__lead { max-width: 36em; }
+#noise .noise__field { grid-column: 1; grid-row: 2; align-self: start; display: flex; flex-wrap: wrap; gap: 10px; max-width: 640px; }
+#noise .noise__note { grid-column: 2; grid-row: 1 / span 2; align-self: center; justify-self: end; width: min(100%, 470px); display: grid; gap: 18px; padding: 34px 34px 30px; border-radius: var(--radius-2); background: var(--color-1); color: var(--color-2); }
+#noise .noise__meta { display: flex; justify-content: space-between; gap: 12px; }
+#noise .noise__sentence { font-size: clamp(28px, 2.7vw, 40px); line-height: 1.04; }
+#noise .noise__reasons { display: grid; gap: 8px; padding-top: 16px; border-top: 1.5px solid currentColor; }
+#noise .noise__reasons li { display: flex; gap: 10px; }
+#noise .noise__reasons li::before { content: ""; flex: none; width: 10px; height: 10px; margin-top: 7px; border-radius: 50%; background: var(--color-2); }
+#noise .noise__actions { display: flex; gap: 8px; }
+#noise .noise__pill { display: inline-flex; align-items: center; min-height: 34px; padding: 0 14px; border-radius: var(--radius-1); border: 1.5px solid currentColor; }
+#noise .noise__pill:first-child { background: var(--color-2); color: var(--color-1); border-color: var(--color-2); }
+@media (max-width: 760px) {
+  #noise .noise__stage { grid-template-columns: 1fr; grid-template-rows: auto auto auto; align-content: start; gap: 10px; padding: 82px 16px 16px; }
+  #noise .noise__head { gap: 8px; }
+  #noise .noise__title { font-size: 26px; }
+  #noise .noise__lead { font-size: 14px; line-height: 1.45; }
+  #noise .noise__field { grid-row: 2; gap: 4px; }
+  #noise .noise__field .m-chip, #noise .noise__field .m-chip-2 { min-height: 25px; padding: 2px 9px; font-size: 11.5px; }
+  #noise .noise__note { grid-column: 1; grid-row: 3; justify-self: stretch; width: auto; gap: 8px; padding: 16px 18px 14px; border-radius: 22px; }
+  #noise .noise__sentence { font-size: 22px; }
+  #noise .noise__reasons { gap: 4px; padding-top: 10px; }
+  #noise .noise__cta { gap: 10px 20px; margin-top: 4px; }
+  #noise .noise__cta .m-btn { min-height: 44px; padding: 0 22px; font-size: 15px; }
+  #noise .noise__cta .m-link { font-size: 14px; }
+}
+}
+</style>
+<style data-8b-part="section:contact">
+@layer sections {
+#contact { position: relative; overflow: clip; padding: 16svh 0 0; background: var(--color-1); color: var(--color-2); }
+#contact .contact__head { display: grid; gap: 18px; padding: 0 var(--space-1); }
+#contact .contact__title { font-size: clamp(36px, 4.4vw, 66px); max-width: 14ch; }
+#contact .contact__email { display: block; width: fit-content; margin: 6svh 0 0; padding: 0 var(--space-1); font-family: var(--font-1); font-weight: 800; font-size: min(14vw, calc((100vw - 2 * var(--space-1)) / (var(--len) * 0.52))); line-height: 1; letter-spacing: -0.025em; text-decoration: none; white-space: nowrap; }
+#contact .contact__half { display: inline-block; }
+#contact .contact__email:focus-visible { outline: 3px solid var(--color-2); outline-offset: 6px; border-radius: 8px; }
+#contact .contact__split { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); margin-top: 8svh; }
+#contact .contact__info { display: grid; align-content: start; gap: 26px; padding: 6svh var(--space-1); }
+#contact .contact__info dl { display: grid; gap: 18px; }
+#contact .contact__info dd { font-size: 19px; }
+#contact .contact__form { display: grid; gap: 18px; padding: 6svh var(--space-1) 8svh; background: var(--color-2); color: var(--color-3); }
+#contact .contact__row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+#contact .contact__form label { display: grid; gap: 6px; }
+#contact .contact__form .m-btn { justify-self: start; }
+#contact .contact__message { min-height: 140px; resize: vertical; }
+#contact .contact__done { padding: 18px 20px; border-radius: 18px; background: var(--color-1); color: var(--color-2); }
+#contact .contact__done[hidden] { display: none; }
+@media (max-width: 760px) {
+  #contact { padding-top: 80px; }
+  #contact .contact__head { padding: 0 20px; }
+  #contact .contact__title { font-size: 34px; }
+  #contact .contact__email { padding: 0 20px; font-size: min(14vw, calc((100vw - 40px) / (var(--len) * 0.52))); }
+  #contact .contact__split { grid-template-columns: 1fr; }
+  #contact .contact__info { padding: 40px 20px; }
+  #contact .contact__form { padding: 40px 20px 56px; }
+  #contact .contact__row { grid-template-columns: 1fr; }
+}
+}
+</style>
+<style data-8b-part="section:footer">
+@layer sections {
+#footer { position: relative; overflow: clip; background: var(--color-3); color: var(--color-2); padding: 72px var(--space-1) 0; }
+#footer .footer__top { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 28px; }
+#footer .footer__links { display: flex; flex-wrap: wrap; gap: 10px 26px; }
+#footer .footer__mark { width: 104%; margin: 40px -2% 0; height: auto; aspect-ratio: 728 / 126; overflow: hidden; color: var(--color-2); }
+#footer .footer__mark svg { width: 100%; height: auto; overflow: visible; }
+#footer .footer__lead { font-family: var(--font-1); font-size: clamp(26px, 2.6vw, 38px); font-weight: 700; line-height: 1.1; max-width: 16ch; }
+#footer .footer__cols { display: flex; flex-wrap: wrap; gap: 28px 64px; }
+#footer .footer__cols ul { display: grid; gap: 8px; }
+#footer .footer__base { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px 28px; margin-top: 56px; padding-top: 18px; border-top: 1.5px solid currentColor; }
+@keyframes footer-wave { from { transform: translateY(-9px); } to { transform: translateY(9px); } }
+@media (max-width: 760px) {
+  #footer { padding: 56px 20px 0; }
+}
+}
+</style>
+<style data-8b-part="motion" media="(prefers-reduced-motion: no-preference) and (scripting: enabled)">
+@property --motion-wave-lh { syntax: '<length>'; inherits: true; initial-value: 0px; }
+@supports (animation-timeline: view()) and (order: sibling-index()) {
+@layer scenes {
+@keyframes motion-wave { 0% { line-height: calc(var(--motion-wave-lh) * (1 + 2 * var(--motion-wave-y))); height: var(--motion-wave-lh); overflow: clip; vertical-align: top; } 99.99% { line-height: var(--motion-wave-lh); height: var(--motion-wave-lh); overflow: clip; vertical-align: top; } 100% { line-height: var(--motion-wave-lh); height: auto; overflow: visible; vertical-align: baseline; } }
+@keyframes motion-arch-clippath { 0% { clip-path: inset(58% 42% 0% round 999px); } 99.998% { clip-path: inset(0%); } 100% { clip-path: none; } }
+html { --ease-power3-inout: linear(0, 0.002 12.5%, 0.0058 16.4%, 0.0123 19.8%, 0.0228 23.1%, 0.0371 26.1%, 0.0558 28.9%, 0.0788 31.5%, 0.0949 33%, 0.112 34.4%, 0.1314 35.8%, 0.1516 37.1%, 0.1739 38.4%, 0.1987 39.7%, 0.2239 40.9%, 0.2513 42.1%, 0.2812 43.3%, 0.3109 44.4%, 0.3429 45.5%, 0.3773 46.6%, 0.4426 48.5%, 0.5426 51.1%, 0.5927 52.5%, 0.648 54.2%, 0.7002 56%, 0.729 57.1%, 0.7558 58.2%, 0.8033 60.4%, 0.8451 62.7%, 0.8827 65.2%, 0.9004 66.6%, 0.9172 68.1%, 0.9317 69.6%, 0.945 71.2%, 0.9662 74.5%, 0.9816 78.1%, 0.9912 81.8%, 0.9971 86.2%, 0.9995 91.3%, 1); }
+[data-8b-motion~="arch"] { animation-name: motion-arch-clippath; animation-duration: 1.15s; animation-delay: 0s; animation-timing-function: var(--ease-power3-inout); animation-fill-mode: both; animation-play-state: paused; }
+[data-8b-motion~="arch"].is-in { animation-play-state: running; }
+[data-8b-motion~="wave"] { --motion-wave-lh: 1lh; --ease-power3-out: linear(0, 0.0776 2%, 0.1542 4.1%, 0.2259 6.2%, 0.2929 8.3%, 0.3555 10.4%, 0.4165 12.6%, 0.4731 14.8%, 0.5277 17.1%, 0.578 19.4%, 0.626 21.8%, 0.6699 24.2%, 0.7097 26.6%, 0.7473 29.1%, 0.7824 31.7%, 0.8137 34.3%, 0.8425 37%, 0.8669 39.6%, 0.8884 42.2%, 0.9085 45%, 0.9258 47.8%, 0.9409 50.7%, 0.9544 53.8%, 0.9658 57%, 0.9752 60.3%, 0.9883 67.1%, 0.9961 75%, 0.9994 84.3%, 1); }
+[data-8b-motion~="wave"] .w { display: inline-block; --motion-wave-y: calc(1.05 + sin(var(--i) * 1.1) * 0.25); animation-name: motion-wave; animation-duration: .95s; animation-delay: calc(var(--i) * .055s); animation-timing-function: var(--ease-power3-out); animation-fill-mode: both; animation-play-state: paused; }
+[data-8b-motion~="wave"].is-in .w { animation-play-state: running; }
+[data-8b-motion~="mark"] { pointer-events: none; }
+}
+}
+</style>
+<style data-8b-part="scene:noise" media="(prefers-reduced-motion: no-preference) and (scripting: enabled)">
+@property --noise-k { syntax: '<number>'; inherits: false; initial-value: 0; }
+@supports (animation-timeline: view()) and (order: sibling-index()) {
+@layer scenes {
+@keyframes noise-rise { from { transform: translateY(26px); opacity: 0; } }
+@keyframes noise-fade { from { opacity: 0; } }
+@keyframes noise-sort { from { --noise-k: 1; } to { --noise-k: 0; } }
+@keyframes noise-key { from { background-color: var(--color-2); color: var(--color-3); border-color: var(--color-3); } to { background-color: var(--color-1); color: var(--color-2); border-color: var(--color-1); } }
+@keyframes noise-card { from { scale: 0.08; rotate: -8deg; } to { scale: 1; rotate: 0deg; } }
+  #noise { height: 300svh; view-timeline: --noise-sort block; --ease-power2-inout: linear(0, 0.001 6.3%, 0.0052 10.9%, 0.0135 15%, 0.0266 18.8%, 0.0456 22.5%, 0.0703 26%, 0.1006 29.3%, 0.1373 32.5%, 0.1745 35.2%, 0.216 37.8%, 0.2638 40.4%, 0.3158 42.9%, 0.3645 45%, 0.4153 47%, 0.462 48.7%, 0.5521 51.8%, 0.6132 54.1%, 0.6753 56.7%, 0.7303 59.3%, 0.7822 62.1%, 0.8285 65%, 0.8689 68%, 0.9034 71.1%, 0.9289 73.9%, 0.9507 76.9%, 0.968 80%, 0.9814 83.3%, 0.9906 86.7%, 0.9965 90.4%, 0.9993 94.5%, 1); --ease-power3-out: linear(0, 0.0776 2%, 0.1542 4.1%, 0.2259 6.2%, 0.2929 8.3%, 0.3555 10.4%, 0.4165 12.6%, 0.4731 14.8%, 0.5277 17.1%, 0.578 19.4%, 0.626 21.8%, 0.6699 24.2%, 0.7097 26.6%, 0.7473 29.1%, 0.7824 31.7%, 0.8137 34.3%, 0.8425 37%, 0.8669 39.6%, 0.8884 42.2%, 0.9085 45%, 0.9258 47.8%, 0.9409 50.7%, 0.9544 53.8%, 0.9658 57%, 0.9752 60.3%, 0.9883 67.1%, 0.9961 75%, 0.9994 84.3%, 1); }
+  #noise .noise__stage { position: sticky; top: 0; height: 100svh; min-height: 0; }
+  #noise .noise__head > * { animation: noise-rise .9s cubic-bezier(.2, .8, .2, 1) backwards; }
+  #noise .noise__head > :nth-child(2) { animation-delay: .1s; }
+  #noise .noise__head > :nth-child(3) { animation-delay: .2s; }
+  #noise .noise__field { animation: noise-fade .6s ease .15s backwards; }
+  #noise .noise__field > li {
+    --noise-sw: var(--noise-stage-w-n, 0);
+    --noise-sh: var(--noise-stage-h-n, 0);
+    --noise-hr: calc(var(--noise-head-x-n, 0) - var(--noise-stage-x-n, 0) + var(--noise-head-w-n, 0) + 40);
+    --noise-hb: calc(var(--noise-head-y-n, 0) - var(--noise-stage-y-n, 0) + var(--noise-head-h-n, 0));
+    --noise-tx: calc(var(--noise-sw) * (0.07 + var(--noise-cx) * 0.86));
+    --noise-ty0: calc(var(--noise-sh) * (0.12 + var(--noise-cy) * 0.78));
+    --noise-under: calc(clamp(0, var(--noise-hr) - var(--noise-tx), 1) * clamp(0, var(--noise-hb) + 80 - var(--noise-ty0), 1));
+    --noise-ty: calc(var(--noise-ty0) + var(--noise-under) * (var(--noise-hb) + 80 + var(--noise-cy) * (var(--noise-sh) - var(--noise-hb) - 120) - var(--noise-ty0)));
+    --noise-dx: calc(var(--noise-tx) - (var(--noise-chip-x-n, 0) - var(--noise-stage-x-n, 0) + var(--noise-chip-w-n, 0) / 2));
+    --noise-dy: calc(var(--noise-ty) - (var(--noise-chip-y-n, 0) - var(--noise-stage-y-n, 0) + var(--noise-chip-h-n, 0) / 2));
+    translate: calc(var(--noise-dx) * var(--noise-k) * 1px) calc(var(--noise-dy) * var(--noise-k) * 1px);
+    rotate: calc((var(--noise-cr) - 0.5) * 70deg * var(--noise-k));
+    scale: calc(1 + (0.15 + var(--noise-cs) * 0.45) * var(--noise-k));
+    animation-name: noise-sort;
+    animation-duration: auto;
+    animation-timing-function: var(--ease-power2-inout);
+    animation-fill-mode: both;
+    animation-timeline: --noise-sort;
+    animation-range: contain calc(6% + var(--noise-cs) * 16%) contain calc(56% + var(--noise-cs) * 16%);
+  }
+  #noise .noise__field > :nth-child(1 of .m-chip-2) {
+    animation-name: noise-sort, noise-key;
+    animation-timing-function: var(--ease-power2-inout), linear;
+    animation-timeline: --noise-sort, --noise-sort;
+    animation-range: contain calc(6% + var(--noise-cs) * 16%) contain calc(56% + var(--noise-cs) * 16%), contain 68% contain 68.1%;
+  }
+  #noise .noise__note {
+    animation-name: noise-fade, noise-card;
+    animation-duration: .6s, auto;
+    animation-delay: .15s, 0s;
+    animation-timing-function: ease, var(--ease-power3-out);
+    animation-fill-mode: backwards, both;
+    animation-timeline: auto, --noise-sort;
+    animation-range: normal, contain 50% contain 90%;
+  }
+}
+}
+</style>
+<style data-8b-part="scene:contact" media="(prefers-reduced-motion: no-preference) and (scripting: enabled)">
+@supports (animation-timeline: view()) and (order: sibling-index()) {
+@layer scenes {
+html { --ease-power3-out: linear(0, 0.0776 2%, 0.1542 4.1%, 0.2259 6.2%, 0.2929 8.3%, 0.3555 10.4%, 0.4165 12.6%, 0.4731 14.8%, 0.5277 17.1%, 0.578 19.4%, 0.626 21.8%, 0.6699 24.2%, 0.7097 26.6%, 0.7473 29.1%, 0.7824 31.7%, 0.8137 34.3%, 0.8425 37%, 0.8669 39.6%, 0.8884 42.2%, 0.9085 45%, 0.9258 47.8%, 0.9409 50.7%, 0.9544 53.8%, 0.9658 57%, 0.9752 60.3%, 0.9883 67.1%, 0.9961 75%, 0.9994 84.3%, 1); }
+#contact .contact__email { view-timeline: --contact-t1 block; view-timeline-inset: 0; }
+#contact .contact__email > span:nth-of-type(-n+2) { animation-timeline: --contact-t1; animation-range: cover 0% cover 60vh; animation-timing-function: var(--ease-power3-out); animation-fill-mode: both; transform: none; }
+#contact .contact__email > span:nth-of-type(1) { animation-name: contact-span-contact-half-translate; }
+#contact .contact__email > span:nth-of-type(2) { animation-name: contact-span-contact-half-translate-2; }
+@keyframes contact-span-contact-half-translate { 0% { translate: -90% 0px; } 100% { translate: 0px 0px; } }
+@keyframes contact-span-contact-half-translate-2 { 0% { translate: 60% 0px; } 100% { translate: 0px 0px; } }
+}
+}
+</style>
+<style data-8b-part="scene:footer" media="(prefers-reduced-motion: no-preference) and (scripting: enabled)">
+@supports (animation-timeline: view()) and (order: sibling-index()) {
+@layer sections {
+  #footer .footer__glyph { animation: footer-wave 1.8s ease-in-out infinite alternate; animation-delay: calc(var(--footer-i) * -0.4s); }
+}
+}
+</style>
+<style>.mos-banner,.mos-premium,.mos-prospect-sources{font:1rem/1.5 system-ui,sans-serif;background:#fee7a6;color:#171616;padding:clamp(1rem,5vw,4rem);overflow-wrap:anywhere}.mos-banner{padding:1rem;position:relative;z-index:10;border-bottom:1px solid currentColor}.mos-premium h2{font-size:clamp(2rem,7vw,5rem);line-height:1.04;letter-spacing:-.06em}.mos-premium nav{display:flex;flex-wrap:wrap;gap:12px}.mos-premium a,.mos-banner a{color:inherit;text-decoration:underline}.mos-premium .stage{perspective:1000px;display:grid;place-items:center;min-height:clamp(260px,50vw,600px);overflow:clip;background:#171616;color:#fee7a6;padding:2rem}.mos-premium .stage ul{width:min(90%,560px);list-style:none;padding:0;display:grid;gap:1rem;transform-style:preserve-3d}.mos-premium .stage li{padding:clamp(1rem,4vw,2rem);border:1px solid currentColor;background:#171616;box-shadow:0 12px 40px #0005;font-size:clamp(1rem,3vw,2.4rem);border-left:6px solid #6e1c1a}.mos-premium label{display:grid;gap:6px;margin:12px 0}.mos-premium button,.mos-premium select{font:inherit;padding:12px;max-width:100%;border:1px solid currentColor;color:inherit;background:transparent}.mos-premium button:disabled{opacity:.6}.mos-premium details{max-width:720px}.mos-premium summary{cursor:pointer;padding:12px 0}.mos-premium :focus-visible{outline:2px solid #6e1c1a;outline-offset:4px}@media (prefers-reduced-motion:no-preference){@supports(animation-timeline:view()){.mos-premium .stage li{animation:mos-depth linear both;animation-timeline:view();animation-range:entry 0% cover 35%}}}@keyframes mos-depth{from{transform:rotateX(-24deg) translateZ(-180px) translateY(36px);opacity:.2}to{transform:none;opacity:1}}@media(prefers-reduced-motion:reduce){.mos-premium *{animation:none!important;transform:none!important;scroll-behavior:auto!important}}@media(max-width:500px){.mos-premium .stage{padding:1rem}.mos-premium .stage ul{width:100%}}</style><style data-mos-murmur-mobile-flow>#noise .noise__note,#noise .noise__lead,#noise .noise__title,#noise .noise__reasons{overflow-wrap:anywhere;min-width:0}#noise .noise__actions{flex-wrap:wrap}@media(max-width:760px){#noise{height:auto}#noise .noise__stage{position:relative;height:auto;min-height:0;overflow:visible}#noise .noise__field>li{animation:none;translate:none;rotate:none;scale:none;max-width:100%;white-space:normal;overflow-wrap:anywhere}#noise .noise__note{animation:none;scale:none;rotate:none}}@media(max-width:760px) and (prefers-reduced-motion:no-preference){@supports(animation-timeline:view()){#noise .noise__note{animation:mos-murmur-mobile-reveal linear both;animation-timeline:view();animation-range:entry 0% cover 25%}}}@keyframes mos-murmur-mobile-reveal{from{transform:translateY(25px);opacity:.45}to{transform:none;opacity:1}}</style><style data-mos-demo-brief>[data-mos-result]{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.55;border-left:3px solid currentColor;padding:1rem}</style></head>
+<body><aside class="mos-banner"><strong>Unabhängiger MASCHINE-OS-Prototyp · keine offizielle Unternehmenswebsite · nicht beauftragt.</strong><p><a href="#mos-fakten">Fakten und Quellen</a> · <a href="#mos-kontakt">Kontakt-Demo</a> · abstrakte Originalgrafiken, keine Aufnahmen des Unternehmens.</p></aside><main id="main"><section id="noise" class="noise" data-8b-section="noise" aria-labelledby="noise-title">
+  <div class="noise__stage" data-8b-box="noise-stage@section">
+    <div class="noise__head" data-8b-box="noise-head@section">
+      <h1 id="noise-title" class="m-text-2 noise__title">Multiplexo GmbH</h1>
+      <p class="m-text noise__lead">Unabhängige Designstudie: Leistungen übersichtlich vorstellen und Anfragen strukturiert vorbereiten. Keine offizielle Website.</p>
+      <div class="noise__cta"><a class="m-btn" href="#mos-kontakt">Anfrageablauf ausprobieren</a><a class="m-link" href="#mos-fakten">Leistungen ansehen</a></div>
+    </div>
+    <ul class="noise__field" data-8b-items aria-label="Vorgeschlagene Arbeitsschritte – keine Live-Daten" data-8b-fixed="18">
+      <li class="m-chip" data-8b-box="noise-chip" style="--noise-cx:0.000055;--noise-cy:0.920765;--noise-cr:0.289237;--noise-cs:0.210551">Anfrage erfassen</li>
+      <li class="m-chip" data-8b-box="noise-chip" style="--noise-cx:0.729371;--noise-cy:0.532714;--noise-cr:0.329312;--noise-cs:0.752053">Anliegen zuordnen</li>
+      <li class="m-chip" data-8b-box="noise-chip" style="--noise-cx:0.755075;--noise-cy:0.54285;--noise-cr:0.684515;--noise-cs:0.635915">Daten prüfen</li>
+      <li class="m-chip-2" data-8b-box="noise-chip" style="--noise-cx:0.816757;--noise-cy:0.242005;--noise-cr:0.374231;--noise-cs:0.707901">Rückfragen bündeln</li>
+      <li class="m-chip" data-8b-box="noise-chip" style="--noise-cx:0.698046;--noise-cy:0.053887;--noise-cr:0.68391;--noise-cs:0.467896">Priorität abstimmen</li>
+      <li class="m-chip" data-8b-box="noise-chip" style="--noise-cx:0.922402;--noise-cy:0.807409;--noise-cr:0.122836;--noise-cs:0.513055">Aufgaben verteilen</li>
+      <li class="m-chip" data-8b-box="noise-chip" style="--noise-cx:0.923168;--noise-cy:0.688501;--noise-cr:0.643754;--noise-cs:0.577433">Status sichtbar machen</li>
+      <li class="m-chip-2" data-8b-box="noise-chip" style="--noise-cx:0.911995;--noise-cy:0.908334;--noise-cr:0.372246;--noise-cs:0.335386">Freigabe einholen</li>
+      <li class="m-chip" data-8b-box="noise-chip" style="--noise-cx:0.837171;--noise-cy:0.332252;--noise-cr:0.152573;--noise-cs:0.29764">Arbeit dokumentieren</li>
+      <li class="m-chip" data-8b-box="noise-chip" style="--noise-cx:0.42847;--noise-cy:0.294873;--noise-cr:0.937262;--noise-cs:0.557371">Schnittstellen prüfen</li>
+      <li class="m-chip" data-8b-box="noise-chip" style="--noise-cx:0.729272;--noise-cy:0.877852;--noise-cr:0.058623;--noise-cs:0.273491">Ausnahmen markieren</li>
+      <li class="m-chip" data-8b-box="noise-chip" style="--noise-cx:0.56063;--noise-cy:0.508801;--noise-cr:0.421443;--noise-cs:0.19295">Ergebnis kontrollieren</li>
+      <li class="m-chip-2" data-8b-box="noise-chip" style="--noise-cx:0.90897;--noise-cy:0.05488;--noise-cr:0.365463;--noise-cs:0.344122">Übergabe vorbereiten</li>
+      <li class="m-chip" data-8b-box="noise-chip" style="--noise-cx:0.664421;--noise-cy:0.924348;--noise-cr:0.514855;--noise-cs:0.16555">Durchlaufzeit messen</li>
+      <li class="m-chip" data-8b-box="noise-chip" style="--noise-cx:0.405622;--noise-cy:0.283594;--noise-cr:0.364457;--noise-cs:0.42395">Offene Punkte klären</li>
+      <li class="m-chip" data-8b-box="noise-chip" style="--noise-cx:0.332572;--noise-cy:0.53166;--noise-cr:0.614044;--noise-cs:0.233231">Testfall abnehmen</li>
+      <li class="m-chip" data-8b-box="noise-chip" style="--noise-cx:0.906495;--noise-cy:0.457837;--noise-cr:0.863012;--noise-cs:0.63513">Rückmeldung erfassen</li>
+      <li class="m-chip" data-8b-box="noise-chip" style="--noise-cx:0.63435;--noise-cy:0.516244;--noise-cr:0.50495;--noise-cs:0.688995">Nächste Schritte planen</li>
+    </ul>
+    <article class="noise__note" aria-label="Beispielprozess – keine Live-Daten">
+      <p class="m-text-3 noise__meta"><span>Vorgeschlagener Ablauf</span><span>Keine Live-Daten</span></p>
+      <p class="m-text-4 noise__sentence">Von der Anfrage zur klaren Übergabe – als Vorschlag für Multiplexo GmbH.</p>
+      <ul class="m-text-3 noise__reasons" data-8b-items>
+        <li>KI-Automatisierung</li>
+        <li>Vertriebs- und Marketingprozesse</li>
+        <li>Backoffice-Prozesse</li>
+      </ul>
+      <p class="m-text-3 noise__actions"><span class="noise__pill">Vorbereiten</span><span class="noise__pill">Prüfen</span><span class="noise__pill">Freigeben</span></p>
+    </article>
+  </div>
+</section><section class="mos-premium" id="mos-fakten"><p>01 / Leistungen</p><h2>Multiplexo GmbH</h2><p>Aus öffentlich recherchierten Angaben; fachlich zu prüfen.</p><div class="stage"><ul><li>KI-Automatisierung</li><li>Vertriebs- und Marketingprozesse</li><li>Backoffice-Prozesse</li><li>Kunden- und Projektmanagement</li></ul></div><p>Räumlicher Scroll-Effekt (CSS-Perspektive), kein WebGL-Modell. Ohne unterstützte Scrollanimation bleiben alle Inhalte sichtbar.</p></section><section class="mos-premium" id="mos-kontakt"><p>02 / Kontaktprozess</p><h2>Ein möglicher Ablauf.</h2><details class="mos-prospect-mock"><summary>Kontaktablauf mit Testwerten öffnen</summary><p>Nur Bedienungsdemo; keine realen Terminangebote und keine personenbezogenen Daten.</p><label>Leistung für den Test <select><option>Bitte wählen</option><option>KI-Automatisierung</option><option>Vertriebs- und Marketingprozesse</option><option>Backoffice-Prozesse</option><option>Kunden- und Projektmanagement</option></select></label><label>Beispiel-Anliegen <select><option>Bitte wählen</option><option>Vertrieb: Anfragen strukturieren</option><option>Marketing: Themenbriefing vorbereiten</option><option>Backoffice: wiederkehrenden Vorgang prüfen</option></select></label><p>Status: Nur Vorschau, keine Übermittlung.</p><button disabled type="button">Anfrage senden (deaktiviert)</button><button type="button" data-mos-check>Lokalen Prüfbrief erzeugen</button><p role="status" aria-live="polite" data-mos-result>Noch kein Prüfbrief vorbereitet.</p></details></section><section class="mos-prospect-sources" id="mos-quellen"><h2>Fakten und Vorschläge getrennt</h2><p>Öffentlich recherchierte Angaben · vom Bearbeiter zu prüfen · Quellenstand 2026-12-25. Keine Aussage zur Zustimmung des Unternehmens.</p><p>Quelle für Unternehmensname: https://www.multiplexo.de/</p><ul><li>KI-Automatisierung — https://www.multiplexo.de/</li><li>Vertriebs- und Marketingprozesse — https://www.multiplexo.de/</li><li>Backoffice-Prozesse — https://www.multiplexo.de/</li><li>Kunden- und Projektmanagement — https://www.multiplexo.de/</li></ul><h3>Vorgeschlagener Pilot</h3><ul><li>Responsive Website mit der gewählten Studio-Designsprache</li><li>Leistungsübersicht und klarer Anfrageweg</li><li>Fachliche Abnahme sowie spätere technische Anbindung nach separater Vereinbarung</li></ul><p>Preis und technische Umsetzung offen. Keine Anfrage oder Buchung wird ausgeführt.</p></section></main><p class="mos-banner">Design-Grundlage: 8B / MIT. Unabhängige Studie, nicht veröffentlicht.</p><script data-8b-part="8b">
+(() => {
+const root = document.documentElement;
+const live = matchMedia('(prefers-reduced-motion: no-preference)').matches
+&& CSS.supports('animation-timeline: view()') && CSS.supports('order: sibling-index()');
+const ready = fn => document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', fn, { once: true }) : fn();
+const sheet = css => { const s = new CSSStyleSheet(); s.replaceSync(css); document.adoptedStyleSheets = [...document.adoptedStyleSheets, s]; };
+const guard = (name, fn) => { try { fn(); } catch (error) { console.error(`[8b] ${name} failed`, error); } };
+const measures = new Set();
+let queued = false;
+const measure = fn => { measures.add(fn); guard('measure', fn); };
+const remeasure = () => { if (queued) return; queued = true; requestAnimationFrame(() => { queued = false; measures.forEach(fn => guard('measure', fn)); }); };
+const box = element => {
+if (!(element instanceof HTMLElement)) { const r = element.getBoundingClientRect(); return { x: r.left + scrollX, y: r.top + scrollY, w: r.width, h: r.height }; }
+let x = 0, y = 0, node = element;
+while (node) { x += node.offsetLeft; y += node.offsetTop; node = node.offsetParent; }
+return { x, y, w: element.offsetWidth, h: element.offsetHeight };
+};
+let settled;
+window.motionReady = new Promise(resolve => { settled = resolve; });
+
+ready(() => {
+if (live) guard('copies', () => document.querySelectorAll('[data-8b-copies]').forEach(element => {
+const [count, mode] = element.getAttribute('data-8b-copies').trim().split(/\s+/);
+const n = Math.max(0, parseInt(count, 10) || 0);
+const sources = mode === 'children' ? [...element.children] : [element];
+const clean = copy => {
+copy.removeAttribute('data-8b-copies');
+copy.setAttribute('aria-hidden', 'true');
+copy.setAttribute('inert', '');
+copy.classList.add('is-copy');
+[copy, ...copy.querySelectorAll('[id]')].forEach(node => node.removeAttribute('id'));
+[copy, ...copy.querySelectorAll('[data-8b-box]')].forEach(node => node.removeAttribute('data-8b-box'));
+copy.querySelectorAll('img').forEach(img => { img.alt = ''; img.removeAttribute('fetchpriority'); });
+if (copy.tagName === 'IMG') { copy.alt = ''; copy.removeAttribute('fetchpriority'); }
+};
+sources.forEach(source => { source.style.setProperty('--copy', 0); source.style.setProperty('--copies', n); });
+let anchor = element;
+for (let k = 1; k <= n; k++) {
+const made = sources.map(source => { const copy = source.cloneNode(true); clean(copy); copy.style.setProperty('--copy', k); return copy; });
+if (mode === 'children') element.append(...made);
+else { anchor.after(made[0]); anchor = made[0]; }
+}
+}));
+
+new ResizeObserver(remeasure).observe(document.body);
+document.fonts.ready.then(remeasure);
+addEventListener('load', remeasure);
+
+guard('box', () => {
+const boxes = [...document.querySelectorAll('[data-8b-box]')];
+measure(() => {
+const writes = [[root, '--doc-h', root.scrollHeight + 'px']], bases = new Map();
+for (const element of boxes) {
+const section = element.closest('[data-8b-section]') || root;
+if (!bases.has(section)) bases.set(section, box(section));
+const own = box(element), base = bases.get(section);
+const values = { x: own.x - base.x, y: own.y - base.y, px: own.x, py: own.y, w: own.w, h: own.h, cw: element.clientWidth, ch: element.clientHeight, sw: element.scrollWidth, sh: element.scrollHeight };
+for (const token of element.getAttribute('data-8b-box').trim().split(/\s+/)) {
+const [name, where] = token.split('@');
+const target = where === 'section' ? section : where === 'html' ? root : element;
+for (const [key, value] of Object.entries(values)) {
+const rounded = Math.round(value * 100) / 100;
+writes.push([target, `--${name}-${key}`, rounded + 'px'], [target, `--${name}-${key}-n`, rounded]);
+}
+}
+}
+for (const [target, name, value] of writes) target.style.setProperty(name, value);
+});
+});
+
+if (live && matchMedia('(pointer: fine)').matches) guard('wheel', () => {
+let target = scrollY, current = scrollY, last = 0, running = false;
+const inner = (node, dy) => {
+for (; node && node !== document.body && node !== root; node = node.parentElement) {
+if (!/(auto|scroll)/.test(getComputedStyle(node).overflowY) || node.scrollHeight <= node.clientHeight) continue;
+if (dy > 0 ? node.scrollTop + node.clientHeight < node.scrollHeight - 1 : node.scrollTop > 0) return true;
+}
+return false;
+};
+const step = now => {
+current += (target - current) * (1 - Math.exp(-5.3 * Math.min(0.05, (now - last) / 1000)));
+last = now;
+if (Math.abs(target - current) < 0.5) current = target;
+scrollTo({ top: current, behavior: 'instant' });
+if (current !== target) requestAnimationFrame(step); else running = false;
+};
+addEventListener('wheel', event => {
+if (event.ctrlKey || document.querySelector(':popover-open') || Math.abs(event.deltaX) > Math.abs(event.deltaY) || inner(event.target, event.deltaY)) return;
+event.preventDefault();
+if (!running) target = current = scrollY;
+const unit = event.deltaMode === 1 ? 40 : event.deltaMode === 2 ? innerHeight : 1;
+target = Math.max(0, Math.min(root.scrollHeight - innerHeight, target + event.deltaY * unit * 0.95));
+if (!running) { running = true; last = performance.now(); requestAnimationFrame(step); }
+}, { passive: false });
+});
+
+if (live) guard('enter', () => {
+const at = element => { const own = parseFloat(element.getAttribute('data-8b-enter')); return own >= 0 && own <= 100 ? own / 100 : 0.88; };
+let pending = [...document.querySelectorAll('[data-8b-motion]')].map(element => ({ element, y: 0, at: at(element), back: /\btoggle\b/.test(element.getAttribute('data-8b-enter')) }));
+let checking = false;
+const check = () => {
+checking = false;
+pending = pending.filter(item => { const out = item.y >= scrollY + innerHeight * item.at; item.element.classList.toggle('is-in', !out); return out || item.back; });
+};
+const queue = () => { if (!checking) { checking = true; requestAnimationFrame(check); } };
+measure(() => { pending.forEach(item => { item.y = box(item.element).y; }); queue(); });
+addEventListener('scroll', queue, { passive: true });
+});
+
+if (live) guard('split', () => {
+sheet('[data-8b-split=lines]>.line{display:block;overflow:clip;padding-block:.12em;margin-block:-.12em}[data-8b-split=lines]>.line:not(:last-child){margin-bottom:0}[data-8b-split=lines]>.line+.line{margin-top:-.24em}.line+.line>.line__in{text-indent:0}:where(h1,h2,h3,h4,h5,h6,p,div,blockquote,figcaption,dd,dt):where([data-8b-split="lines"]:has(>.line)){display:flow-root}.line__in{display:block}.kit-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}');
+const sources = new WeakMap(), widths = new WeakMap(), segmenter = new Intl.Segmenter(undefined, { granularity: 'grapheme' });
+const span = (className, text) => { const element = document.createElement('span'); element.className = className; if (text != null) element.textContent = text; return element; };
+const split = element => {
+const mode = element.getAttribute('data-8b-split'), again = sources.has(element);
+if (again) element.innerHTML = sources.get(element); else sources.set(element, element.innerHTML);
+const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT), texts = [];
+while (walker.nextNode()) texts.push(walker.currentNode);
+let index = 0;
+for (const node of texts) {
+const fragment = document.createDocumentFragment();
+for (const piece of node.data.split(/(\s+)/)) {
+if (!piece) continue;
+if (/^\s+$/.test(piece)) { fragment.append(piece); continue; }
+const word = span('w');
+if (mode === 'chars') {
+word.setAttribute('aria-hidden', 'true');
+for (const part of segmenter.segment(piece)) { const c = span('c', part.segment); c.style.setProperty('--i', index++); word.append(c); }
+} else { word.textContent = piece; if (mode === 'words') word.style.setProperty('--i', index++); }
+fragment.append(word);
+}
+node.replaceWith(fragment);
+}
+if (mode === 'chars') element.append(span('kit-sr', element.textContent.replace(/\s+/g, ' ').trim()));
+if (mode === 'lines') {
+const lines = [];
+let top = null;
+for (const child of [...element.childNodes]) {
+const probe = child.nodeType === 1 ? child : null;
+const y = probe ? probe.getBoundingClientRect().top : top;
+if (probe && (top === null || Math.abs(y - top) > 2)) { lines.push([]); top = y; }
+if (!lines.length) lines.push([]);
+lines.at(-1).push(child);
+}
+lines.forEach((nodes, i) => { const line = span('line'), inner = span('line__in'); line.style.setProperty('--i', i); nodes[0].before(line); inner.append(...nodes); line.append(inner); });
+index = lines.length;
+widths.set(element, element.clientWidth);
+}
+element.style.setProperty('--n', index);
+if (again) element.getAnimations({ subtree: true }).forEach(animation => { if (animation.timeline === document.timeline) try { animation.finish(); } catch {} });
+};
+const pending = [];
+let busy = false;
+const drain = () => {
+if (busy) return;
+const element = pending.shift();
+if (!element) return;
+busy = true;
+setTimeout(() => { guard('split', () => split(element)); busy = false; drain(); }, 0);
+};
+const near = new IntersectionObserver(entries => entries.forEach(entry => { if (!entry.isIntersecting) return; near.unobserve(entry.target); pending.push(entry.target); drain(); }), { rootMargin: '100% 0px' });
+document.fonts.ready.then(() => document.querySelectorAll('[data-8b-split]').forEach(element => near.observe(element)));
+measures.add(() => document.querySelectorAll('[data-8b-split="lines"]').forEach(element => { if (sources.has(element) && widths.get(element) !== element.clientWidth) { pending.push(element); drain(); } }));
+});
+
+if (live) guard('loops', () => {
+sheet('[data-8b-off],[data-8b-off]::before,[data-8b-off]::after{animation-play-state:paused!important}');
+const seen = new Set(), loops = new Map(), started = new Set();
+let looking = false;
+const watch = new IntersectionObserver(entries => {
+entries.forEach(entry => entry.isIntersecting ? seen.add(entry.target) : seen.delete(entry.target));
+loops.forEach((section, element) => element.toggleAttribute('data-8b-off', !seen.has(element) && !seen.has(section)));
+});
+const look = animations => animations.forEach(animation => {
+const element = animation.effect?.target;
+if (!element || loops.has(element) || animation.timeline !== document.timeline || animation.effect.getTiming().iterations !== Infinity) return;
+const section = element.closest('[data-8b-section],section,header,footer') || element;
+loops.set(element, section); watch.observe(element); watch.observe(section);
+});
+look(document.getAnimations());
+addEventListener('load', () => look(document.getAnimations()));
+document.addEventListener('animationstart', event => {
+started.add(event.target);
+if (!looking) { looking = true; requestAnimationFrame(() => { looking = false; started.forEach(element => look(element.getAnimations({ subtree: true }))); started.clear(); }); }
+}, true);
+});
+
+document.querySelectorAll('[data-8b-bar~="hide"]').forEach(bar => guard('bar', () => {
+let after = 0, last = scrollY, travel = 0, frame = 0;
+measure(() => {
+const value = (bar.getAttribute('data-8b-bar-after') || '0px').trim();
+if (/h$/.test(value)) after = parseFloat(value) * bar.offsetHeight;
+else if (/px$|^\d/.test(value)) after = parseFloat(value);
+else { const element = document.querySelector(value); after = element ? box(element).y + element.offsetHeight - bar.offsetHeight : 0; }
+});
+const update = () => {
+frame = 0;
+const y = scrollY, dy = y - last;
+last = y;
+if (y <= after || document.querySelector(':popover-open')) { bar.removeAttribute('data-8b-hidden'); travel = 0; return; }
+if (Math.sign(dy) !== Math.sign(travel)) travel = 0;
+travel += dy;
+if (travel > 6) bar.setAttribute('data-8b-hidden', '');
+else if (travel < -6) bar.removeAttribute('data-8b-hidden');
+};
+addEventListener('scroll', () => { if (!frame) frame = requestAnimationFrame(update); }, { passive: true });
+bar.addEventListener('focusin', () => bar.removeAttribute('data-8b-hidden'));
+update();
+}));
+
+document.addEventListener('click', event => {
+const link = event.target.closest?.('a[href]');
+const open = link?.closest(':popover-open');
+if (open) open.hidePopover();
+});
+
+if (live) document.fonts.ready.then(() => requestAnimationFrame(() => requestAnimationFrame(settled))); else settled();
+});
+})();
+</script><script data-mos-local-flow>(()=>{const box=document.querySelector('#mos-kontakt details'),btn=box?.querySelector('[data-mos-check]'),out=box?.querySelector('[data-mos-result]');if(!box||!btn||!out)return;const selectors=[...box.querySelectorAll('select')];const choices=[{label:'Vertrieb: Anfragen strukturieren',data:'Fiktive Webanfrage ohne Kontakt- oder Kundendaten',check:'Sind Ziel, gewünschtes Ergebnis und zuständige Rolle klar?'},{label:'Marketing: Themenbriefing vorbereiten',data:'Fiktives Kampagnenbriefing ohne echte Kundendaten',check:'Sind Zielgruppe, Kanal und Freigabe definiert?'},{label:'Backoffice: wiederkehrenden Vorgang prüfen',data:'Fiktiver Prozessablauf ohne interne Dokumente',check:'Sind Eingabe, Ausnahmefall und manuelle Kontrolle definiert?'}];const reset=()=>{out.textContent='Auswahl geändert – bitte zuerst erneut prüfen.';};selectors.forEach(x=>x.addEventListener('change',reset));btn.addEventListener('click',()=>{if(selectors[0].selectedIndex===0||selectors[1].selectedIndex===0){out.textContent='Bitte Leistung und Beispiel-Anliegen wählen.';return;}const choice=choices[selectors[1].selectedIndex-1];if(!choice){reset();return;}out.textContent=['LOKALER PRÜFBRIEF · unabhängiger Vorschlag','Leistung: '+selectors[0].options[selectors[0].selectedIndex].textContent,'Beispiel: '+choice.label,'Testdaten: '+choice.data,'Prüffrage: '+choice.check,'Nächster Schritt: fachlich abstimmen; Eingaben, Erfolgskriterium und Freigabe separat festlegen.','Keine echte Anfrage, keine KI-/Provider-Ausführung, kein Versand oder Kundenauftrag.'].join('\n');});})();</script></body></html>

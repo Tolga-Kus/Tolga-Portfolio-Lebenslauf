@@ -1,0 +1,17 @@
+// V27 project case-study dialog: reuse the existing, locally rendered portfolio data.
+const studio=document.querySelector('#studio-home');
+if(studio){
+const menu=studio.querySelector('#studio-menu'),toggle=document.querySelector('.studio-menu-toggle');
+if(menu&&toggle){function setMenu(open){menu.hidden=!open;toggle.setAttribute('aria-expanded',String(open));if(open)menu.querySelector('a')?.focus()}
+toggle.addEventListener('click',()=>setMenu(menu.hidden));menu.addEventListener('click',e=>{if(e.target.closest('a'))setMenu(false)});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!menu.hidden){setMenu(false);toggle.focus()}})}
+const dialog=studio.querySelector('#studio-case'),links=[...studio.querySelectorAll('.studio-project')];
+if(dialog&&typeof dialog.showModal==='function'){
+const q=s=>dialog.querySelector(s);let index=0,phase=0,steps=[],opener=null;
+function fillStep(){const s=steps[phase];if(!s)return;q('.studio-case-step span').textContent=s.querySelector('.u20-mono')?.textContent||String(phase+1);q('.studio-case-step h3').textContent=s.querySelector('h3')?.textContent||'';q('.studio-case-step p').textContent=s.querySelector('p')?.textContent||'';q('[data-case=next]').disabled=phase>=steps.length-1;q('[data-case=next]').textContent=phase>=steps.length-1?'Prozess abgeschlossen':'Nächster Schritt →';q('.studio-case-stepnav').querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-pressed',String(i===phase)))}
+function open(i){const link=links[i];if(!link)return false;const article=document.getElementById(link.hash.slice(1));if(!article)return false;const header=article.querySelector('.u20-world-copy header'),footer=article.querySelector('.u20-world-copy footer');if(!header||!footer)return false;
+index=i;phase=0;steps=[...article.querySelectorAll('.u20-step')];q('.studio-case-tag').textContent=String(i+1).padStart(2,'0')+' / '+(link.querySelector('.studio-card-title span')?.textContent||'PROJEKT');q('#studio-case-title').textContent=header.querySelector('h2')?.textContent||'';q('.studio-case-intro').textContent=header.querySelector('p')?.textContent||'';q('.studio-case-proof').textContent=header.querySelector('small')?.textContent||'';q('.studio-case-benefit').textContent=footer.querySelector('p')?.textContent||'';q('.studio-case-media img').src=link.querySelector('img').src;q('.studio-case-world').href=link.hash;
+const tabs=q('.studio-case-stepnav');tabs.replaceChildren();steps.forEach((s,j)=>{const b=document.createElement('button');b.type='button';b.textContent=String(j+1).padStart(2,'0');b.setAttribute('aria-label',s.querySelector('.u20-mono')?.textContent||'Schritt '+(j+1));b.addEventListener('click',()=>{phase=j;fillStep()});tabs.append(b)});fillStep();if(!dialog.open){opener=link;dialog.showModal()}dialog.scrollTop=0;return true}
+links.forEach((link,i)=>link.addEventListener('click',e=>{if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||e.button!==0)return;if(open(i))e.preventDefault()}));
+dialog.addEventListener('click',e=>{const action=e.target.closest('[data-case]')?.dataset.case;if(action==='close')dialog.close();if(action==='next'&&phase<steps.length-1){phase++;fillStep()}if(action==='prev-project')open((index+links.length-1)%links.length);if(action==='next-project')open((index+1)%links.length);if(e.target.closest('.studio-case-world'))dialog.close()});dialog.addEventListener('close',()=>{opener?.focus({preventScroll:true});opener=null});
+}
+}

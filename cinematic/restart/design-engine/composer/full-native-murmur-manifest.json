@@ -1,0 +1,137 @@
+{
+  "schemaVersion": 1,
+  "repositoryCommit": "5ab0c54ff220c7a42c7e94e8bcb641dc4993ecd2",
+  "template": "murmur",
+  "files": [
+    {
+      "path": "templates/murmur/img/photo-1760894192884-37a7037200ba-w270.webp",
+      "sha256": "b9b7462cc401bc0e0c974431a5a1a989ee32d965646f5c9ed6d8993ee801b41f",
+      "gitBlob": "fa44179a087d7f4be49a44fe281615786dd38d7c",
+      "bytes": 23612
+    },
+    {
+      "path": "templates/murmur/img/photo-1772442125564-b9669a6df336-w270.webp",
+      "sha256": "b65e26068b8ee0df5b32d87d294a323227f1fbeeb1caf598b11c72d8b7e47b1f",
+      "gitBlob": "562c0c1236cbbd6533f9c5a4c45abae0d48cf2f6",
+      "bytes": 18852
+    },
+    {
+      "path": "templates/murmur/img/photo-1661447133325-a4a73386b9e4-w270.webp",
+      "sha256": "0e98fbdf6b34877757412c08493591942aa1b784a758b5b8fdaf452efb38db1c",
+      "gitBlob": "aa3c032d3e08853ab06cfafd8d2a877968690afd",
+      "bytes": 16144
+    },
+    {
+      "path": "templates/murmur/img/photo-1606681246594-372e9e133ac1-w270.webp",
+      "sha256": "e5d1626b6476e04c116f7dd0c66453694562e01a6fd8e607885d32bd401b7200",
+      "gitBlob": "38570b30a0cec27f12069b8a44f89d2f6ab2caa7",
+      "bytes": 34120
+    },
+    {
+      "path": "templates/murmur/img/photo-1513872900980-460ea4c87668-w270.webp",
+      "sha256": "3f9a8dadca33e0f2ed86eeafb92177341dc6792b6d0fbb159e792d48cc9185b6",
+      "gitBlob": "741acf2259bb133f7a479ae24d03f62601e3c3b6",
+      "bytes": 25948
+    },
+    {
+      "path": "templates/murmur/img/photo-1789250208749-4719b9c262d7-w360.webp",
+      "sha256": "f419c79bf41c07ab4a1091da06600d51b01c3af4fc1c6f60c89eb5f184c76c0a",
+      "gitBlob": "b5aa0c2f38d983de064d98e2ad9163894f6df1f9",
+      "bytes": 15430
+    },
+    {
+      "path": "templates/murmur/img/photo-1745636885619-5234bade5295-w290.webp",
+      "sha256": "c51e1032b5d87614b6ea0e885ff89a309d613732a065b16bf731a92a97635670",
+      "gitBlob": "e50978fec9508d84a8a9e29c4a58cd2ce344cc8f",
+      "bytes": 10694
+    },
+    {
+      "path": "templates/murmur/img/photo-1670905934075-0c3cb559e977-w290.webp",
+      "sha256": "e7c6872f6926036b61e2c71113673aacbd5eecc241ec34b0a3ec6e583ace4377",
+      "gitBlob": "9290d2bad6bd8a83d90e2857f69f5511bc7c01de",
+      "bytes": 23924
+    },
+    {
+      "path": "templates/murmur/img/photo-1565619601015-e57cced38f39-w450.webp",
+      "sha256": "27a5150e6cc1e07a01d01de627983407275d13e50a3c0d4c478a5312a727981c",
+      "gitBlob": "7b0b7e66795ed13db16d0b992af52351f3522f0c",
+      "bytes": 13230
+    },
+    {
+      "path": "templates/murmur/img/photo-1690541478715-898f26cbc28d-w390.webp",
+      "sha256": "511322c7bf98aafef1d09904ca7a9335dd59bf9b8cbb94b8e5779e9d26f73128",
+      "gitBlob": "ba216886d990afe3daa2aaea1bce10cdd9e34fd7",
+      "bytes": 17148
+    },
+    {
+      "path": "templates/murmur/img/photo-1677715156712-68fd84957185-w330.webp",
+      "sha256": "40f572d3e65978ec1e9f60207705bddad1d863b0fa96ed5f779828e02288974a",
+      "gitBlob": "7e2bc2c1a311f6c3460819b28c51bff4c7b82dd1",
+      "bytes": 14972
+    },
+    {
+      "path": "fonts/gabarito-v9-4d04919491.woff2",
+      "sha256": "d38497efbc5dbb9c00a3f4a23940b0acc4cd4759ee8dae32dd58cff1332af200",
+      "gitBlob": "8287a2509058f5f1e01452b3dbc166ce7b5b9c9c",
+      "bytes": 12256
+    },
+    {
+      "path": "fonts/gabarito-v9-18bda2d607.woff2",
+      "sha256": "780dd129f53815f23c37d4b786c98139c3cfa3086c391ec0bb9aa40d26e7a8fe",
+      "gitBlob": "1d7a4ea7766d85ae7772039f45ab55c30eb1288c",
+      "bytes": 34236
+    },
+    {
+      "path": "fonts/rethinksans-v7-644829520e.woff2",
+      "sha256": "eb9ac6a65dbb88f9b89d711ce25973f1dfd224295077d6c9c5d140a75d203a0d",
+      "gitBlob": "b29a407a39ab5dcbc4ab07de2a00ff0af846bae1",
+      "bytes": 16716
+    },
+    {
+      "path": "fonts/rethinksans-v7-6caea51651.woff2",
+      "sha256": "c09b45b96be12831873317869fce88361278ba47a9bfc18d5c14bfe6f8a85f01",
+      "gitBlob": "043beb9ddfd1d9256c82d37b5c4d3209bef9f330",
+      "bytes": 35676
+    },
+    {
+      "path": "templates/murmur/index.html",
+      "sha256": "a423896d2db3d8214a35ba6f7e619618313a8ce807d9c72418d852eb2c6c0d2f",
+      "gitBlob": "5fd2b07af33aec592c73bb457859a033a7b7b483",
+      "bytes": 106995
+    },
+    {
+      "path": "templates/murmur/LICENSE",
+      "sha256": "bf6dc1ef87d6f84fe3962bf6a46179cd9bbeb4c713a6caf024add08be792578b",
+      "gitBlob": "f88bd5f31f9c756b28d741478845dd7d189c1efe",
+      "bytes": 1076
+    },
+    {
+      "path": "templates/murmur/CREDITS.md",
+      "sha256": "add88e801a663458b2246b11e29bd841251135bacbbdc1d2776540c94f76d366",
+      "gitBlob": "c5e341ba6707972b33fb6157cc88ac6bf6808c98",
+      "bytes": 1408
+    }
+  ],
+  "fontLicenses": [
+    {
+      "path": "gabarito-OFL.txt",
+      "sha256": "21506cc7106bbfd4aa1c40371f33f9f4296182a8e4bb46658e99af24feb4bfca",
+      "gitBlob": "b3fef63ddc518006d477f3ad102eb0c8fec09bb2",
+      "bytes": 4391,
+      "source": "https://github.com/google/fonts/blob/main/ofl/gabarito/OFL.txt"
+    },
+    {
+      "path": "rethinksans-OFL.txt",
+      "sha256": "453da5aa5ad479f38cfec84f83ea03fa89106e728e286272db8a4198d681a9db",
+      "gitBlob": "82490ccdf0d71b64d941d08bc98308aba7102bbc",
+      "bytes": 4400,
+      "source": "https://github.com/google/fonts/blob/main/ofl/rethinksans/OFL.txt"
+    }
+  ],
+  "designSource": {
+    "repo": "8bsite/saas-landing-page-template",
+    "commit": "ec640989e74e46b0e06dba13e61e5758466090fe",
+    "license": "MIT",
+    "copyright": "Copyright (c) 2026 8B (https://8b.com/)"
+  }
+}

@@ -1,0 +1,1256 @@
+<!doctype html>
+<!--
+  Free website template by 8B: https://8b.com/templates/glaze/
+  Source: https://github.com/8bsite/nail-salon-website-template
+  Copyright (c) 2026 8B (https://8b.com/). MIT License: free for any use; the only condition is to keep this notice.
+  Photos: Unsplash License, see CREDITS.md · Fonts: Google Fonts (OFL)
+  One HTML file, no build step. Notes for people and AI agents: README.md and AGENTS.md.
+  Scroll motion: CSS scroll-driven animations and an inline script, no libraries. A GSAP build of this page: index.gsap.html.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Glaze — gel nail studio on Example Street, Hackney</title>
+<meta name="description" content="Glaze is a six-table gel nail studio in Hackney, London: glass, chrome, milk and bare finishes laid in thin cured layers, four artists and a three-week refill club.">
+<meta name="generator" content="8B Templates">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Glaze — gel nail studio on Example Street, Hackney">
+<meta property="og:description" content="Glaze is a six-table gel nail studio in Hackney, London: glass, chrome, milk and bare finishes laid in thin cured layers, four artists and a three-week refill club.">
+<meta property="og:image" content="https://your-domain.example/preview.png" data-8b-placeholder="og-image">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2064%2064'%3E%3Crect%20width%3D'64'%20height%3D'64'%20rx%3D'14'%20fill%3D'%23f2671f'%2F%3E%3Ctext%20x%3D'32'%20y%3D'45'%20font-family%3D'Arial%2CHelvetica%2Csans-serif'%20font-size%3D'38'%20font-weight%3D'700'%20text-anchor%3D'middle'%20fill%3D'%2323171a'%3EG%3C%2Ftext%3E%3C%2Fsvg%3E" data-8b-placeholder="favicon">
+<link rel="preload" href="../../fonts/gabarito-v9-18bda2d607.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../../fonts/onest-v11-a1981c57f2.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+/* latin-ext */
+@font-face {
+  font-family: 'Gabarito';
+  font-style: normal;
+  font-weight: 600 700;
+  font-display: swap;
+  src: url(../../fonts/gabarito-v9-4d04919491.woff2) format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* latin */
+@font-face {
+  font-family: 'Gabarito';
+  font-style: normal;
+  font-weight: 600 700;
+  font-display: swap;
+  src: url(../../fonts/gabarito-v9-18bda2d607.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* cyrillic-ext */
+@font-face {
+  font-family: 'Onest';
+  font-style: normal;
+  font-weight: 400 500;
+  font-display: swap;
+  src: url(../../fonts/onest-v11-621a811c93.woff2) format('woff2');
+  unicode-range: U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F;
+}
+/* cyrillic */
+@font-face {
+  font-family: 'Onest';
+  font-style: normal;
+  font-weight: 400 500;
+  font-display: swap;
+  src: url(../../fonts/onest-v11-10fd3c6f16.woff2) format('woff2');
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+/* math */
+@font-face {
+  font-family: 'Onest';
+  font-style: normal;
+  font-weight: 400 500;
+  font-display: swap;
+  src: url(../../fonts/onest-v11-a48050285d.woff2) format('woff2');
+  unicode-range: U+0302-0303, U+0305, U+0307-0308, U+0310, U+0312, U+0315, U+031A, U+0326-0327, U+032C, U+032F-0330, U+0332-0333, U+0338, U+033A, U+0346, U+034D, U+0391-03A1, U+03A3-03A9, U+03B1-03C9, U+03D1, U+03D5-03D6, U+03F0-03F1, U+03F4-03F5, U+2016-2017, U+2034-2038, U+203C, U+2040, U+2043, U+2047, U+2050, U+2057, U+205F, U+2070-2071, U+2074-209F, U+20D0-20DC, U+20E1, U+20E5-20EF, U+2100-2112, U+2114-2115, U+2117-2121, U+2123-214F, U+2190, U+2192, U+2194-21AE, U+21B0-21E5, U+21F1-21F2, U+21F4-2211, U+2213-2214, U+2216-22FF, U+2308-230B, U+2310, U+2319, U+231C-2321, U+2336-237A, U+237C, U+2395, U+239B-23B7, U+23D0, U+23DC-23E1, U+2474-2475, U+25AF, U+25B3, U+25B7, U+25BD, U+25C1, U+25CA, U+25CC, U+25FB, U+266D-266F, U+27C0-27FF, U+2900-2AFF, U+2B0E-2B11, U+2B30-2B4C, U+2BFE, U+3030, U+FF5B, U+FF5D, U+1D400-1D7FF, U+1EE00-1EEFF;
+}
+/* symbols */
+@font-face {
+  font-family: 'Onest';
+  font-style: normal;
+  font-weight: 400 500;
+  font-display: swap;
+  src: url(../../fonts/onest-v11-ec3f681257.woff2) format('woff2');
+  unicode-range: U+0001-000C, U+000E-001F, U+007F-009F, U+20DD-20E0, U+20E2-20E4, U+2150-218F, U+2190, U+2192, U+2194-2199, U+21AF, U+21E6-21F0, U+21F3, U+2218-2219, U+2299, U+22C4-22C6, U+2300-243F, U+2440-244A, U+2460-24FF, U+25A0-27BF, U+2800-28FF, U+2921-2922, U+2981, U+29BF, U+29EB, U+2B00-2BFF, U+4DC0-4DFF, U+FFF9-FFFB, U+10140-1018E, U+10190-1019C, U+101A0, U+101D0-101FD, U+102E0-102FB, U+10E60-10E7E, U+1D2C0-1D2D3, U+1D2E0-1D37F, U+1F000-1F0FF, U+1F100-1F1AE, U+1F1E6-1F1FF, U+1F30D-1F30F, U+1F315, U+1F31C, U+1F31E, U+1F320-1F32C, U+1F336, U+1F378, U+1F37D, U+1F382, U+1F393-1F39F, U+1F3A7-1F3A8, U+1F3AC-1F3AF, U+1F3C2, U+1F3C4-1F3C6, U+1F3CA-1F3CE, U+1F3D4-1F3E0, U+1F3ED, U+1F3F1-1F3F3, U+1F3F5-1F3F7, U+1F408, U+1F415, U+1F41F, U+1F426, U+1F43F, U+1F441-1F442, U+1F444, U+1F446-1F449, U+1F44C-1F44E, U+1F453, U+1F46A, U+1F47D, U+1F4A3, U+1F4B0, U+1F4B3, U+1F4B9, U+1F4BB, U+1F4BF, U+1F4C8-1F4CB, U+1F4D6, U+1F4DA, U+1F4DF, U+1F4E3-1F4E6, U+1F4EA-1F4ED, U+1F4F7, U+1F4F9-1F4FB, U+1F4FD-1F4FE, U+1F503, U+1F507-1F50B, U+1F50D, U+1F512-1F513, U+1F53E-1F54A, U+1F54F-1F5FA, U+1F610, U+1F650-1F67F, U+1F687, U+1F68D, U+1F691, U+1F694, U+1F698, U+1F6AD, U+1F6B2, U+1F6B9-1F6BA, U+1F6BC, U+1F6C6-1F6CF, U+1F6D3-1F6D7, U+1F6E0-1F6EA, U+1F6F0-1F6F3, U+1F6F7-1F6FC, U+1F700-1F80B, U+1F810-1F847, U+1F850-1F859, U+1F860-1F887, U+1F890-1F8AD, U+1F8B0-1F8BB, U+1F8C0-1F8C1, U+1F8D0-1F8D8, U+1F900-1F90B, U+1F93B, U+1F946, U+1F984, U+1F996, U+1F9E9, U+1FA00-1FA6F, U+1FA70-1FA7C, U+1FA80-1FAC6, U+1FAC8, U+1FACC-1FADD, U+1FADF-1FAEB, U+1FAEF-1FAFA, U+1FB00-1FBFF;
+}
+/* vietnamese */
+@font-face {
+  font-family: 'Onest';
+  font-style: normal;
+  font-weight: 400 500;
+  font-display: swap;
+  src: url(../../fonts/onest-v11-194227cd6d.woff2) format('woff2');
+  unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB;
+}
+/* latin-ext */
+@font-face {
+  font-family: 'Onest';
+  font-style: normal;
+  font-weight: 400 500;
+  font-display: swap;
+  src: url(../../fonts/onest-v11-bdc97f6f0c.woff2) format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* latin */
+@font-face {
+  font-family: 'Onest';
+  font-style: normal;
+  font-weight: 400 500;
+  font-display: swap;
+  src: url(../../fonts/onest-v11-a1981c57f2.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+</style>
+<style data-8b-part="layers">@layer tokens, base, atoms, layout, sections, scenes;</style>
+<style data-8b-part="tokens">
+@layer tokens {
+:root {
+  --color-1: #a6968f;
+  --color-2: #62504c;
+  --color-3: #fbf5f0;
+  --color-4: #23171a;
+  --color-5: #f2671f;
+  --color-6: #ffc49b;
+  --color-7: #98320c;
+  --color-8: #bcb0a9;
+  --font-1: "Gabarito", "Gabarito Fallback", "Arial", sans-serif;
+  --font-2: "Onest", "Onest Fallback", "Arial", sans-serif;
+  --radius-1: 5px;
+  --shadow-1: inset 0 1px 0 0 color-mix(in oklab, var(--color-3) 34%, transparent);
+  --shadow-2: inset 0 1px 0 0 color-mix(in oklab, var(--color-3) 34%, transparent), 0 40px 70px -40px color-mix(in oklab, var(--color-4) 70%, transparent);
+  --space-1: clamp(18px, 5vw, 72px);
+}
+}
+</style>
+<style data-8b-part="base">
+@font-face { font-family: "Gabarito Fallback"; src: local("Arial Bold"), local("Arial-BoldMT"), local("Helvetica Bold"); font-weight: 550 799; size-adjust: 90.9%; ascent-override: 103.4%; descent-override: 28.6%; line-gap-override: 0%; }
+@font-face { font-family: "Onest Fallback"; src: local("Arial"), local("ArialMT"), local("Helvetica"); font-weight: 100 549; size-adjust: 105.5%; ascent-override: 91.9%; descent-override: 29.4%; line-gap-override: 0%; }
+@layer base {
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body { margin: 0; background: var(--color-2); color: var(--color-3); font-family: var(--font-2); font-size: 1rem; line-height: 1.6; font-weight: 400; overflow-x: clip; }
+h1, h2, h3, h4, p, ul, ol, dl, dd, figure, blockquote { margin: 0; }
+ul, ol { padding: 0; list-style: none; }
+img { display: block; max-width: 100%; height: auto; }
+a { color: inherit; text-decoration: none; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; border-radius: 2px; }
+.sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+.skip { position: fixed; left: 12px; top: 12px; z-index: 100; padding: 10px 16px; background: var(--color-4); color: var(--color-3); border-radius: var(--radius-1); transform: translateY(-160%); }
+.skip:focus-visible { transform: none; }
+}
+</style>
+<style data-8b-part="8b-style">
+@property --i { syntax: '<number>'; inherits: true; initial-value: 0; }
+@property --n { syntax: '<number>'; inherits: true; initial-value: 0; }
+@layer base { [data-8b-items] > * { --i: calc(sibling-index() - 1); --n: sibling-count(); } }
+</style>
+<style data-8b-part="system">
+@layer atoms {
+.m-text { font-family: var(--font-2); font-size: 1rem; font-weight: 400; line-height: 1.6; letter-spacing: 0; text-transform: none; font-style: normal; }
+.m-text-2 { font-family: var(--font-1); font-size: clamp(2.4rem, 5vw, 4.6rem); font-weight: 700; line-height: .94; letter-spacing: .005em; text-transform: uppercase; font-style: normal; }
+.m-text-3 { font-family: var(--font-1); font-size: .76rem; font-weight: 600; line-height: 1.3; letter-spacing: .14em; text-transform: uppercase; font-style: normal; }
+.m-text-4 { font-family: var(--font-2); font-size: clamp(1.08rem, 1.35vw, 1.3rem); font-weight: 400; line-height: 1.45; letter-spacing: 0; text-transform: none; font-style: normal; }
+.m-text-5 { font-family: var(--font-1); font-size: clamp(1.15rem, 1.6vw, 1.45rem); font-weight: 600; line-height: 1.05; letter-spacing: .03em; text-transform: uppercase; font-style: normal; }
+
+.m-surface { position: relative; isolation: isolate; color: var(--color-3); background: color-mix(in oklab, var(--color-4) 30%, transparent); border: 1px solid color-mix(in oklab, var(--color-3) 36%, transparent); border-radius: var(--radius-1); box-shadow: var(--shadow-1); -webkit-backdrop-filter: blur(26px) saturate(1.25); backdrop-filter: blur(26px) saturate(1.25); }
+.m-surface-2 { position: relative; isolation: isolate; color: var(--color-4); background: color-mix(in oklab, var(--color-6) 58%, transparent); border: 1px solid color-mix(in oklab, var(--color-3) 55%, transparent); border-radius: var(--radius-1); box-shadow: var(--shadow-1); -webkit-backdrop-filter: blur(26px) saturate(1.2); backdrop-filter: blur(26px) saturate(1.2); }
+.m-surface-3 { position: relative; isolation: isolate; color: var(--color-4); background: color-mix(in oklab, var(--color-3) 34%, transparent); border: 1px solid color-mix(in oklab, var(--color-3) 70%, transparent); border-radius: var(--radius-1); box-shadow: var(--shadow-1); -webkit-backdrop-filter: blur(22px) saturate(1.15); backdrop-filter: blur(22px) saturate(1.15); }
+.m-surface::after, .m-surface-2::after, .m-surface-3::after { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none; background: linear-gradient(105deg, transparent calc(var(--surface-glint, -40%) - 14%), color-mix(in oklab, var(--color-3) 26%, transparent) var(--surface-glint, -40%), transparent calc(var(--surface-glint, -40%) + 14%)); }
+
+.m-btn { position: relative; isolation: isolate; overflow: hidden; display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: .85em 1.7em; border: 1px solid currentColor; border-radius: var(--radius-1); background: transparent; font-family: var(--font-1); font-size: .76rem; font-weight: 600; line-height: 1; letter-spacing: .14em; text-transform: uppercase; font-style: normal; white-space: nowrap; transition: color .45s cubic-bezier(.2,.7,.2,1), border-color .45s; }
+.m-btn::before { content: ""; position: absolute; z-index: -1; left: 0; top: 50%; width: 160%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle at 34% 30%, var(--color-6), var(--color-5) 48%, var(--color-7) 92%); transform: translate(-58%, -50%) scale(0); transition: transform .6s cubic-bezier(.2,.7,.2,1); }
+.m-btn__label { position: relative; }
+@media (hover: hover) { .m-btn:hover { color: var(--color-4); border-color: var(--color-5); } .m-btn:hover::before { transform: translate(-22%, -50%) scale(1); } }
+.m-btn-2 { position: relative; isolation: isolate; overflow: hidden; display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: .95em 2em; border: 1px solid var(--color-4); border-radius: var(--radius-1); background: var(--color-4); color: var(--color-3); font-family: var(--font-1); font-size: .78rem; font-weight: 600; line-height: 1; letter-spacing: .14em; text-transform: uppercase; font-style: normal; white-space: nowrap; transition: color .45s cubic-bezier(.2,.7,.2,1); }
+.m-btn-2::before { content: ""; position: absolute; z-index: -1; left: 0; top: 50%; width: 160%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle at 34% 30%, var(--color-6), var(--color-5) 48%, var(--color-7) 92%); transform: translate(-58%, -50%) scale(0); transition: transform .6s cubic-bezier(.2,.7,.2,1); }
+.m-btn-2__label { position: relative; }
+@media (hover: hover) { .m-btn-2:hover { color: var(--color-4); } .m-btn-2:hover::before { transform: translate(-22%, -50%) scale(1); } }
+.m-link { display: inline-block; padding-block: .35em; font-family: var(--font-2); font-size: 1rem; font-weight: 500; line-height: 1.3; letter-spacing: 0; text-transform: none; font-style: normal; background-image: linear-gradient(90deg, var(--color-6), var(--color-5)), linear-gradient(currentColor, currentColor); background-size: 0 2px, 100% 1px; background-position: 0 100%, 0 100%; background-repeat: no-repeat; transition: background-size .55s cubic-bezier(.2,.7,.2,1); }
+@media (hover: hover) { .m-link:hover { background-size: 100% 2px, 100% 1px; } }
+.m-link-2 { display: inline-block; padding-block: .5em; font-family: var(--font-1); font-size: .76rem; font-weight: 600; line-height: 1.2; letter-spacing: .13em; text-transform: uppercase; font-style: normal; background-image: linear-gradient(90deg, var(--color-6), var(--color-5)); background-size: 0 2px; background-position: 0 100%; background-repeat: no-repeat; transition: background-size .55s cubic-bezier(.2,.7,.2,1); }
+@media (hover: hover) { .m-link-2:hover { background-size: 100% 2px; } }
+.m-icon-btn { position: relative; display: inline-grid; place-items: center; width: 46px; height: 46px; padding: 0; border: 1px solid color-mix(in oklab, currentColor 55%, transparent); border-radius: 50%; background: transparent; }
+.m-icon-btn::before { content: ""; position: absolute; inset: -1px; border-radius: 50%; padding: 2px; background: conic-gradient(from 0deg, var(--color-6), var(--color-5), var(--color-7), transparent 70%); -webkit-mask: linear-gradient(var(--color-4) 0 0) content-box exclude, linear-gradient(var(--color-4) 0 0); mask: linear-gradient(var(--color-4) 0 0) content-box exclude, linear-gradient(var(--color-4) 0 0); opacity: 0; transform: rotate(-90deg); transition: opacity .3s, transform .7s cubic-bezier(.2,.7,.2,1); }
+.m-icon-btn__icon { position: relative; width: 18px; height: 8px; border-block: 1.5px solid currentColor; }
+@media (hover: hover) { .m-icon-btn:hover::before { opacity: 1; transform: rotate(180deg); } }
+.m-field { display: grid; gap: 6px; }
+.m-field__label { font-family: var(--font-1); font-size: .72rem; font-weight: 600; line-height: 1.2; letter-spacing: .14em; text-transform: uppercase; font-style: normal; }
+.m-field__control { width: 100%; min-height: 46px; padding: 10px 12px; border: 1px solid color-mix(in oklab, var(--color-4) 60%, transparent); border-radius: var(--radius-1); background: color-mix(in oklab, var(--color-3) 30%, transparent); color: var(--color-4); font-family: var(--font-2); font-size: 1rem; font-weight: 400; line-height: 1.4; }
+.m-field__control:focus-visible { outline: 2px solid var(--color-4); outline-offset: 2px; }
+textarea.m-field__control { min-height: 92px; resize: vertical; }
+}
+</style>
+<style data-8b-part="layout">
+@layer layout {
+.wrap { width: min(100% - 2 * var(--space-1), 1240px); margin-inline: auto; }
+}
+</style>
+<style data-8b-part="section:nav">
+@layer sections {
+#nav { position: fixed; inset: 0 0 auto; z-index: 50; pointer-events: none; }
+#nav .nav__bar { pointer-events: auto; display: flex; align-items: center; justify-content: space-between; gap: 24px; margin-inline: 12vw; padding: 3.2svh 3.6vw 0; border: 1px solid transparent; border-radius: var(--radius-1); transform: translateY(14svh); transition: transform .6s cubic-bezier(.2,.7,.2,1), background-color .4s, border-color .4s, padding .4s; }
+:root #nav:where(#nav:has(> .nav-mark-1):has(> .nav-mark-1.is-in)) .nav__bar { padding: 10px 18px 10px 22px; transform: translateY(12px); background: color-mix(in oklab, var(--color-4) 55%, transparent); border-color: color-mix(in oklab, var(--color-3) 30%, transparent); -webkit-backdrop-filter: blur(20px) saturate(1.2); backdrop-filter: blur(20px) saturate(1.2); }
+:root #nav:where(#nav:has(> .nav-mark-1):has(> .nav-mark-1.is-in)):where(#nav[data-8b-hidden]) .nav__bar { transform: translateY(-140%); }
+#nav .nav__logo { display: inline-flex; align-items: baseline; gap: 10px; padding-block: 6px; }
+#nav .nav__mark { font-family: var(--font-1); font-weight: 700; font-size: 1.25rem; letter-spacing: .1em; line-height: 1; text-transform: uppercase; }
+#nav .nav__sub { font-family: var(--font-1); font-weight: 600; font-size: .68rem; letter-spacing: .16em; text-transform: uppercase; line-height: 1; }
+#nav .nav__links { display: flex; align-items: center; }
+#nav .nav__links .m-link-2 + .m-link-2 { margin-left: 2.1vw; position: relative; }
+#nav .nav__links .m-link-2 + .m-link-2::before { content: ""; position: absolute; left: -1.05vw; top: 50%; width: 1px; height: .95em; background: color-mix(in oklab, currentColor 70%, transparent); transform: translateY(-50%); }
+#nav .nav__toggle { display: none; }
+#nav .menu { position: fixed; inset: 0; z-index: 60; pointer-events: auto; display: grid; align-content: space-between; padding: 22px 20px 40px; color: var(--color-3); background: color-mix(in oklab, var(--color-4) 72%, transparent); -webkit-backdrop-filter: blur(28px); backdrop-filter: blur(28px); overflow-y: auto; }
+#nav .menu[hidden] { display: none; }
+#nav .menu__top { display: flex; justify-content: space-between; align-items: center; }
+#nav .menu__list { display: grid; gap: 4px; margin-block: 48px; }
+#nav .menu__list a { font-family: var(--font-1); font-weight: 700; font-size: clamp(2rem, 10vw, 3.4rem); line-height: 1.1; text-transform: uppercase; letter-spacing: .01em; }
+#nav .menu__foot { display: grid; gap: 6px; }
+@media (max-width: 860px) {
+  #nav .nav__bar { margin-inline: 18px; padding: 16px 16px 0 22px; transform: translateY(9svh); }
+  #nav .nav__links { display: none; }
+  #nav .nav__toggle { display: inline-grid; }
+  :root #nav:where(#nav:has(> .nav-mark-1):has(> .nav-mark-1.is-in)) .nav__bar { padding: 8px 10px 8px 18px; }
+}
+}
+@layer sections {
+#nav #site-menu[popover]:not(:popover-open) { display: none; }
+:root #nav:where(#nav:has(> .nav-mark-2):not(:has(> .nav-mark-2.is-in)), .is-docked:not(#nav)) .nav__bar { transform: none; color: var(--color-4); }
+}
+@layer base { #nav :where(#site-menu[popover]) { position: static; inset: auto; margin: 0; border: 0; padding: 0; width: auto; height: auto; max-width: none; max-height: none; overflow: visible; color: inherit; background-color: transparent; } }
+</style>
+<style data-8b-part="section:opening">
+@layer sections {
+#opening { position: relative; color: var(--color-3); }
+#opening .opening__field { perspective: 900px; position: sticky; top: 0; height: 100vh; height: 100svh; margin-bottom: -100vh; margin-bottom: -100svh; overflow: clip; background: linear-gradient(180deg, var(--color-1) 0%, color-mix(in oklab, var(--color-1) 55%, var(--color-2)) 45%, var(--color-2) 100%); }
+#opening .orb, #opening .ring { position: absolute; display: block; aspect-ratio: 1; }
+#opening .orb__move { position: absolute; inset: 0; }
+#opening .orb__body { position: absolute; inset: 0; border-radius: 50%; background: radial-gradient(circle at 33% 28%, var(--color-6) 0%, var(--color-5) 40%, color-mix(in oklab, var(--color-5) 55%, var(--color-7)) 70%, var(--color-7) 100%); }
+#opening .ring__body { position: absolute; inset: 0; border-radius: 50%; background: radial-gradient(circle at 36% 30%, var(--color-6), var(--color-5) 55%, var(--color-7) 100%); -webkit-mask: radial-gradient(circle closest-side, transparent 62%, var(--color-4) 63.5%, var(--color-4) 98%, transparent 100%); mask: radial-gradient(circle closest-side, transparent 62%, var(--color-4) 63.5%, var(--color-4) 98%, transparent 100%); transform: rotateX(62deg) rotateY(-14deg); }
+#opening .orb--big { width: 26vw; left: calc(96vw - 13vw); top: calc(17.2svh + 62px); }
+#opening .orb--left { width: 7vw; left: calc(12vw - 3.5vw); top: calc(52vh - 3.5vw); }
+#opening .orb--low { width: 21vw; left: calc(16vw - 10.5vw); top: calc(93vh - 10.5vw); }
+#opening .ring--top { width: 19vw; left: calc(39vw - 9.5vw); top: calc(17vh - 9.5vw); }
+#opening .ring--low { width: 15vw; left: calc(57vw - 7.5vw); top: calc(87vh - 7.5vw); }
+#opening .opening__screen { position: relative; z-index: 1; height: 100vh; height: 100svh; }
+#opening .opening__pane { position: absolute; left: 12vw; right: 12vw; top: 14svh; bottom: 16svh; display: flex; align-items: flex-end; justify-content: flex-end; padding: 0 3.6vw 7svh; }
+#opening .opening__copy { display: grid; justify-items: end; text-align: right; max-width: 34rem; }
+#opening .opening__title { font-size: clamp(2.6rem, 5vw, 5.4rem); }
+#opening .opening__line { display: inline-block; }
+#opening .opening__lead { margin-top: 18px; max-width: 30rem; font-size: .95rem; }
+#opening .opening__actions { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 14px 26px; margin-top: 26px; }
+#opening .opening__screen--second { display: block; }
+#opening .opening__photo { position: absolute; z-index: 1; left: 46vw; right: 10vw; top: 15svh; bottom: 13svh; overflow: hidden; border-radius: var(--radius-1); }
+#opening .opening__photo img { width: 100%; height: 100%; object-fit: cover; object-position: 38% 55%; }
+#opening .opening__pane2 { position: absolute; z-index: 2; left: 8vw; width: 44vw; top: 21svh; bottom: 21svh; display: grid; align-content: center; gap: 22px; padding: 4vw; }
+#opening .opening__pane2 .m-text-2 { font-size: clamp(2.2rem, 4.2vw, 4.4rem); }
+#opening .opening__pane2 .m-text { max-width: 32rem; }
+#opening .opening__pane2 .m-link { justify-self: start; }
+@media (max-width: 860px) {
+  #opening .orb--big { width: 56vw; left: calc(98vw - 28vw); top: calc(31vh - 28vw); }
+  #opening .orb--left { width: 13vw; left: calc(4vw - 6.5vw); top: calc(40vh - 6.5vw); }
+  #opening .orb--low { width: 38vw; left: calc(14vw - 19vw); top: calc(99vh - 19vw); }
+  #opening .ring--top { width: 30vw; left: calc(62vw - 15vw); top: calc(15vh - 15vw); }
+  #opening .ring--low { width: 22vw; left: calc(84vw - 11vw); top: calc(94vh - 11vw); }
+  #opening .opening__pane { left: 18px; right: 18px; top: 9svh; bottom: 6svh; justify-content: flex-start; padding: 0 22px 5svh; }
+  #opening .opening__copy { justify-items: start; text-align: left; }
+  #opening .opening__title { font-size: clamp(2.6rem, 14vw, 4.4rem); }
+  #opening .opening__line { display: block; }
+  #opening .opening__actions { justify-content: flex-start; }
+  #opening .opening__photo { left: 8vw; right: 8vw; top: 50svh; bottom: 5svh; }
+  #opening .opening__pane2 { left: 18px; right: 18px; width: auto; top: 6svh; bottom: auto; padding: 26px 22px 30px; gap: 16px; }
+}
+@keyframes opening-pane { from { transform: translateY(26px) scale(.985); } }
+@keyframes opening-line { from { transform: translateY(55%); clip-path: inset(-10% -4% 100% -4%); } to { clip-path: inset(-10% -4% -12% -4%); } }
+@keyframes opening-orb-in { from { scale: .78; } }
+@keyframes opening-float { to { translate: 0 -46px; } }
+@keyframes opening-turn { to { rotate: 360deg; } }
+}
+@layer sections {
+#opening .opening__field { background: radial-gradient(130% 115% at 30% 0%, var(--color-6) 0%, color-mix(in oklab, var(--color-6) 45%, var(--color-5)) 34%, var(--color-5) 72%, color-mix(in oklab, var(--color-5) 78%, var(--color-7)) 100%); }
+#opening .orb--big { display: none; }
+#opening .orb--left { left: calc(31vw - 3.5vw); top: calc(20vh - 3.5vw); }
+#opening .orb--low { width: 13vw; left: calc(93vw - 6.5vw); top: calc(92vh - 6.5vw); }
+#opening .ring--top { left: calc(7vw - 9.5vw); top: calc(74vh - 9.5vw); transform: rotate(-70deg) rotateX(-38deg); }
+#opening .ring--low { left: calc(50vw - 7.5vw); top: calc(90vh - 7.5vw); transform: rotate(50deg) rotateX(-30deg); }
+#opening .opening__cta { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 26px; }
+@media (max-width: 860px) {
+  #opening .orb--left { left: calc(10vw - 6.5vw); top: calc(96vh - 6.5vw); }
+  #opening .orb--low { width: 27vw; left: calc(92vw - 13.5vw); top: calc(50vh - 13.5vw); }
+  #opening .ring--top { left: calc(10vw - 15vw); top: calc(48vh - 15vw); }
+  #opening .ring--low { left: calc(80vw - 11vw); top: calc(97vh - 11vw); }
+  #opening .opening__pane2 { top: 84px; }
+  #opening .opening__photo { top: 54svh; }
+  #opening .opening__cta { gap: 10px 22px; }
+}
+}
+</style>
+<style data-8b-part="section:finishes">
+@layer sections {
+#finishes { position: relative; padding: 16vh 0 12vh; background: var(--color-2); color: var(--color-3); }
+#finishes .finishes__head { display: grid; grid-template-columns: 1.1fr 1fr; gap: 20px 6vw; align-items: end; margin-bottom: 9vh; }
+#finishes .finishes__head .m-text-2 { font-size: clamp(2.4rem, 5vw, 5.2rem); }
+#finishes .finishes__head .m-text-4 { max-width: 30rem; justify-self: end; text-align: right; }
+#finishes .finishes__track { width: min(100% - 2 * var(--space-1), 1240px); margin-inline: auto; display: grid; grid-template-columns: repeat(3, 1fr); gap: 7vh 3vw; }
+#finishes .finish { display: grid; align-content: start; gap: 14px; }
+#finishes .finish__photo { aspect-ratio: 4 / 5; overflow: hidden; border-radius: var(--radius-1); }
+#finishes .finish__photo img { width: 100%; height: 100%; object-fit: cover; }
+#finishes .finish__text { display: grid; gap: 8px; padding-right: 8%; }
+#finishes .finish__price { color: var(--color-6); }
+#finishes .finishes__frost { display: none; }
+#finishes .finishes__lane { display: contents; }
+@media (max-width: 860px) {
+  #finishes .finishes__head { grid-template-columns: 1fr; }
+  #finishes .finishes__head .m-text-4 { justify-self: start; text-align: left; }
+  #finishes .finishes__track { grid-template-columns: repeat(2, 1fr); gap: 5vh 16px; }
+}
+@media (max-width: 520px) { #finishes .finishes__track { grid-template-columns: 1fr; } }
+}
+@layer sections {
+#finishes .finishes-stage-room { display: contents; }
+}
+</style>
+<style data-8b-part="section:layers">
+@layer sections {
+#layers { position: relative; overflow: clip; padding-top: 16vh; background: var(--color-4); color: var(--color-3); }
+#layers .layers__intro { display: grid; grid-template-columns: 1fr minmax(0, 27rem); gap: 20px 6vw; align-items: end; margin-bottom: 10vh; }
+#layers .layers__intro .m-text-2 { font-size: clamp(2.4rem, 5vw, 5.2rem); }
+#layers .layers__stage { position: relative; height: 100vh; height: 100svh; display: grid; grid-template-columns: 52% 1fr; align-items: center; }
+#layers .layers__photo { position: relative; height: 100%; overflow: hidden; }
+#layers .layers__photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 30% 50%; }
+#layers .layers__sheets { position: relative; z-index: 1; display: grid; margin-left: -8vw; padding-right: var(--space-1); }
+#layers .sheet { display: grid; gap: 8px; width: min(40vw, 38rem); padding: 24px 34px 32px calc(8vw + 34px); box-shadow: var(--shadow-2); }
+#layers .sheet .m-text-5 { font-size: clamp(1.3rem, 2vw, 1.9rem); }
+#layers .sheet + .sheet { margin-top: -18px; }
+#layers .sheet:nth-child(2) { margin-left: 3vw; }
+#layers .sheet:nth-child(3) { margin-left: 6vw; }
+#layers .sheet:nth-child(4) { margin-left: 9vw; }
+#layers .sheet .m-text-3 { color: var(--color-6); }
+@media (max-width: 860px) {
+  #layers .layers__intro { grid-template-columns: 1fr; margin-bottom: 6vh; }
+  #layers .layers__stage { height: auto; grid-template-columns: 1fr; }
+  #layers .layers__photo { height: 52svh; }
+  #layers .layers__sheets { margin: 22px 0 0; padding: 0 18px 12vh; }
+  #layers .sheet { width: auto; padding: 18px 22px 26px; }
+  #layers .sheet:nth-child(2) { margin-left: 12px; }
+  #layers .sheet:nth-child(3) { margin-left: 24px; }
+  #layers .sheet:nth-child(4) { margin-left: 36px; }
+}
+}
+@layer sections {
+#layers .layers-stage-room { display: contents; }
+}
+</style>
+<style data-8b-part="section:studio">
+@layer sections {
+#studio { position: relative; padding: 16vh 0 14vh; background: var(--color-8); color: var(--color-4); }
+#studio .studio__grid { display: grid; grid-template-columns: 40% 1fr; align-items: start; }
+#studio .studio__notes { position: relative; z-index: 2; padding-top: 4vh; }
+#studio .studio__intro { display: grid; gap: 18px; max-width: 30rem; margin-bottom: 20vh; }
+#studio .studio__intro .m-text-2 { font-size: clamp(2.4rem, 4.6vw, 4.8rem); }
+#studio .studio__list { display: grid; gap: 34vh; padding-bottom: 22vh; }
+#studio .note { display: grid; gap: 10px; width: calc(100% + 7vw); padding: 26px calc(7vw + 30px) 30px 30px; }
+#studio .studio__frame-col { align-self: stretch; }
+#studio .studio__frame { position: sticky; top: 12vh; height: 76vh; overflow: hidden; border-radius: var(--radius-1); }
+#studio .studio__frame img { width: 100%; height: 100%; object-fit: cover; object-position: 40% 50%; }
+@media (max-width: 860px) {
+  #studio .studio__grid { grid-template-columns: 1fr; }
+  #studio .studio__frame-col { order: -1; position: sticky; top: 0; z-index: 3; margin-inline: calc(-1 * var(--space-1)); }
+  #studio .studio__frame { position: relative; top: 0; height: 40svh; border-radius: 0; }
+  #studio .studio__notes { padding-top: 6vh; }
+  #studio .studio__intro { margin-bottom: 10vh; }
+  #studio .studio__list { gap: 16vh; }
+  #studio .note { width: auto; padding: 22px; }
+}
+}
+</style>
+<style data-8b-part="section:artists">
+@layer sections {
+#artists { position: relative; overflow: clip; padding: 16vh 0 14vh; background: var(--color-2); color: var(--color-3); }
+#artists .artists__orb { position: absolute; z-index: 0; right: -6vw; top: 6vh; width: 24vw; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle at 33% 28%, var(--color-6), var(--color-5) 42%, var(--color-7) 100%); }
+#artists .artists__head { position: relative; z-index: 1; display: grid; gap: 18px; max-width: 38rem; margin-bottom: 12vh; }
+#artists .artists__head .m-text-2 { font-size: clamp(2.4rem, 5vw, 5.2rem); }
+#artists .artists__list { position: relative; z-index: 1; display: grid; gap: 9vh; }
+#artists .artist { position: relative; display: grid; }
+#artists .artist__photo { position: relative; z-index: 0; width: 30%; aspect-ratio: 4 / 3; margin-left: auto; margin-right: 6%; margin-bottom: -9%; overflow: hidden; border-radius: var(--radius-1); }
+#artists .artist:nth-child(even) .artist__photo { margin-left: 6%; margin-right: auto; }
+#artists .artist__photo img { width: 100%; height: 100%; object-fit: cover; }
+#artists .artist__strip { position: relative; z-index: 1; display: grid; grid-template-columns: 1fr; gap: 10px; padding: 30px 40% 30px 34px; }
+#artists .artist:nth-child(even) .artist__strip { padding: 30px 34px 30px 40%; text-align: right; justify-items: end; }
+#artists .artist__name { font-size: clamp(2rem, 4.2vw, 4rem); }
+#artists .artist__meta { display: flex; flex-wrap: wrap; gap: 6px 22px; }
+#artists .artist__meta .m-text-3 { color: var(--color-6); }
+@media (max-width: 860px) {
+  #artists .artists__orb { width: 40vw; right: -14vw; }
+  #artists .artist__photo, #artists .artist:nth-child(even) .artist__photo { width: 78%; margin: 0 auto -44px; }
+  #artists .artist__strip, #artists .artist:nth-child(even) .artist__strip { padding: 62px 22px 24px; text-align: left; justify-items: start; }
+}
+}
+</style>
+<style data-8b-part="section:file">
+@layer sections {
+#file { position: relative; padding: 16vh 0 10vh; background: var(--color-6); color: var(--color-4); }
+#file .file__grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6vw; align-items: start; }
+#file .file__lead { position: sticky; top: 14vh; display: grid; gap: 20px; }
+#file .file__lead .m-text-2 { font-size: clamp(2.4rem, 4.8vw, 5rem); }
+#file .file__photo { margin-top: 12px; aspect-ratio: 3 / 2; overflow: hidden; border-radius: var(--radius-1); }
+#file .file__photo img { width: 100%; height: 100%; object-fit: cover; }
+#file .file__care { position: relative; padding-block: 18vh 26vh; }
+#file .file__ring { position: sticky; top: calc(50vh - 75px); z-index: 1; display: block; width: 150px; height: 150px; margin-bottom: -150px; margin-left: -34px; pointer-events: none; }
+#file .file__ring-body { position: absolute; inset: 0; border-radius: 50%; background: conic-gradient(from 210deg, var(--color-6), var(--color-5) 30%, var(--color-7) 55%, var(--color-5) 80%, var(--color-6)); -webkit-mask: radial-gradient(circle closest-side, transparent 70%, var(--color-4) 71.5%, var(--color-4) 98%, transparent 100%); mask: radial-gradient(circle closest-side, transparent 70%, var(--color-4) 71.5%, var(--color-4) 98%, transparent 100%); }
+#file .file__notes { display: grid; gap: 30vh; }
+#file .care { display: grid; grid-template-columns: 82px 1fr; gap: 6px 20px; align-items: baseline; }
+#file .care__step { grid-row: span 2; justify-self: center; display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%; border: 1px solid currentColor; font-size: .9rem; letter-spacing: 0; }
+#file .care .m-text { grid-column: 2; max-width: 26rem; }
+@media (max-width: 860px) {
+  #file .file__grid { grid-template-columns: 1fr; }
+  #file .file__lead { position: relative; top: 0; }
+  #file .file__care { padding-block: 10vh 30vh; }
+  #file .file__ring { width: 100px; height: 100px; top: calc(50vh - 50px); margin-bottom: -100px; margin-left: -15px; }
+  #file .care { grid-template-columns: 70px 1fr; gap: 6px 12px; }
+  #file .file__notes { gap: 26vh; }
+}
+}
+</style>
+<style data-8b-part="section:prices">
+@layer sections {
+#prices { position: relative; overflow: clip; padding: 16vh 0 16vh; background: var(--color-8); color: var(--color-4); }
+#prices .prices__orb, #prices .prices__ring { position: absolute; z-index: 0; aspect-ratio: 1; border-radius: 50%; }
+#prices .prices__orb { background: radial-gradient(circle at 33% 28%, var(--color-6), var(--color-5) 42%, var(--color-7) 100%); }
+#prices .prices__orb--a { width: 22vw; right: 6vw; top: 22vh; }
+#prices .prices__orb--b { width: 13vw; left: 4vw; bottom: 12vh; }
+#prices .prices__ring { width: 16vw; left: 9vw; top: 34vh; border-radius: 0; }
+#prices .prices__ring-body { position: absolute; inset: 0; border-radius: 50%; background: radial-gradient(circle at 36% 30%, var(--color-6), var(--color-5) 55%, var(--color-7) 100%); -webkit-mask: radial-gradient(circle closest-side, transparent 62%, var(--color-4) 63.5%, var(--color-4) 98%, transparent 100%); mask: radial-gradient(circle closest-side, transparent 62%, var(--color-4) 63.5%, var(--color-4) 98%, transparent 100%); transform: rotateX(58deg) rotate(-20deg); }
+#prices .prices__inner { position: relative; z-index: 1; }
+#prices .prices__head { display: grid; grid-template-columns: 1fr minmax(0, 28rem); gap: 20px 6vw; align-items: end; margin-bottom: 8vh; }
+#prices .prices__head .m-text-2 { font-size: clamp(2.6rem, 7vw, 7.4rem); }
+#prices .prices__sheet { display: grid; grid-template-columns: 1fr 1fr; gap: 5vh 6vw; margin-left: 14vw; padding: 5vh 4vw 6vh; }
+#prices .prices__group { display: grid; gap: 14px; align-content: start; }
+#prices .prices__group + .prices__group { margin-top: 0; }
+#prices .prices__col { display: grid; gap: 6vh; align-content: start; }
+#prices .price { display: flex; justify-content: space-between; align-items: baseline; gap: 18px; padding-block: 10px; border-bottom: 1px solid color-mix(in oklab, var(--color-4) 22%, transparent); }
+#prices .price dd { font-weight: 500; white-space: nowrap; }
+@media (max-width: 860px) {
+  #prices .prices__head { grid-template-columns: 1fr; }
+  #prices .prices__sheet { grid-template-columns: 1fr; margin-left: 0; padding: 26px 20px 30px; }
+  #prices .prices__orb--a { width: 44vw; right: -12vw; top: 30vh; }
+  #prices .prices__orb--b { width: 28vw; left: -8vw; bottom: 8vh; }
+  #prices .prices__ring { width: 34vw; left: -6vw; top: 52vh; }
+}
+}
+</style>
+<style data-8b-part="section:club">
+@layer sections {
+#club { position: relative; overflow: clip; background: var(--color-2); color: var(--color-3); }
+#club .club__stage { position: relative; min-height: 100vh; min-height: 100svh; padding: 14vh 0 12vh; display: grid; align-content: center; }
+#club .club__orb { position: absolute; z-index: 0; display: none; width: 22vw; aspect-ratio: 1; right: 5vw; top: 46%; border-radius: 50%; background: radial-gradient(circle at 33% 28%, var(--color-6), var(--color-5) 42%, var(--color-7) 100%); }
+#club .club__head { position: relative; z-index: 1; display: grid; grid-template-columns: 1fr minmax(0, 26rem); gap: 18px 6vw; align-items: end; margin-bottom: 7vh; }
+#club .club__head .m-text-2 { font-size: clamp(2.4rem, 5vw, 5.2rem); }
+#club .club__cards { position: relative; z-index: 1; display: grid; grid-template-columns: repeat(2, minmax(0, 32rem)); justify-content: center; gap: 4vw; }
+#club .club__card { display: grid; align-content: space-between; gap: 22px; min-height: 22rem; padding: 34px 36px; box-shadow: var(--shadow-2); }
+#club .club__brand { display: flex; justify-content: space-between; align-items: center; }
+#club .club__price { display: flex; align-items: baseline; gap: 14px; }
+#club .club__price .m-text-2 { font-size: clamp(3.4rem, 6vw, 6rem); }
+#club .club__perks { display: grid; gap: 8px; }
+#club .club__perks li { padding-left: 22px; position: relative; }
+#club .club__perks li::before { content: ""; position: absolute; left: 0; top: .62em; width: 10px; height: 10px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, var(--color-6), var(--color-5)); }
+#club .club__cta { position: relative; z-index: 1; display: flex; justify-content: center; margin-top: 5vh; }
+@media (max-width: 860px) {
+  #club .club__head { grid-template-columns: 1fr; }
+  #club .club__cards { grid-template-columns: 1fr; gap: 20px; }
+  #club .club__card { min-height: 0; padding: 26px 22px; }
+}
+}
+@layer sections {
+#club .club-stage-room { display: contents; }
+}
+</style>
+<style data-8b-part="section:faq">
+@layer sections {
+#faq { position: relative; overflow: clip; padding: 16vh 0 14vh; background: var(--color-8); color: var(--color-4); }
+#faq .faq__orb { position: absolute; z-index: 0; width: 18vw; aspect-ratio: 1; right: 12vw; top: 34%; border-radius: 50%; background: radial-gradient(circle at 33% 28%, var(--color-6), var(--color-5) 42%, var(--color-7) 100%); }
+#faq .faq__grid { position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 6vh 6vw; align-items: start; }
+#faq .faq__head { position: sticky; top: 16vh; display: grid; gap: 18px; }
+#faq .faq__head .m-text-2 { font-size: clamp(2.4rem, 5vw, 5.2rem); }
+#faq .faq__list { display: grid; gap: 12px; }
+#faq .faq__item summary { display: flex; justify-content: space-between; align-items: center; gap: 18px; padding: 22px 26px; cursor: pointer; list-style: none; }
+#faq .faq__item summary::-webkit-details-marker { display: none; }
+#faq .faq__item summary::after { content: ""; flex: none; width: 14px; height: 14px; background: linear-gradient(currentColor, currentColor) center / 100% 1.5px no-repeat, linear-gradient(currentColor, currentColor) center / 1.5px 100% no-repeat; transition: transform .4s cubic-bezier(.2,.7,.2,1); }
+#faq .faq__item[open] summary::after { transform: rotate(45deg); }
+#faq .faq__item .m-text { padding: 0 26px 24px; max-width: 36rem; }
+@media (max-width: 860px) {
+  #faq .faq__grid { grid-template-columns: 1fr; }
+  #faq .faq__head { position: relative; top: 0; }
+  #faq .faq__orb { width: 44vw; left: auto; right: -14vw; top: 52%; }
+  #faq .faq__item summary { padding: 18px 20px; }
+  #faq .faq__item .m-text { padding: 0 20px 20px; }
+}
+}
+</style>
+<style data-8b-part="section:visit">
+@layer sections {
+#visit { position: relative; overflow: clip; padding: 18vh 0; background: linear-gradient(180deg, var(--color-1), var(--color-2)); color: var(--color-4); }
+#visit .visit__field { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
+#visit .visit__orb, #visit .visit__ring, #visit .visit__dot { position: absolute; display: block; aspect-ratio: 1; border-radius: 50%; }
+#visit .visit__orb, #visit .visit__dot { background: radial-gradient(circle at 33% 28%, var(--color-6), var(--color-5) 42%, var(--color-7) 100%); }
+#visit .visit__orb { width: 28vw; right: 4vw; bottom: 4vh; }
+#visit .visit__dot { width: 7vw; left: 5vw; top: 16vh; }
+#visit .visit__ring { width: 17vw; left: 3vw; bottom: 12vh; border-radius: 0; }
+#visit .visit__ring-body { position: absolute; inset: 0; border-radius: 50%; background: radial-gradient(circle at 36% 30%, var(--color-6), var(--color-5) 55%, var(--color-7) 100%); -webkit-mask: radial-gradient(circle closest-side, transparent 62%, var(--color-4) 63.5%, var(--color-4) 98%, transparent 100%); mask: radial-gradient(circle closest-side, transparent 62%, var(--color-4) 63.5%, var(--color-4) 98%, transparent 100%); transform: rotateX(60deg) rotate(24deg); }
+#visit .visit__pane { position: relative; z-index: 1; display: grid; grid-template-columns: 1fr 1.05fr; gap: 5vh 5vw; padding: 6vh 4vw; }
+#visit .visit__info { display: grid; gap: 22px; align-content: start; }
+#visit .visit__info .m-text-2 { font-size: clamp(2.4rem, 5vw, 5.2rem); }
+#visit .visit__facts { display: grid; gap: 18px; margin-top: 10px; }
+#visit .visit__facts div { display: grid; gap: 4px; }
+#visit .visit__form { display: grid; grid-template-columns: 1fr 1fr; gap: 18px 16px; align-content: start; }
+#visit .visit__form .visit__wide { grid-column: 1 / -1; }
+#visit .visit__form .m-btn-2 { justify-self: start; }
+#visit .visit__status:empty { display: none; }
+@media (max-width: 860px) {
+  #visit { padding: 12vh 0; }
+  #visit .visit__pane { grid-template-columns: 1fr; padding: 28px 20px; }
+  #visit .visit__form { grid-template-columns: 1fr; }
+  #visit .visit__orb { width: 56vw; right: -16vw; bottom: 2vh; }
+  #visit .visit__dot { width: 14vw; left: -4vw; top: 8vh; }
+  #visit .visit__ring { width: 32vw; left: -8vw; bottom: 40vh; }
+}
+}
+</style>
+<style data-8b-part="section:footer">
+@layer sections {
+#footer { position: relative; overflow: clip; background: var(--color-4); color: var(--color-3); padding: 12vh 0 40px; }
+#footer .footer__mark { font-family: var(--font-1); font-weight: 700; text-transform: uppercase; line-height: .8; letter-spacing: .01em; font-size: min(30vw, (100vw - 2 * var(--space-1)) / (var(--len) * .74)); margin-bottom: 7vh; }
+#footer .footer__grid { display: grid; grid-template-columns: 1.2fr 1fr 1fr; gap: 32px; align-items: start; }
+#footer .footer__links { display: grid; gap: 2px; justify-items: start; }
+#footer .footer__base { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; margin-top: 8vh; padding-top: 20px; border-top: 1px solid color-mix(in oklab, var(--color-3) 25%, transparent); }
+@media (max-width: 760px) { #footer .footer__grid { grid-template-columns: 1fr; } }
+}
+</style>
+<style data-8b-part="motion" media="(prefers-reduced-motion: no-preference) and (scripting: enabled)">
+@property --motion-glint-surface-glint { syntax: '<percentage>'; inherits: true; initial-value: 140%; }
+@supports (animation-timeline: view()) and (order: sibling-index()) {
+@layer scenes {
+html { --ease-power3-out: linear(0, 0.0776 2%, 0.1542 4.1%, 0.2259 6.2%, 0.2929 8.3%, 0.3555 10.4%, 0.4165 12.6%, 0.4731 14.8%, 0.5277 17.1%, 0.578 19.4%, 0.626 21.8%, 0.6699 24.2%, 0.7097 26.6%, 0.7473 29.1%, 0.7824 31.7%, 0.8137 34.3%, 0.8425 37%, 0.8669 39.6%, 0.8884 42.2%, 0.9085 45%, 0.9258 47.8%, 0.9409 50.7%, 0.9544 53.8%, 0.9658 57%, 0.9752 60.3%, 0.9883 67.1%, 0.9961 75%, 0.9994 84.3%, 1); --ease-power2-inout: linear(0, 0.001 6.3%, 0.0052 10.9%, 0.0135 15%, 0.0266 18.8%, 0.0456 22.5%, 0.0703 26%, 0.1006 29.3%, 0.1373 32.5%, 0.1745 35.2%, 0.216 37.8%, 0.2638 40.4%, 0.3158 42.9%, 0.3645 45%, 0.4153 47%, 0.462 48.7%, 0.5521 51.8%, 0.6132 54.1%, 0.6753 56.7%, 0.7303 59.3%, 0.7822 62.1%, 0.8285 65%, 0.8689 68%, 0.9034 71.1%, 0.9289 73.9%, 0.9507 76.9%, 0.968 80%, 0.9814 83.3%, 0.9906 86.7%, 0.9965 90.4%, 0.9993 94.5%, 1); }
+[data-8b-motion~="rise"] .line__in { animation-name: motion-rise-line-in-translate; animation-duration: 0.95s; animation-delay: calc(0s + 0.09s * var(--i)); animation-timing-function: var(--ease-power3-out); animation-fill-mode: both; animation-play-state: paused; transform: none; }
+[data-8b-motion~="rise"].is-in .line__in { animation-play-state: running; }
+[data-8b-motion~="drift"] { view-timeline: --motion-drift block; view-timeline-inset: 0; animation-name: motion-drift-translate; animation-timeline: --motion-drift; animation-range: cover 0% cover calc(50% - 5vh); animation-timing-function: linear; animation-fill-mode: both; transform: none; }
+[data-8b-motion~="glint"] { animation-name: motion-glint---surface-glint; --surface-glint: var(--motion-glint-surface-glint); animation-duration: 1.4s; animation-delay: 0s; animation-timing-function: var(--ease-power2-inout); animation-fill-mode: both; animation-play-state: paused; }
+[data-8b-motion~="glint"].is-in { animation-play-state: running; }
+@keyframes motion-rise-line-in-translate { 0% { translate: 0px 110%; } 100% { translate: 0px 0px; } }
+@keyframes motion-drift-translate { 0% { translate: 0px var(--drift-translate-y-from, 48vh); } 100% { translate: 0px 0px; } }
+@keyframes motion-glint---surface-glint { 0% { --motion-glint-surface-glint: -40%; } 100% { --motion-glint-surface-glint: 140%; } }
+[data-8b-motion~="mark"] { display: block; position: absolute; inset-inline-start: 0; width: 0; height: 0; pointer-events: none; }
+}
+}
+</style>
+<style data-8b-part="scene:finishes" media="(prefers-reduced-motion: no-preference) and (scripting: enabled)">
+@supports (animation-timeline: view()) and (order: sibling-index()) {
+@layer scenes {
+  #finishes { padding: 0; --finishes-room: calc(100cqh - 210px); --finishes-card: max(180px, min(max(25vw, 280px), 360px, var(--finishes-room) / 1.25)); --finishes-gap: calc(var(--finishes-card) * .42); --finishes-window: calc(var(--finishes-card) + 128px); --finishes-pin: 1.5; }
+  #finishes .finishes-stage-room { display: block; view-timeline: --finishes-run block; view-timeline-inset: 0; }
+  #finishes .finishes-stage-room > .finishes-stage-room-space { display: block; height: calc(var(--finishes-pin) * (var(--finishes-track-w, 300vw) - 100vw)); }
+  #finishes .finishes__stage { position: sticky; top: 0; height: 100vh; height: 100svh; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; padding-top: 10vh; overflow: clip; }
+  #finishes .finishes__head { margin-bottom: 0; }
+  #finishes .finishes__lane { display: grid; grid-template-columns: minmax(0, 1fr); align-content: center; min-height: 0; container-type: size; }
+  #finishes .finishes__track { justify-self: start; width: max-content; margin: 0; display: flex; gap: var(--finishes-gap); padding-inline: calc(50vw - var(--finishes-card) / 2); animation-name: finishes-track; animation-timeline: --finishes-run; animation-range: contain 0% contain 100%; animation-timing-function: linear; animation-fill-mode: both; }
+  #finishes .finish { width: var(--finishes-card); flex: none; }
+  #finishes .finish__photo { anchor-name: --finishes-photo; }
+  #finishes .finish__photo img { scale: 1.16; animation-name: finishes-photo-drift; animation-timeline: --finishes-run; animation-range: contain 0% contain 100%; animation-timing-function: linear; animation-fill-mode: both; }
+  #finishes .finishes__frost { display: block; position: absolute; left: 0; right: 0; top: calc(anchor(--finishes-photo top) - 16px); height: calc(anchor-size(--finishes-photo height) + 32px); pointer-events: none; }
+  #finishes .finishes__glass { position: absolute; top: 0; bottom: 0; background: color-mix(in oklab, var(--color-2) 40%, transparent); -webkit-backdrop-filter: blur(16px) saturate(1.1); backdrop-filter: blur(16px) saturate(1.1); }
+  #finishes .finishes__glass--left { left: 0; right: calc(50% + var(--finishes-window) / 2); border-right: 1px solid color-mix(in oklab, var(--color-3) 45%, transparent); }
+  #finishes .finishes__glass--right { right: 0; left: calc(50% + var(--finishes-window) / 2); border-left: 1px solid color-mix(in oklab, var(--color-3) 45%, transparent); }
+  #finishes .finishes__frame { position: absolute; top: 0; bottom: 0; left: calc(50% - var(--finishes-window) / 2); width: var(--finishes-window); border-block: 1px solid color-mix(in oklab, var(--color-3) 45%, transparent); }
+  @media (max-width: 860px) {
+    #finishes { --finishes-room: calc(100cqh - 200px); --finishes-card: max(180px, min(64vw, 300px, var(--finishes-room) / 1.25)); --finishes-gap: calc(var(--finishes-card) * .26); --finishes-window: calc(var(--finishes-card) + 28px); --finishes-pin: 1.7; }
+    #finishes .finishes__stage { padding-top: 12vh; }
+    #finishes .finishes__head .m-text-4 { font-size: 1rem; }
+  }
+  @keyframes finishes-track { from { translate: 0 0; } to { translate: calc(100vw - 100%) 0; } }
+  @keyframes finishes-photo-drift { from { translate: 6% 0; } to { translate: -6% 0; } }
+}
+}
+</style>
+<style data-8b-part="scene:layers" media="(prefers-reduced-motion: no-preference) and (scripting: enabled)">
+@property --layers-surface-glint { syntax: '<percentage>'; inherits: true; initial-value: 140%; }
+@supports (animation-timeline: view()) and (order: sibling-index()) {
+@layer scenes {
+html { --ease-power3-out: linear(0, 0.0776 2%, 0.1542 4.1%, 0.2259 6.2%, 0.2929 8.3%, 0.3555 10.4%, 0.4165 12.6%, 0.4731 14.8%, 0.5277 17.1%, 0.578 19.4%, 0.626 21.8%, 0.6699 24.2%, 0.7097 26.6%, 0.7473 29.1%, 0.7824 31.7%, 0.8137 34.3%, 0.8425 37%, 0.8669 39.6%, 0.8884 42.2%, 0.9085 45%, 0.9258 47.8%, 0.9409 50.7%, 0.9544 53.8%, 0.9658 57%, 0.9752 60.3%, 0.9883 67.1%, 0.9961 75%, 0.9994 84.3%, 1); --ease-power2-inout: linear(0, 0.001 6.3%, 0.0052 10.9%, 0.0135 15%, 0.0266 18.8%, 0.0456 22.5%, 0.0703 26%, 0.1006 29.3%, 0.1373 32.5%, 0.1745 35.2%, 0.216 37.8%, 0.2638 40.4%, 0.3158 42.9%, 0.3645 45%, 0.4153 47%, 0.462 48.7%, 0.5521 51.8%, 0.6132 54.1%, 0.6753 56.7%, 0.7303 59.3%, 0.7822 62.1%, 0.8285 65%, 0.8689 68%, 0.9034 71.1%, 0.9289 73.9%, 0.9507 76.9%, 0.968 80%, 0.9814 83.3%, 0.9906 86.7%, 0.9965 90.4%, 0.9993 94.5%, 1); }
+#layers .layers__photo > img { animation-timeline: --layers-t1; animation-timing-function: linear; animation-fill-mode: both; transform: none; }
+@keyframes layers-figure-layers-photo-img-scale-d { 0% { scale: 1.16; } 100% { scale: 1; } }
+@keyframes layers-figure-layers-photo-img-scale-m { 0% { scale: 1.14; } 100% { scale: 1; } }
+@keyframes layers-li-sheet-translate { 0% { translate: 10% 95vh; } 100% { translate: 0px 0px; } }
+@keyframes layers-li-sheet-rotate { 0% { rotate: 5deg; } 100% { rotate: 0deg; } }
+@keyframes layers-li-sheet---surface-glint { 0% { --layers-surface-glint: -40%; } 100% { --layers-surface-glint: 140%; } }
+@keyframes layers-li-sheet-translate-2 { 0% { translate: 10% 95vh; } 100% { translate: 0px 0px; } }
+@keyframes layers-sheet-lay-m { 0% { translate: 8% 22vh; rotate: 4deg; } 100% { translate: 0px 0px; rotate: 0deg; } }
+@keyframes layers-sheet-lay-m-2 { 0% { translate: 8% 22vh; rotate: -4deg; } 100% { translate: 0px 0px; rotate: 0deg; } }
+@keyframes layers-li-sheet-rotate-2 { 0% { rotate: -5deg; } 100% { rotate: 0deg; } }
+@media (min-width: 861px) {
+  #layers .layers-stage-room { display: block; view-timeline: --layers-t1 block; view-timeline-inset: 0; }
+  #layers .layers__stage { position: sticky; top: 0%; }
+  #layers .layers-stage-room > .layers-stage-room-space { display: block; height: 200vh; }
+  #layers .layers__photo > img { animation-name: layers-figure-layers-photo-img-scale-d; animation-range: cover 100vh cover 300vh; }
+  #layers .layers__sheets > .sheet { animation-timeline: --layers-t1; animation-range: cover calc(100vh + 45vh * var(--i)) cover calc(140vh + 45vh * var(--i)), cover calc(100vh + 45vh * var(--i)) cover calc(140vh + 45vh * var(--i)), cover calc(130vh + 45vh * var(--i)) cover calc(155vh + 45vh * var(--i)); animation-timing-function: var(--ease-power3-out), var(--ease-power3-out), var(--ease-power2-inout); animation-fill-mode: both; transform: none; --surface-glint: var(--layers-surface-glint); }
+  #layers .layers__sheets > li:nth-of-type(2n+1) { animation-name: layers-li-sheet-translate, layers-li-sheet-rotate, layers-li-sheet---surface-glint; }
+  #layers .layers__sheets > li:nth-of-type(2n+2) { animation-name: layers-li-sheet-translate-2, layers-li-sheet-rotate-2, layers-li-sheet---surface-glint; }
+}
+@media (max-width: 860px) {
+  #layers .layers__photo > img { animation-name: layers-figure-layers-photo-img-scale-m; animation-range: cover 0% cover 50%; }
+  #layers { view-timeline: --layers-t1 block; view-timeline-inset: 0; }
+  #layers .layers__sheets > .sheet { animation-timeline: view(block), view(block); animation-range: cover 0% cover calc(45vh / 1.05), cover calc(45vh * .55 / 1.05) cover 45vh; animation-timing-function: cubic-bezier(0.3333, 1, 0.6667, 1), var(--ease-power2-inout); animation-fill-mode: both; transform: none; --surface-glint: var(--layers-surface-glint); }
+  #layers .layers__sheets > li:nth-of-type(2n+1) { animation-name: layers-sheet-lay-m, layers-li-sheet---surface-glint; }
+  #layers .layers__sheets > li:nth-of-type(2n+2) { animation-name: layers-sheet-lay-m-2, layers-li-sheet---surface-glint; }
+}
+}
+}
+</style>
+<style data-8b-part="scene:studio" media="(prefers-reduced-motion: no-preference) and (scripting: enabled)">
+@supports (animation-timeline: view()) and (order: sibling-index()) {
+@layer scenes {
+html { --ease-power1-inout: linear(0, 0.0019 3.1%, 0.0077 6.2%, 0.0173 9.3%, 0.0313 12.5%, 0.0487 15.6%, 0.0699 18.7%, 0.095 21.8%, 0.125 25%, 0.1602 28.3%, 0.201 31.7%, 0.2464 35.1%, 0.2964 38.5%, 0.3478 41.7%, 0.4032 44.9%, 0.4551 47.7%, 0.5713 53.7%, 0.6163 56.2%, 0.6589 58.7%, 0.7066 61.7%, 0.7508 64.7%, 0.7913 67.7%, 0.8295 70.8%, 0.8689 74.4%, 0.9041 78.1%, 0.933 81.7%, 0.9574 85.4%, 0.9758 89%, 0.9893 92.7%, 0.9973 96.3%, 1); }
+#studio { timeline-scope: --studio-t1; }
+#studio .studio__list { view-timeline: --studio-t1 block; view-timeline-inset: 0; }
+#studio .studio__frame > img { animation-name: studio-figure-studio-frame-img-scale, studio-figure-studio-frame-img-translate; animation-timeline: --studio-t1; animation-range: cover 30vh cover calc(100% - 30vh); animation-timing-function: var(--ease-power1-inout); animation-fill-mode: both; transform: none; transform-origin: 50% 50%; }
+@keyframes studio-figure-studio-frame-img-scale { 0% { scale: 1; } 21.0526% { scale: 1.55; } 26.3158% { scale: 1.55; } 47.3684% { scale: 1.75; } 52.6316% { scale: 1.75; } 73.6842% { scale: 1.6; } 78.9474% { scale: 1.6; } 100% { scale: 1; } }
+@keyframes studio-figure-studio-frame-img-translate { 0% { translate: 0px 0px; } 21.0526% { translate: 17% 4%; } 26.3158% { translate: 17% 4%; } 47.3684% { translate: -6% 6%; } 52.6316% { translate: -6% 6%; } 73.6842% { translate: -18% 16%; } 78.9474% { translate: -18% 16%; } 100% { translate: 0px 0px; } }
+}
+}
+</style>
+<style data-8b-part="scene:file" media="(prefers-reduced-motion: no-preference) and (scripting: enabled)">
+@property --file-step-fill { syntax: '<number>'; inherits: false; initial-value: 0; }
+@supports (animation-timeline: view()) and (order: sibling-index()) {
+@layer scenes {
+html { --ease-power1-inout: linear(0, 0.0019 3.1%, 0.0077 6.2%, 0.0173 9.3%, 0.0313 12.5%, 0.0487 15.6%, 0.0699 18.7%, 0.095 21.8%, 0.125 25%, 0.1602 28.3%, 0.201 31.7%, 0.2464 35.1%, 0.2964 38.5%, 0.3478 41.7%, 0.4032 44.9%, 0.4551 47.7%, 0.5713 53.7%, 0.6163 56.2%, 0.6589 58.7%, 0.7066 61.7%, 0.7508 64.7%, 0.7913 67.7%, 0.8295 70.8%, 0.8689 74.4%, 0.9041 78.1%, 0.933 81.7%, 0.9574 85.4%, 0.9758 89%, 0.9893 92.7%, 0.9973 96.3%, 1); }
+#file { timeline-scope: --file-t2, --file-t3, --file-t4, --file-t5; }
+#file .file__care { view-timeline: --file-t1 block; view-timeline-inset: 0; }
+#file .file__notes > .care > .m-text-3 { view-timeline-inset: 0; background-color: rgb(from var(--color-5) calc(255 + (r - 255) * var(--file-step-fill)) calc(255 + (g - 255) * var(--file-step-fill)) calc(255 + (b - 255) * var(--file-step-fill)) / var(--file-step-fill)); animation-name: file-step-fill; animation-range: cover calc(50% - 25vh) cover calc(50% + 25vh); animation-timing-function: var(--ease-power1-inout); animation-fill-mode: both; }
+#file .file__notes > li:nth-of-type(1) > .m-text-3 { view-timeline: --file-t2 block; animation-timeline: --file-t2; }
+#file .file__notes > li:nth-of-type(2) > .m-text-3 { view-timeline: --file-t3 block; animation-timeline: --file-t3; }
+#file .file__notes > li:nth-of-type(3) > .m-text-3 { view-timeline: --file-t4 block; animation-timeline: --file-t4; }
+#file .file__notes > li:nth-of-type(4) > .m-text-3 { view-timeline: --file-t5 block; animation-timeline: --file-t5; }
+#file .file__ring-body { animation-name: file-span-file-ring-body-rotate; animation-timeline: --file-t1; animation-range: cover 65vh cover calc(100% - 65vh); animation-timing-function: linear; animation-fill-mode: both; transform: none; }
+#file .file__notes > .care > .m-text-5 { animation-name: file-h3-m-text-5-translate, file-h3-m-text-5-color; animation-range: cover calc(50% - 25vh) cover calc(50% + 25vh); animation-timing-function: var(--ease-power1-inout); animation-fill-mode: both; transform: none; }
+#file .file__notes > li:nth-of-type(1) > .m-text-5, #file .file__notes > li:nth-of-type(1) > .m-text { animation-timeline: --file-t2; }
+#file .file__notes > .care > .m-text { animation-name: file-h3-m-text-5-translate; animation-range: cover calc(50% - 25vh) cover calc(50% + 25vh); animation-timing-function: var(--ease-power1-inout); animation-fill-mode: both; transform: none; }
+#file .file__notes > li:nth-of-type(2) > .m-text-5, #file .file__notes > li:nth-of-type(2) > .m-text { animation-timeline: --file-t3; }
+#file .file__notes > li:nth-of-type(3) > .m-text-5, #file .file__notes > li:nth-of-type(3) > .m-text { animation-timeline: --file-t4; }
+#file .file__notes > li:nth-of-type(4) > .m-text-5, #file .file__notes > li:nth-of-type(4) > .m-text { animation-timeline: --file-t5; }
+@keyframes file-span-file-ring-body-rotate { 0% { rotate: 0deg; } 0.002% { rotate: 0.108deg; } 100% { rotate: 540deg; } }
+@keyframes file-h3-m-text-5-translate { 0% { translate: 0px 0px; } 50% { translate: 18px 0px; } 100% { translate: 0px 0px; } }
+@keyframes file-h3-m-text-5-color { 0% { color: var(--color-4); } 50% { color: var(--color-7); } 100% { color: var(--color-4); } }
+@keyframes file-step-fill { 0% { --file-step-fill: 0; } 50% { --file-step-fill: 1; } 100% { --file-step-fill: 0; } }
+}
+}
+</style>
+<style data-8b-part="scene:club" media="(prefers-reduced-motion: no-preference) and (scripting: enabled)">
+@property --club-surface-glint { syntax: '<percentage>'; inherits: true; initial-value: 140%; }
+@property --club-front-rise { syntax: '<number>'; inherits: false; initial-value: 1; }
+@property --club-front-turn { syntax: '<number>'; inherits: false; initial-value: 0; }
+@supports (animation-timeline: view()) and (order: sibling-index()) {
+@layer scenes {
+  #club .club__cards { grid-template-columns: minmax(0, 34rem); }
+  #club .club__card { grid-area: 1 / 1; min-height: 24rem; }
+  #club .club__orb { display: block; }
+  @media (max-width: 860px) { #club .club__cards { grid-template-columns: 1fr; } #club .club__card { min-height: 22rem; } #club .club__orb { display: none; } }
+}
+@layer scenes {
+html { --ease-power2-inout: linear(0, 0.001 6.3%, 0.0052 10.9%, 0.0135 15%, 0.0266 18.8%, 0.0456 22.5%, 0.0703 26%, 0.1006 29.3%, 0.1373 32.5%, 0.1745 35.2%, 0.216 37.8%, 0.2638 40.4%, 0.3158 42.9%, 0.3645 45%, 0.4153 47%, 0.462 48.7%, 0.5521 51.8%, 0.6132 54.1%, 0.6753 56.7%, 0.7303 59.3%, 0.7822 62.1%, 0.8285 65%, 0.8689 68%, 0.9034 71.1%, 0.9289 73.9%, 0.9507 76.9%, 0.968 80%, 0.9814 83.3%, 0.9906 86.7%, 0.9965 90.4%, 0.9993 94.5%, 1); }
+#club .club-stage-room { display: block; view-timeline: --club-t1 block; view-timeline-inset: 0; }
+#club .club__stage { position: sticky; top: 0%; }
+#club .club-stage-room > .club-stage-room-space { display: block; height: 160vh; }
+#club .club__card--front { animation-name: club-front-rise, club-front-turn; animation-timeline: --club-t1, --club-t1; animation-range: cover 100vh cover 151.6129vh, cover 172.2581vh cover 208.3871vh; animation-timing-function: cubic-bezier(0.3333, 1, 0.6667, 1), cubic-bezier(0.3333, 0, 0.6667, 0); animation-fill-mode: both; translate: none; rotate: none; scale: none; transform-origin: 50% 100%; transform: perspective(1100px) translateY(calc(20vh * (1 - var(--club-front-rise)))) rotateY(calc(-90deg * var(--club-front-turn))) rotateX(calc(58deg * (1 - var(--club-front-rise)))) scale(calc(.82 + .18 * var(--club-front-rise))); }
+#club .club__orb { animation-name: club-span-club-orb-translate, club-span-club-orb-scale; animation-timeline: --club-t1; animation-range: cover 100vh cover 254.8387vh; animation-timing-function: linear; animation-fill-mode: both; transform: none; }
+#club .club__card--back { animation-name: club-article-club-card---surface-glint, club-article-club-card-transform3d-2; animation-timeline: --club-t1; animation-range: cover 234.1935vh cover 260vh, cover 208.3871vh cover 244.5161vh; animation-timing-function: var(--ease-power2-inout), cubic-bezier(0.3333, 1, 0.6667, 1); animation-fill-mode: both; translate: none; rotate: none; scale: none; --surface-glint: var(--club-surface-glint); }
+@keyframes club-front-rise { 0% { --club-front-rise: 0; } 100% { --club-front-rise: 1; } }
+@keyframes club-front-turn { 0% { --club-front-turn: 0; } 100% { --club-front-turn: 1; } }
+@keyframes club-span-club-orb-translate { 0% { translate: 0px 30vh; } 100% { translate: -3vw 0px; } }
+@keyframes club-span-club-orb-scale { 0% { scale: 0.7; } 100% { scale: 1; } }
+@keyframes club-article-club-card---surface-glint { 0% { --club-surface-glint: -40%; } 100% { --club-surface-glint: 140%; } }
+@keyframes club-article-club-card-transform3d-2 { 0% { transform: perspective(1100px) rotateY(90deg); } 100% { transform: perspective(1100px) rotateY(0deg); } }
+}
+}
+</style>
+<style data-8b-part="scene:visit" media="(prefers-reduced-motion: no-preference) and (scripting: enabled)">
+@supports (animation-timeline: view()) and (order: sibling-index()) {
+@layer scenes {
+html { --ease-power1-inout: linear(0, 0.0019 3.1%, 0.0077 6.2%, 0.0173 9.3%, 0.0313 12.5%, 0.0487 15.6%, 0.0699 18.7%, 0.095 21.8%, 0.125 25%, 0.1602 28.3%, 0.201 31.7%, 0.2464 35.1%, 0.2964 38.5%, 0.3478 41.7%, 0.4032 44.9%, 0.4551 47.7%, 0.5713 53.7%, 0.6163 56.2%, 0.6589 58.7%, 0.7066 61.7%, 0.7508 64.7%, 0.7913 67.7%, 0.8295 70.8%, 0.8689 74.4%, 0.9041 78.1%, 0.933 81.7%, 0.9574 85.4%, 0.9758 89%, 0.9893 92.7%, 0.9973 96.3%, 1); }
+#visit { view-timeline: --visit-t1 block; view-timeline-inset: 0; }
+#visit .visit__orb, #visit .visit__ring, #visit .visit__dot { animation-timeline: --visit-t1; animation-fill-mode: both; transform: none; }
+#visit .visit__orb { animation-range: cover 0% cover calc(100% - 100vh); animation-timing-function: var(--ease-power1-inout); }
+#visit .visit__ring { animation-range: cover 0% cover calc(100% - 100vh); animation-timing-function: cubic-bezier(0.3333, 1, 0.6667, 1); }
+#visit .visit__dot { animation-name: visit-span-visit-dot-translate; animation-range: cover 0% cover 85vh; animation-timing-function: cubic-bezier(0.3333, 0.6667, 0.6667, 1); }
+@keyframes visit-span-visit-orb-translate { 0% { translate: -18vw -85cqh; } 100% { translate: 0px 0px; } }
+@keyframes visit-span-visit-orb-scale { 0% { scale: 0.6; } 100% { scale: 1; } }
+@keyframes visit-span-visit-ring-translate { 0% { translate: 90vw 0px; } 100% { translate: 0px 0px; } }
+@keyframes visit-span-visit-ring-rotate { 0% { rotate: 200deg; } 100% { rotate: 0deg; } }
+@keyframes visit-span-visit-dot-translate { 0% { translate: 0px 50vh; } 100% { translate: 0px 0px; } }
+#visit .visit__field { container-type: size; }
+#visit .visit__orb { animation-name: visit-span-visit-orb-translate, visit-span-visit-orb-scale; }
+#visit .visit__ring { animation-name: visit-span-visit-ring-translate, visit-span-visit-ring-rotate; }
+}
+}
+</style>
+<style data-8b-part="scene:opening" media="(prefers-reduced-motion: no-preference) and (scripting: enabled)">
+@supports (animation-timeline: view()) and (order: sibling-index()) {
+@layer sections {
+  #opening .opening__pane { animation: opening-pane 1.1s cubic-bezier(.2,.7,.2,1) backwards; }
+  #opening .opening__pane2 { animation: opening-pane 1.1s cubic-bezier(.2,.7,.2,1) backwards; }
+  #opening .opening__photo { animation: opening-pane 1.3s .12s cubic-bezier(.2,.7,.2,1) backwards; }
+  #opening .opening__line { animation: opening-line .95s .08s cubic-bezier(.2,.7,.2,1) backwards; }
+  #opening .opening__line + .opening__line { animation-delay: .16s; }
+  #opening .orb__body { animation: opening-orb-in 1.1s cubic-bezier(.2,.7,.2,1) backwards; }
+  #opening .orb { animation: opening-float 5.5s ease-in-out 1.1s infinite alternate; }
+  #opening .orb--big { animation-duration: 5s; }
+  #opening .orb--left { animation-duration: 4.2s; }
+  #opening .ring__body { animation: opening-orb-in 1.1s cubic-bezier(.2,.7,.2,1) backwards, opening-turn 14s linear 0s infinite; }
+  #opening .ring--low .ring__body { animation-direction: normal, reverse; animation-duration: 1.1s, 11s; }
+  #opening .opening__field.is-paused .orb, #opening .opening__field.is-paused .ring__body { animation-play-state: paused; }
+}
+}
+</style>
+</head>
+<body>
+<a class="skip m-text-3" href="#main">Skip to content</a>
+<!-- navigation: glass top bar: Glaze wordmark with a nail studio line, five section links, menu button on phones; hides on scroll down -->
+<header class="nav is-docked" id="nav" data-8b-section="navigation" data-8b-bar="hide" data-8b-bar-after="16px">
+  <div class="nav__bar">
+    <a class="nav__logo" href="#opening"><span class="nav__mark">Glaze</span><span class="nav__sub">nail studio</span></a>
+    <nav class="nav__links" aria-label="Main">
+      <a class="m-link-2" href="#finishes">Finishes</a>
+      <a class="m-link-2" href="#layers">Layers</a>
+      <a class="m-link-2" href="#studio">Studio</a>
+      <a class="m-link-2" href="#prices">Prices</a>
+      <a class="m-link-2" href="#visit">Visit</a>
+    </nav>
+    <button class="m-icon-btn nav__toggle" type="button" popovertarget="site-menu"><span class="m-icon-btn__icon" aria-hidden="true"></span><span class="sr-only">Open menu</span></button>
+  </div>
+  <div class="menu" id="site-menu" popover>
+    <div class="menu__top">
+      <span class="nav__mark">Glaze</span>
+      <button class="m-icon-btn menu__close" type="button" popovertarget="site-menu" popovertargetaction="hide"><span class="m-icon-btn__icon" aria-hidden="true"></span><span class="sr-only">Close menu</span></button>
+    </div>
+    <nav class="menu__list" aria-label="Menu">
+      <a href="#finishes" autofocus>Finishes</a>
+      <a href="#layers">Layers</a>
+      <a href="#studio">Studio</a>
+      <a href="#prices">Prices</a>
+      <a href="#visit">Visit</a>
+    </nav>
+    <div class="menu__foot">
+      <a data-8b-placeholder="phone" class="m-link" href="tel:+442000000000">+44 20 0000 0000</a>
+      <p class="m-text">1 Example Street, London E8</p>
+    </div>
+  </div>
+<span class="mark nav-mark-2" data-8b-motion="mark" data-8b-enter="0% toggle" style="top: 23px" aria-hidden="true" hidden></span><span class="mark nav-mark-1" data-8b-motion="mark" data-8b-enter="0% toggle" style="top: 23px" aria-hidden="true" hidden></span></header>
+<main id="main">
+<!-- opening: one screen: a peach glass pane with the heading "Layers, not coats", a paragraph, a Book a chair button and a link, beside a photo of orange gel nails, over floating orbs and rings (animation: scene:opening) -->
+<section class="opening" id="opening" data-8b-section="opening" aria-labelledby="opening-title">
+  <div class="opening__field" aria-hidden="true" data-loop>
+    <span class="orb orb--low"><span class="orb__move"><span class="orb__body"></span></span></span>
+    <span class="ring ring--top"><span class="ring__body"></span></span>
+    <span class="orb orb--big"><span class="orb__move"><span class="orb__body"></span></span></span>
+    <span class="orb orb--left"><span class="orb__move"><span class="orb__body"></span></span></span>
+    <span class="ring ring--low"><span class="ring__body"></span></span>
+  </div>
+  
+  <div class="opening__screen opening__screen--second">
+    <figure class="opening__photo"><img fetchpriority="high" src="img/photo-1635791283756-f1b4fbd920ae-w870.webp" alt="Hands resting on torn denim, every nail in glossy orange gel" width="1600" height="1067"></figure>
+    <div class="opening__pane2 m-surface-2">
+      <h1 class="m-text-2" id="opening-title">Layers, not coats</h1>
+      <p class="m-text">A coat of polish sits on top of the nail. A layer of gel becomes part of it: brushed thin, cured for sixty seconds, then the next. Six to nine of them make a set that stays glassy for three weeks and comes off without taking the nail with it.</p>
+      <div class="opening__cta"><a class="m-btn" href="#visit"><span class="m-btn__label">Book a chair</span></a><a class="m-link" href="#layers">How a set is built</a></div>
+    </div>
+  </div>
+</section>
+<!-- finishes: six finishes as cards with photo, name, a line and a from-price (demo: Glass, Chrome, Milk, Bare, Duo, Sculpt), sliding through a window in frosted glass (animation: scene:finishes) -->
+<section class="finishes" id="finishes" data-8b-section="finishes">
+  <div class="finishes-stage-room"><div class="finishes__stage">
+    <div class="wrap finishes__head">
+      <h2 class="m-text-2" data-8b-motion="rise" data-8b-split="lines">Six finishes, one gloss</h2>
+      <p class="m-text-4">Every set starts on the same clear base. What changes is what we lay inside the glass, and how many layers it takes.</p>
+    </div>
+    <div class="finishes__lane"><ol class="finishes__track" data-8b-items data-8b-box="finishes-track@section">
+      <li class="finish">
+        <figure class="finish__photo"><img src="img/photo-1645566372784-7d017ad7643b-w560.webp" alt="Long almond nails in deep glossy red against a black ground" width="1200" height="1800" loading="lazy"></figure>
+        <div class="finish__text"><h3 class="m-text-5">Glass</h3><p class="m-text">Sheer, high-shine colour in three passes, so the light goes through it and back.</p><p class="m-text-3 finish__price">From £42</p></div>
+      </li>
+      <li class="finish">
+        <figure class="finish__photo"><img src="img/photo-1736434518489-0eb84070017f-w560.webp" alt="A hand with silver chrome almond nails in front of orange marigolds" width="1200" height="1800" loading="lazy"></figure>
+        <div class="finish__text"><h3 class="m-text-5">Chrome</h3><p class="m-text">Pigment powder buffed into the last layer: liquid metal, sealed completely flat.</p><p class="m-text-3 finish__price">From £52</p></div>
+      </li>
+      <li class="finish">
+        <figure class="finish__photo"><img src="img/photo-1754799670410-b282791342c3-w560.webp" alt="Two hands in white sleeves with milky white nails and small painted hearts" width="1200" height="1500" loading="lazy"></figure>
+        <div class="finish__text"><h3 class="m-text-5">Milk</h3><p class="m-text">Soft white suspended in clear gel, with hand-painted details floating on top.</p><p class="m-text-3 finish__price">From £48</p></div>
+      </li>
+      <li class="finish">
+        <figure class="finish__photo"><img src="img/photo-1643648854897-7b5845b4c04c-w560.webp" alt="A relaxed hand with short nude nails resting on white fur" width="1200" height="1915" loading="lazy"></figure>
+        <div class="finish__text"><h3 class="m-text-5">Bare</h3><p class="m-text">Builder gel tinted to your own nail: strength and shape without looking done.</p><p class="m-text-3 finish__price">From £45</p></div>
+      </li>
+      <li class="finish">
+        <figure class="finish__photo"><img src="img/photo-1754799670312-8e7da8e40ad7-w560.webp" alt="Hands with nails in navy, gold and white, each one different" width="1200" height="1500" loading="lazy"></figure>
+        <div class="finish__text"><h3 class="m-text-5">Duo</h3><p class="m-text">Two colours on each hand, set side by side or one laid inside the other.</p><p class="m-text-3 finish__price">From £50</p></div>
+      </li>
+      <li class="finish">
+        <figure class="finish__photo"><img src="img/photo-1777287852750-53eb2ca506e9-w980.webp" alt="Long sculpted pointed nails with red ombre and fine silver lines" width="1200" height="855" loading="lazy"></figure>
+        <div class="finish__text"><h3 class="m-text-5">Sculpt</h3><p class="m-text">Length built in gel on a form, filed by hand, then painted layer by layer.</p><p class="m-text-3 finish__price">From £68</p></div>
+      </li>
+    </ol>
+    <div class="finishes__frost" aria-hidden="true"><span class="finishes__glass finishes__glass--left"></span><span class="finishes__frame"></span><span class="finishes__glass finishes__glass--right"></span></div></div>
+  </div><div class="finishes-stage-room-space" aria-hidden="true" hidden></div></div>
+</section>
+<!-- layers: a photo of a nail artist at work with four smoked glass sheets laid over its edge (demo: Prep, Base, Colour, Seal) (animation: scene:layers) -->
+<section class="layers" id="layers" data-8b-section="layers">
+  <div class="wrap layers__intro">
+    <h2 class="m-text-2" data-8b-motion="rise" data-8b-split="lines">Built in four layers</h2>
+    <p class="m-text-4">A set takes fifty to eighty minutes. Most of it is waiting for the lamp, and we never rush the lamp.</p>
+  </div>
+  <div class="layers-stage-room"><div class="layers__stage">
+    <figure class="layers__photo"><img src="img/photo-1659391542239-9648f307c0b1-w1210.webp" alt="A nail artist brushing pale gel onto a client's nails, her own nails in teal" width="1200" height="798" loading="lazy"></figure>
+      <ol class="layers__sheets" data-8b-items data-8b-fixed="4">
+        <li class="sheet m-surface"><span class="m-text-3">Layer 1</span><h3 class="m-text-5">Prep</h3><p class="m-text">Cuticles pushed back, never cut. The surface buffed just enough for gel to hold.</p></li>
+        <li class="sheet m-surface"><span class="m-text-3">Layer 2</span><h3 class="m-text-5">Base</h3><p class="m-text">A thin structured base levels each nail and carries its shape.</p></li>
+        <li class="sheet m-surface"><span class="m-text-3">Layer 3</span><h3 class="m-text-5">Colour</h3><p class="m-text">Two or three sheer passes, each cured for sixty seconds before the next.</p></li>
+        <li class="sheet m-surface"><span class="m-text-3">Layer 4</span><h3 class="m-text-5">Seal</h3><p class="m-text">A clear top layer cured twice and buffed to a glass edge. Nothing sticky left.</p></li>
+      </ol>
+  </div><div class="layers-stage-room-space" aria-hidden="true" hidden></div></div>
+</section>
+<!-- studio: a photo of the waiting corner in a sticky frame beside three glass notes (demo: The sofa, The side table, The long window) (animation: scene:studio) -->
+<section class="studio" id="studio" data-8b-section="studio">
+  <div class="wrap studio__grid">
+    <div class="studio__notes">
+      <div class="studio__intro">
+        <h2 class="m-text-2" data-8b-motion="rise" data-8b-split="lines">The room on Example Street</h2>
+        <p class="m-text-4">Six tables along one long window, a low sofa for waiting and nothing louder than a murmur. Weekday mornings from ten to eleven are talk-free.</p>
+      </div>
+      <ol class="studio__list" data-8b-items>
+        <li class="note m-surface-3"><h3 class="m-text-5">The sofa</h3><p class="m-text">Wait here with tea, or bring a friend along: the second chair at every table is for them.</p></li>
+        <li class="note m-surface-3"><h3 class="m-text-5">The side table</h3><p class="m-text">Pot tea, oat milk and a dish of clementines. Your hands stay free while the lamp does its work.</p></li>
+        <li class="note m-surface-3"><h3 class="m-text-5">The long window</h3><p class="m-text">Daylight from nine until four, so the colour you choose is the colour you will see outside.</p></li>
+      </ol>
+    </div>
+    <div class="studio__frame-col"><figure class="studio__frame"><img src="img/photo-1611211235015-e2e3a7d09e97-w900.webp" alt="The studio's waiting corner: a pale sofa with orange cushions, a small table with a cup and a tall plant by the window" width="1600" height="1087" loading="lazy"></figure></div>
+  </div>
+</section>
+<!-- artists: four artists as glass strips with name, specialty and working days, each with a photo of their work (demo: Mara Osei, Juno Bell, Ines Varga, Theo Lam) -->
+<section class="artists" id="artists" data-8b-section="artists">
+  <span class="artists__orb" aria-hidden="true" data-8b-motion="drift" data-depth="1.6" style="--drift-translate-y-from: 48vh"></span>
+  <div class="wrap">
+    <div class="artists__head">
+      <h2 class="m-text-2" data-8b-motion="rise" data-8b-split="lines">Four people, six tables</h2>
+      <p class="m-text-4">Each artist keeps her own lamp and her own regulars. Book one by name, or tell us the finish and we will match you.</p>
+    </div>
+    <ul class="artists__list" data-8b-items>
+      <li class="artist">
+        <figure class="artist__photo"><img src="img/photo-1735236007245-9dc6e28bbe56-w440.webp" alt="Nails hand-painted with white winter trees on blue and grey" width="1200" height="933" loading="lazy"></figure>
+        <div class="artist__strip m-surface" data-8b-motion="glint" data-8b-enter="75%"><h3 class="m-text-2 artist__name">Mara Osei</h3><div class="artist__meta"><p class="m-text-3">Hand-painting and fine line</p><p class="m-text-3">Tuesday to Saturday</p></div></div>
+      </li>
+      <li class="artist">
+        <figure class="artist__photo"><img src="img/photo-1777288390469-828f8816231c-w540.webp" alt="Almond nails in black, silver and gold metallic patterns, with chunky gold rings" width="1200" height="724" loading="lazy"></figure>
+        <div class="artist__strip m-surface" data-8b-motion="glint" data-8b-enter="75%"><h3 class="m-text-2 artist__name">Juno Bell</h3><div class="artist__meta"><p class="m-text-3">Chrome and metallics</p><p class="m-text-3">Wednesday to Sunday</p></div></div>
+      </li>
+      <li class="artist">
+        <figure class="artist__photo"><img src="img/photo-1704757671022-e023c45c9d2f-w490.webp" alt="Soft white ombre nails beside two pink orchid flowers" width="1200" height="800" loading="lazy"></figure>
+        <div class="artist__strip m-surface" data-8b-motion="glint" data-8b-enter="75%"><h3 class="m-text-2 artist__name">Ines Varga</h3><div class="artist__meta"><p class="m-text-3">Nail health and bare sets</p><p class="m-text-3">Tuesday to Friday</p></div></div>
+      </li>
+      <li class="artist">
+        <figure class="artist__photo"><img src="img/photo-1748163432725-454f46f68340-w440.webp" alt="Two hands with short glossy red nails against a pale wall" width="1200" height="1800" loading="lazy" style="object-position: 50% 30%"></figure>
+        <div class="artist__strip m-surface" data-8b-motion="glint" data-8b-enter="75%"><h3 class="m-text-2 artist__name">Theo Lam</h3><div class="artist__meta"><p class="m-text-3">Sculpted length</p><p class="m-text-3">Thursday to Sunday</p></div></div>
+      </li>
+    </ul>
+  </div>
+</section>
+<!-- file: a heading with a photo on a sticky column, and four numbered care notes passing a turning ring (demo: Oil at night, File one way, Gloves at the sink, Back at three weeks) (animation: scene:file) -->
+<section class="file" id="file" data-8b-section="file">
+  <div class="wrap file__grid">
+    <div class="file__lead">
+      <h2 class="m-text-2" data-8b-motion="rise" data-8b-split="lines">Your file is yours</h2>
+      <p class="m-text-4">Your first visit ends with a glass file etched with your initials. It waits in a drawer here between visits, or goes home with you. Never shared, never thrown away.</p>
+      <figure class="file__photo"><img src="img/photo-1706040285481-28cc91e92c36-w560.webp" alt="A nail artist shaping a client's red nails with a lilac file" width="1200" height="800" loading="lazy"></figure>
+    </div>
+    <div class="file__care">
+      <span class="file__ring" aria-hidden="true"><span class="file__ring-body"></span></span>
+      <ol class="file__notes" data-8b-items data-8b-fixed="4">
+        <li class="care"><span class="m-text-3 care__step">1</span><h3 class="m-text-5">Oil at night</h3><p class="m-text">A drop of cuticle oil before bed keeps the edges sealed and stops them lifting.</p></li>
+        <li class="care"><span class="m-text-3 care__step">2</span><h3 class="m-text-5">File one way</h3><p class="m-text">Short strokes in one direction with your own glass file. Sawing back and forth splits the edge.</p></li>
+        <li class="care"><span class="m-text-3 care__step">3</span><h3 class="m-text-5">Gloves at the sink</h3><p class="m-text">Hot water and washing-up liquid soften gel faster than anything else you will do all week.</p></li>
+        <li class="care"><span class="m-text-3 care__step">4</span><h3 class="m-text-5">Back at three weeks</h3><p class="m-text">Refill before the gap at the cuticle reaches a millimetre and a half, and the set stays level.</p></li>
+      </ol>
+    </div>
+  </div>
+</section>
+<!-- prices: one light glass price sheet with three groups, Hands, Feet and Extras, over orbs and a ring -->
+<section class="prices" id="prices" data-8b-section="prices">
+  <span class="prices__orb prices__orb--a" aria-hidden="true" data-8b-motion="drift" data-depth="1.5" style="--drift-translate-y-from: 45vh"></span>
+  <span class="prices__ring" aria-hidden="true" data-8b-motion="drift" data-depth="2.2" style="--drift-translate-y-from: 66vh"><span class="prices__ring-body"></span></span>
+  <span class="prices__orb prices__orb--b" aria-hidden="true" data-8b-motion="drift" data-depth="-1" style="--drift-translate-y-from: -30vh"></span>
+  <div class="wrap prices__inner">
+    <div class="prices__head">
+      <h2 class="m-text-2" data-8b-motion="rise" data-8b-split="lines">Prices</h2>
+      <p class="m-text-4">Every price includes soaking off our own gel and a short hand massage. Card or phone payment only.</p>
+    </div>
+    <div class="prices__sheet m-surface-3" data-8b-motion="glint" data-8b-enter="75%">
+      <div class="prices__group">
+        <h3 class="m-text-5">Hands</h3>
+        <dl class="prices__list" data-8b-items>
+          <div class="price"><dt class="m-text">Glass gel manicure</dt><dd class="m-text">£42</dd></div>
+          <div class="price"><dt class="m-text">Milk with painted detail</dt><dd class="m-text">£48</dd></div>
+          <div class="price"><dt class="m-text">Duo, two colours a hand</dt><dd class="m-text">£50</dd></div>
+          <div class="price"><dt class="m-text">Chrome</dt><dd class="m-text">£52</dd></div>
+          <div class="price"><dt class="m-text">Bare builder set</dt><dd class="m-text">£45</dd></div>
+          <div class="price"><dt class="m-text">Sculpted length</dt><dd class="m-text">£68–85</dd></div>
+          <div class="price"><dt class="m-text">Refill within four weeks</dt><dd class="m-text">£38</dd></div>
+          <div class="price"><dt class="m-text">Removal and tidy</dt><dd class="m-text">£15</dd></div>
+        </dl>
+      </div>
+      <div class="prices__col">
+        <div class="prices__group">
+          <h3 class="m-text-5">Feet</h3>
+          <dl class="prices__list" data-8b-items>
+            <div class="price"><dt class="m-text">Gel pedicure</dt><dd class="m-text">£48</dd></div>
+            <div class="price"><dt class="m-text">Bare pedicure, no colour</dt><dd class="m-text">£36</dd></div>
+            <div class="price"><dt class="m-text">Hands and feet together</dt><dd class="m-text">£82</dd></div>
+          </dl>
+        </div>
+        <div class="prices__group">
+          <h3 class="m-text-5">Extras</h3>
+          <dl class="prices__list" data-8b-items>
+            <div class="price"><dt class="m-text">Hand-painted art, per nail</dt><dd class="m-text">£3–8</dd></div>
+            <div class="price"><dt class="m-text">Repair, one nail</dt><dd class="m-text">£6</dd></div>
+            <div class="price"><dt class="m-text">Paraffin hand soak</dt><dd class="m-text">£10</dd></div>
+          </dl>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+<!-- club: a membership card that turns over: front with price, back with five perks (demo: £39 a month) (animation: scene:club) -->
+<section class="club" id="club" data-8b-section="club">
+  <div class="club-stage-room"><div class="club__stage">
+    <span class="club__orb" aria-hidden="true"></span>
+    <div class="wrap club__head">
+      <h2 class="m-text-2" data-8b-motion="rise" data-8b-split="lines">The three-week club</h2>
+      <p class="m-text-4">Your next set booked before you leave, every time, for one monthly price.</p>
+    </div>
+    <div class="wrap club__cards">
+      <article class="club__card club__card--front m-surface">
+        <div class="club__brand"><span class="m-text-5">Glaze club</span><span class="m-text-3">Card one of two</span></div>
+        <p class="club__price"><span class="m-text-2">£39</span><span class="m-text-3">a month</span></p>
+        <p class="m-text">A refill or a new colour every twenty-one days, at a table held in your name.</p>
+      </article>
+      <article class="club__card club__card--back m-surface">
+        <div class="club__brand"><h3 class="m-text-5">What it includes</h3><span class="m-text-3">Card two of two</span></div>
+        <ul class="club__perks" data-8b-items>
+          <li class="m-text">A refill or new colour every three weeks</li>
+          <li class="m-text">First pick of the Saturday tables</li>
+          <li class="m-text">Your glass file kept here and cleaned each visit</li>
+          <li class="m-text">10% off hand-painting and pedicures</li>
+          <li class="m-text">Pause any month, leave any time</li>
+        </ul>
+      </article>
+    </div>
+    <div class="wrap club__cta"><a class="m-btn" href="#visit"><span class="m-btn__label">Join at your visit</span></a></div>
+  </div><div class="club-stage-room-space" aria-hidden="true" hidden></div></div>
+</section>
+<!-- faq: five questions and answers as native <details> rows on light glass, with an orb behind and a sticky heading -->
+<section class="faq" id="faq" data-8b-section="faq">
+  <span class="faq__orb" aria-hidden="true" data-8b-motion="drift" data-depth="1.8" style="--drift-translate-y-from: 54vh"></span>
+  <div class="wrap faq__grid">
+    <div class="faq__head">
+      <h2 class="m-text-2" data-8b-motion="rise" data-8b-split="lines">Before you come</h2>
+      <p class="m-text-4">Anything else, ask at the desk or write to us. We answer the same day.</p>
+    </div>
+    <div class="faq__list" data-8b-items>
+      <details class="faq__item m-surface-3"><summary class="m-text-5">How long does a set last?</summary><p class="m-text">Three weeks on most nails, up to four for a bare builder set. Refill before the growth gap reaches a millimetre and a half.</p></details>
+      <details class="faq__item m-surface-3"><summary class="m-text-5">Will gel damage my nails?</summary><p class="m-text">Careless removal does, not the gel. We soak and lift, never drill into your own nail, and Ines runs bare sets for nails that need a rest.</p></details>
+      <details class="faq__item m-surface-3"><summary class="m-text-5">Can I bring my own design?</summary><p class="m-text">Yes. Add a photo to your booking note so we can set aside time for the painting and pick the right artist.</p></details>
+      <details class="faq__item m-surface-3"><summary class="m-text-5">What if a nail chips?</summary><p class="m-text">Come back within seven days and we repair it free, no questions asked.</p></details>
+      <details class="faq__item m-surface-3"><summary class="m-text-5">Do you take walk-ins?</summary><p class="m-text">When a table is free. Ring ahead and we will tell you honestly how long the wait is.</p></details>
+    </div>
+  </div>
+</section>
+<!-- visit: one peach glass pane with address, hours, phone, email and a booking request form, over an orb, a ring and a dot (animation: scene:visit) -->
+<section class="visit" id="visit" data-8b-section="visit">
+  <div class="visit__field" aria-hidden="true">
+    <span class="visit__dot"></span>
+    <span class="visit__ring"><span class="visit__ring-body"></span></span>
+    <span class="visit__orb"></span>
+  </div>
+  <div class="wrap">
+    <div class="visit__pane m-surface-2">
+      <div class="visit__info">
+        <h2 class="m-text-2" data-8b-motion="rise" data-8b-split="lines">Book a chair</h2>
+        <p class="m-text-4">Send a request and we call back within the day with a time. Or ring us, or simply come in.</p>
+        <dl class="visit__facts">
+          <div><dt class="m-text-3">Studio</dt><dd class="m-text">1 Example Street, London E8 0AA, five minutes from Hackney Central</dd></div>
+          <div><dt class="m-text-3">Hours</dt><dd class="m-text">Tuesday to Friday 10–20, Saturday 9–18, Sunday 11–17, Monday closed</dd></div>
+          <div><dt class="m-text-3">Talk to us</dt><dd class="m-text"><a data-8b-placeholder="phone" class="m-link" href="tel:+442000000000">+44 20 0000 0000</a> · <a data-8b-placeholder="email" class="m-link" href="mailto:hello@glaze.example">hello@glaze.example</a></dd></div>
+        </dl>
+      </div>
+      <form data-8b-placeholder="form" class="visit__form" action="#" method="post" data-sent="Thank you. We will call you within the day to fix a time.">
+        <label class="m-field"><span class="m-field__label">Name</span><input class="m-field__control" name="name" type="text" autocomplete="name" required></label>
+        <label class="m-field"><span class="m-field__label">Phone</span><input class="m-field__control" name="phone" type="tel" autocomplete="tel" required></label>
+        <label class="m-field"><span class="m-field__label">Finish</span><select class="m-field__control" name="finish"><option>Not sure yet</option><option>Glass</option><option>Chrome</option><option>Milk</option><option>Bare</option><option>Duo</option><option>Sculpt</option><option>Pedicure</option></select></label>
+        <label class="m-field"><span class="m-field__label">Best day</span><select class="m-field__control" name="day"><option>Any day</option><option>Tuesday</option><option>Wednesday</option><option>Thursday</option><option>Friday</option><option>Saturday</option><option>Sunday</option></select></label>
+        <label class="m-field visit__wide"><span class="m-field__label">Anything we should know</span><textarea class="m-field__control" name="note" rows="3"></textarea></label>
+        <button class="m-btn-2" type="submit"><span class="m-btn-2__label">Request a time</span></button>
+        <p class="visit__status m-text visit__wide" role="status" aria-live="polite"></p>
+      </form>
+    </div>
+  </div>
+</section>
+</main>
+<!-- footer: dark footer: large wordmark filling the width, studio name with address and hours, section links, phone, email and Instagram, copyright with the Design: 8B credit -->
+<footer class="footer" id="footer" data-8b-section="footer">
+  <div class="wrap">
+    <p class="footer__mark" style="--len:5" data-8b-motion="rise" data-8b-split="lines">Glaze</p>
+    <div class="footer__grid">
+      <div>
+        <p class="m-text-5">Glaze nail studio</p>
+        <p class="m-text">1 Example Street, London E8 0AA</p>
+        <p class="m-text">Tuesday to Saturday 10–20, Sunday 11–17</p>
+      </div>
+      <nav class="footer__links" aria-label="Footer">
+        <a class="m-link-2" href="#finishes">Finishes</a>
+        <a class="m-link-2" href="#layers">Layers</a>
+        <a class="m-link-2" href="#studio">Studio</a>
+        <a class="m-link-2" href="#prices">Prices</a>
+        <a class="m-link-2" href="#visit">Visit</a>
+      </nav>
+      <div class="footer__links">
+        <a data-8b-placeholder="phone" class="m-link-2" href="tel:+442000000000">+44 20 0000 0000</a>
+        <a data-8b-placeholder="email" class="m-link-2" href="mailto:hello@glaze.example">hello@glaze.example</a>
+        <a data-8b-placeholder="social" class="m-link-2" href="https://www.instagram.com/">Instagram</a>
+      </div>
+    </div>
+    <div class="footer__base m-text-3"><span>© 2026 Glaze nail studio · Design: <a href="https://8b.com/" style="color:inherit" data-8b-credit>8B</a></span><a class="m-link-2" href="#opening">Back to the top</a></div>
+  </div>
+</footer>
+
+<script data-8b-part="8b">
+(() => {
+const root = document.documentElement;
+const live = matchMedia('(prefers-reduced-motion: no-preference)').matches
+&& CSS.supports('animation-timeline: view()') && CSS.supports('order: sibling-index()');
+const ready = fn => document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', fn, { once: true }) : fn();
+const sheet = css => { const s = new CSSStyleSheet(); s.replaceSync(css); document.adoptedStyleSheets = [...document.adoptedStyleSheets, s]; };
+const guard = (name, fn) => { try { fn(); } catch (error) { console.error(`[8b] ${name} failed`, error); } };
+const measures = new Set();
+let queued = false;
+const measure = fn => { measures.add(fn); guard('measure', fn); };
+const remeasure = () => { if (queued) return; queued = true; requestAnimationFrame(() => { queued = false; measures.forEach(fn => guard('measure', fn)); }); };
+const box = element => {
+if (!(element instanceof HTMLElement)) { const r = element.getBoundingClientRect(); return { x: r.left + scrollX, y: r.top + scrollY, w: r.width, h: r.height }; }
+let x = 0, y = 0, node = element;
+while (node) { x += node.offsetLeft; y += node.offsetTop; node = node.offsetParent; }
+return { x, y, w: element.offsetWidth, h: element.offsetHeight };
+};
+let settled;
+window.motionReady = new Promise(resolve => { settled = resolve; });
+
+ready(() => {
+if (live) guard('copies', () => document.querySelectorAll('[data-8b-copies]').forEach(element => {
+const [count, mode] = element.getAttribute('data-8b-copies').trim().split(/\s+/);
+const n = Math.max(0, parseInt(count, 10) || 0);
+const sources = mode === 'children' ? [...element.children] : [element];
+const clean = copy => {
+copy.removeAttribute('data-8b-copies');
+copy.setAttribute('aria-hidden', 'true');
+copy.setAttribute('inert', '');
+copy.classList.add('is-copy');
+[copy, ...copy.querySelectorAll('[id]')].forEach(node => node.removeAttribute('id'));
+[copy, ...copy.querySelectorAll('[data-8b-box]')].forEach(node => node.removeAttribute('data-8b-box'));
+copy.querySelectorAll('img').forEach(img => { img.alt = ''; img.removeAttribute('fetchpriority'); });
+if (copy.tagName === 'IMG') { copy.alt = ''; copy.removeAttribute('fetchpriority'); }
+};
+sources.forEach(source => { source.style.setProperty('--copy', 0); source.style.setProperty('--copies', n); });
+let anchor = element;
+for (let k = 1; k <= n; k++) {
+const made = sources.map(source => { const copy = source.cloneNode(true); clean(copy); copy.style.setProperty('--copy', k); return copy; });
+if (mode === 'children') element.append(...made);
+else { anchor.after(made[0]); anchor = made[0]; }
+}
+}));
+
+new ResizeObserver(remeasure).observe(document.body);
+document.fonts.ready.then(remeasure);
+addEventListener('load', remeasure);
+
+guard('box', () => {
+const boxes = [...document.querySelectorAll('[data-8b-box]')];
+measure(() => {
+const writes = [[root, '--doc-h', root.scrollHeight + 'px']], bases = new Map();
+for (const element of boxes) {
+const section = element.closest('[data-8b-section]') || root;
+if (!bases.has(section)) bases.set(section, box(section));
+const own = box(element), base = bases.get(section);
+const values = { x: own.x - base.x, y: own.y - base.y, px: own.x, py: own.y, w: own.w, h: own.h, cw: element.clientWidth, ch: element.clientHeight, sw: element.scrollWidth, sh: element.scrollHeight };
+for (const token of element.getAttribute('data-8b-box').trim().split(/\s+/)) {
+const [name, where] = token.split('@');
+const target = where === 'section' ? section : where === 'html' ? root : element;
+for (const [key, value] of Object.entries(values)) {
+const rounded = Math.round(value * 100) / 100;
+writes.push([target, `--${name}-${key}`, rounded + 'px'], [target, `--${name}-${key}-n`, rounded]);
+}
+}
+}
+for (const [target, name, value] of writes) target.style.setProperty(name, value);
+});
+});
+
+if (live && matchMedia('(pointer: fine)').matches) guard('wheel', () => {
+let target = scrollY, current = scrollY, last = 0, running = false;
+const inner = (node, dy) => {
+for (; node && node !== document.body && node !== root; node = node.parentElement) {
+if (!/(auto|scroll)/.test(getComputedStyle(node).overflowY) || node.scrollHeight <= node.clientHeight) continue;
+if (dy > 0 ? node.scrollTop + node.clientHeight < node.scrollHeight - 1 : node.scrollTop > 0) return true;
+}
+return false;
+};
+const step = now => {
+current += (target - current) * (1 - Math.exp(-5.3 * Math.min(0.05, (now - last) / 1000)));
+last = now;
+if (Math.abs(target - current) < 0.5) current = target;
+scrollTo({ top: current, behavior: 'instant' });
+if (current !== target) requestAnimationFrame(step); else running = false;
+};
+addEventListener('wheel', event => {
+if (event.ctrlKey || document.querySelector(':popover-open') || Math.abs(event.deltaX) > Math.abs(event.deltaY) || inner(event.target, event.deltaY)) return;
+event.preventDefault();
+if (!running) target = current = scrollY;
+const unit = event.deltaMode === 1 ? 40 : event.deltaMode === 2 ? innerHeight : 1;
+target = Math.max(0, Math.min(root.scrollHeight - innerHeight, target + event.deltaY * unit * 0.95));
+if (!running) { running = true; last = performance.now(); requestAnimationFrame(step); }
+}, { passive: false });
+});
+
+if (live) guard('enter', () => {
+const at = element => { const own = parseFloat(element.getAttribute('data-8b-enter')); return own >= 0 && own <= 100 ? own / 100 : 0.88; };
+let pending = [...document.querySelectorAll('[data-8b-motion]')].map(element => ({ element, y: 0, at: at(element), back: /\btoggle\b/.test(element.getAttribute('data-8b-enter')) }));
+let checking = false;
+const check = () => {
+checking = false;
+pending = pending.filter(item => { const out = item.y >= scrollY + innerHeight * item.at; item.element.classList.toggle('is-in', !out); return out || item.back; });
+};
+const queue = () => { if (!checking) { checking = true; requestAnimationFrame(check); } };
+measure(() => { pending.forEach(item => { item.y = box(item.element).y; }); queue(); });
+addEventListener('scroll', queue, { passive: true });
+});
+
+if (live) guard('split', () => {
+sheet('[data-8b-split=lines]>.line{display:block;overflow:clip;padding-block:.12em;margin-block:-.12em}[data-8b-split=lines]>.line:not(:last-child){margin-bottom:0}[data-8b-split=lines]>.line+.line{margin-top:-.24em}.line+.line>.line__in{text-indent:0}:where(h1,h2,h3,h4,h5,h6,p,div,blockquote,figcaption,dd,dt):where([data-8b-split="lines"]:has(>.line)){display:flow-root}.line__in{display:block}.kit-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}');
+const sources = new WeakMap(), widths = new WeakMap(), segmenter = new Intl.Segmenter(undefined, { granularity: 'grapheme' });
+const span = (className, text) => { const element = document.createElement('span'); element.className = className; if (text != null) element.textContent = text; return element; };
+const split = element => {
+const mode = element.getAttribute('data-8b-split'), again = sources.has(element);
+if (again) element.innerHTML = sources.get(element); else sources.set(element, element.innerHTML);
+const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT), texts = [];
+while (walker.nextNode()) texts.push(walker.currentNode);
+let index = 0;
+for (const node of texts) {
+const fragment = document.createDocumentFragment();
+for (const piece of node.data.split(/(\s+)/)) {
+if (!piece) continue;
+if (/^\s+$/.test(piece)) { fragment.append(piece); continue; }
+const word = span('w');
+if (mode === 'chars') {
+word.setAttribute('aria-hidden', 'true');
+for (const part of segmenter.segment(piece)) { const c = span('c', part.segment); c.style.setProperty('--i', index++); word.append(c); }
+} else { word.textContent = piece; if (mode === 'words') word.style.setProperty('--i', index++); }
+fragment.append(word);
+}
+node.replaceWith(fragment);
+}
+if (mode === 'chars') element.append(span('kit-sr', element.textContent.replace(/\s+/g, ' ').trim()));
+if (mode === 'lines') {
+const lines = [];
+let top = null;
+for (const child of [...element.childNodes]) {
+const probe = child.nodeType === 1 ? child : null;
+const y = probe ? probe.getBoundingClientRect().top : top;
+if (probe && (top === null || Math.abs(y - top) > 2)) { lines.push([]); top = y; }
+if (!lines.length) lines.push([]);
+lines.at(-1).push(child);
+}
+lines.forEach((nodes, i) => { const line = span('line'), inner = span('line__in'); line.style.setProperty('--i', i); nodes[0].before(line); inner.append(...nodes); line.append(inner); });
+index = lines.length;
+widths.set(element, element.clientWidth);
+}
+element.style.setProperty('--n', index);
+if (again) element.getAnimations({ subtree: true }).forEach(animation => { if (animation.timeline === document.timeline) try { animation.finish(); } catch {} });
+};
+const pending = [];
+let busy = false;
+const drain = () => {
+if (busy) return;
+const element = pending.shift();
+if (!element) return;
+busy = true;
+setTimeout(() => { guard('split', () => split(element)); busy = false; drain(); }, 0);
+};
+const near = new IntersectionObserver(entries => entries.forEach(entry => { if (!entry.isIntersecting) return; near.unobserve(entry.target); pending.push(entry.target); drain(); }), { rootMargin: '100% 0px' });
+document.fonts.ready.then(() => document.querySelectorAll('[data-8b-split]').forEach(element => near.observe(element)));
+measures.add(() => document.querySelectorAll('[data-8b-split="lines"]').forEach(element => { if (sources.has(element) && widths.get(element) !== element.clientWidth) { pending.push(element); drain(); } }));
+});
+
+if (live) guard('loops', () => {
+sheet('[data-8b-off],[data-8b-off]::before,[data-8b-off]::after{animation-play-state:paused!important}');
+const seen = new Set(), loops = new Map(), started = new Set();
+let looking = false;
+const watch = new IntersectionObserver(entries => {
+entries.forEach(entry => entry.isIntersecting ? seen.add(entry.target) : seen.delete(entry.target));
+loops.forEach((section, element) => element.toggleAttribute('data-8b-off', !seen.has(element) && !seen.has(section)));
+});
+const look = animations => animations.forEach(animation => {
+const element = animation.effect?.target;
+if (!element || loops.has(element) || animation.timeline !== document.timeline || animation.effect.getTiming().iterations !== Infinity) return;
+const section = element.closest('[data-8b-section],section,header,footer') || element;
+loops.set(element, section); watch.observe(element); watch.observe(section);
+});
+look(document.getAnimations());
+addEventListener('load', () => look(document.getAnimations()));
+document.addEventListener('animationstart', event => {
+started.add(event.target);
+if (!looking) { looking = true; requestAnimationFrame(() => { looking = false; started.forEach(element => look(element.getAnimations({ subtree: true }))); started.clear(); }); }
+}, true);
+});
+
+document.querySelectorAll('[data-8b-bar~="hide"]').forEach(bar => guard('bar', () => {
+let after = 0, last = scrollY, travel = 0, frame = 0;
+measure(() => {
+const value = (bar.getAttribute('data-8b-bar-after') || '0px').trim();
+if (/h$/.test(value)) after = parseFloat(value) * bar.offsetHeight;
+else if (/px$|^\d/.test(value)) after = parseFloat(value);
+else { const element = document.querySelector(value); after = element ? box(element).y + element.offsetHeight - bar.offsetHeight : 0; }
+});
+const update = () => {
+frame = 0;
+const y = scrollY, dy = y - last;
+last = y;
+if (y <= after || document.querySelector(':popover-open')) { bar.removeAttribute('data-8b-hidden'); travel = 0; return; }
+if (Math.sign(dy) !== Math.sign(travel)) travel = 0;
+travel += dy;
+if (travel > 6) bar.setAttribute('data-8b-hidden', '');
+else if (travel < -6) bar.removeAttribute('data-8b-hidden');
+};
+addEventListener('scroll', () => { if (!frame) frame = requestAnimationFrame(update); }, { passive: true });
+bar.addEventListener('focusin', () => bar.removeAttribute('data-8b-hidden'));
+update();
+}));
+
+document.addEventListener('click', event => {
+const link = event.target.closest?.('a[href]');
+const open = link?.closest(':popover-open');
+if (open) open.hidePopover();
+});
+
+if (live) document.fonts.ready.then(() => requestAnimationFrame(() => requestAnimationFrame(settled))); else settled();
+});
+})();
+</script>
+</body>
+</html>

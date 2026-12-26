@@ -1,0 +1,49 @@
+name: Design Engine QA (#745)
+on:
+  pull_request:
+    branches: [portfolio-v21-explorable-universe]
+    paths:
+      - 'cinematic/restart/design-engine/**'
+      - 'build.sh'
+      - '.github/workflows/design-engine-qa.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  design-engine:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Registry, importer and licence tests
+        run: |
+          node --test cinematic/restart/design-engine/design-engine.test.mjs cinematic/restart/design-engine/composer/composer.test.mjs cinematic/restart/design-engine/composer/private-renderer.test.mjs cinematic/restart/design-engine/composer/p2.test.mjs cinematic/restart/design-engine/composer/jarvis-preview.test.mjs cinematic/restart/design-engine/composer/jarvis-design-selection.test.mjs cinematic/restart/design-engine/composer/jarvis-offer.test.mjs cinematic/restart/design-engine/composer/branch-gallery.test.mjs
+          node --test cinematic/restart/design-engine/composer/owner-display.test.mjs cinematic/restart/design-engine/composer/prospect-source-render.test.mjs cinematic/restart/design-engine/composer/native-prospect.test.mjs
+          node cinematic/restart/design-engine/registry.mjs --check
+          node --test cinematic/restart/design-engine/composer/verified-studio-job-loader.test.mjs
+          node --test cinematic/restart/design-engine/composer/full-native-offline-proof.test.mjs
+      - name: Full site build
+        run: bash build.sh
+      - name: Install browser
+        run: |
+          npm install --no-save --no-audit --no-fund playwright@1.57.0
+          npx playwright install --with-deps chromium
+      - name: Browser QA (no third-party requests, 390/1440, reduced motion)
+        run: |
+          python3 -m http.server 8080 --directory public >/tmp/de-http.log 2>&1 &
+          for i in $(seq 30); do curl -sf http://127.0.0.1:8080/frontend-studio/ >/dev/null && break; sleep 1; done
+          node cinematic/restart/design-engine/qa.mjs
+          node cinematic/restart/design-engine/jarvis-browser-qa.mjs
+          node cinematic/restart/design-engine/owner-private-browser-qa.mjs
+          node cinematic/restart/design-engine/owner-display-browser-qa.mjs
+          node cinematic/restart/design-engine/prospect-source-browser-qa.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: design-engine-qa
+          path: design-engine-qa/
+          retention-days: 7
+          if-no-files-found: warn

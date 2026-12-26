@@ -1,0 +1,57 @@
+{
+  "schema": "mos.template-registry-entry/v1",
+  "id": "universe-cursor-crew",
+  "kind": "own-template",
+  "name": "Universe Cursor Crew",
+  "version": "1.0.0",
+  "summary": "Master-Vorlage aus der Plattform-Startseite: Universum mit Planet und Ring im Hintergrund, 20 benannte Maus-Cursor bauen die Abschnitte des Kunden auf. Automatisch befüllbar aus Firmenprofil (bestehende Website) und Trend-Radar; erzeugt eine nicht veröffentlichte Live-Demo.",
+  "source": {
+    "repo": "Tolga-Kus/Tolga-Portfolio-Lebenslauf",
+    "path": "cinematic/restart/universe-template/",
+    "baseCommit": "8a94b3ee40b83aa051d8cf78d66224ff6424f688",
+    "branch": "feat/universe-site-template-saas-20261223",
+    "note": "Der Commit dieser Datei steht im PR; baseCommit ist der Stand von portfolio-v21-explorable-universe beim Abzweigen."
+  },
+  "license": { "ownCode": "Eigener Code des Repos (Vorlage, WebGL-Szene ohne Bibliothek, CSS, Füll-Logik)" },
+  "vendored": [
+    { "name": "cursor-crew", "version": "0.1.1", "license": "MIT", "copyright": "Copyright (c) 2026 Alexander Gadin", "path": "cinematic/restart/crew/vendor/", "pin": "design-engine/sources.lock.json#cursor-crew (sha256 865ab9c5…26eb)", "shippedInDemo": "assets/vendor/cursor-crew/ inkl. LICENSE" }
+  ],
+  "notShipped": [
+    { "name": "three.js / Lumen-Szene der Startseite", "license": "MIT", "reason": "Vorlage nutzt eine eigene, kleine WebGL-Szene (Mobil-Budget); Attributionen der Startseite bleiben unverändert" },
+    { "name": "GSAP", "license": "GSAP Standard License (NOTICE in cinematic/upstream/GSAP-NOTICE.txt)", "reason": "nicht benötigt" }
+  ],
+  "inputs": {
+    "profile": "mos.company-profile/v1 (cinematic/restart/universe-template/schema.mjs)",
+    "trends": "mos.trend-signals/v1 — Feldnamen wie TrendRadarJobPayload in maschine-ui-pro supabase/functions/_shared/trend-radar-worker.ts",
+    "website": "bereits abgerufenes HTML der bestehenden Kunden-Website (extract.mjs ruft nichts selbst ab)"
+  },
+  "outputs": { "html": "<out>/<slug>/index.html", "manifest": "<out>/<slug>/manifest.json (Herkunft je Slot, offene Slots, verworfene Inhalte, Hashes)" },
+  "slots": [
+    { "id": "brand.name", "required": true, "rule": "Firmenname aus Profil oder Website (JSON-LD, og:site_name, <title>)" },
+    { "id": "brand.logoText", "required": false, "rule": "Kürzel im Logo-Kreis; sonst Initialen" },
+    { "id": "hero.claim", "required": false, "rule": "Profil-claim oder <h1> der Website; sonst Firmenname" },
+    { "id": "hero.subline", "required": false, "rule": "Profil-subline; sonst erste Leistung + Ort (nur vorhandene Fakten)" },
+    { "id": "about", "required": false, "rule": "Profil oder meta description; offen wenn leer" },
+    { "id": "services", "required": false, "rule": "max. 8; Trend-Radar ändert nur die Reihenfolge, fügt nie hinzu" },
+    { "id": "focus", "required": false, "rule": "nur wenn ein Trend-Signal zu einer vorhandenen Leistung passt" },
+    { "id": "proof", "required": false, "rule": "nur vom Inhaber bestätigte Nachweise mit Quelle; nie erfunden" },
+    { "id": "contact.phone|email|address|hours", "required": false, "rule": "Profil oder Website; in der Demo nur als Text, kein Formular" },
+    { "id": "cta.label", "required": true, "rule": "feste Liste (Termin anfragen, Anfrage stellen, Beratung vereinbaren, Rückruf vereinbaren), gewählt über campaign_goal" },
+    { "id": "colors.accent", "required": false, "rule": "Profil/Website-Farbe, für WCAG AA angepasst; sonst Branchen-Preset" },
+    { "id": "images", "required": false, "rule": "nur Hinweise; Einsatz erst nach Rechte-Bestätigung und Selbst-Hosting" }
+  ],
+  "sectionOrder": {
+    "friseur": ["hero", "leistungen", "fokus", "ueber", "beweis", "kontakt"],
+    "handwerk": ["hero", "leistungen", "fokus", "beweis", "ueber", "kontakt"],
+    "praxis": ["hero", "ueber", "leistungen", "fokus", "beweis", "kontakt"],
+    "allgemein": ["hero", "leistungen", "fokus", "ueber", "beweis", "kontakt"]
+  },
+  "scene": { "params": ["palette.space", "palette.planet", "palette.light", "palette.ring", "palette.dust", "density", "speed", "planetScale", "seed"], "fallback": "CSS-Poster bei reduzierter Bewegung, Datensparmodus, < 4 Kerne / < 4 GB, ohne WebGL oder ?static" },
+  "budget": { "jsBytesMax": 80000, "cssBytesMax": 20000, "mobile": "1x Pixeldichte, 30 fps, eine Sternenebene", "externalRequests": 0 },
+  "guards": ["noindex", "Banner „Demo – nicht veröffentlicht“", "strikte CSP ohne connect/form", "kein Formular", "Publish nur über Maschine OS: Entwurf → Panzer → Freigabe"],
+  "commands": {
+    "samples": "npm run demo:universe",
+    "single": "node cinematic/restart/universe-template/demo.mjs --profile p.json [--site-html saved.html --site-url https://…] [--trends trends.json] --out public/demo",
+    "preview": "npm run demo:preview"
+  }
+}
