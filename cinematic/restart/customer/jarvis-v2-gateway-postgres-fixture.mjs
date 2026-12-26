@@ -17,7 +17,7 @@ export async function checkCustomerV2GatewayHttp({query,Pool,coreCommit,proof}){
  // Same narrow native approval/receipt privileges, only temporary CI database.
  // No production schema proposal/grants or existing role expansion here.
  await query(`grant usage on schema customer_private,public to customer_jarvis_v2_runtime;
- grant execute on function customer_private.runtime_session_identity(uuid,uuid) to customer_jarvis_v2_runtime;
+ grant execute on function customer_private.jarvis_v2_identity_current(uuid,uuid) to customer_jarvis_v2_runtime;
  grant select(tenant_id,user_id,role,active) on public.customer_memberships to customer_jarvis_v2_runtime;
  create policy ci_v2_gateway_membership on public.customer_memberships for select to customer_jarvis_v2_runtime using(true);
  grant select(id,tenant_id,created_by,status,domain,goal) on public.customer_agent_orders to customer_jarvis_v2_runtime;
@@ -45,7 +45,7 @@ export async function checkCustomerV2GatewayHttp({query,Pool,coreCommit,proof}){
  assert.equal(runtime.available,true);
  const identity=(await runtime.nativeQuery('select current_user as runtime,session_user as login,current_database() as db')).rows[0];
  assert.deepEqual(identity,{runtime:'customer_jarvis_v2_runtime',login:'customer_jarvis_v2_login',db:'customer_ci'});
- for(const forbidden of ['select * from auth.sessions','update public.customer_memberships set active=false','delete from customer_private.jarvis_native_receipts','select * from customer_private.product_packages'])await assert.rejects(runtime.nativeQuery(forbidden));
+ for(const forbidden of ['select * from customer_private.runtime_session_identity(null::uuid,null::uuid)','select * from auth.sessions','update public.customer_memberships set active=false','delete from customer_private.jarvis_native_receipts','select * from customer_private.product_packages'])await assert.rejects(runtime.nativeQuery(forbidden));
  const env={CUSTOMER_ACCOUNTS_ENABLED:'true',CUSTOMER_PROJECT_ISOLATION_CONFIRMED:'true',CUSTOMER_SUPABASE_URL:customer,CUSTOMER_SUPABASE_PUBLISHABLE_KEY:'sb_publishable_synthetic_gateway_test',CUSTOMER_JARVIS_NATIVE_PROTOCOL:'v2',CUSTOMER_JARVIS_V2_ENABLED:'true',CUSTOMER_JARVIS_V2_STORAGE_VERIFIED:'true',CUSTOMER_JARVIS_V2_CORE_DESTINATION_VERIFIED:'true',CUSTOMER_JARVIS_V2_DB_SSL_ENFORCEMENT_CONFIRMED:'true',CUSTOMER_JARVIS_V2_BINDING_REPO_VERIFIED:'true',CUSTOMER_JARVIS_V2_HTML_STORAGE_VERIFIED:'true',CUSTOMER_AGENT_QUEUE_RLS_VERIFIED:'true',CUSTOMER_JARVIS_V2_CORE_PROJECT_REF:'auhccyenplvtcxxjicjg',CUSTOMER_JARVIS_V2_CORE_COMMIT:coreCommit,CUSTOMER_JARVIS_V2_DRAFT_CHANNEL_SECRET:secret,CUSTOMER_JARVIS_V2_DB_HOST:'db.nflwfylmyhyxsdozkkwy.supabase.co',CUSTOMER_JARVIS_V2_DB_PASSWORD:password,CUSTOMER_JARVIS_V2_DB_CA:'-----BEGIN CERTIFICATE----- synthetic-only'};
  const sign=(d,raw)=>createHmac('sha256',Buffer.from(secret,'hex')).update('mos-customer-draft-v2:'+d+'\n'+raw).digest('hex');
  const hash=raw=>createHash('sha256').update(raw).digest('hex');

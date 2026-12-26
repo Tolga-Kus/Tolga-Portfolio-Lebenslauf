@@ -10,7 +10,8 @@ function setup({rows=[row],auth=identity,capability=grant}={}){
  let count=0;
  const authorize=makeV2Authority({authenticate:async()=>auth,query:async(sql,params)=>{
   count++;assert.deepEqual(params,[approval,user,session]);
-  for(const clause of ['a.protocol_version=2','m.active','a.goal=o.goal',"o.status='draft'",'s.id=a.session_id','a.expires_at>statement_timestamp()'])assert.ok(sql.includes(clause));
+  assert(!sql.includes('runtime_session_identity'));assert(!sql.includes('s.email_confirmed_at'));
+  for(const clause of ['a.protocol_version=2','m.active','a.goal=o.goal',"o.status='draft'",'customer_private.jarvis_v2_identity_current(m.user_id,a.session_id)','a.expires_at>statement_timestamp()'])assert.ok(sql.includes(clause));
   return {rows};
  },resolveCapability:async(t,c)=>{assert.equal(t,tenant);assert.equal(c,grant.capabilityId);return capability},now:()=>now});
  return {authorize,count:()=>count};
@@ -49,6 +50,8 @@ test('registers explicit V2 approval using existing storage and binds live grant
  assert.deepEqual(await t.register(request),{stepId:approval});
  assert.equal(t.calls.length,2);
  const {sql,params}=t.calls[1];
+ assert.ok(t.calls.every(c=>c.sql.includes('customer_private.jarvis_v2_identity_current(m.user_id,$4::uuid)')&&!c.sql.includes('runtime_session_identity')));
+ assert.ok(sql.includes('m.user_id,$4::uuid,'));
  for(const clause of ['protocol_version','m.active','a.protocol_version<>2','g.core_commit=$9','g.evidence_hash=$10','g.enabled','g.expires_at>statement_timestamp()','on conflict do nothing', "r.status='draft_ready'"])assert.ok(sql.includes(clause),clause);
  assert.deepEqual(params,[tenant,order,user,session,approval,JSON.stringify(request.input),identity.expiresAt,row.goal,coreCommit,evidenceHash]);
 });
