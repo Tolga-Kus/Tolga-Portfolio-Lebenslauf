@@ -44,7 +44,32 @@ try{
    assert.deepEqual(media.fonts.map(f=>f.family).sort(),['Instrument Sans','Instrument Sans','Mozilla Headline','Mozilla Headline']);
    assert.ok(media.fonts.every(f=>f.status==='loaded'),'all original font subsets must load from embedded bytes');
    assert.equal(media.fontSet,'loaded');
-   assert.ok(media.scrollWidth<=media.viewport+1,'full-native Sillage horizontal overflow '+width+'/'+reducedMotion);
+   // Preserve the strict original gate. On failure report actual geometry from
+   // this same rendered page; do not hide overflow, change a style or retry.
+   if(media.scrollWidth>media.viewport+1){
+    const geometry=await page.evaluate(()=>{
+     const viewport=innerWidth,round=n=>Math.round(n*100)/100;
+     const info=e=>{
+      const r=e.getBoundingClientRect(),s=getComputedStyle(e);
+      return {tag:e.tagName,id:e.id,cls:typeof e.className==='string'?e.className:'',left:round(r.left),right:round(r.right),width:round(r.width),scrollWidth:e.scrollWidth,clientWidth:e.clientWidth,overflowX:s.overflowX,overflowY:s.overflowY,position:s.position,display:s.display,transform:s.transform,translate:s.translate,scale:s.scale,animationName:s.animationName,contain:s.contain,clipPath:s.clipPath};
+     };
+     const candidates=[...document.querySelectorAll('body *')].map(e=>{
+      const data=info(e);let clippedLeft=data.left,clippedRight=data.right;
+      const clippingAncestors=[];
+      for(let a=e.parentElement;a&&a!==document.documentElement;a=a.parentElement){
+       const style=getComputedStyle(a);
+       if(/^(clip|hidden|auto|scroll)$/.test(style.overflowX)){
+        const box=a.getBoundingClientRect();clippedLeft=Math.max(clippedLeft,box.left);clippedRight=Math.min(clippedRight,box.right);clippingAncestors.push({id:a.id,cls:typeof a.className==='string'?a.className:'',overflowX:style.overflowX,left:round(box.left),right:round(box.right)});
+       }
+      }
+      return {...data,section:e.closest('[data-8b-section]')?.id||'',clippedLeft:round(clippedLeft),clippedRight:round(clippedRight),clippingAncestors};
+     }).filter(e=>e.right>viewport+1||e.left< -1||e.scrollWidth>e.clientWidth+1);
+     const excess=e=>Math.max(e.right-viewport,-e.left,e.scrollWidth-e.clientWidth);
+     return {viewport,scrollX,document:info(document.documentElement),body:info(document.body),sections:[...document.querySelectorAll('[data-8b-section]')].map(info),largest:candidates.sort((a,b)=>excess(b)-excess(a)).slice(0,20),outsideAfterAncestorClipping:candidates.filter(e=>e.clippedRight>viewport+1||e.clippedLeft< -1).slice(0,20)};
+    });
+    console.log(JSON.stringify({check:'full-native-offline-sillage-overflow-geometry',width,reducedMotion,measuredScrollWidth:media.scrollWidth,geometry}));
+   }
+   assert.ok(media.scrollWidth<=media.viewport+1,'full-native Sillage horizontal overflow '+width+'/'+reducedMotion+' scrollWidth='+media.scrollWidth+' viewport='+media.viewport);
    assert.equal(await page.locator('form,textarea,select,[contenteditable],iframe,object,embed,base,video,audio').count(),0);
    const fields=page.locator('input');
    assert.equal(await fields.count(),6);
