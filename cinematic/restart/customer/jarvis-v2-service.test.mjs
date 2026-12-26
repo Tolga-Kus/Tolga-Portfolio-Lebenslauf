@@ -16,6 +16,8 @@ function setup({config={},afterResponse,legacy=false,readyKind='ready'}={}){
  const capability=async(t,c)=>t===a.t?{tenantId:t,capabilityId:c,tenantScoped:true,evidenceFresh:true,availability:'verfügbar',riskClass:'draft_only',evidenceHash:grantHash}:null;
  const rows=r=>({rows:r}); const scoped=(t,o,u,s)=>[a,b].find(x=>x.t===t&&x.o===o&&x.u===u&&x.s===s);
  const query=async(sql,v=[])=>{
+  assert.doesNotMatch(sql,/runtime_session_identity|s\.email_confirmed_at|s\.not_after/);
+  assert.match(sql,/customer_private\.jarvis_v2_identity_current\(m\.user_id,(?:a\.session_id|\$4::uuid)\)/);
   if(sql.startsWith('select o.id')){
    const x=scoped(...v); return rows(x?[{id:x.o,goal:'Fiktiver Pilot'}]:[]);
   }
@@ -29,7 +31,7 @@ function setup({config={},afterResponse,legacy=false,readyKind='ready'}={}){
    const p=approvals.get(v[0]);return rows(p&&p.requester===v[1]&&p.session_id===v[2]&&!revoked?[p]:[]);
   }
   if(sql.startsWith('insert into customer_private.jarvis_native_receipts')){
-   calls.persist++;assert.match(sql,/a\.protocol_version=2/);assert.match(sql,/g\.evidence_hash/);assert.match(sql,/a\.input=/);
+   calls.persist++;assert.match(sql,/a\.protocol_version=2/);assert.match(sql,/g\.evidence_hash/);assert.match(sql,/a\.input=/);assert.match(sql,/a\.session_id=\$4::uuid/);
    const [t,o,u,s,key,kind,outcome,sessionExpiry,input,sha,ev]=v;
    const p=approvals.get(key),x=scoped(t,o,u,s);if(!p||!x||revoked||p.protocol_version!==2||p.requester!==u||p.session_id!==s||p.expires_ms<=now||sessionExpiry<=now||sha!==commit||ev!==proof||JSON.stringify(p.input)!==input||receipts.has(key))return rows([]);
    receipts.set(key,{status:kind,outcome:JSON.parse(outcome)});return rows([{request_id:key}]);

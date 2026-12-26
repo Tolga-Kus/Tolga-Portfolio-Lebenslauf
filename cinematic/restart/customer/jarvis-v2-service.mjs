@@ -17,8 +17,9 @@ const disabled=()=>response(503,{error:'Nativer Jarvis V2 nicht freigeschaltet.'
 const denied=()=>response(403,{error:'Auftrag oder Berechtigung nicht bestätigt.'});
 const conflict=()=>response(409,{error:'Austausch nicht bestätigt. Auftragsverlauf prüfen; keine automatische Wiederholung.'});
 const bad=()=>response(400,{error:'Explizite Freigabe und gültige Angaben erforderlich.'});
-const join=" from public.customer_agent_orders o join public.customer_memberships m on m.tenant_id=o.tenant_id join lateral customer_private.runtime_session_identity(m.user_id,$4::uuid) s on true";
-const where=" where o.tenant_id=$1 and o.id=$2 and m.user_id=$3 and s.id=$4 and m.active and (m.role='owner' or (m.role='member' and o.created_by=m.user_id)) and s.email_confirmed_at is not null and s.is_anonymous=false and s.deleted_at is null and (s.banned_until is null or s.banned_until<=statement_timestamp()) and (s.not_after is null or s.not_after>statement_timestamp())";
+// The verified JWT's exact session ID is checked by one narrow boolean operation; no Auth row projection.
+const join=" from public.customer_agent_orders o join public.customer_memberships m on m.tenant_id=o.tenant_id";
+const where=" where o.tenant_id=$1 and o.id=$2 and m.user_id=$3 and m.active and (m.role='owner' or (m.role='member' and o.created_by=m.user_id)) and customer_private.jarvis_v2_identity_current(m.user_id,$4::uuid)";
 const params=(r,i)=>[r.tenantId,r.orderId,i.userId,i.sessionId];
 const scopedGrant=(r,c)=>c?.tenantId===r.tenantId&&c.capabilityId===CAPABILITY&&c.tenantScoped===true&&c.evidenceFresh===true&&c.availability==='verfügbar'&&c.riskClass==='draft_only'&&typeof c.evidenceHash==='string'&&/^sha256:[a-f0-9]{64}$/.test(c.evidenceHash);
 const isOrderRequest=r=>record(r)&&id(r.tenantId)&&id(r.orderId);
@@ -48,7 +49,7 @@ export function makeNativeV2Service({enabled=false,projectRef,secret,coreCommit,
    if(!i||!await scope(i,request,false))return denied();
    // History exposes only V2 receipts via a fresh scoped membership read; V1
    // remains separate even if its old receipt rows are present in storage.
-   const rows=await query('select a.slot,a.input,r.outcome from customer_private.jarvis_native_approvals a join public.customer_agent_orders o on o.id=a.order_id and o.tenant_id=a.tenant_id join public.customer_memberships m on m.tenant_id=o.tenant_id join lateral customer_private.runtime_session_identity(m.user_id,$4::uuid) s on true left join customer_private.jarvis_native_receipts r on r.approval_id=a.approval_id and r.tenant_id=a.tenant_id and r.order_id=a.order_id'+where+' and a.protocol_version=2 order by a.slot desc limit 12',params(request,i));
+   const rows=await query('select a.slot,a.input,r.outcome from customer_private.jarvis_native_approvals a join public.customer_agent_orders o on o.id=a.order_id and o.tenant_id=a.tenant_id join public.customer_memberships m on m.tenant_id=o.tenant_id left join customer_private.jarvis_native_receipts r on r.approval_id=a.approval_id and r.tenant_id=a.tenant_id and r.order_id=a.order_id'+where+' and a.protocol_version=2 order by a.slot desc limit 12',params(request,i));
    if(!Array.isArray(rows?.rows)||rows.rows.length>12)throw Error('history');
    const exchanges=rows.rows.map(x=>({slot:x.slot,input:x.input,outcome:x.outcome??null,status:x.outcome?.status??'unconfirmed'}));
    if(exchanges.some((x,i)=>!Number.isInteger(x.slot)||x.slot!==exchanges.length-i||!record(x.input)||x.outcome!==null&&!usableReceipt(x.outcome,request,validateDraft,x.input)))throw Error('history');
@@ -94,7 +95,7 @@ export function makeNativeV2Service({enabled=false,projectRef,secret,coreCommit,
    const outcome={...o,requestId:stepId,resultRef:result.resultRef};
    const sql="insert into customer_private.jarvis_native_receipts(request_id,approval_id,tenant_id,order_id,status,outcome) select $5,a.approval_id,o.tenant_id,o.id,$6,$7::jsonb"+join+
      " join customer_private.jarvis_native_approvals a on a.tenant_id=o.tenant_id and a.order_id=o.id join customer_private.jarvis_native_capability_grants g on g.tenant_id=o.tenant_id and g.capability_id=a.capability_id"+where+
-     " and o.status='draft' and a.approval_id=$5 and a.protocol_version=2 and a.capability_id='landing_page.draft.generate' and a.requester=m.user_id and a.session_id=s.id and a.goal=o.goal and a.approved_at<=statement_timestamp() and a.expires_at>statement_timestamp() and to_timestamp($8::double precision/1000)>statement_timestamp() and a.input=$9::jsonb and g.enabled and g.core_project_ref='auhccyenplvtcxxjicjg' and g.core_commit=$10 and g.evidence_hash=$11 and g.checked_at<=statement_timestamp() and g.checked_at>statement_timestamp()-interval '24 hours' and g.expires_at>statement_timestamp() on conflict do nothing returning request_id";
+     " and o.status='draft' and a.approval_id=$5 and a.protocol_version=2 and a.capability_id='landing_page.draft.generate' and a.requester=m.user_id and a.session_id=$4::uuid and a.goal=o.goal and a.approved_at<=statement_timestamp() and a.expires_at>statement_timestamp() and to_timestamp($8::double precision/1000)>statement_timestamp() and a.input=$9::jsonb and g.enabled and g.core_project_ref='auhccyenplvtcxxjicjg' and g.core_commit=$10 and g.evidence_hash=$11 and g.checked_at<=statement_timestamp() and g.checked_at>statement_timestamp()-interval '24 hours' and g.expires_at>statement_timestamp() on conflict do nothing returning request_id";
    const saved=await query(sql,[...params(r,current),stepId,o.status,JSON.stringify(outcome),current.expiresAt,JSON.stringify(auth.input),coreCommit,auth.capability.evidenceHash]);
    if(saved?.rows?.length!==1||saved.rows[0].request_id!==stepId)return conflict();
    return response(200,{tenantId:r.tenantId,orderId:r.orderId,outcome});

@@ -214,6 +214,35 @@ try{
  // V2 protocol proposal is applied ONLY to this disposable CI database,
  // after the existing V1 scenarios have run. No hosted migration.
  await query(await readFile(new URL('./jarvis-v2-protocol-schema-proposal.sql',import.meta.url),'utf8'));
+ await query(await readFile(new URL('./ci-v2-boolean-identity.sql',import.meta.url),'utf8'));
+ // A dedicated synthetic identity pair proves the boolean guard without returning any Auth fields.
+ const boolUser=randomUUID(),boolSession=randomUUID(),otherUser=randomUUID(),otherSession=randomUUID();
+ await query('insert into auth.users(id,email_confirmed_at,is_anonymous) values($1,statement_timestamp(),false),($2,statement_timestamp(),false)',[boolUser,otherUser]);
+ await query('insert into auth.sessions(id,user_id) values($1,$2),($3,$4)',[boolSession,boolUser,otherSession,otherUser]);
+ const current=async(u,s)=>(await nativeQuery('select customer_private.jarvis_v2_identity_current($1::uuid,$2::uuid) as valid',[u,s])).rows[0].valid;
+ assert.equal(await current(boolUser,boolSession),true);assert.equal(await current(otherUser,otherSession),true);
+ assert.equal(await current(boolUser,otherSession),false);assert.equal(await current(otherUser,boolSession),false);
+ await assert.rejects(nativeQuery('select * from auth.sessions'),e=>e.code==='42501');
+ for(const change of [
+  ['email_confirmed_at=null','email_confirmed_at=statement_timestamp()'],
+  ['is_anonymous=true','is_anonymous=false'],
+  ['deleted_at=statement_timestamp()','deleted_at=null'],
+  ["banned_until=statement_timestamp()+interval '1 minute'",'banned_until=null']
+ ]){
+  await query('update auth.users set '+change[0]+' where id=$1',[boolUser]);
+  assert.equal(await current(boolUser,boolSession),false);assert.equal(await current(otherUser,otherSession),true);
+  await query('update auth.users set '+change[1]+' where id=$1',[boolUser]);
+  assert.equal(await current(boolUser,boolSession),true);
+ }
+ await query("update auth.sessions set not_after=statement_timestamp()-interval '1 second' where id=$1",[boolSession]);
+ assert.equal(await current(boolUser,boolSession),false);assert.equal(await current(otherUser,otherSession),true);
+ await query('update auth.sessions set not_after=null where id=$1',[boolSession]);
+ assert.equal(await current(boolUser,boolSession),true);
+ await query('delete from auth.sessions where id=$1',[boolSession]);
+ assert.equal(await current(boolUser,boolSession),false);assert.equal(await current(otherUser,otherSession),true);
+ await query('delete from auth.sessions where id=$1',[otherSession]);
+ await query('delete from auth.users where id in ($1,$2)',[boolUser,otherUser]);
+ console.log('V2 boolean identity PASS: exact synthetic user/session, wrong pair, expiry, revocation, no Auth table access.');
  await query('insert into auth.sessions(id,user_id) values($1,$2)',[sidB,userB]);
  const v2Order=randomUUID();
  await query("insert into public.customer_agent_orders(id,tenant_id,created_by,slot,domain,goal) values($1,$2,$3,90,'office','CI V2 Landingpage')",[v2Order,tenantB,userB]);
