@@ -18,10 +18,11 @@ test('every one of the twelve templates retains all original sections, tags, sty
  try{
   const updated=installer.buildBranchConcepts(dir,engine);
   const studio=installer.renderStudio(readFileSync(new URL('../studio/index.template.html',import.meta.url),'utf8'),updated);
+  assert.match(studio,/id="live-brief" href="\.\/prospect\/\?template=undertone"/);
   let count=0;
   for(const t of engine.registry.templates){
    assert.ok(studio.includes('href="../design-engine/branchen/'+t.id+'/"'),t.id+' concept missing');
-   assert.ok(studio.includes('data-src="../design-engine/branchen/'+t.id+'/#'),t.id+' gallery no longer points at raw demo');
+   assert.ok(studio.includes('data-template="'+t.id+'" data-src="../design-engine/branchen/'+t.id+'/#'),t.id+' gallery must keep full template and handoff ID');
    const html=readFileSync(join(dir,'design-engine','branchen',t.id,'index.html'),'utf8');
    const direct=readFileSync(join(dir,'design-engine',t.path,'index.html'),'utf8');
    assert.equal(direct,html.replaceAll('../../templates/'+t.id+'/img/','img/'),t.id+' same corrected copy at original URL');

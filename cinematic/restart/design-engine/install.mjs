@@ -80,7 +80,7 @@ export function renderStudio(templateHtml, registry, composed = []) {
     FILTERS: [`<button type="button" data-role="" aria-pressed="true">Alle</button>`]
       .concat(roles.map((r) => `<button type="button" data-role="${r}" aria-pressed="false">${esc(ROLE_LABELS[r])}</button>`)).join(''),
     TILES: tiles.map(({ template: t, section: s }) =>
-      `<li data-role="${s.role}"><button type="button" class="live-tile" data-src="${base}branchen/${esc(t.id)}/#${esc(s.anchor ?? '')}" data-label="${esc(t.name)} · ${esc(ROLE_LABELS[s.role])}"><span class="live-role">${esc(ROLE_LABELS[s.role])}</span><span class="live-name">${esc(t.name)}</span><span class="live-headline">${esc(s.headline || s.id)}</span></button></li>`).join(''),
+      `<li data-role="${s.role}"><button type="button" class="live-tile" data-template="${esc(t.id)}" data-src="${base}branchen/${esc(t.id)}/#${esc(s.anchor ?? '')}" data-label="${esc(t.name)} · ${esc(ROLE_LABELS[s.role])}"><span class="live-role">${esc(ROLE_LABELS[s.role])}</span><span class="live-name">${esc(t.name)}</span><span class="live-headline">${esc(s.headline || s.id)}</span></button></li>`).join(''),
     ROLES: roles.map((r) => {
       const own = tiles.filter((x) => x.section.role === r);
       return `<div class="service-category"><h3 class="category-title">${esc(ROLE_LABELS[r].toUpperCase())} · ${own.length}</h3><ul class="category-items">${[...new Set(own.map((x) => x.template.name))].map((n) => `<li>${esc(n)}</li>`).join('')}</ul></div>`;
