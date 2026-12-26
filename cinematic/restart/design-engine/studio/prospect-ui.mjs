@@ -1,8 +1,17 @@
 import {parseTemplate} from '../jarvis/template.mjs';
-import {prospectTemplates,renderPremiumProspect} from '../jarvis/prospect-brief.mjs';
+import {prospectTemplates,renderPremiumProspect,galleryProspectBrief} from '../jarvis/prospect-brief.mjs';
 const $=id=>document.getElementById(id),form=$('brief'),frame=$('preview'),status=$('status'),review=$('review'),fields=form.elements;
 let epoch=0,prepared=null,registryTask=null;
 for(const [id,label] of Object.entries(prospectTemplates)){const o=document.createElement('option');o.value=id;o.textContent=label;fields.template.append(o)}
+const selection=galleryProspectBrief(location.search);
+function applyGallerySelection(){
+ if(!selection)return;
+ fields.mode.value=selection.mode;
+ fields.template.value=selection.template;
+ fields.name.value=selection.name;
+ fields.officialUrl.value=fields.checkedOn.value='';
+ fields.services.value=selection.services.map(v=>v.label).join('\n');
+}
 // Preview-only adapter: srcdoc fragment URLs otherwise resolve against the parent Studio.
  // Serve no new URL and grant no network/origin permissions. The original export stays unchanged.
 const localFragmentScript="(()=>{document.addEventListener('click',event=>{const link=event.target instanceof Element?event.target.closest('a[href^=\"#\"]'):null;if(!link)return;event.preventDefault();const id=link.getAttribute('href').slice(1);const target=document.getElementById(id);if(!target)return;if(!target.hasAttribute('tabindex'))target.setAttribute('tabindex','-1');target.focus({preventScroll:true});target.scrollIntoView({block:'start',behavior:'auto'});},true);})();";
@@ -87,7 +96,7 @@ form.onsubmit=async e=>{
  status.textContent=input.template==='isle-thorne'?'Shop-Designstudie erzeugt. Test-Anfragekorb ist lokal funktionsfähig, keine Bestellung oder Zahlung.':'Native animierte Designstudie erzeugt. Leistungen, räumlicher Scroll-Effekt und lokaler Testfall sind verfügbar; kein Versand. Nach Prüfung kann der Entwurf lokal exportiert werden.';
  }catch(err){if(ticket===epoch){clearPreview();status.textContent=String(err.message||'Entwurf fehlgeschlagen.').slice(0,180)}}
 };
-$('new').onclick=()=>{clearPreview();form.reset();applyMode();status.textContent='Neuer Kunde. Voriger Entwurf und Freigabe verworfen.';fields.name.focus()};
+$('new').onclick=()=>{clearPreview();form.reset();applyGallerySelection();applyMode();status.textContent='Neuer Kunde. Voriger Entwurf und Freigabe verworfen.';fields.name.focus()};
 review.onchange=()=>{$('html').disabled=$('json').disabled=!prepared||!review.checked};
 function download(kind){
  if(!prepared||!review.checked)return;
@@ -97,4 +106,6 @@ function download(kind){
 $('html').onclick=()=>download('html');$('json').onclick=()=>download('json');
 function size(mobile){frame.classList.toggle('mobile',mobile);$('desktop').setAttribute('aria-pressed',String(!mobile));$('mobile').setAttribute('aria-pressed',String(mobile))}
 $('desktop').onclick=()=>size(false);$('mobile').onclick=()=>size(true);
-applyMode();
+applyGallerySelection();applyMode();
+if(selection)status.textContent='Vorlage '+prospectTemplates[selection.template]+' übernommen. Fiktive Angaben bearbeiten und Entwurf erzeugen; keine Aktion ausgeführt.';
+else if(new URLSearchParams(location.search).has('template'))status.textContent='Vorlagenauswahl ungültig. Bitte eine Vorlage aus der Liste wählen.';

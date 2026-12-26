@@ -10,7 +10,15 @@ const page=await context.newPage();
 const foreign=[];
 let observeProspectResources=false,probeTemplateStarted=false,probeRegistryOverlap=false,releaseRegistry=null,failOneFont=true,failedFontPath=null;
 const prospectFontGets=new Map();
-await context.route('**/*',async route=>{
+// route.fetch is a context-owned API request. It can outlive an iframe/page
+// navigation (e.g. the first gallery template's lazy image), even after every
+// UI assertion passes. Keep those handler promises alive until they settle
+// before closing the page or disposing the request context.
+const pendingRoutes=new Set();
+async function drainRoutes(){
+  while(pendingRoutes.size)await Promise.all([...pendingRoutes]);
+}
+async function handleRoute(route){
   const url=new URL(route.request().url());
   if(url.origin===CORE&&url.pathname==='/'){
     await route.fulfill({contentType:'text/html; charset=utf-8',body:`<!doctype html><meta charset="utf-8"><button id="open">Öffnen</button><script>let popup;document.querySelector('#open').onclick=()=>popup=window.open('${STUDIO}/frontend-studio/jarvis/','_blank');window.addEventListener('message',e=>{if(e.origin!=='${STUDIO}'||e.source!==popup)return;if(e.data?.type==='mos.design.ready.v1')popup.postMessage({type:'mos.design.import.v1',brief:${JSON.stringify(draft)}},'${STUDIO}');if(e.data?.type==='mos.design.result.v1')document.body.dataset.result=String(e.data.ok)})</script>`});
@@ -41,6 +49,11 @@ await context.route('**/*',async route=>{
   }
   foreign.push(url.origin);
   await route.abort();
+}
+await context.route('**/*',async route=>{
+  const task=handleRoute(route);
+  pendingRoutes.add(task);
+  try{await task}finally{pendingRoutes.delete(task)}
 });
 try{
   await page.goto(CORE);
@@ -386,6 +399,81 @@ try{
   assert.equal(await shop.locator('#cart-count').textContent(),'0');
   assert.equal(await shop.locator('main').getByText('Muster Shop Nord',{exact:true}).count(),0);
   console.log('Isle Thorne adapter: shared registry, 375/1440, local cart add/duplicate/remove/reset, no checkout and cross-customer isolation verified.');
+  // Actual public gallery -> preselected local prospect briefing at mobile width.
+  // Keep the existing injected font-retry observations scoped to their prior case.
+  observeProspectResources=false;
+  const gallery=await context.newPage();
+  const handoffRequests=[];
+  const handoffErrors=[];
+  gallery.on('request',r=>handoffRequests.push({url:r.url(),method:r.method()}));
+  gallery.on('pageerror',e=>handoffErrors.push(e.message));
+  try{
+    await gallery.setViewportSize({width:390,height:844});
+    await gallery.emulateMedia({reducedMotion:'reduce'});
+    await gallery.goto(STUDIO+'/frontend-studio/',{waitUntil:'networkidle'});
+    await gallery.locator('#live-list[data-lenis-prevent]').waitFor();
+    const tile=gallery.locator('#live-list .live-tile[data-template="murmur"]').first();
+    await tile.scrollIntoViewIfNeeded();
+    await tile.click();
+    await gallery.waitForFunction(()=>document.querySelector('#live-list .live-tile[aria-current="true"]')?.dataset.template==='murmur');
+    const chosen=gallery.locator('#live-brief');
+    assert.equal(await chosen.getAttribute('href'),'./prospect/?template=murmur');
+    await chosen.scrollIntoViewIfNeeded();
+    assert.equal(await chosen.isVisible(),true);
+    const linkBounds=await chosen.evaluate(el=>({left:el.getBoundingClientRect().left,right:el.getBoundingClientRect().right,width:innerWidth,height:el.getBoundingClientRect().height}));
+    assert.ok(linkBounds.left>=0&&linkBounds.right<=linkBounds.width+1&&linkBounds.height>=44,'gallery handoff must fit the mobile viewport and remain touchable');
+    const renderReads=()=>handoffRequests.filter(r=>/\/jarvis\/sources\/|\/design-engine\/registry\.json(?:$|\?)/.test(r.url));
+    assert.equal(renderReads().length,0,'gallery selection must not start prospect rendering');
+    // Detached initial-frame fetches are not covered by the next page's load state.
+    await drainRoutes();
+    await Promise.all([gallery.waitForURL(STUDIO+'/frontend-studio/prospect/?template=murmur'),chosen.click()]);
+    await gallery.locator('#status').filter({hasText:'Vorlage Logistik / Software & KI übernommen'}).waitFor();
+    assert.equal(await gallery.locator('[name=template]').inputValue(),'murmur');
+    assert.equal(await gallery.locator('[name=mode]').inputValue(),'synthetic');
+    assert.equal(await gallery.locator('[name=name]').inputValue(),'Muster Software & KI');
+    assert.match(await gallery.locator('[name=services]').inputValue(),/Automatisierungen planen/);
+    assert.equal(await gallery.locator('#preview').isVisible(),false);
+    assert.equal(await gallery.locator('#review').isDisabled(),true);
+    assert.equal(await gallery.locator('#json').isDisabled(),true);
+    assert.equal(renderReads().length,0,'handoff is only preselection, not a render');
+    await gallery.getByRole('button',{name:'Animierten Entwurf erzeugen'}).click();
+    await gallery.locator('#status').filter({hasText:'Native animierte Designstudie erzeugt'}).waitFor({timeout:30000});
+    const selectedPreview=gallery.frameLocator('#preview');
+    await selectedPreview.locator('#mos-fakten h2').filter({hasText:'Muster Software & KI'}).waitFor({state:'visible',timeout:15000});
+    assert.ok(renderReads().some(r=>r.url.endsWith('/jarvis/sources/murmur.txt')),'selected template source read');
+    assert.equal(await selectedPreview.locator('form').count(),0);
+    assert.equal(await gallery.locator('#json').isDisabled(),true,'local review still required');
+    await gallery.locator('#review').check();
+    const [download]=await Promise.all([gallery.waitForEvent('download'),gallery.locator('#json').click()]);
+    assert.equal(download.suggestedFilename(),'masch-prospect-briefing.json');
+    const selectedPackage=JSON.parse(await readFile(await download.path(),'utf8'));
+    assert.equal(selectedPackage.facts.template,'murmur');
+    assert.equal(selectedPackage.facts.mode,'synthetic');
+    assert.equal(selectedPackage.facts.officialUrl,'');
+    assert.ok(selectedPackage.facts.services.every(s=>s.sourceUrl===''));
+    assert.equal(selectedPackage.reviewedLocally,true);
+    assert.equal(selectedPackage.published,false);
+    assert.equal(selectedPackage.offer.externalActions,false);
+    await gallery.locator('[name=name]').fill('Muster Neuer Entwurf');
+    assert.equal(await gallery.locator('#json').isDisabled(),true);
+    assert.equal(await gallery.locator('#preview').isVisible(),false);
+    const readsBeforeInvalid=renderReads().length;
+    await gallery.goto(STUDIO+'/frontend-studio/prospect/?template=onda&template=murmur');
+    await gallery.locator('#status').filter({hasText:'Vorlagenauswahl ungültig'}).waitFor();
+    assert.equal(await gallery.locator('[name=template]').inputValue(),'undertone');
+    assert.equal(await gallery.locator('[name=name]').inputValue(),'Muster Salon Nord');
+    assert.equal(await gallery.locator('#review').isDisabled(),true);
+    assert.equal(await gallery.locator('#json').isDisabled(),true);
+    assert.equal(renderReads().length,readsBeforeInvalid,'invalid duplicate selection must not render');
+    assert.ok(handoffRequests.every(r=>r.method==='GET'),'gallery handoff cannot issue a write');
+    assert.deepEqual(handoffErrors,[]);
+    console.log('Gallery handoff: mobile selection -> synthetic briefing -> reviewed local JSON; duplicate query refused.');
+  }finally{
+    try{await drainRoutes()}finally{await gallery.close()}
+  }
+  await drainRoutes();
   assert.deepEqual(foreign,[]);
   console.log('Jarvis -> installed Composer: source text, sandbox, no forms or foreign requests, mobile preview and acknowledgement verified.');
-}finally{await browser.close()}
+}finally{
+  try{await drainRoutes()}finally{await browser.close()}
+}

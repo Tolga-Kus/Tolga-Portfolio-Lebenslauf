@@ -254,3 +254,26 @@ test('storefront request cart is bounded local state and isolates arbitrary prod
  assert.throws(()=>updateCart([{id:'p0',quantity:20}],'p0','add',['p0']));
  assert.deepEqual(updateCart(lines,'p0','clear',['p0']),[]);assert.equal(countCart(lines),2);
 });
+
+import {galleryProspectBrief} from './prospect-brief.mjs';
+test('selected gallery native template creates a bounded fictional briefing without any submitted facts',()=>{
+ for(const t of registry.templates){
+  const brief=galleryProspectBrief('?template='+t.id);
+  assert.equal(brief.template,t.id);
+  assert.equal(brief.mode,'synthetic');
+  assert.match(brief.name,/^Muster /);
+  assert.equal(brief.officialUrl,'');
+  assert.equal(brief.checkedOn,'');
+  assert.ok(brief.services.length&&brief.services.every(s=>s.sourceUrl===''));
+  const r=renderPremiumProspect(brief,registry,templates);
+  assert.deepEqual(r.facts,brief,t.id);
+  assert.equal(r.designSource.commit,t.source.commit);
+  assert.match(r.html,/Anfrage senden \(deaktiviert\)/);
+  assert.doesNotMatch(r.html,/<(?:form|iframe|object|embed)\b/i);
+ }
+});
+test('gallery preselection rejects unknown, duplicate, non-native, encoded or additional data and excessive length',()=>{
+ for(const search of ['',undefined,'?template=unknown','?template=__proto__','?template=isle-thorne','?template=onda&template=murmur','?template=onda&name=Muster','?template=%6fnda','?template=https://example.com','?template='+('a'.repeat(65)),'?template=onda#fragment']){
+  assert.equal(galleryProspectBrief(search),null,String(search));
+ }
+});

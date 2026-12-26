@@ -6,6 +6,18 @@ import {esc} from './template.mjs';
 import {commerceSource,renderCommerceProspect} from './commerce-prospect.mjs';
 const types=Object.freeze({undertone:'Friseur',fellgate:'Kanzlei',ashlar:'Bau & Handwerk',murmur:'Logistik / Software & KI',sillage:'Kreativagentur',onda:'Designstudio',hwaro:'Gastronomie',glaze:'Nagelstudio',pipit:'Logopädie',footnote:'Podologie',merge:'Fahrschule','two-buckets':'Autopflege','isle-thorne':'E-Commerce / Produktkatalog'});
 export const prospectTemplates=types;
+// A gallery handoff contains only a known native template ID. It creates a
+// clearly fictional starting brief; no customer facts, approval or network work.
+export function galleryProspectBrief(search){
+ if(typeof search!=='string'||search.length>64||!/^\?template=[a-z0-9-]{1,30}$/.test(search))return null;
+ const params=new URLSearchParams(search);
+ if(params.size!==1||!params.has('template'))return null;
+ const template=params.get('template');
+ if(!Object.hasOwn(types,template)||template==='isle-thorne')return null;
+ const profile=branchProfile(template);
+ return normalizeProspect({mode:'synthetic',template,name:'Muster '+profile.label,officialUrl:'',checkedOn:'',services:profile.benefits.map(label=>({label,sourceUrl:''}))});
+}
+
 // One selector/contract; keep 8B native registry and adapted sources honestly distinguished.
 export function prospectDesignRegistry(registry){return {schemaVersion:1,templates:[...registry.templates.map(t=>({id:t.id,label:types[t.id],kind:'native-8b',source:t.source})),{id:'isle-thorne',label:types['isle-thorne'],kind:'mit-static-adapter',source:commerceSource}],interactionPolicy:{externalActions:false,publicationRequiresReview:true}};}
 const object=v=>v!==null&&typeof v==='object'&&!Array.isArray(v);

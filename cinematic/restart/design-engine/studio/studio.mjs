@@ -5,9 +5,10 @@ const frame = document.getElementById('live-frame');
 const viewport = document.getElementById('live-viewport');
 const caption = document.getElementById('live-caption');
 const openLink = document.getElementById('live-open');
+const briefLink = document.getElementById('live-brief');
 const NEAR_VIEWPORT = '400px';
 
-if (!list || !frame || !viewport || !caption || !openLink) throw Error('Frontend-Studio: live gallery markup missing');
+if (!list || !frame || !viewport || !caption || !openLink || !briefLink) throw Error('Frontend-Studio: live gallery markup missing');
 
 list.setAttribute('data-lenis-prevent', '');
 let frameWidth = 1440;
@@ -24,6 +25,9 @@ function show(tile) {
   frame.src = tile.dataset.src;
   openLink.href = tile.dataset.src;
   caption.textContent = tile.dataset.label;
+  const template = tile.dataset.template;
+  // Only a registry-generated template ID is transferred, never customer data.
+  briefLink.href = /^[a-z0-9-]+$/.test(template || '') ? './prospect/?template=' + encodeURIComponent(template) : './prospect/';
 }
 
 list.addEventListener('click', (e) => {
