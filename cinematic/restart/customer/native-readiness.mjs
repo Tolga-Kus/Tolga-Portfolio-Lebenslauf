@@ -11,6 +11,13 @@ const checks={
  CUSTOMER_JARVIS_DB_CA:v=>v.startsWith('-----BEGIN CERTIFICATE-----')&&v.length<=20000,
 };
 export async function inspectNativeReadiness({env=process.env,makeRuntime=makeNativeRuntime,tenantId}={}){
+ // The gateway intentionally has no registered V2 startup runtime yet. Never
+ // evaluate legacy credentials or report a V1 grant for a selected V2 protocol.
+ const protocol=env.CUSTOMER_JARVIS_NATIVE_PROTOCOL;
+ if(protocol!==undefined&&protocol!=='v1'){
+  return {protocol:protocol==='v2'?'v2':'unsupported',blocker:protocol==='v2'?'v2_startup_unregistered':'unsupported_native_protocol',
+   config:'blocked',issues:[],runtime:'blocked',grant:'not_checked',liveOrderVerified:false,productionReady:false};
+ }
  const fields=[...flags.map(key=>({key,check:v=>v==='true'})),...Object.entries(checks).map(([key,check])=>({key,check}))];
  const issues=fields.flatMap(({key,check})=>typeof env[key]!=='string'||!env[key]?[{key,status:'missing'}]:check(env[key])?[]:[{key,status:'invalid_or_disabled'}]);
  const result={config:issues.length===0&&!!nativeRuntimeConfig(env)?'valid':'blocked',issues,runtime:'not_checked',grant:'not_checked',liveOrderVerified:false,productionReady:false};
