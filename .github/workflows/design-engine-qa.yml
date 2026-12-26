@@ -25,6 +25,7 @@ jobs:
           node cinematic/restart/design-engine/registry.mjs --check
           node --test cinematic/restart/design-engine/composer/verified-studio-job-loader.test.mjs
           node --test cinematic/restart/design-engine/composer/full-native-offline-proof.test.mjs
+          node --test cinematic/restart/design-engine/composer/full-native-sillage-proof.test.mjs
       - name: Full site build
         run: bash build.sh
       - name: Install browser
@@ -40,6 +41,7 @@ jobs:
           node cinematic/restart/design-engine/owner-private-browser-qa.mjs
           node cinematic/restart/design-engine/owner-display-browser-qa.mjs
           node cinematic/restart/design-engine/prospect-source-browser-qa.mjs
+          node cinematic/restart/design-engine/full-native-sillage-browser-qa.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
