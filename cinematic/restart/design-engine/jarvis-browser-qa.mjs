@@ -10,7 +10,15 @@ const page=await context.newPage();
 const foreign=[];
 let observeProspectResources=false,probeTemplateStarted=false,probeRegistryOverlap=false,releaseRegistry=null,failOneFont=true,failedFontPath=null;
 const prospectFontGets=new Map();
-await context.route('**/*',async route=>{
+// route.fetch is a context-owned API request. It can outlive an iframe/page
+// navigation (e.g. the first gallery template's lazy image), even after every
+// UI assertion passes. Keep those handler promises alive until they settle
+// before closing the page or disposing the request context.
+const pendingRoutes=new Set();
+async function drainRoutes(){
+  while(pendingRoutes.size)await Promise.all([...pendingRoutes]);
+}
+async function handleRoute(route){
   const url=new URL(route.request().url());
   if(url.origin===CORE&&url.pathname==='/'){
     await route.fulfill({contentType:'text/html; charset=utf-8',body:`<!doctype html><meta charset="utf-8"><button id="open">Öffnen</button><script>let popup;document.querySelector('#open').onclick=()=>popup=window.open('${STUDIO}/frontend-studio/jarvis/','_blank');window.addEventListener('message',e=>{if(e.origin!=='${STUDIO}'||e.source!==popup)return;if(e.data?.type==='mos.design.ready.v1')popup.postMessage({type:'mos.design.import.v1',brief:${JSON.stringify(draft)}},'${STUDIO}');if(e.data?.type==='mos.design.result.v1')document.body.dataset.result=String(e.data.ok)})</script>`});
@@ -41,6 +49,11 @@ await context.route('**/*',async route=>{
   }
   foreign.push(url.origin);
   await route.abort();
+}
+await context.route('**/*',async route=>{
+  const task=handleRoute(route);
+  pendingRoutes.add(task);
+  try{await task}finally{pendingRoutes.delete(task)}
 });
 try{
   await page.goto(CORE);
@@ -411,6 +424,8 @@ try{
     assert.ok(linkBounds.left>=0&&linkBounds.right<=linkBounds.width+1&&linkBounds.height>=44,'gallery handoff must fit the mobile viewport and remain touchable');
     const renderReads=()=>handoffRequests.filter(r=>/\/jarvis\/sources\/|\/design-engine\/registry\.json(?:$|\?)/.test(r.url));
     assert.equal(renderReads().length,0,'gallery selection must not start prospect rendering');
+    // Detached initial-frame fetches are not covered by the next page's load state.
+    await drainRoutes();
     await Promise.all([gallery.waitForURL(STUDIO+'/frontend-studio/prospect/?template=murmur'),chosen.click()]);
     await gallery.locator('#status').filter({hasText:'Vorlage Logistik / Software & KI übernommen'}).waitFor();
     assert.equal(await gallery.locator('[name=template]').inputValue(),'murmur');
@@ -453,7 +468,12 @@ try{
     assert.ok(handoffRequests.every(r=>r.method==='GET'),'gallery handoff cannot issue a write');
     assert.deepEqual(handoffErrors,[]);
     console.log('Gallery handoff: mobile selection -> synthetic briefing -> reviewed local JSON; duplicate query refused.');
-  }finally{await gallery.close()}
+  }finally{
+    try{await drainRoutes()}finally{await gallery.close()}
+  }
+  await drainRoutes();
   assert.deepEqual(foreign,[]);
   console.log('Jarvis -> installed Composer: source text, sandbox, no forms or foreign requests, mobile preview and acknowledgement verified.');
-}finally{await browser.close()}
+}finally{
+  try{await drainRoutes()}finally{await browser.close()}
+}
