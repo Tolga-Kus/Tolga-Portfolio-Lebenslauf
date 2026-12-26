@@ -49,3 +49,12 @@ test('only fixed local filters, full license notices and exact CSP-hashed runtim
  for(const license of ['../vendor/templates/sillage/LICENSE','../vendor/templates/sillage/CREDITS.md','./full-native-sillage-licenses/instrumentsans-OFL.txt','./full-native-sillage-licenses/mozillaheadline-OFL.txt'])assert.ok(html.includes(readFileSync(new URL(license,import.meta.url),'utf8')));
  assert.doesNotMatch(html,/chat[\s_-]*gpt/i);
 });
+
+// The desktop studio uses a narrow four-column grid. Do not reintroduce the
+// oversized unbreakable fictional heading that caused the 1440px overflow.
+test('studio heading fits the original short-copy slot without altering CSS',()=>{
+ const {html}=renderFullNativeSillageProof();
+ const studio=html.match(/<section class="studio" id="studio"[\s\S]*?<\/section>/)[0];
+ assert.match(studio,/<h2 class="m-text-2" data-8b-motion="trail">Studio als Idee<\/h2>/);
+ assert.doesNotMatch(studio,/Studiokonzept/);
+});
