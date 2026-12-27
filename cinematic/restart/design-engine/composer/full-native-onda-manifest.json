@@ -1,0 +1,254 @@
+{
+  "schemaVersion": 1,
+  "repositoryCommit": "fcee0d35779450d6493216981d4b5d00357c6199",
+  "template": "onda",
+  "files": [
+    {
+      "path": "fonts/gabarito-v9-18bda2d607.woff2",
+      "bytes": 34236,
+      "sha256": "780dd129f53815f23c37d4b786c98139c3cfa3086c391ec0bb9aa40d26e7a8fe",
+      "gitBlob": "1d7a4ea7766d85ae7772039f45ab55c30eb1288c"
+    },
+    {
+      "path": "fonts/gabarito-v9-4d04919491.woff2",
+      "bytes": 12256,
+      "sha256": "d38497efbc5dbb9c00a3f4a23940b0acc4cd4759ee8dae32dd58cff1332af200",
+      "gitBlob": "8287a2509058f5f1e01452b3dbc166ce7b5b9c9c"
+    },
+    {
+      "path": "fonts/onest-v11-10fd3c6f16.woff2",
+      "bytes": 15860,
+      "sha256": "68e5e01d6265bd68967746d4f5a9d18d0e6cbb5d15583c7082d6384ab1229b27",
+      "gitBlob": "7a139b02364f0570cfab1165ffca91f6a6e4dff8"
+    },
+    {
+      "path": "fonts/onest-v11-194227cd6d.woff2",
+      "bytes": 12400,
+      "sha256": "d852d4d094a3a46d701d16245deb7ca83b16b5bd69e20aa0aba089392ad69474",
+      "gitBlob": "d093d141fa13c8c83aa785ed372e09e712868c9d"
+    },
+    {
+      "path": "fonts/onest-v11-621a811c93.woff2",
+      "bytes": 10540,
+      "sha256": "268f03691b3d06e57abcf20f9277e314ea8784298983aab5b40c1b91965027e1",
+      "gitBlob": "302e231fa03029b2b54cb97ec126d0a5c6eb32bb"
+    },
+    {
+      "path": "fonts/onest-v11-a1981c57f2.woff2",
+      "bytes": 33760,
+      "sha256": "052df74533250c2e0ca0c4bdd32de594e107d99c1648e63820ef9c6142067828",
+      "gitBlob": "bd5ac33465262fc8a62437e2417948574cdbf53b"
+    },
+    {
+      "path": "fonts/onest-v11-a48050285d.woff2",
+      "bytes": 25480,
+      "sha256": "c74952a8c0c8c558c4f879f83773cf529d11350609f7073f5b2c5999dec46041",
+      "gitBlob": "f26128806bad7136f04c24da502ae5705c966ff3"
+    },
+    {
+      "path": "fonts/onest-v11-bdc97f6f0c.woff2",
+      "bytes": 28452,
+      "sha256": "14e7d3079b75860e2ab50efc6c318c398fdb46ede9b56e625f12ae70a3c5d9a4",
+      "gitBlob": "2f2da8922b222533972bf9ff39bcef913afbf23d"
+    },
+    {
+      "path": "fonts/onest-v11-ec3f681257.woff2",
+      "bytes": 18168,
+      "sha256": "2ec2d45d2ec0770e2c18cba2dba5126cf2dcff181d23ad192e9fffeb4af4b0b6",
+      "gitBlob": "913361acaed4bb50f6c50c187f50ac95d70997c2"
+    },
+    {
+      "path": "templates/onda/CREDITS.md",
+      "bytes": 7410,
+      "sha256": "d5d46f1c138d5e428948cdf1973fcbc9cb954ab9523d398d69bb6af1a5d4fe71",
+      "gitBlob": "1c7d1b49b7e92351e962df15efa38d2e2839fc93"
+    },
+    {
+      "path": "templates/onda/LICENSE",
+      "bytes": 1076,
+      "sha256": "bf6dc1ef87d6f84fe3962bf6a46179cd9bbeb4c713a6caf024add08be792578b",
+      "gitBlob": "f88bd5f31f9c756b28d741478845dd7d189c1efe"
+    },
+    {
+      "path": "templates/onda/img/photo-1512758017271-d7b84c2113f1-w600.webp",
+      "bytes": 32626,
+      "sha256": "8f30c0fd0f9822ba551f7fd96d0d3c77ecffe23bcd9897c5e1d3f1594d685297",
+      "gitBlob": "c8f4ce8a96295c626162ccbecd4f62649f01e783"
+    },
+    {
+      "path": "templates/onda/img/photo-1532713107108-dfb5d8d2fc42-w570.webp",
+      "bytes": 44964,
+      "sha256": "ea013c43ea25c42e25b52767f9a66e47128e6b100761b1de473e99b651a1055d",
+      "gitBlob": "99e52d88db52e6614853a119ebbcee949d826e28"
+    },
+    {
+      "path": "templates/onda/img/photo-1542626991-cbc4e32524cc-w570.webp",
+      "bytes": 41788,
+      "sha256": "40fd0958503ceab8331d6e4445042a59b2cc5b7b6a5f024ec1e04a254bc9ad05",
+      "gitBlob": "34efcaf656e3b2c70e3224c9dd0717f9f840c1bb"
+    },
+    {
+      "path": "templates/onda/img/photo-1544213456-bc37cb97df74-w1140.webp",
+      "bytes": 133210,
+      "sha256": "b038e23190d163abb08f1ee677bffbe017a49afde0806e7c787df6122bd3bfcc",
+      "gitBlob": "3d1e7b8125827afa34956eb7118626e6592af283"
+    },
+    {
+      "path": "templates/onda/img/photo-1558324190-c940eb141401-w570.webp",
+      "bytes": 73534,
+      "sha256": "3594cfefc19c9687a19ef39924d7c02e011c938e62fdfbf8d914fc71a7037b7c",
+      "gitBlob": "e80c7171d7e4650b11beab85ba44c7491ffed90a"
+    },
+    {
+      "path": "templates/onda/img/photo-1581080247486-57989c1f14ab-w570.webp",
+      "bytes": 30990,
+      "sha256": "969f45bad91af6908ecfb81e96e6067054c234a2463f6dd69049ed4843a36ff8",
+      "gitBlob": "930475c0f10abdcdffacb6f60d3e2d1c1836451b"
+    },
+    {
+      "path": "templates/onda/img/photo-1587241321921-91a834d6d191-w1140.webp",
+      "bytes": 150818,
+      "sha256": "50f211c4801235da009f52d59739e9ee598d839fa2562c5230544bb0571e68f3",
+      "gitBlob": "38ac1d7d706f12a004bcff424f27f026e539932c"
+    },
+    {
+      "path": "templates/onda/img/photo-1594386245199-289c2fe0bd0a-w570.webp",
+      "bytes": 30480,
+      "sha256": "d4d3761b1fed9180ba8b77362339d6cd5792964b09a726837ecc3b34d25120e8",
+      "gitBlob": "78fee2524aaa669a6aae61ff9430e284b5b2f387"
+    },
+    {
+      "path": "templates/onda/img/photo-1601972599720-36938d4ecd31-w600.webp",
+      "bytes": 22742,
+      "sha256": "f36fa44d3d1c677e0e48ab077bc8264272c80b3df8888a6866242e487be427d9",
+      "gitBlob": "3de3c80011b9a74c34cb19a107feaa24bc2dc1f5"
+    },
+    {
+      "path": "templates/onda/img/photo-1614149162883-504ce4d13909-w1360.webp",
+      "bytes": 42856,
+      "sha256": "71931eea8260f0598237ac339d17fa2393740a8a17eb0c99a7e5e1785f2dd633",
+      "gitBlob": "136ef7953c5cc0de327d9534d5b565c748924050"
+    },
+    {
+      "path": "templates/onda/img/photo-1617825295690-28ae56c56135-w600.webp",
+      "bytes": 26534,
+      "sha256": "34aa68e141b23de88c601d5624d04d458a353383669489106f58d6820a4b806c",
+      "gitBlob": "5cfd897978a143f1ad189c1ec614f10db7bbaad0"
+    },
+    {
+      "path": "templates/onda/img/photo-1620802090791-fd9420668913-w1140.webp",
+      "bytes": 105484,
+      "sha256": "1beca5b66531aedc8a931f25a7d35d084e8cb89839c2d22a3f29ef5aa50a639b",
+      "gitBlob": "2f432da44b945398fedb96fb18bb67eb30cb691f"
+    },
+    {
+      "path": "templates/onda/img/photo-1623652653308-d49d335c92eb-w570.webp",
+      "bytes": 32000,
+      "sha256": "8c95d2c4a44bdf74be9af3f21e421b702f7344624097fd037f07864a0a07498d",
+      "gitBlob": "b3371cbc6d229224dd14e2d8301e9f0dee5bbeaa"
+    },
+    {
+      "path": "templates/onda/img/photo-1641675301559-468f9f4ca037-w570.webp",
+      "bytes": 71908,
+      "sha256": "ef73022054ee357330673494bf076c24742b52617c145aa49a1f244ed4cc843b",
+      "gitBlob": "18a4529a23f5a9554dffa9c16b5deda6e1d4ecc5"
+    },
+    {
+      "path": "templates/onda/img/photo-1643373977342-73cfc7cc0c5e-w280.webp",
+      "bytes": 28450,
+      "sha256": "f549d5b0d23e926ab4f440f91f192ad324e1ce5187c9ce4f899967c666c6ba9a",
+      "gitBlob": "989784439462363bee170bfe8b7fb7f20ebbcef6"
+    },
+    {
+      "path": "templates/onda/img/photo-1658296777645-0f389d06867c-w570.webp",
+      "bytes": 77092,
+      "sha256": "911bd338a804261072bc89e255b304c9c4b0f02a1c2ffedf124176d5eb4d329d",
+      "gitBlob": "e0a06fd3ad41113221d3a7aab300ad02749c86a0"
+    },
+    {
+      "path": "templates/onda/img/photo-1713371690087-baafaf440240-w1140.webp",
+      "bytes": 36988,
+      "sha256": "a87aa039ab17107795f917a6eddac348583408229cc27de913ea22df6cbf0c10",
+      "gitBlob": "eed8fdacbedaf9ef674d7b8b91e77b7d99dd9624"
+    },
+    {
+      "path": "templates/onda/img/photo-1720175646447-e37d994007fc-w600.webp",
+      "bytes": 26298,
+      "sha256": "1bf42957d4a1f72bdf8b40e840591ee0e12dc0d15039f739bd902c70075aa4c3",
+      "gitBlob": "adf406816154396452b0090e1a2c5a0a1ea4c2fa"
+    },
+    {
+      "path": "templates/onda/img/photo-1745434159123-4908d0b9df94-w280.webp",
+      "bytes": 16480,
+      "sha256": "38fb954c8408cb0f16f4bf6a86d81a7f092bcaaa2630e0b8c9d0a41d2abfd627",
+      "gitBlob": "4daa78cc1c028a717945d5d89d98e3c3e3f358fd"
+    },
+    {
+      "path": "templates/onda/img/photo-1754738381783-f9a2847bfef2-w470.webp",
+      "bytes": 42932,
+      "sha256": "3a5800d62162d4e3433e38c4965122528ffe995af764acc9d16ce84ee60d6de6",
+      "gitBlob": "af6b5221709d5d031f74db8146b75ca87853e1e0"
+    },
+    {
+      "path": "templates/onda/img/photo-1761234852163-23f2ededd04e-w570.webp",
+      "bytes": 37352,
+      "sha256": "07d3c085db5ecf15261c1df566adfdd11054c66e72b0a1b10eb304ac072eb874",
+      "gitBlob": "7697a47edfb5fea6f0dcee6b4f80d893d4dc50a8"
+    },
+    {
+      "path": "templates/onda/img/photo-1769675353367-e581059c7c43-w600.webp",
+      "bytes": 42320,
+      "sha256": "4c289b53d5c843d34561b79e1ac656a2cae21586b2f1745f19da36d184700f66",
+      "gitBlob": "ec1c036900f46c6502aaec0b5b3bfe951c0f3a3e"
+    },
+    {
+      "path": "templates/onda/img/photo-1769755409781-9e8924c57362-w570.webp",
+      "bytes": 60754,
+      "sha256": "65271b9e0a3b90b477fbdb53f99abfe13533c266f4feeb9df7ff1733927d221e",
+      "gitBlob": "655fde37973579289a3375db7f832b948be28c5b"
+    },
+    {
+      "path": "templates/onda/img/photo-1783094269325-4ba186e8e01b-w570.webp",
+      "bytes": 54886,
+      "sha256": "b07b6a9ef5f7b17a026ba6006ad3cc0b46c10b1021f6dcd94aaf7f9082de4ec6",
+      "gitBlob": "d86c55c3095ef5714227a5021c664ffb598b6252"
+    },
+    {
+      "path": "templates/onda/img/photo-1787647559705-d2ad3322020e-w570.webp",
+      "bytes": 38260,
+      "sha256": "8dc56e3544270aa9759ed230e8ac5570b2144a201e799b492b2fa681526435e4",
+      "gitBlob": "0c05d169cb694c892f46a8cee95bf677ec2055f7"
+    },
+    {
+      "path": "templates/onda/img/photo-1787647560262-ebfcf6c5f979-w570.webp",
+      "bytes": 49718,
+      "sha256": "bba1dee73e961f7b967d30b3e9956f73f3dfd11a07168d16cff465631def2d50",
+      "gitBlob": "35b094d0e201cab3631b3ce5460f1fd3e8618ae4"
+    },
+    {
+      "path": "templates/onda/index.html",
+      "bytes": 110826,
+      "sha256": "24f34643dcefbc4acf140c788ef79af8c4a41d454b3d40f1e1245c8832b481da",
+      "gitBlob": "4ad919aa6e9a9d8756586fe7cd46b2e182ff4232"
+    }
+  ],
+  "fontLicenses": [
+    {
+      "path": "gabarito-OFL.txt",
+      "bytes": 4391,
+      "sha256": "21506cc7106bbfd4aa1c40371f33f9f4296182a8e4bb46658e99af24feb4bfca",
+      "gitBlob": "b3fef63ddc518006d477f3ad102eb0c8fec09bb2"
+    },
+    {
+      "path": "onest-OFL.txt",
+      "bytes": 4384,
+      "sha256": "071195d8806e226faeee60259c28ca67b458227af5195a73f5cfcab06e3003bc",
+      "gitBlob": "b6f4f91487900bb8f00ae991724121f1d59e30d9"
+    }
+  ],
+  "designSource": {
+    "repo": "8bsite/design-studio-website-template",
+    "commit": "9ab7c430bccbbc3db721a62497d13d2de91d4320",
+    "license": "MIT"
+  }
+}

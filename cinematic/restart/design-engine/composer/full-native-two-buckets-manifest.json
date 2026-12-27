@@ -1,0 +1,182 @@
+{
+  "schemaVersion": 1,
+  "repositoryCommit": "fcee0d35779450d6493216981d4b5d00357c6199",
+  "template": "two-buckets",
+  "files": [
+    {
+      "path": "fonts/instrumentsans-v4-32910aa160.woff2",
+      "bytes": 7024,
+      "sha256": "7487ff5e844ed32bd101ddcc7b581737dfee3813be25fc52afa74db2ee8b7e66",
+      "gitBlob": "496c8c930b6423804e7d511aafb61858b9dac4c2"
+    },
+    {
+      "path": "fonts/instrumentsans-v4-9548527a34.woff2",
+      "bytes": 17104,
+      "sha256": "dfe0c765d462398fe384a97e5f7ea0dcd6e50aecfb6eb9c2a1919ccfeddfb2dd",
+      "gitBlob": "bb61a338986ea2db8c2b285c214cc34dfccac9a4"
+    },
+    {
+      "path": "fonts/instrumentsans-v4-b9d0ce6b9a.woff2",
+      "bytes": 16224,
+      "sha256": "ac2f2580d50467329f139c3ab79f02f854f39940c02ff6e212fad52f9a1d9318",
+      "gitBlob": "0c7a6ff5cc1d112c104197c230bfaa47971c55d2"
+    },
+    {
+      "path": "fonts/instrumentsans-v4-e9dc4c5f32.woff2",
+      "bytes": 6656,
+      "sha256": "4336099b4fb2ad74622116745c399bf1001b8fd6fef86187d1709592320631b9",
+      "gitBlob": "3e6daa2fdf009d3033bf35a9204a4966ae625777"
+    },
+    {
+      "path": "fonts/rethinksans-v7-644829520e.woff2",
+      "bytes": 16716,
+      "sha256": "eb9ac6a65dbb88f9b89d711ce25973f1dfd224295077d6c9c5d140a75d203a0d",
+      "gitBlob": "b29a407a39ab5dcbc4ab07de2a00ff0af846bae1"
+    },
+    {
+      "path": "fonts/rethinksans-v7-6caea51651.woff2",
+      "bytes": 35676,
+      "sha256": "c09b45b96be12831873317869fce88361278ba47a9bfc18d5c14bfe6f8a85f01",
+      "gitBlob": "043beb9ddfd1d9256c82d37b5c4d3209bef9f330"
+    },
+    {
+      "path": "templates/two-buckets/CREDITS.md",
+      "bytes": 1821,
+      "sha256": "3057c4c92f9520542441c5e9bdec45a149eaabc190118efb1e2eecf03b017e54",
+      "gitBlob": "6c1210bfbe5f01ce9af863ad4bb933dadda5b181"
+    },
+    {
+      "path": "templates/two-buckets/LICENSE",
+      "bytes": 1076,
+      "sha256": "bf6dc1ef87d6f84fe3962bf6a46179cd9bbeb4c713a6caf024add08be792578b",
+      "gitBlob": "f88bd5f31f9c756b28d741478845dd7d189c1efe"
+    },
+    {
+      "path": "templates/two-buckets/img/photo-1560037962-467f95c052c9-w820.webp",
+      "bytes": 37642,
+      "sha256": "5ce59c4d1bfe82e49f9a727ff8fc2278c1034d336ab9e30241a436e03cfddbe5",
+      "gitBlob": "8ae7164833a38e573d939c8c09d47ceee5dafdc9"
+    },
+    {
+      "path": "templates/two-buckets/img/photo-1587742379711-0083b22a7ba1-w570.webp",
+      "bytes": 72576,
+      "sha256": "fc3fb16bc950a4e0f10dd894b01f5b852a203972f8abdecd272e5486bd2f3a32",
+      "gitBlob": "1cb911eaa4ce8836779aa297bcb8e21cf17ed54f"
+    },
+    {
+      "path": "templates/two-buckets/img/photo-1602794351477-4b0a974fd386-w950.webp",
+      "bytes": 51960,
+      "sha256": "071abaf1b51976dae0be114152880a92cf88b66814d592758181d40985ffc8c6",
+      "gitBlob": "612c56a253f9408ef692e87b36ca070919be7d7c"
+    },
+    {
+      "path": "templates/two-buckets/img/photo-1632823639409-ce060d5a54cc-w300.webp",
+      "bytes": 30286,
+      "sha256": "d81787c20a273a136e95d3d3f2fb773ae4320a14e510a158fedff944eac27365",
+      "gitBlob": "c6a91a1410988316e217231b04a464b8dca9ac15"
+    },
+    {
+      "path": "templates/two-buckets/img/photo-1658244500543-47f32dc51dc2-w640.webp",
+      "bytes": 31578,
+      "sha256": "f6888b7b26ae420792749cfc96bf3db83e374cc85fa4823041c0d9403f82c6ca",
+      "gitBlob": "2e4a56527061798350e872686af6b6e2a25075ac"
+    },
+    {
+      "path": "templates/two-buckets/img/photo-1672658074730-c09b9e739cf6-w1060.webp",
+      "bytes": 103142,
+      "sha256": "38c440cbed9b0981a6fbb9fe4350d45d5fc0eb73f2f0b53d9d0cb7d80ea42ff2",
+      "gitBlob": "f1a3a10e4902cada555865557d8e6f7a72629c5e"
+    },
+    {
+      "path": "templates/two-buckets/img/photo-1694025893767-9a212606fbc5-w820.webp",
+      "bytes": 119938,
+      "sha256": "a1bf07011fc4a7289d209ad3d3d4e8478a227d0dc5023d3d97e13e4b8504a788",
+      "gitBlob": "2dc1562193d0d0b5f9976c5d34735d934d1d5827"
+    },
+    {
+      "path": "templates/two-buckets/img/photo-1694552410572-c059b6be7daa-w280.webp",
+      "bytes": 15840,
+      "sha256": "864a0d6a4d1870c0db258259dac98e0773941472830155b9359e04c9b39f96ba",
+      "gitBlob": "c3dbc44f0368a25b3251dc74395fc528c6a71ac3"
+    },
+    {
+      "path": "templates/two-buckets/img/photo-1717229773894-8e7c04aac950-w320.webp",
+      "bytes": 23966,
+      "sha256": "360d83f14058c3fe7b9bfca8b384e2f174a7776e571fbf498d49d4133ef59ced",
+      "gitBlob": "1815fead947c8d964faecd284d6a2d4b5b98e46f"
+    },
+    {
+      "path": "templates/two-buckets/img/photo-1731960745314-e12045ee74a5-w280.webp",
+      "bytes": 26468,
+      "sha256": "98bef94566e3c26b1f0c22399887ff05f798509ededfe752cacafa7bbb07f35d",
+      "gitBlob": "70fa32a9332b3fac1940067ab7bcf1368e9374ff"
+    },
+    {
+      "path": "templates/two-buckets/img/photo-1736805439939-ed0405d04213-w570.webp",
+      "bytes": 66630,
+      "sha256": "998510e22ee3422bb937004381bd612541b1d5b29f7ccdcd80b54492d596e881",
+      "gitBlob": "53aa96cfe245ab44b626f9e5104b94fd384c19b0"
+    },
+    {
+      "path": "templates/two-buckets/img/photo-1744502786515-1a7166ff3f16-w850.webp",
+      "bytes": 73098,
+      "sha256": "7d047da999da1d5339d166149072cb03eda2257099b169ee0a05940bf9e664e8",
+      "gitBlob": "4c327e44b3a15f450b41171b18d2795cbbff75a5"
+    },
+    {
+      "path": "templates/two-buckets/img/photo-1746079074522-2b14240d932c-w1060.webp",
+      "bytes": 48212,
+      "sha256": "ce3b040c520f1466903a1d2655a56007ec5ea2394bd474196931046016f38817",
+      "gitBlob": "18b00989ae078ea797becab52fb91030be7d6d56"
+    },
+    {
+      "path": "templates/two-buckets/img/photo-1771491237209-b89bc7290588-w1260.webp",
+      "bytes": 73698,
+      "sha256": "06a157609e4691a5abfa221c25f30a4701690c4c9f2a73cfd8b786f780229038",
+      "gitBlob": "ab31627bf2fbd8a448aeaff8f693125c9a68afc2"
+    },
+    {
+      "path": "templates/two-buckets/img/photo-1781890290050-4138ef5afc97-w570.webp",
+      "bytes": 144218,
+      "sha256": "b2e3d0c294e117995a6bca0879c6822fa25b30df0aae97f9dfda534fc60494d2",
+      "gitBlob": "a6524f220ed7443704312930dae581b8cf023e24"
+    },
+    {
+      "path": "templates/two-buckets/img/photo-1781890381002-8cdb499b406a-w570.webp",
+      "bytes": 158240,
+      "sha256": "dda14d7098abd35dbde9edbf82ef594577bc059734021fc0927f7664dcfea265",
+      "gitBlob": "18a1aae04c97a1b92b9f5830c002dd2d5ee84df4"
+    },
+    {
+      "path": "templates/two-buckets/img/photo-1789122848497-1538bd70d8ca-w1060.webp",
+      "bytes": 41380,
+      "sha256": "4f9ea320157e653f6e5945d3a423afab78945672154ac7e990f32489580a5adf",
+      "gitBlob": "2ac77ae79e14eb9b80b7f26bbae8991a643da3a6"
+    },
+    {
+      "path": "templates/two-buckets/index.html",
+      "bytes": 100483,
+      "sha256": "4f85026ac0e62b97f8670c093dd3b9748a23e5eb08e7634a691f0404dd25acf6",
+      "gitBlob": "d13341fcf74605d2a530c5ffd06fb2b491a19b79"
+    }
+  ],
+  "fontLicenses": [
+    {
+      "path": "instrumentsans-OFL.txt",
+      "bytes": 4403,
+      "sha256": "9e27a72ed30eb49a08678f6a5d6ed98ec7ba5368f541637ee0683ec9134ef966",
+      "gitBlob": "26bd2f954bfa282d235370728095db97d8a36f6f"
+    },
+    {
+      "path": "rethinksans-OFL.txt",
+      "bytes": 4400,
+      "sha256": "453da5aa5ad479f38cfec84f83ea03fa89106e728e286272db8a4198d681a9db",
+      "gitBlob": "82490ccdf0d71b64d941d08bc98308aba7102bbc"
+    }
+  ],
+  "designSource": {
+    "repo": "8bsite/car-wash-website-template",
+    "commit": "2c7ea9eb3ae5f1d8fcf5a2955515631dbf496f4c",
+    "license": "MIT"
+  }
+}
