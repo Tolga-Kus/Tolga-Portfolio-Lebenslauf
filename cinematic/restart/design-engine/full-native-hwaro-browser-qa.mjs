@@ -73,8 +73,36 @@ try{
    assert.deepEqual(media.fonts.map(f=>f.family).sort(),[...Array(93).fill('Asta Sans'),'Playwrite US Trad']);
    assert.ok(media.fonts.every(f=>f.status==='loaded'),'all original font subsets must load from embedded bytes');
    assert.equal(media.fontSet,'loaded');
-   const sectionBoxes=await page.locator('[data-8b-section]').evaluateAll(nodes=>nodes.map(el=>{const r=el.getBoundingClientRect();return {name:el.getAttribute('data-8b-section'),left:r.left,right:r.right,width:r.width,height:r.height}}));
-   assert.ok(sectionBoxes.every(x=>x.left>=-1&&x.right<=media.viewport+1&&x.width>0&&x.height>0),'original section geometry '+JSON.stringify(sectionBoxes));
+   // The pinned Hwaro source uses a flow wrapper with precisely two children:
+   // a position:fixed header and a closed popover. The wrapper must have zero
+   // layout height, but the actual header, bar and visible controls must be real.
+   assert.match(original,/<div id="nav" data-8b-section="navigation">\s*<header class="nv"/);
+   assert.match(original,/#nav \.nv \{ position: fixed; inset: 0 0 auto;/);
+   await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));
+   await page.waitForFunction(()=>window.scrollY===0);
+   const sectionBoxes=await page.locator('[data-8b-section]').evaluateAll(nodes=>nodes.map(el=>{const r=el.getBoundingClientRect();return {name:el.getAttribute('data-8b-section'),id:el.id,tag:el.tagName,left:r.left,right:r.right,width:r.width,height:r.height}}));
+   const wrapper=sectionBoxes.filter(x=>x.id==='nav'&&x.name==='navigation'&&x.tag==='DIV');
+   assert.equal(wrapper.length,1,'exact pinned navigation wrapper');
+   assert.ok(wrapper[0].left>=-1&&wrapper[0].right<=media.viewport+1&&wrapper[0].width>0&&Math.abs(wrapper[0].width-media.viewport)<=1);
+   assert.equal(wrapper[0].height,0,'fixed header is intentionally outside document flow');
+   const contentBoxes=sectionBoxes.filter(x=>x.id!=='nav');
+   assert.equal(contentBoxes.length,12,'all content scenes still require positive geometry');
+   assert.ok(contentBoxes.every(x=>x.left>=-1&&x.right<=media.viewport+1&&x.width>0&&x.height>0),'original content section geometry '+JSON.stringify(contentBoxes));
+   await page.waitForFunction(()=>{const h=document.querySelector('#nav > header.nv');const r=h.getBoundingClientRect();return r.top>=-1&&r.bottom>0&&r.height>0;});
+   const navigation=await page.locator('#nav').evaluate(el=>{
+    const box=node=>{const r=node.getBoundingClientRect(),css=getComputedStyle(node);return {left:r.left,right:r.right,top:r.top,bottom:r.bottom,width:r.width,height:r.height,position:css.position,display:css.display,visibility:css.visibility}};
+    const header=el.querySelector(':scope > header.nv'),bar=header.querySelector('.nv-bar');
+    return {children:[...el.children].map(c=>c.tagName+':'+c.className),header:box(header),bar:box(bar),logo:box(header.querySelector('.nv-logo')),toggle:box(header.querySelector('.nv-toggle')),desktopLinks:[...header.querySelectorAll('.nv-links a')].map(box),popover:box(el.querySelector(':scope > #menu')),height:innerHeight};
+   });
+   assert.deepEqual(navigation.children,['HEADER:nv','DIV:nv-menu']);
+   const visibleInViewport=x=>x.display!=='none'&&x.visibility==='visible'&&x.left>=-1&&x.right<=media.viewport+1&&x.top>=-1&&x.bottom<=navigation.height+1&&x.width>0&&x.height>0;
+   assert.equal(navigation.header.position,'fixed');
+   assert.ok(Math.abs(navigation.header.width-media.viewport)<=1&&visibleInViewport(navigation.header),'fixed header viewport geometry '+JSON.stringify(navigation.header));
+   assert.ok(visibleInViewport(navigation.bar)&&visibleInViewport(navigation.logo)&&visibleInViewport(navigation.toggle),'visible navigation bar, logo and toggle geometry '+JSON.stringify(navigation));
+   assert.equal(navigation.popover.display,'none','closed popover contributes no layout height');
+   assert.equal(navigation.desktopLinks.length,5,'all original desktop links retained');
+   if(width===390)assert.ok(navigation.desktopLinks.every(x=>x.width===0&&x.height===0),'original mobile desktop-links breakpoint');
+   else assert.ok(navigation.desktopLinks.every(visibleInViewport),'all original desktop navigation links visible in viewport '+JSON.stringify(navigation.desktopLinks));
    assert.ok(media.scrollWidth<=media.viewport+1,'full-native Hwaro horizontal overflow '+width+'/'+reducedMotion);
    assert.equal(await page.locator('[contenteditable],iframe,object,embed,base,video,audio').count(),0);
    if(width===390){
