@@ -28,6 +28,12 @@ function withLocalFragmentNavigation(html){
 function clearPreview(){
  epoch++;prepared=null;frame.hidden=true;frame.removeAttribute('srcdoc');review.checked=false;review.disabled=true;$('html').disabled=$('json').disabled=true;$('facts-label').textContent='Noch kein Entwurf.';
 }
+function applyOriginalLink(){
+ const id=fields.template.value,link=$('original-template'),info=$('original-info');
+ const original=Object.hasOwn(prospectTemplates,id)&&id!=='isle-thorne';
+ // Only the curated public design route; never copy a customer name, facts or query.
+ info.hidden=!original;if(original)link.setAttribute('href','../../design-engine/branchen/'+id+'/');else link.removeAttribute('href');
+}
 function applyMode(){const research=fields.mode.value==='public-source';$('sources').hidden=!research;fields.officialUrl.required=fields.checkedOn.required=research}
 function readBrief(){
  const mode=fields.mode.value,source=mode==='public-source';
@@ -78,7 +84,7 @@ async function load(id){
  }
  return cache.get(id);
 }
-form.addEventListener('input',()=>{clearPreview();applyMode();status.textContent='Briefing geändert; Entwurf bitte erneut erzeugen.'});
+form.addEventListener('input',()=>{clearPreview();applyMode();applyOriginalLink();status.textContent='Briefing geändert; Entwurf bitte erneut erzeugen.'});
 form.onsubmit=async e=>{
  e.preventDefault();clearPreview();const ticket=epoch;status.textContent='Design und Quellenangaben werden geprüft …';
  try{
@@ -93,10 +99,10 @@ form.onsubmit=async e=>{
  for(let i=0;i<fonts.length;i++)html=html.replaceAll(fonts[i],fontData[i]);
  frame.srcdoc=withLocalFragmentNavigation(html);frame.hidden=false;prepared=result;review.disabled=false;
  $('facts-label').textContent=result.facts.name+' · '+prospectTemplates[result.facts.template]+' · '+(result.facts.mode==='synthetic'?'Fiktives Muster':'Öffentlich recherchierte Angaben – fachlich prüfen')+' · Designquelle '+result.designSource.commit.slice(0,12);
- status.textContent=input.template==='isle-thorne'?'Shop-Designstudie erzeugt. Test-Anfragekorb ist lokal funktionsfähig, keine Bestellung oder Zahlung.':'Native animierte Designstudie erzeugt. Leistungen, räumlicher Scroll-Effekt und lokaler Testfall sind verfügbar; kein Versand. Nach Prüfung kann der Entwurf lokal exportiert werden.';
+ status.textContent=input.template==='isle-thorne'?'Shop-Designstudie erzeugt. Test-Anfragekorb ist lokal funktionsfähig, keine Bestellung oder Zahlung.':'Angepasste animierte Designstudie erzeugt. Ausgewählte Originalabschnitte, abstrakte Motive, Leistungen und lokaler Testfall; nicht die vollständige Originalvorlage. Kein Versand. Nach Prüfung lokal exportierbar.';
  }catch(err){if(ticket===epoch){clearPreview();status.textContent=String(err.message||'Entwurf fehlgeschlagen.').slice(0,180)}}
 };
-$('new').onclick=()=>{clearPreview();form.reset();applyGallerySelection();applyMode();status.textContent='Neuer Kunde. Voriger Entwurf und Freigabe verworfen.';fields.name.focus()};
+$('new').onclick=()=>{clearPreview();form.reset();applyGallerySelection();applyMode();applyOriginalLink();status.textContent='Neuer Kunde. Voriger Entwurf und Freigabe verworfen.';fields.name.focus()};
 review.onchange=()=>{$('html').disabled=$('json').disabled=!prepared||!review.checked};
 function download(kind){
  if(!prepared||!review.checked)return;
@@ -106,6 +112,6 @@ function download(kind){
 $('html').onclick=()=>download('html');$('json').onclick=()=>download('json');
 function size(mobile){frame.classList.toggle('mobile',mobile);$('desktop').setAttribute('aria-pressed',String(!mobile));$('mobile').setAttribute('aria-pressed',String(mobile))}
 $('desktop').onclick=()=>size(false);$('mobile').onclick=()=>size(true);
-applyGallerySelection();applyMode();
+applyGallerySelection();applyMode();applyOriginalLink();
 if(selection)status.textContent='Vorlage '+prospectTemplates[selection.template]+' übernommen. Fiktive Angaben bearbeiten und Entwurf erzeugen; keine Aktion ausgeführt.';
 else if(new URLSearchParams(location.search).has('template'))status.textContent='Vorlagenauswahl ungültig. Bitte eine Vorlage aus der Liste wählen.';
