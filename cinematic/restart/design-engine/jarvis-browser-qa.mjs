@@ -102,7 +102,7 @@ try{
   await popup.locator('#status').filter({hasText:'Designquelle nicht geladen'}).waitFor({timeout:30000});
   assert.equal(await popup.locator('#preview').isVisible(),false);
   await popup.getByRole('button',{name:'Animierten Entwurf erzeugen'}).click();
-  await popup.locator('#status').filter({hasText:'Native animierte Designstudie erzeugt'}).waitFor({timeout:30000});
+  await popup.locator('#status').filter({hasText:'Angepasste animierte Designstudie erzeugt'}).waitFor({timeout:30000});
   const premium=popup.frameLocator('#preview');
   assert.equal(await popup.locator('#preview').getAttribute('sandbox'),'allow-scripts');
   // Outer generation status is not proof that Chromium has committed srcdoc.
@@ -184,7 +184,7 @@ try{
   await popup.locator('[name=services]').fill('Fiktive Sanierung');
   assert.equal(await popup.locator('#preview').isVisible(),false);
   await popup.getByRole('button',{name:'Animierten Entwurf erzeugen'}).click();
-  await popup.locator('#status').filter({hasText:'Native animierte Designstudie erzeugt'}).waitFor({timeout:30000});
+  await popup.locator('#status').filter({hasText:'Angepasste animierte Designstudie erzeugt'}).waitFor({timeout:30000});
   await waitNativePreview('Muster Handwerk Süd');
   assert.equal(await premium.locator('main').getByText('Muster Salon Nord',{exact:true}).count(),0);
   assert.notEqual(await popup.locator('#preview').getAttribute('srcdoc'),firstPreviewDocument);
@@ -327,7 +327,7 @@ try{
     await popup.locator('[name=services]').fill(service);
     await popup.getByRole('button',{name:'Animierten Entwurf erzeugen'}).click();
     try{
-      await popup.locator('#status').filter({hasText:'Native animierte Designstudie erzeugt'}).waitFor({timeout:30000});
+      await popup.locator('#status').filter({hasText:'Angepasste animierte Designstudie erzeugt'}).waitFor({timeout:30000});
       await premium.locator('#mos-fakten h2').filter({hasText:company}).waitFor({state:'visible',timeout:15000});
     }catch(error){
       console.error('Sector preview diagnostic:',template,await popup.locator('#status').textContent());
@@ -429,6 +429,18 @@ try{
     await Promise.all([gallery.waitForURL(STUDIO+'/frontend-studio/prospect/?template=murmur'),chosen.click()]);
     await gallery.locator('#status').filter({hasText:'Vorlage Logistik / Software & KI übernommen'}).waitFor();
     assert.equal(await gallery.locator('[name=template]').inputValue(),'murmur');
+    const originalLink=gallery.locator('#original-template');
+    assert.equal(await originalLink.isVisible(),true);
+    assert.equal(await originalLink.getAttribute('href'),'../../design-engine/branchen/murmur/');
+    assert.match(await gallery.locator('#original-info').innerText(),/keine übernommenen Briefingdaten/);
+    await gallery.locator('[name=template]').selectOption('two-buckets');
+    assert.equal(await originalLink.getAttribute('href'),'../../design-engine/branchen/two-buckets/');
+    await gallery.locator('[name=template]').selectOption('isle-thorne');
+    assert.equal(await originalLink.isVisible(),false);
+    assert.equal(await originalLink.getAttribute('href'),null);
+    await gallery.locator('[name=template]').selectOption('murmur');
+    assert.equal(await originalLink.getAttribute('href'),'../../design-engine/branchen/murmur/');
+
     assert.equal(await gallery.locator('[name=mode]').inputValue(),'synthetic');
     assert.equal(await gallery.locator('[name=name]').inputValue(),'Muster Software & KI');
     assert.match(await gallery.locator('[name=services]').inputValue(),/Automatisierungen planen/);
@@ -437,7 +449,8 @@ try{
     assert.equal(await gallery.locator('#json').isDisabled(),true);
     assert.equal(renderReads().length,0,'handoff is only preselection, not a render');
     await gallery.getByRole('button',{name:'Animierten Entwurf erzeugen'}).click();
-    await gallery.locator('#status').filter({hasText:'Native animierte Designstudie erzeugt'}).waitFor({timeout:30000});
+    await gallery.locator('#status').filter({hasText:'Angepasste animierte Designstudie erzeugt'}).waitFor({timeout:30000});
+    assert.match(await gallery.locator('#status').innerText(),/nicht die vollständige Originalvorlage/);
     const selectedPreview=gallery.frameLocator('#preview');
     await selectedPreview.locator('#mos-fakten h2').filter({hasText:'Muster Software & KI'}).waitFor({state:'visible',timeout:15000});
     assert.ok(renderReads().some(r=>r.url.endsWith('/jarvis/sources/murmur.txt')),'selected template source read');
