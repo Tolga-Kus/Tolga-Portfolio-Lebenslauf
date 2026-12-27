@@ -13,6 +13,7 @@ import {checkCustomerSourceProvenanceNative} from './ci-v2-source-provenance-nat
 import {checkCustomerSourceBoundaryNative} from './ci-v2-source-boundary-native-fixture.mjs';
 import {checkCustomerPendingIntentNative} from './ci-v2-pending-intent-native-fixture.mjs';
 import {checkCustomerRenderBridgeNative} from './ci-v2-render-bridge-native-fixture.mjs';
+import {checkCustomerV3ConsumerReservationNative} from './ci-v3-consumer-reservation-native-fixture.mjs';
 import {checkCustomerV2GatewayHttp} from './jarvis-v2-gateway-postgres-fixture.mjs';
 import {registerLocalExecution,makeWorkerRepository} from './worker-storage.mjs';
 import {runLocalExecution,transition} from './worker-control.mjs';
@@ -285,6 +286,7 @@ try{
  await checkCustomerSourceBoundaryNative({query,Pool:pg.default.Pool});
  await checkCustomerPendingIntentNative({query,Pool:pg.default.Pool});
  await checkCustomerRenderBridgeNative({query,Pool:pg.default.Pool});
+ await checkCustomerV3ConsumerReservationNative({query,Pool:pg.default.Pool});
  await query('delete from auth.sessions where id=$1',[sidB]);
  assert.equal(await v2Authorize(userB)(step),null);
  console.log('V2 customer approval PostgreSQL PASS: real restricted role, exactly one concurrent registration, persistent immutable step, V1 and foreign denial, grant and session revocation.');
