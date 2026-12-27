@@ -95,7 +95,7 @@ try{
    const initialUrl=page.url();
    await page.evaluate(()=>window.addEventListener('submit',e=>{setTimeout(()=>e.target.dataset.qaSubmitPrevented=String(e.defaultPrevented),0)},{capture:true,once:true}));
    await form.locator('select[name=age]').selectOption({label:'Information'});
-   assert.equal(await form.locator('select[name=gearbox]').inputValue(),'Information');
+   assert.equal(await form.locator('select[name=age]').inputValue(),'Information');
    await form.locator('button[type=submit]').click();
    await form.locator('[role=status]').filter({hasText:/no message was sent/i}).waitFor({state:'visible'});
    await page.waitForFunction(()=>document.querySelector('#contact form').dataset.qaSubmitPrevented==='true');
