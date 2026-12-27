@@ -484,6 +484,36 @@ try{
   }finally{
     try{await drainRoutes()}finally{await gallery.close()}
   }
+  // Both public Two Buckets aliases: the selected price must be the same
+  // semantic data value and visual text, not CSS-generated speech + stale DOM.
+  const pricePage=await context.newPage();
+  const priceCases={small:[18,28,45,110,15,25],family:[22,34,55,130,20,30],large:[28,42,65,155,25,35]};
+  try{
+    for(const [path,motion,width] of [['branchen/two-buckets/','no-preference',1440],['templates/two-buckets/','reduce',390]]){
+      await pricePage.setViewportSize({width,height:844});
+      await pricePage.emulateMedia({reducedMotion:motion});
+      await pricePage.goto(STUDIO+'/design-engine/'+path,{waitUntil:'networkidle'});
+      const prices=pricePage.locator('#prices');
+      await prices.locator('data.prices__price').first().scrollIntoViewIfNeeded();
+      await pricePage.locator('#prices[data-mos-price-semantic]').waitFor();
+      const verifyPrices=async key=>{
+        const values=await prices.locator('data.prices__price').evaluateAll(rows=>rows.map(row=>({text:row.textContent,value:row.value,after:getComputedStyle(row,'::after').content,font:parseFloat(getComputedStyle(row).fontSize)})));
+        assert.deepEqual(values.map(v=>v.text),priceCases[key].map(v=>'£'+v));
+        assert.deepEqual(values.map(v=>v.value),priceCases[key].map(String));
+        assert.ok(values.every(v=>v.after==='none'&&v.font>0),'single visible text; no generated duplicate');
+        for(let i=0;i<values.length;i++){
+          const ax=await prices.locator('.prices__row').nth(i).ariaSnapshot();
+          assert.deepEqual(ax.match(/£[0-9]+/g),[values[i].text],'one current accessible price, no old or duplicate price');
+        }
+      };
+      await verifyPrices('family');
+      for(const key of ['large','small','family','large','family','small']){
+        await prices.locator('input[name=size][value='+key+']').check();
+        await verifyPrices(key);
+      }
+    }
+  }finally{try{await drainRoutes()}finally{await pricePage.close()}}
+  console.log('Two Buckets public price semantics: both aliases, normal and reduced motion, current accessible values.');
   await drainRoutes();
   assert.deepEqual(foreign,[]);
   console.log('Jarvis -> installed Composer: source text, sandbox, no forms or foreign requests, mobile preview and acknowledgement verified.');

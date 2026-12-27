@@ -9,6 +9,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { compose, demoBriefs, loadEngine, servedAt } from './composer/compose.mjs';
 import { reviewNative } from './composer/native-review.mjs';
+import { publicPriceSemantics } from './public-price-semantics.mjs';
 import { renderNativeProspect } from './composer/native-prospect.mjs';
 import { prospectDesignRegistry } from './composer/prospect-brief.mjs';
 import { sections as extractSections } from './registry.mjs';
@@ -121,11 +122,11 @@ export function buildBranchConcepts(publicDir, engine) {
     const {html,reviewed,changed}=reviewNative(t.id,source);
     const dir=join(publicDir,'design-engine','branchen',t.id);
     mkdirSync(dir,{recursive:true});
-    writeFileSync(join(dir,'index.html'),html);
+    writeFileSync(join(dir,'index.html'),publicPriceSemantics(t.id,html));
     // Existing direct template URLs must show the same reviewed copy, not the old demo sentences.
     const nativeDir=join(publicDir,'design-engine',t.path);
     mkdirSync(nativeDir,{recursive:true});
-    writeFileSync(join(nativeDir,'index.html'),reviewNative(t.id,source,{nativePaths:true}).html);
+    writeFileSync(join(nativeDir,'index.html'),publicPriceSemantics(t.id,reviewNative(t.id,source,{nativePaths:true}).html));
     // Keep the original pinned source for the browser composer; never edit vendor files.
     const rawDir=join(publicDir,'frontend-studio','jarvis','sources');
     mkdirSync(rawDir,{recursive:true});
