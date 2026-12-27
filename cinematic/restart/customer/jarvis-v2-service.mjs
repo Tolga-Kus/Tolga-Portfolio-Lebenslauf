@@ -3,6 +3,7 @@
 // The caller must supply a verified dedicated V2 runtime. Full customer
 // validation is server-owned; an optional extra server check can only restrict.
 import {makeV2Authority,makeV2StepRegistration} from './jarvis-v2-authority.mjs';
+import {isSourceReceiptReview} from './jarvis-v2-source-provenance.mjs';
 import {makeJournalTransport} from './jarvis-v2-transport.mjs';
 import {validateCustomerLandingDraft} from './jarvis-v2-landing-validator.mjs';
 
@@ -30,8 +31,9 @@ function usableReceipt(o,r,validateDraft,input){
  return exact(o,['status','tenantId','orderId','approvalId','requestId','resultRef','productionReady','reviewRequired','payload'])&&o.status==='draft_ready'&&o.productionReady===false&&o.reviewRequired===true&&o.payload?.payload_type==='landing_page_draft_v1'&&o.payload.draft_status==='DRAFT_ONLY'&&o.payload.offer_ref===null&&o.payload.claims_verified===false&&o.payload.legal?.order_on_page===false&&validateCustomerLandingDraft(o.payload,input)&&validateDraft(structuredClone(o.payload))===true;
 }
 
-export function makeNativeV2Service({enabled=false,projectRef,secret,coreCommit,query,authenticate,resolveCapability,upstream,validateDraft=()=>true,now=Date.now,makeId}={}){
+export function makeNativeV2Service({enabled=false,projectRef,secret,coreCommit,query,authenticate,resolveCapability,upstream,validateDraft=()=>true,now=Date.now,makeId,sourceReceiptReview}={}){
  const available=enabled===true&&projectRef===CORE_PROJECT&&typeof secret==='string'&&/^[a-f0-9]{64}$/.test(secret)&&typeof coreCommit==='string'&&/^[a-f0-9]{40}$/.test(coreCommit)&&
+ (sourceReceiptReview===undefined||isSourceReceiptReview(sourceReceiptReview))&&
  [query,authenticate,resolveCapability,upstream,validateDraft,now,makeId].every(f=>typeof f==='function');
  async function identity(header){
   const i=await authenticate(header);
@@ -64,7 +66,7 @@ export function makeNativeV2Service({enabled=false,projectRef,secret,coreCommit,
    const i=await identity(header);if(!i||!await scope(i,r,true))return denied();
    const grant=await resolveCapability(r.tenantId,CAPABILITY);if(!scopedGrant(r,grant))return denied();
    // Request-bound authentication, never a browser authority or step ID.
-   const authenticateCurrent=()=>identity(header);
+   const authenticateCurrent=async()=>{const x=await identity(header);return x&&x.userId===i.userId&&x.sessionId===i.sessionId?x:null;};
    const register=makeV2StepRegistration({query,authenticate:authenticateCurrent,resolveCapability,coreCommit,makeId,now});
    const registered=await register(r);if(!id(registered?.stepId))return conflict();
    const stepId=registered.stepId; // One immutable approval is one V2 request.
@@ -81,7 +83,7 @@ export function makeNativeV2Service({enabled=false,projectRef,secret,coreCommit,
     return a;
    };
    const boundValidator=payload=>!!bound&&validateCustomerLandingDraft(payload,bound.input)&&validateDraft(structuredClone(payload))===true;
-   const transport=makeJournalTransport({enabled:true,projectRef,secret,upstream,authorize:authorizeBound,validateDraft:boundValidator,now});
+   const transport=makeJournalTransport({enabled:true,projectRef,secret,upstream,authorize:authorizeBound,validateDraft:boundValidator,now,provenanceScope:{userId:i.userId,sessionId:i.sessionId,qualifiedCommit:coreCommit}});
    const result=await transport.exchange(stepId); // Signed V2 only; no retry.
    if(result?.kind!=='ready'||!id(result.resultRef))return conflict();
    const auth=await authorizeBound(stepId),current=await identity(header);
@@ -93,6 +95,12 @@ export function makeNativeV2Service({enabled=false,projectRef,secret,coreCommit,
    // exact persisted input, fresh pinned grant and expiry are checked again
    // atomically; an unconfirmed insert is NOT an execution receipt.
    const outcome={...o,requestId:stepId,resultRef:result.resultRef};
+   // Explicit disposable review adapter only; hosted startup never supplies
+   // it. Needs-input receipts retain the existing non-render behavior.
+   if(sourceReceiptReview&&o.status==='draft_ready'){
+    const persisted=await sourceReceiptReview.complete({result,scope:{tenantId:r.tenantId,orderId:r.orderId,userId:current.userId,sessionId:current.sessionId,expiresAt:current.expiresAt},input:auth.input,grantHash:auth.capability.evidenceHash,qualifiedCommit:coreCommit});
+    return response(200,{tenantId:r.tenantId,orderId:r.orderId,outcome:persisted});
+   }
    const sql="insert into customer_private.jarvis_native_receipts(request_id,approval_id,tenant_id,order_id,status,outcome) select $5,a.approval_id,o.tenant_id,o.id,$6,$7::jsonb"+join+
      " join customer_private.jarvis_native_approvals a on a.tenant_id=o.tenant_id and a.order_id=o.id join customer_private.jarvis_native_capability_grants g on g.tenant_id=o.tenant_id and g.capability_id=a.capability_id"+where+
      " and o.status='draft' and a.approval_id=$5 and a.protocol_version=2 and a.capability_id='landing_page.draft.generate' and a.requester=m.user_id and a.session_id=$4::uuid and a.goal=o.goal and a.approved_at<=statement_timestamp() and a.expires_at>statement_timestamp() and to_timestamp($8::double precision/1000)>statement_timestamp() and a.input=$9::jsonb and g.enabled and g.core_project_ref='auhccyenplvtcxxjicjg' and g.core_commit=$10 and g.evidence_hash=$11 and g.checked_at<=statement_timestamp() and g.checked_at>statement_timestamp()-interval '24 hours' and g.expires_at>statement_timestamp() on conflict do nothing returning request_id";
