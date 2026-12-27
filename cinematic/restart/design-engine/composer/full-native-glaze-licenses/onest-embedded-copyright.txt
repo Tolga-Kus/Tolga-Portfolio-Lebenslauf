@@ -1,0 +1,4 @@
+Onest vendored WOFF2 embedded copyright (name ID 0), identical in all seven files:
+Copyright 2021 The Onest Project Authors (https://github.com/simpals/onest)
+
+The exact official OFL.txt fetched from current Google Fonts and the original simpals/onest repository is byte-identical (Git blob b6f4f91487900bb8f00ae991724121f1d59e30d9). Its first line uses the same copyright year and authors, but points to https://github.com/googlefonts/onest. The OFL text has not been altered. This sidecar preserves the original font metadata as well as the official license.
