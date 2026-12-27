@@ -1,0 +1,6 @@
+/* Codrops PixelTransition + official Lusion image shader. Original TSROW layout remains. */
+#mos-pixel-overlay{position:fixed;inset:0;display:grid;grid-template-columns:repeat(var(--columns,14),1fr);grid-auto-rows:1fr;z-index:20000;pointer-events:none;opacity:0}
+#mos-pixel-overlay.active{pointer-events:all}#mos-pixel-overlay>div{background:#c8ff00;transform:scale(0);opacity:0}
+.work-card-window{position:relative}.mos-lusion-image{position:absolute!important;inset:0;width:100%!important;height:100%!important;pointer-events:none;opacity:0;z-index:2;transition:opacity .15s linear}
+.mos-experience-links{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin:32px auto 0}.mos-experience-links a{font-size:.8rem}
+@media(prefers-reduced-motion:reduce){#mos-pixel-overlay,.mos-lusion-image{display:none!important}}

@@ -1,0 +1,98 @@
+[
+  [
+    "industrie",
+    "Industrie & Logistik",
+    "Warenbewegungen, Abweichungen und Übergaben nachvollziehbar machen.",
+    [
+      "logistik",
+      "automation",
+      "control"
+    ],
+    "Lieferavis und Wareneingang abgleichen",
+    "Bestandsdifferenzen strukturiert prüfen",
+    "Freigabe vor ERP-Buchung",
+    "Durchlaufzeit je Lieferung, offene Abweichungen, Nacharbeit",
+    "Eine Warengruppe und 30–50 anonymisierte Testvorgänge; kein produktiver Schreibzugriff ohne Abnahme.",
+    "PDF S. 62–75, 88–119; vorgeschlagener Branchenpilot."
+  ],
+  [
+    "handel",
+    "Handel & Online-Shops",
+    "Produktdaten, Kosten und Auslieferung in einem kontrollierten Ablauf verbinden.",
+    [
+      "shop",
+      "production",
+      "automation"
+    ],
+    "Produktbeschreibung und Preis prüfen",
+    "Shop- und Zahlungsereignisse abgleichen",
+    "Digitale Auslieferung im Testshop überprüfen",
+    "Zeit pro Produkt, Katalogfehler, tatsächlicher Deckungsbeitrag",
+    "Fünf Testprodukte, dokumentierte Preisfreigabe und getrennte Test-/Live-Daten.",
+    "PDF S. 39–40, 48–49, 65; historische Shopify-Einzeltests."
+  ],
+  [
+    "dienstleistung",
+    "Dienstleister & Verwaltung",
+    "Wiederkehrende Anfragen schneller in geprüfte Arbeitsschritte überführen.",
+    [
+      "office",
+      "sales",
+      "control"
+    ],
+    "Anfragen nach Anliegen und Frist sortieren",
+    "Antwort oder Angebot vorbereiten",
+    "Offene Aufgaben und Zuständigkeiten sichtbar halten",
+    "Zeit je Anfrage, Rückfragen, offene Vorgänge",
+    "Ein Funktionspostfach und anonymisierte Beispiele; keine automatische Aussendung.",
+    "PDF S. 3–4, 36–38, 50–56; vorgeschlagener Pilot."
+  ],
+  [
+    "handwerk",
+    "Handwerk & Bau",
+    "Vom ersten Kundenkontakt zur nachvollziehbaren Projektanfrage.",
+    [
+      "sales",
+      "web",
+      "office"
+    ],
+    "Bedarf und Leistungsumfang einer Anfrage erfassen",
+    "Passende Angebotsseite und Kontaktstrecke vorbereiten",
+    "Rückmeldungen und Freigaben dokumentieren",
+    "Qualifizierte Anfragen, Zeit bis Entwurf, Übergabefehler",
+    "Ein abgegrenztes Angebot und eine Landingpage; zunächst manuelle Angebotsfreigabe.",
+    "PDF S. 36–38: B2B-Vertrieb & DachKraft-Demokonzept; kein behaupteter Kundenauftrag."
+  ],
+  [
+    "agenturen",
+    "Agenturen & Marketing",
+    "Medien und Kampagnenvarianten aus einem strukturierten Briefing entwickeln.",
+    [
+      "social",
+      "production",
+      "web"
+    ],
+    "Content-Varianten für zwei Kanäle vorbereiten",
+    "Medienrechte und Qualität prüfen",
+    "Landingpage und Kontaktweg testen",
+    "Produktionszeit, Freigabequote, qualifizierte Anfragen",
+    "Eine Themenserie, drei Varianten und messbare Testziele; Veröffentlichung nach Freigabe.",
+    "PDF S. 41–47, 64, 123–130; historischer Veröffentlichungsnachweis."
+  ],
+  [
+    "software",
+    "Softwareteams & IT",
+    "KI-gestützte Entwicklungsprozesse prüfbar organisieren.",
+    [
+      "dev",
+      "automation",
+      "control"
+    ],
+    "Codebestand commit-gebunden untersuchen",
+    "Patch-Vorschlag und Prüfbelege erstellen",
+    "Review, Test und Übergabe nachvollziehen",
+    "Review-Durchlaufzeit, Regressionen, Nacharbeit",
+    "Ein begrenzter Analyse- oder Patch-Auftrag im Testrepository; produktive Ausführung separat abnehmen.",
+    "PDF S. 5–8, 59–60; datierte Repository- und Patch-Nachweise."
+  ]
+]

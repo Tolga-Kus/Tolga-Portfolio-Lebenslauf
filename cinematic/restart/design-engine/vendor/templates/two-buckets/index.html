@@ -1,0 +1,1206 @@
+<!doctype html>
+<!--
+  Free website template by 8B: https://8b.com/templates/two-buckets/
+  Source: https://github.com/8bsite/car-wash-website-template
+  Copyright (c) 2026 8B (https://8b.com/). MIT License: free for any use; the only condition is to keep this notice.
+  Photos: Unsplash License, see CREDITS.md · Fonts: Google Fonts (OFL)
+  One HTML file, no build step. Notes for people and AI agents: README.md and AGENTS.md.
+  Scroll motion: CSS scroll-driven animations and an inline script, no libraries. A GSAP build of this page: index.gsap.html.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Two Buckets — Hand Car Wash &amp; Valeting in Sheffield</title>
+<meta name="description" content="Two-bucket hand car washes, interior valets and paint protection at our covered bay in Kelham Island, Sheffield. Same-day slots most weekdays.">
+<meta name="generator" content="8B Templates">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Two Buckets — Hand Car Wash &amp; Valeting in Sheffield">
+<meta property="og:description" content="Two-bucket hand car washes, interior valets and paint protection at our covered bay in Kelham Island, Sheffield. Same-day slots most weekdays.">
+<meta property="og:image" content="https://your-domain.example/preview.png" data-8b-placeholder="og-image">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2064%2064'%3E%3Crect%20width%3D'64'%20height%3D'64'%20rx%3D'14'%20fill%3D'%233b20f0'%2F%3E%3Ctext%20x%3D'32'%20y%3D'45'%20font-family%3D'Arial%2CHelvetica%2Csans-serif'%20font-size%3D'38'%20font-weight%3D'700'%20text-anchor%3D'middle'%20fill%3D'%23fdf7e3'%3ET%3C%2Ftext%3E%3C%2Fsvg%3E" data-8b-placeholder="favicon">
+<link rel="preload" href="../../fonts/instrumentsans-v4-b9d0ce6b9a.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../../fonts/rethinksans-v7-6caea51651.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+/* latin-ext */
+@font-face {
+  font-family: 'Instrument Sans';
+  font-style: italic;
+  font-weight: 700;
+  font-stretch: 75%;
+  font-display: swap;
+  src: url(../../fonts/instrumentsans-v4-32910aa160.woff2) format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* latin */
+@font-face {
+  font-family: 'Instrument Sans';
+  font-style: italic;
+  font-weight: 700;
+  font-stretch: 75%;
+  font-display: swap;
+  src: url(../../fonts/instrumentsans-v4-9548527a34.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* latin-ext */
+@font-face {
+  font-family: 'Instrument Sans';
+  font-style: normal;
+  font-weight: 700;
+  font-stretch: 75%;
+  font-display: swap;
+  src: url(../../fonts/instrumentsans-v4-e9dc4c5f32.woff2) format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* latin */
+@font-face {
+  font-family: 'Instrument Sans';
+  font-style: normal;
+  font-weight: 700;
+  font-stretch: 75%;
+  font-display: swap;
+  src: url(../../fonts/instrumentsans-v4-b9d0ce6b9a.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* latin-ext */
+@font-face {
+  font-family: 'Rethink Sans';
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url(../../fonts/rethinksans-v7-644829520e.woff2) format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* latin */
+@font-face {
+  font-family: 'Rethink Sans';
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url(../../fonts/rethinksans-v7-6caea51651.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+</style>
+<style data-8b-part="layers">
+@layer tokens, base, atoms, layout, sections, scenes;
+</style>
+<style data-8b-part="tokens">
+@layer tokens {
+:root {
+  --color-1: #3b20f0;
+  --color-2: #fdf7e3;
+  --color-3: #160c50;
+  --color-4: #ffc83d;
+  --color-5: #d6d0ff;
+  --color-6: #5a3ffd;
+  --color-7: #4b4386;
+  --font-1: "Instrument Sans", "Instrument Sans Fallback", Arial, sans-serif;
+  --font-2: "Rethink Sans", "Rethink Sans Fallback", Arial, sans-serif;
+  --radius-1: 30px;
+  --radius-2: 999px;
+  --radius-3: 14px;
+  --shadow-1: 0 14px 40px -18px color-mix(in oklab, var(--color-3) 55%, transparent);
+  --space-1: clamp(16px, 4vw, 48px);
+  --space-2: clamp(88px, 11vw, 168px);
+}
+}
+</style>
+<style data-8b-part="base">
+@layer base {
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--color-2); color: var(--color-3); font-family: var(--font-2); font-size: 1.0625rem; line-height: 1.6; overflow-x: clip; }
+img, svg { display: block; max-width: 100%; }
+h1, h2, h3, p, ul, ol, figure, blockquote, dl, dd { margin: 0; }
+ul, ol { padding: 0; list-style: none; }
+a { color: inherit; }
+b, strong { font-weight: 700; }
+button, input, select, textarea { font: inherit; color: inherit; }
+:focus-visible { outline: 3px solid var(--color-3); outline-offset: 3px; }
+@font-face { font-family: "Instrument Sans Fallback"; src: local("Arial Bold"), local("Arial-BoldMT"), local("Helvetica Bold"); font-weight: 550 799; size-adjust: 74%; ascent-override: 131.1%; descent-override: 33.8%; line-gap-override: 0%; }
+@font-face { font-family: "Rethink Sans Fallback"; src: local("Arial Bold"), local("Arial-BoldMT"), local("Helvetica Bold"); font-weight: 550 799; size-adjust: 94.8%; ascent-override: 104.4%; descent-override: 32.7%; line-gap-override: 0%; }
+@font-face { font-family: "Rethink Sans Fallback"; src: local("Arial"), local("ArialMT"), local("Helvetica"); font-weight: 100 549; size-adjust: 104.3%; ascent-override: 95%; descent-override: 29.7%; line-gap-override: 0%; }
+.sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+}
+</style>
+<style data-8b-part="8b-style">
+@property --i { syntax: '<number>'; inherits: true; initial-value: 0; }
+@property --n { syntax: '<number>'; inherits: true; initial-value: 0; }
+@layer base { [data-8b-items] > * { --i: calc(sibling-index() - 1); --n: sibling-count(); } }
+</style>
+<style data-8b-part="system">
+@layer atoms {
+.m-text { font-family: var(--font-2); font-size: 1.0625rem; font-weight: 400; line-height: 1.6; letter-spacing: 0; text-transform: none; font-style: normal; }
+.m-text-2 { font-family: var(--font-1); font-size: clamp(2.75rem, 6.6vw, 6.25rem); font-weight: 700; font-stretch: 75%; line-height: .93; letter-spacing: -.01em; text-transform: none; font-style: normal; }
+.m-text-3 { font-family: var(--font-1); font-size: clamp(2.5rem, 5.4vw, 4.75rem); font-weight: 700; font-stretch: 75%; line-height: .95; letter-spacing: -.005em; text-transform: none; font-style: normal; }
+.m-text-4 { font-family: var(--font-2); font-size: .875rem; font-weight: 600; line-height: 1.35; letter-spacing: .01em; text-transform: none; font-style: normal; }
+.m-text-5 { font-family: var(--font-1); font-size: clamp(1.5rem, 2.3vw, 2rem); font-weight: 700; font-stretch: 75%; line-height: 1; letter-spacing: 0; text-transform: none; font-style: normal; }
+.m-text-6 { font-family: var(--font-2); font-size: clamp(1.0625rem, 1.4vw, 1.25rem); font-weight: 400; line-height: 1.55; letter-spacing: 0; text-transform: none; font-style: normal; }
+.m-text-7 { font-family: var(--font-1); font-size: 1em; font-weight: 700; font-stretch: 75%; line-height: inherit; letter-spacing: 0; text-transform: none; font-style: italic; text-decoration: underline wavy var(--color-4); text-decoration-thickness: .06em; text-underline-offset: .16em; text-decoration-skip-ink: none; }
+
+.m-btn, .m-btn-2, .m-btn-3 { position: relative; isolation: isolate; overflow: hidden; display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 48px; padding: 12px 22px; border: 2px solid transparent; border-radius: var(--radius-3); font-family: var(--font-2); font-size: .9375rem; font-weight: 700; line-height: 1.1; letter-spacing: 0; text-decoration: none; cursor: pointer; white-space: nowrap; }
+.m-btn { background: var(--color-1); color: var(--color-2); --fill: var(--color-3); }
+.m-btn::before, .m-btn-2::before, .m-btn-3::before { content: ""; position: absolute; z-index: -1; left: -2px; right: -2px; top: -12px; bottom: -2px; background: radial-gradient(circle at 50% 100%, var(--fill) 0 7px, transparent 7.5px) 0 0 / 16px 12px repeat-x, linear-gradient(var(--fill), var(--fill)) 0 12px / 100% 100% no-repeat; transform: translateY(100%); transition: transform .5s cubic-bezier(.3, 1.4, .5, 1); }
+.m-btn__icon { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; transition: transform .4s cubic-bezier(.3, 1.4, .5, 1); }
+@media (hover: hover) {
+  .m-btn:hover::before, .m-btn-2:hover::before, .m-btn-3:hover::before { transform: translateY(0); }
+  .m-btn:hover .m-btn__icon, .m-btn-2:hover .m-btn__icon { transform: translateX(3px); }
+}
+.m-btn-2 { background: var(--color-4); color: var(--color-3); --fill: var(--color-2); }
+.m-btn-3 { background: transparent; color: var(--color-3); border-color: var(--color-1); padding-left: 8px; --fill: var(--color-5); }
+.m-btn-3:not(:has(.m-btn__square)) { padding-left: 22px; }
+.m-btn__square { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 9px; background: var(--color-4); color: var(--color-3); }
+.m-btn__square svg { width: 16px; height: 16px; fill: currentColor; }
+
+.m-link { color: inherit; font-weight: 600; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .22em; text-decoration-color: currentColor; transition: text-underline-offset .35s cubic-bezier(.3, 1.4, .5, 1); }
+@media (hover: hover) {
+  .m-link:hover { text-decoration-style: wavy; text-decoration-thickness: 1.5px; text-underline-offset: .34em; }
+}
+.m-icon-btn { position: relative; isolation: isolate; display: grid; place-items: center; width: 46px; height: 46px; padding: 0; border: 0; border-radius: var(--radius-3); background: var(--color-1); color: var(--color-2); cursor: pointer; overflow: hidden; }
+.m-icon-btn svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; }
+.m-icon-btn::before { content: ""; position: absolute; z-index: -1; inset: 6px; border-radius: 50%; background: var(--color-6); transform: scale(0); transition: transform .45s cubic-bezier(.3, 1.6, .5, 1); }
+@media (hover: hover) { .m-icon-btn:hover::before { transform: scale(1.25); } }
+
+.m-badge { display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: var(--radius-2); background: var(--color-5); color: var(--color-3); font-family: var(--font-2); font-size: .8125rem; font-weight: 700; line-height: 1.2; letter-spacing: .01em; white-space: nowrap; }
+.m-frame { position: relative; overflow: hidden; border-radius: var(--radius-1); background: var(--color-5); }
+.m-frame img { width: 100%; height: 100%; object-fit: cover; }
+.m-frame .sheen { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(105deg, transparent 30%, color-mix(in oklab, var(--color-2) 55%, transparent) 50%, transparent 70%); transform: translateX(130%); }
+.m-surface { background: var(--color-2); color: var(--color-3); border-radius: var(--radius-1); padding: clamp(22px, 3vw, 40px); box-shadow: var(--shadow-1); }
+.m-field { display: grid; gap: 6px; }
+.m-field__label { font-family: var(--font-2); font-size: .875rem; font-weight: 600; line-height: 1.3; letter-spacing: .01em; }
+.m-field__control { width: 100%; min-height: 50px; padding: 12px 14px; border: 2px solid color-mix(in oklab, var(--color-1) 30%, transparent); border-radius: 12px; background: var(--color-2); color: var(--color-3); font-family: var(--font-2); font-size: 1rem; line-height: 1.4; transition: border-color .2s; }
+.m-field__control:hover { border-color: var(--color-1); }
+.m-field__control:focus-visible { outline: 3px solid var(--color-1); outline-offset: 2px; border-color: var(--color-1); }
+textarea.m-field__control { resize: vertical; min-height: 96px; }
+}
+</style>
+<style data-8b-part="layout">
+@layer layout {
+.l-wrap { width: min(1240px, 100% - 2 * var(--space-1)); margin-inline: auto; }
+.l-foam { position: relative; }
+.l-foam::before { content: ""; position: absolute; left: 0; right: 0; top: -58px; height: 60px; pointer-events: none; background: radial-gradient(circle at 50% 100%, var(--l-foam) 0 44px, transparent 45px) 0 100% / 110px 58px repeat-x, radial-gradient(circle at 50% 100%, var(--l-foam) 0 28px, transparent 29px) 55px 100% / 110px 40px repeat-x; }
+}
+</style>
+<style data-8b-part="section:top">
+@layer sections {
+#top { position: fixed; z-index: 50; top: 0; left: 0; right: 0; pointer-events: none; }
+#top .nav__wrap { width: min(1000px, 100% - 2 * var(--space-1)); margin: 14px auto 0; }
+#top .nav__bar { pointer-events: auto; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 12px; padding: 7px; border: 2px solid color-mix(in oklab, var(--color-2) 60%, var(--color-5)); border-radius: 20px; background: var(--color-2); box-shadow: var(--shadow-1); transition: transform .5s cubic-bezier(.3, 1.2, .5, 1); }
+:root #top:where(#top[data-8b-hidden]) .nav__bar { transform: translateY(calc(-100% - 64px)); }
+#top .nav__logo { display: inline-flex; align-items: center; gap: 8px; color: var(--color-1); text-decoration: none; font-family: var(--font-1); font-size: 1.875rem; font-weight: 700; font-stretch: 75%; font-style: italic; line-height: 1; letter-spacing: -.01em; }
+#top .nav__logo svg { width: 24px; height: 24px; fill: currentColor; }
+#top .nav__actions { justify-self: end; display: flex; gap: 8px; }
+#top .nav__call { border-color: var(--color-1); }
+@media (max-width: 720px) {
+  #top .nav__bar { grid-template-columns: auto 1fr auto; padding: 6px; border-radius: 18px; }
+  #top .nav__logo { justify-self: center; font-size: 1.5rem; }
+  #top .nav__logo svg { width: 19px; height: 19px; }
+  #top .nav__book { display: none; }
+  #top .nav__call { padding: 6px; min-height: 46px; }
+  #top .nav__call .m-btn__label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+}
+#top .menu { position: fixed; z-index: 60; inset: 0; pointer-events: auto; display: grid; grid-template-rows: auto 1fr auto; gap: 24px; padding: 20px var(--space-1) 32px; background: var(--color-1); color: var(--color-2); overflow-y: auto; }
+#top .menu[hidden] { display: none; }
+#top .menu__head { display: flex; justify-content: space-between; align-items: center; width: min(1000px, 100%); margin-inline: auto; }
+#top .menu__head .m-icon-btn { background: var(--color-6); }
+#top .menu :focus-visible { outline-color: var(--color-4); }
+#top .menu__title { font-family: var(--font-1); font-size: 1.5rem; font-weight: 700; font-stretch: 75%; font-style: italic; }
+#top .menu__list { align-self: center; width: min(1000px, 100%); margin-inline: auto; display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 4px 32px; }
+#top .menu__list a { display: block; padding: 6px 0; color: var(--color-2); text-decoration: none; font-family: var(--font-1); font-size: clamp(2rem, 5vw, 3.25rem); font-weight: 700; font-stretch: 75%; line-height: 1.05; }
+#top .menu__list a:hover { text-decoration: underline wavy var(--color-4); text-decoration-thickness: 2px; text-underline-offset: .18em; }
+#top .menu__foot { width: min(1000px, 100%); margin-inline: auto; color: var(--color-5); }
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes nav-in { from { transform: translateY(-140%); } }
+}
+}
+@layer sections {
+#top #menu[popover]:not(:popover-open) { display: none; }
+}
+@layer base { #top :where(#menu[popover]) { position: static; inset: auto; margin: 0; border: 0; padding: 0; width: auto; height: auto; max-width: none; max-height: none; overflow: visible; color: inherit; background-color: transparent; } }
+</style>
+<style data-8b-part="section:wash">
+@layer sections {
+#wash { position: relative; overflow-x: clip; background: var(--color-2); }
+#wash .wash__one { position: relative; z-index: 1; display: flex; flex-direction: column; min-height: max(100svh, 640px); padding-top: clamp(100px, 14svh, 124px); background: var(--color-1); color: var(--color-2); }
+#wash .wash__pattern { position: absolute; z-index: 0; left: 0; top: 0; width: 100%; height: calc(100% + 240px); color: var(--color-6); pointer-events: none; }
+#wash .wash__clip { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+#wash .wash__head { position: relative; z-index: 2; display: grid; justify-items: center; gap: clamp(14px, 2.2svh, 24px); padding-inline: var(--space-1); text-align: center; }
+#wash .wash__rating { display: flex; align-items: center; gap: 12px; }
+#wash .wash__faces { display: flex; }
+#wash .wash__faces img { width: 40px; height: 40px; border-radius: 50%; border: 2px solid var(--color-2); object-fit: cover; background: var(--color-5); }
+#wash .wash__faces img + img { margin-left: -12px; }
+#wash .wash__score { display: grid; text-align: left; color: var(--color-5); }
+#wash .wash__score b { color: var(--color-2); font-weight: 700; }
+#wash .wash__star { width: 14px; height: 14px; display: inline-block; vertical-align: -2px; fill: var(--color-4); margin-inline: 2px; }
+#wash .wash__title { font-size: clamp(2.75rem, 5.9vw, 5.6rem); text-wrap: balance; }
+#wash .wash__title .ln { display: block; }
+#wash .wash__one :focus-visible { outline-color: var(--color-4); }
+#wash .wash__lede { max-width: 35em; color: var(--color-5); }
+#wash .wash__stage { position: relative; z-index: 1; flex: 1 0 clamp(250px, 42svh, 470px); display: grid; grid-template-columns: 1fr 1fr; gap: clamp(12px, 1.8vw, 24px); width: min(1000px, 100% - 2 * var(--space-1)); margin: clamp(34px, 6svh, 64px) auto -70px; }
+#wash .wash__photo { height: 100%; min-height: 0; }
+#wash .wash__photo--a { border-top-right-radius: 110px; }
+#wash .wash__photo--b { border-top-left-radius: 110px; }
+#wash .wash__badge { position: absolute; z-index: 3; left: calc(50% - 74px); top: -50px; width: 148px; height: 148px; display: grid; place-items: center; border-radius: 50%; background: var(--color-1); color: var(--color-2); text-decoration: none; }
+#wash .wash__ring { position: absolute; inset: 0; width: 100%; height: 100%; font-family: var(--font-1); font-size: 17px; font-weight: 700; font-stretch: 75%; letter-spacing: .14em; text-transform: uppercase; fill: currentColor; }
+#wash .wash__disc { position: absolute; inset: 22%; width: 56%; height: 56%; fill: var(--color-4); }
+#wash .wash__arrow { position: relative; width: 30px; height: 30px; fill: none; stroke: var(--color-3); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; transition: transform .45s cubic-bezier(.3, 1.6, .5, 1); }
+@media (hover: hover) { #wash .wash__badge:hover .wash__arrow { transform: translate(3px, -3px) scale(1.15); } }
+#wash .wash__foam { position: absolute; z-index: 2; left: 0; right: 0; top: calc(100% - 150px); height: calc(150px + 110svh); pointer-events: none; }
+#wash .wash__row { position: absolute; left: 0; right: 0; top: 0; bottom: 0; transform-origin: 50% 0; }
+#wash .wash__row--front { top: 46px; }
+#wash .wash__row i { position: absolute; top: 0; bottom: 0; left: -320px; right: -320px; --c: var(--color-2); background: radial-gradient(circle at 50% 100%, var(--c) 0 70px, transparent 71px) 0 0 / 160px 130px repeat-x, radial-gradient(circle at 50% 100%, var(--c) 0 46px, transparent 47px) 80px 40px / 160px 90px repeat-x, linear-gradient(var(--color-2), var(--color-2)) 0 129px / 100% 100% no-repeat; }
+#wash .wash__row--back i { --c: color-mix(in oklab, var(--color-2) 78%, var(--color-1)); background-size: 200px 130px, 200px 90px, 100% 100%; background-position: 40px 0, 140px 40px, 0 129px; }
+#wash .wash__two { position: relative; z-index: 3; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; gap: clamp(28px, 5vw, 80px); min-height: 100svh; padding: clamp(72px, 11svh, 120px) var(--space-1) clamp(48px, 8svh, 90px); width: min(1240px, 100%); margin-inline: auto; }
+#wash .wash__statement { display: grid; gap: 22px; justify-items: start; padding-top: clamp(0px, 8svh, 90px); }
+#wash .wash__statement .wash__line { display: block; }
+#wash .wash__statement .wash__line + .wash__line { color: var(--color-1); }
+#wash .wash__statement p { max-width: 46ch; color: var(--color-7); }
+#wash .wash__soap { height: min(76svh, 760px); min-height: 420px; border-radius: var(--radius-1) var(--radius-1) 160px var(--radius-1); }
+@media (max-width: 720px) {
+  #wash .wash__one { padding-top: 96px; }
+    #wash .wash__stage { flex-basis: 300px; margin-bottom: -60px; }
+  #wash .wash__photo--a { border-top-right-radius: 64px; }
+  #wash .wash__photo--b { border-top-left-radius: 64px; }
+  #wash .wash__badge { width: 108px; height: 108px; left: calc(50% - 54px); top: -50px; }
+  #wash .wash__ring { font-size: 18px; }
+  #wash .wash__foam { top: calc(100% - 110px); }
+  #wash .wash__row i { background-size: 110px 96px, 110px 66px, 100% 100%; background-position: 0 0, 55px 30px, 0 95px; }
+  #wash .wash__row--back i { background-size: 140px 96px, 140px 66px, 100% 100%; background-position: 30px 0, 100px 30px, 0 95px; }
+  #wash .wash__row--front { top: 34px; }
+  #wash .wash__two { grid-template-columns: 1fr; padding-top: 64px; }
+  #wash .wash__statement { padding-top: 0; }
+  #wash .wash__title { text-wrap: wrap; max-width: 6em; }
+  #wash .wash__soap { height: 62svh; min-height: 380px; border-bottom-right-radius: 110px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes wash-rise { from { transform: translateY(26px); opacity: 0; } }
+  @keyframes wash-line { from { transform: translateY(.5em); clip-path: inset(-10% -5% 100% -5%); } to { clip-path: inset(-10% -5% -20% -5%); } }
+  @keyframes wash-stage { from { transform: translateY(70px); } }
+  @keyframes wash-badge { from { transform: scale(.4) rotate(-40deg); } }
+  @keyframes wash-drift { to { transform: translateX(-160px); } }
+  @keyframes wash-drift-back { from { transform: translateX(-200px); } to { transform: translateX(0); } }
+  @keyframes wash-turn { to { transform: rotate(1turn); } }
+  @keyframes wash-float { to { transform: translateY(-240px); } }
+}
+@media (prefers-reduced-motion: no-preference) and (max-width: 720px) {
+  @keyframes wash-drift-s { to { transform: translateX(-110px); } }
+  @keyframes wash-drift-back-s { from { transform: translateX(-140px); } to { transform: translateX(0); } }
+}
+#wash .wash__two { padding-top: clamp(104px, 13svh, 128px); }
+#wash .wash__cta { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 26px; }
+@media (max-width: 720px) {
+  #wash .wash__two { padding-top: 102px; }
+}
+}
+</style>
+
+<style data-8b-part="section:method">
+@layer sections {
+#method { padding: var(--space-2) 0; background: var(--color-2); }
+#method .method__intro { display: grid; gap: 18px; max-width: 640px; margin-bottom: clamp(40px, 6vw, 88px); }
+#method .method__intro p { color: var(--color-7); }
+#method .method__body { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: clamp(32px, 6vw, 104px); align-items: start; }
+#method .method__window { position: sticky; top: max(96px, 50svh - min(34svh, 330px)); height: min(68svh, 660px); }
+#method .method__frames { position: relative; height: 100%; border-radius: var(--radius-1) var(--radius-1) var(--radius-1) 140px; overflow: hidden; counter-reset: frame; background: var(--color-5); }
+#method .method__frame { position: absolute; inset: 0; overflow: visible; border-radius: 0; counter-increment: frame; }
+#method .method__frame::before { content: ""; position: absolute; left: 0; right: 0; bottom: 100%; height: 46px; background: radial-gradient(circle at 50% 100%, var(--color-2) 0 34px, transparent 35px) 0 100% / 84px 46px repeat-x, radial-gradient(circle at 50% 100%, var(--color-2) 0 22px, transparent 23px) 42px 100% / 84px 30px repeat-x; }
+#method .method__frame::after { content: "Step " counter(frame); position: absolute; left: 22px; top: 22px; padding: 8px 16px; border-radius: var(--radius-2); background: var(--color-4); color: var(--color-3); font-family: var(--font-1); font-size: 1.375rem; font-weight: 700; font-stretch: 75%; line-height: 1; }
+#method .method__steps { display: grid; counter-reset: step; }
+#method .method__step { display: grid; align-content: center; gap: 14px; min-height: min(62svh, 560px); padding-block: 28px; border-top: 2px solid color-mix(in oklab, var(--color-1) 18%, transparent); counter-increment: step; transition: opacity .4s; }
+#method .method__step:first-child { border-top: 0; }
+#method .method__step h3::before { content: counter(step) ". "; color: var(--color-1); }
+#method .method__step p { max-width: 46ch; color: var(--color-7); }
+#method .method__step .m-badge { justify-self: start; }
+@media (max-width: 720px) {
+  #method .method__body { grid-template-columns: 1fr; gap: 20px; }
+  #method .method__window { top: 12px; height: 40svh; z-index: 2; }
+  #method .method__frames { border-bottom-left-radius: 90px; }
+  #method .method__step { min-height: 46svh; align-content: start; padding-top: 32px; }
+}
+}
+</style>
+<style data-8b-part="section:prices">
+@layer sections {
+#prices { --l-foam: var(--color-1); padding: var(--space-2) 0; background: var(--color-1); color: var(--color-2); }
+#prices .prices__head { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 24px 48px; margin-bottom: clamp(32px, 5vw, 64px); }
+#prices :focus-visible { outline-color: var(--color-4); }
+#prices .prices__head > div { display: grid; gap: 16px; }
+#prices .prices__head p { color: var(--color-5); max-width: 44ch; }
+#prices .prices__sizes { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 6px; border: 2px solid var(--color-6); border-radius: 18px; }
+#prices .prices__sizes legend { padding: 0 8px; color: var(--color-5); }
+#prices .prices__sizes label { position: relative; cursor: pointer; }
+#prices .prices__sizes input { appearance: none; position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; border: 0; border-radius: 12px; background: transparent; cursor: pointer; }
+#prices .prices__sizes span { display: block; padding: 10px 16px; border-radius: 12px; font-weight: 700; font-size: .9375rem; line-height: 1.2; color: var(--color-5); transition: background-color .3s, color .3s; }
+#prices .prices__sizes input:checked + span { background: var(--color-4); color: var(--color-3); }
+#prices .prices__sizes span { position: relative; pointer-events: none; }
+#prices .prices__board { display: grid; }
+#prices .prices__row { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 2fr) 110px 120px; align-items: center; gap: 12px 32px; padding: 26px 0; border-top: 2px dashed color-mix(in oklab, var(--color-5) 45%, transparent); }
+#prices .prices__row:last-child { border-bottom: 2px dashed color-mix(in oklab, var(--color-5) 45%, transparent); }
+#prices .prices__row p { color: var(--color-5); }
+#prices .prices__row .m-badge { justify-self: start; }
+#prices .prices__price { justify-self: end; font-family: var(--font-1); font-size: clamp(2rem, 3.4vw, 3rem); font-weight: 700; font-stretch: 75%; line-height: 1; color: var(--color-4); }
+#prices .prices__note { margin-top: 28px; color: var(--color-5); }
+/* the size radios switch the board: the family prices are the markup's text, the other sizes each price's data-small / data-large, shown in place of the text */
+#prices:has(input[name="size"][value="small"]:checked) .prices__price, #prices:has(input[name="size"][value="large"]:checked) .prices__price { font-size: 0; }
+#prices .prices__price::after { font-size: clamp(2rem, 3.4vw, 3rem); }
+#prices:has(input[name="size"][value="small"]:checked) .prices__price::after { content: attr(data-small); }
+#prices:has(input[name="size"][value="large"]:checked) .prices__price::after { content: attr(data-large); }
+@media (max-width: 900px) {
+  #prices .prices__head { grid-template-columns: 1fr; }
+  #prices .prices__row { grid-template-columns: minmax(0, 1fr) auto; gap: 10px 16px; }
+  #prices .prices__row p { grid-column: 1 / -1; }
+  #prices .prices__row .m-badge { grid-row: 3; }
+  #prices .prices__price { grid-column: 2; grid-row: 1; }
+}
+}
+</style>
+<style data-8b-part="section:inside">
+@layer sections {
+#inside { --l-foam: var(--color-2); padding: var(--space-2) 0; background: var(--color-2); }
+#inside .inside__stage { display: grid; gap: clamp(32px, 5vw, 64px); width: min(1240px, 100% - 2 * var(--space-1)); margin-inline: auto; }
+#inside .inside__head { display: grid; gap: 18px; justify-items: start; align-content: center; max-width: 520px; }
+#inside .inside__head p { color: var(--color-7); }
+#inside .inside__track { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 20px; }
+#inside .inside__card { display: grid; gap: 12px; align-content: start; }
+#inside .inside__card .m-frame { aspect-ratio: 4 / 5; }
+#inside .inside__card:nth-child(odd) .m-frame { border-top-left-radius: 120px; }
+#inside .inside__card:nth-child(even) .m-frame { border-bottom-right-radius: 120px; }
+#inside .inside__card p { color: var(--color-7); max-width: 34ch; }
+}
+</style>
+<style data-8b-part="section:protect">
+@layer sections {
+#protect { --l-foam: var(--color-1); overflow-x: clip; padding: var(--space-2) 0; background: var(--color-1); color: var(--color-2); }
+#protect :focus-visible { outline-color: var(--color-4); }
+#protect .protect__inner { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: clamp(36px, 6vw, 96px); align-items: center; }
+#protect .protect__copy { display: grid; gap: 20px; justify-items: start; }
+#protect .protect__copy > p { color: var(--color-5); max-width: 48ch; }
+#protect .protect__coats { position: relative; display: grid; gap: 12px; width: 100%; margin: 12px 0 8px; transform-origin: 0 0; }
+#protect .protect__coat { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 20px; align-items: baseline; padding: 20px 24px; border-radius: 20px; color: var(--color-3); }
+#protect .protect__coat p { grid-column: 1 / -1; max-width: 52ch; }
+#protect .protect__coat:nth-child(1) { z-index: 4; background: var(--color-2); }
+#protect .protect__coat:nth-child(2) { z-index: 3; background: var(--color-4); }
+#protect .protect__coat:nth-child(3) { z-index: 2; background: var(--color-5); }
+#protect .protect__coat:nth-child(4) { z-index: 1; background: var(--color-3); color: var(--color-2); }
+#protect .protect__photos { position: relative; height: min(80svh, 680px); }
+#protect .protect__photo { position: absolute; }
+#protect .protect__photo--a { left: 0; top: 0; width: 78%; height: 66%; border-top-right-radius: 140px; }
+#protect .protect__photo--b { right: 0; bottom: 0; width: 66%; height: 52%; border-bottom-left-radius: 120px; border: 6px solid var(--color-1); }
+@media (max-width: 860px) {
+  #protect .protect__inner { grid-template-columns: 1fr; }
+  #protect .protect__photos { order: -1; height: 64svh; max-height: 520px; }
+}
+}
+</style>
+<style data-8b-part="section:crew">
+@layer sections {
+#crew { --l-foam: var(--color-2); padding: var(--space-2) 0; background: var(--color-2); }
+#crew .crew__head { display: grid; gap: 16px; max-width: 620px; margin-bottom: clamp(40px, 6vw, 80px); }
+#crew .crew__head p { color: var(--color-7); }
+#crew .crew__line { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(16px, 2.4vw, 32px); align-items: end; }
+#crew .crew__person { display: grid; gap: 10px; }
+#crew .crew__person .m-frame { aspect-ratio: 3 / 4.4; border-radius: 999px 999px var(--radius-1) var(--radius-1); }
+#crew .crew__person:nth-child(2) .m-frame { aspect-ratio: 3 / 5.2; }
+#crew .crew__person:nth-child(3) .m-frame { aspect-ratio: 3 / 3.8; }
+#crew .crew__person:nth-child(4) .m-frame { aspect-ratio: 3 / 4.8; }
+#crew .crew__role { color: var(--color-1); }
+#crew .crew__person p.m-text { color: var(--color-7); font-size: 1rem; }
+@media (max-width: 860px) {
+  #crew .crew__line { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+  #crew .crew__person:nth-child(even) { margin-top: 48px; }
+}
+}
+</style>
+<style data-8b-part="section:reviews">
+@layer sections {
+#reviews { --l-foam: var(--color-1); padding: var(--space-2) 0; background: var(--color-1); color: var(--color-2); overflow-x: clip; }
+#reviews :focus-visible { outline-color: var(--color-4); }
+#reviews .reviews__head { display: grid; gap: 16px; max-width: 640px; margin-bottom: clamp(36px, 5vw, 64px); }
+#reviews .reviews__head p { color: var(--color-5); }
+#reviews .reviews__head b { color: var(--color-4); }
+#reviews .reviews__rows { display: grid; gap: 20px; width: min(1240px, 100% - 2 * var(--space-1)); margin-inline: auto; }
+#reviews .reviews__row { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 20px; }
+#reviews .reviews__card { display: grid; gap: 18px; align-content: space-between; }
+#reviews .reviews__card blockquote p { font-family: var(--font-1); font-size: 1.5rem; font-weight: 700; font-stretch: 75%; line-height: 1.12; }
+#reviews .reviews__card footer { display: grid; color: var(--color-7); }
+#reviews .reviews__card footer b { color: var(--color-3); }
+#reviews .reviews__row:last-child .reviews__card:nth-child(odd), #reviews .reviews__row:first-child .reviews__card:nth-child(even) { background: var(--color-4); }
+}
+</style>
+<style data-8b-part="section:club">
+@layer sections {
+#club { --l-foam: var(--color-2); position: relative; padding: var(--space-2) 0; background: var(--color-2); }
+#club .club__ground { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+#club .club__disc { --club-size: max(170vmax, 1500px); position: absolute; left: 50%; top: 50%; width: var(--club-size); height: var(--club-size); margin: calc(var(--club-size) / -2) 0 0 calc(var(--club-size) / -2); max-width: none; fill: var(--color-4); }
+#club .club__inner { position: relative; display: grid; justify-items: center; gap: 22px; text-align: center; max-width: 760px; }
+#club .club__price { display: grid; justify-items: center; gap: 4px; }
+#club .club__amount { font-family: var(--font-1); font-size: clamp(4.5rem, 11vw, 9rem); font-weight: 700; font-stretch: 75%; line-height: .9; color: var(--color-1); }
+#club .club__perks { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+#club .club__perks li { padding: 9px 16px; border-radius: var(--radius-2); background: var(--color-2); font-weight: 700; font-size: .9375rem; line-height: 1.3; }
+#club .club__inner > p.m-text-6 { max-width: 46ch; }
+#club .club__actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+}
+</style>
+<style data-8b-part="section:faq">
+@layer sections {
+#faq { --l-foam: var(--color-2); padding: var(--space-2) 0; background: var(--color-2); }
+#faq .faq__inner { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); gap: clamp(32px, 6vw, 96px); align-items: start; }
+#faq .faq__head { display: grid; gap: 18px; position: sticky; top: 120px; }
+#faq .faq__head p { color: var(--color-7); }
+#faq .faq__head a { white-space: nowrap; }
+#faq .faq__list { display: grid; gap: 12px; }
+#faq .faq__item { border-radius: 22px; background: color-mix(in oklab, var(--color-5) 45%, var(--color-2)); }
+#faq .faq__item summary { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 22px 24px; cursor: pointer; list-style: none; }
+#faq .faq__item summary::-webkit-details-marker { display: none; }
+#faq .faq__item summary::after { content: ""; flex: none; width: 36px; height: 36px; border-radius: 50%; background: radial-gradient(circle, var(--color-2) 0 2px, transparent 2.5px) center / 100% 100%, linear-gradient(var(--color-2), var(--color-2)) center / 14px 2.5px no-repeat, linear-gradient(var(--color-2), var(--color-2)) center / 2.5px 14px no-repeat, var(--color-1); transition: transform .45s cubic-bezier(.3, 1.6, .5, 1); }
+#faq .faq__item[open] summary::after { transform: rotate(45deg); }
+#faq .faq__item p { padding: 0 24px 24px; max-width: 60ch; color: var(--color-7); }
+#faq .faq__item summary:focus-visible { outline: 3px solid var(--color-1); outline-offset: 2px; border-radius: 22px; }
+@media (max-width: 860px) {
+  #faq .faq__inner { grid-template-columns: 1fr; }
+  #faq .faq__head { position: static; }
+}
+}
+</style>
+<style data-8b-part="section:book">
+@layer sections {
+#book { --l-foam: var(--color-1); position: relative; overflow-x: clip; padding: var(--space-2) 0; background: var(--color-1); color: var(--color-2); }
+#book .book__info :focus-visible { outline-color: var(--color-4); }
+#book .book__bubbles { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+#book .book__layer { position: absolute; inset: 0; }
+#book .book__layer i { position: absolute; left: var(--x); top: var(--y); width: var(--s); height: var(--s); border-radius: 50%; border: 3px solid var(--color-6); }
+#book .book__layer:nth-child(2) i { border: 0; background: var(--color-6); }
+#book .book__inner { position: relative; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: clamp(36px, 6vw, 96px); align-items: start; }
+#book .book__info { display: grid; gap: 20px; }
+#book .book__info > p { color: var(--color-5); max-width: 40ch; }
+#book .book__facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 28px; margin-top: 12px; }
+#book .book__facts dt { color: var(--color-4); }
+#book .book__facts dd { margin: 4px 0 0; }
+#book .book__form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+#book .book__form .m-field:nth-last-of-type(1) { grid-column: 1 / -1; }
+#book .book__form h3 { grid-column: 1 / -1; }
+#book .book__send { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 16px; }
+#book .book__status { color: var(--color-1); }
+@media (max-width: 860px) {
+  #book .book__inner { grid-template-columns: 1fr; }
+  #book .book__form { grid-template-columns: 1fr; }
+}
+@media (max-width: 420px) { #book .book__facts { grid-template-columns: 1fr; } }
+}
+</style>
+<style data-8b-part="section:footer">
+@layer sections {
+#footer { --l-foam: var(--color-3); padding: clamp(72px, 9vw, 120px) 0 36px; background: var(--color-3); color: var(--color-2); }
+#footer :focus-visible { outline-color: var(--color-4); }
+#footer .footer__inner { display: grid; grid-template-columns: minmax(0, 2fr) repeat(3, minmax(0, 1fr)); gap: 40px 32px; }
+#footer .footer__brand { display: grid; gap: 16px; align-content: start; max-width: 380px; }
+#footer .footer__brand p { color: var(--color-5); }
+#footer .footer__logo { display: inline-flex; align-items: center; gap: 10px; color: var(--color-4); text-decoration: none; font-family: var(--font-1); font-size: 2.5rem; font-weight: 700; font-stretch: 75%; font-style: italic; line-height: 1; }
+#footer .footer__logo svg { width: 30px; height: 30px; fill: currentColor; }
+#footer .footer__col { display: grid; gap: 12px; align-content: start; }
+#footer .footer__col > .m-text-4 { color: var(--color-4); }
+#footer .footer__col ul { display: grid; gap: 6px; }
+#footer .footer__legal { grid-column: 1 / -1; padding-top: 28px; border-top: 2px solid color-mix(in oklab, var(--color-5) 25%, transparent); color: var(--color-5); }
+@media (max-width: 860px) { #footer .footer__inner { grid-template-columns: repeat(2, minmax(0, 1fr)); } #footer .footer__brand { grid-column: 1 / -1; } }
+}
+</style>
+<style data-8b-part="motion" media="(prefers-reduced-motion: no-preference) and (scripting: enabled)">
+@property --motion-sheen-delay { syntax: '<time>'; inherits: true; initial-value: 0s; }
+@supports (animation-timeline: view()) and (order: sibling-index()) {
+@layer scenes {
+[data-8b-motion~="mark"] { display: block; position: absolute; inset-inline-start: 0; width: 0; height: 0; pointer-events: none; }
+/* lather and sheen: a group of sibling bindings plays together once the first of them (in source order) is past its line (data-8b-enter, 90% in this page), each one .09s after the sibling before it */
+@keyframes motion-lather { from { translate: 0 14%; scale: 1.03 .82; opacity: 0; } to { translate: 0 0; scale: 1 1; opacity: 1; } }
+@keyframes motion-sheen { from { transform: translateX(-130%); } to { transform: translateX(130%); } }
+[data-8b-motion~="lather"] { translate: 0 14%; scale: 1.03 .82; opacity: 0; transform-origin: 50% 100%; }
+:has(> [data-8b-motion~="lather"].is-in:not([data-8b-motion~="lather"] ~ *)) > [data-8b-motion~="lather"] { animation: motion-lather .9s linear(0, 0.1794 2.33%, 0.5975 7.33%, 0.7699 9.67%, 0.9136 12%, 1.0108 14%, 1.0938 16.33%, 1.146 18.67%, 1.1737 21.33%, 1.1732 24.33%, 1.1359 28.67%, 1.0229 38.33%, 0.984 44.33%, 0.974 51.33%, 1.0033 74%, 1) calc((sibling-index() - 1) * .09s) both; }
+[data-8b-motion~="sheen"] { --motion-sheen-delay: calc((sibling-index() - 1) * .09s); }
+[data-8b-motion~="sheen"] .sheen { transform: translateX(-130%); }
+:has(> [data-8b-motion~="sheen"].is-in:not([data-8b-motion~="sheen"] ~ *)) > [data-8b-motion~="sheen"] .sheen { animation: motion-sheen 1.3s cubic-bezier(.455, .03, .515, .955) var(--motion-sheen-delay) both; }
+}
+}
+</style>
+<style data-8b-part="scene:method" media="(prefers-reduced-motion: no-preference) and (scripting: enabled)">
+@supports (animation-timeline: view()) and (order: sibling-index()) {
+@layer scenes {
+  #method .method__step:not(:is(:has(> .method-mark-1):has(> .method-mark-1.is-in):not(:has(> .method-mark-2.is-in)), :has(> .method-mark-3):has(> .method-mark-3.is-in):not(:has(> .method-mark-4.is-in)), :has(> .method-mark-5):has(> .method-mark-5.is-in):not(:has(> .method-mark-6.is-in)), :has(> .method-mark-7):has(> .method-mark-7.is-in):not(:has(> .method-mark-8.is-in)), :has(> .method-mark-9):has(> .method-mark-9.is-in):not(:has(> .method-mark-10.is-in)))) { opacity: .38; }
+}
+@layer scenes {
+#method :has(> .method-mark-1) { position: relative; }
+#method :has(> .method-mark-3) { position: relative; }
+#method :has(> .method-mark-5) { position: relative; }
+#method :has(> .method-mark-7) { position: relative; }
+#method :has(> .method-mark-9) { position: relative; }
+#method { timeline-scope: --method-t1, --method-t2, --method-t3, --method-t4; }
+#method .method__steps > li:nth-of-type(2) { view-timeline: --method-t1 block; view-timeline-inset: 0; }
+#method .method__steps > li:nth-of-type(3) { view-timeline: --method-t2 block; view-timeline-inset: 0; }
+#method .method__steps > li:nth-of-type(4) { view-timeline: --method-t3 block; view-timeline-inset: 0; }
+#method .method__steps > li:nth-of-type(5) { view-timeline: --method-t4 block; view-timeline-inset: 0; }
+#method .method__frames > figure:is(:nth-of-type(2), :nth-of-type(3), :nth-of-type(4), :nth-of-type(5)) { animation-name: method-figure-method-frame-translate; animation-timing-function: linear; animation-fill-mode: both; transform: none; }
+#method .method__frames > figure:nth-of-type(2) { animation-timeline: --method-t1; }
+#method .method__frames > figure:nth-of-type(3) { animation-timeline: --method-t2; }
+#method .method__frames > figure:nth-of-type(4) { animation-timeline: --method-t3; }
+#method .method__frames > figure:nth-of-type(5) { animation-timeline: --method-t4; }
+@keyframes method-figure-method-frame-translate { 0% { translate: 0px 118%; } 100% { translate: 0px 0px; } }
+@media (min-width: 720px) {
+  #method .method__frames > figure:is(:nth-of-type(2), :nth-of-type(3), :nth-of-type(4), :nth-of-type(5)) { animation-range: cover 20vh cover 56vh; }
+}
+@media (max-width: 719px) {
+  #method .method__frames > figure:is(:nth-of-type(2), :nth-of-type(3), :nth-of-type(4), :nth-of-type(5)) { animation-range: cover 4vh cover 38vh; }
+}
+}
+}
+</style>
+<style data-8b-part="scene:inside" media="(prefers-reduced-motion: no-preference) and (scripting: enabled)">
+@supports (animation-timeline: view()) and (order: sibling-index()) {
+@layer scenes {
+  #inside { height: calc(100svh + var(--track-run, 0px)); padding: 0; }
+  #inside .inside__stage { position: sticky; top: 0; width: 100%; height: 100svh; grid-template-columns: min(38vw, 480px) minmax(0, 1fr); align-items: center; gap: 0; overflow: hidden; }
+  #inside .inside__head { position: relative; z-index: 2; height: 100%; max-width: none; padding: 0 clamp(24px, 4vw, 56px) 0 max(var(--space-1), 50vw - 620px); background: var(--color-2); }
+  #inside .inside__rail { position: relative; }
+  #inside .inside__track { display: flex; width: max-content; gap: 24px; padding-right: var(--space-1); }
+  #inside .inside__card { width: clamp(260px, 26vw, 340px); }
+@media (prefers-reduced-motion: no-preference) and (max-width: 720px) {
+  #inside .inside__stage { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; align-items: start; padding-top: 88px; }
+  #inside .inside__head { height: auto; padding: 0 var(--space-1) 20px; gap: 12px; }
+  #inside .inside__head .m-btn { display: none; }
+  #inside .inside__track { padding-left: var(--space-1); }
+  #inside .inside__card { width: 72vw; }
+  #inside .inside__card .m-frame { aspect-ratio: 4 / 4.2; }
+}
+}
+@layer scenes {
+/* the run is the track's width past the rail's (8b.js boxes, measured with this scene's layout); the track travels it on the section's own view timeline, from top-top to bottom-bottom */
+#inside { --track-run: max(0px, var(--inside-track-w, 0px) - var(--inside-rail-cw, 0px)); view-timeline: --inside-t1 block; }
+#inside .inside__rail { container-type: inline-size; }
+#inside .inside__track { animation: inside-track auto linear both; animation-timeline: --inside-t1; animation-range: cover 100vh cover calc(100% - 100vh); }
+@keyframes inside-track { from { translate: 0 0; } to { translate: min(0px, 100cqw - 100%) 0; } }
+}
+}
+</style>
+<style data-8b-part="scene:protect" media="(prefers-reduced-motion: no-preference) and (scripting: enabled)">
+@supports (animation-timeline: view()) and (order: sibling-index()) {
+@layer scenes {
+html { --ease-power1-inout: linear(0, 0.0019 3.1%, 0.0077 6.2%, 0.0173 9.3%, 0.0313 12.5%, 0.0487 15.6%, 0.0699 18.7%, 0.095 21.8%, 0.125 25%, 0.1602 28.3%, 0.201 31.7%, 0.2464 35.1%, 0.2964 38.5%, 0.3478 41.7%, 0.4032 44.9%, 0.4551 47.7%, 0.5713 53.7%, 0.6163 56.2%, 0.6589 58.7%, 0.7066 61.7%, 0.7508 64.7%, 0.7913 67.7%, 0.8295 70.8%, 0.8689 74.4%, 0.9041 78.1%, 0.933 81.7%, 0.9574 85.4%, 0.9758 89%, 0.9893 92.7%, 0.9973 96.3%, 1); }
+#protect .protect__photos { view-timeline: --protect-t1 block; view-timeline-inset: 0; }
+#protect .protect__coats { view-timeline: --protect-t2 block; view-timeline-inset: 0; animation-name: protect-ol-protect-coats-rotate; animation-timeline: --protect-t2; animation-range: cover 12vh cover calc(100% - 62vh); animation-timing-function: linear; animation-fill-mode: both; transform: none; }
+#protect .protect__photo--a { animation-name: protect-figure-protect-photo-translate; animation-timeline: --protect-t1; animation-range: cover 0% cover 100%; animation-timing-function: linear; animation-fill-mode: both; transform: none; }
+#protect .protect__photo--b { animation-name: protect-figure-protect-photo-translate-2; animation-timeline: --protect-t1; animation-range: cover 0% cover 100%; animation-timing-function: linear; animation-fill-mode: both; transform: none; }
+#protect .protect__coats > li:is(:nth-of-type(2), :nth-of-type(3), :nth-of-type(4)) { animation-timing-function: var(--ease-power1-inout); }
+#protect .protect__coats > li:nth-of-type(2) { animation-timeline: --protect-t2; animation-range: cover calc(12% + 3.12vh) cover calc(67% - 37.58vh); animation-fill-mode: both; transform: none; }
+#protect .protect__coats > li:nth-of-type(3) { animation-timeline: --protect-t2; animation-range: cover calc(28% - 8.72vh) cover calc(83% - 49.42vh); animation-fill-mode: both; transform: none; }
+#protect .protect__coats > li:nth-of-type(4) { animation-timeline: --protect-t2; animation-range: cover calc(44% - 20.56vh) cover calc(99% - 61.26vh); animation-fill-mode: both; transform: none; }
+@keyframes protect-figure-protect-photo-translate { 0% { translate: 0px 80px; } 100% { translate: 0px -80px; } }
+@keyframes protect-figure-protect-photo-translate-2 { 0% { translate: 0px -60px; } 100% { translate: 0px 60px; } }
+@keyframes protect-ol-protect-coats-rotate { 0% { rotate: -3.5deg; } 100% { rotate: 0deg; } }
+@keyframes protect-li-protect-coat-translate-d { 0% { translate: 0px -98.261%; } 100% { translate: 0px 0px; } }
+@keyframes protect-li-protect-coat-translate-m { 0% { translate: 0px -150px; } 100% { translate: 0px 0px; } }
+@keyframes protect-li-protect-coat-translate-2-d { 0% { translate: 0px -197.289%; } 100% { translate: 0px 0px; } }
+@keyframes protect-li-protect-coat-translate-2-m { 0% { translate: 0px -301px; } 100% { translate: 0px 0px; } }
+@keyframes protect-li-protect-coat-translate-3-d { 0% { translate: 0px -295.55%; } 100% { translate: 0px 0px; } }
+@keyframes protect-li-protect-coat-translate-3-m { 0% { translate: 0px -424px; } 100% { translate: 0px 0px; } }
+@media (min-width: 861px) {
+  #protect .protect__coats > li:nth-of-type(2) { animation-name: protect-li-protect-coat-translate-d; }
+  #protect .protect__coats > li:nth-of-type(3) { animation-name: protect-li-protect-coat-translate-2-d; }
+  #protect .protect__coats > li:nth-of-type(4) { animation-name: protect-li-protect-coat-translate-3-d; }
+}
+@media (max-width: 860px) {
+  #protect .protect__coats > li:nth-of-type(2) { animation-name: protect-li-protect-coat-translate-m; }
+  #protect .protect__coats > li:nth-of-type(3) { animation-name: protect-li-protect-coat-translate-2-m; }
+  #protect .protect__coats > li:nth-of-type(4) { animation-name: protect-li-protect-coat-translate-3-m; }
+}
+}
+}
+</style>
+<style data-8b-part="scene:reviews" media="(prefers-reduced-motion: no-preference) and (scripting: enabled)">
+@supports (animation-timeline: view()) and (order: sibling-index()) {
+@layer scenes {
+  #reviews .reviews__rows { width: 100%; }
+  #reviews .reviews__row { display: flex; width: max-content; padding-inline: var(--space-1); }
+  #reviews .reviews__card { width: min(420px, 78vw); }
+}
+@layer scenes {
+#reviews { view-timeline: --reviews-t1 block; view-timeline-inset: 0; }
+#reviews .reviews__rows > ul:nth-of-type(-n+2) { animation-timeline: --reviews-t1; animation-range: cover 0% cover 100%; animation-timing-function: linear; animation-fill-mode: both; transform: none; }
+#reviews .reviews__rows > ul:nth-of-type(1) { animation-name: reviews-ul-reviews-row-translate; }
+#reviews .reviews__rows > ul:nth-of-type(2) { animation-name: reviews-ul-reviews-row-translate-2; }
+@keyframes reviews-ul-reviews-row-translate { 0% { translate: calc(50.007% - 50.009vw) 0px; } 100% { translate: calc(-50.007% + 50.009vw) 0px; } }
+@keyframes reviews-ul-reviews-row-translate-2 { 0% { translate: calc(-50.007% + 50.009vw) 0px; } 100% { translate: calc(50.007% - 50.009vw) 0px; } }
+}
+}
+</style>
+<style data-8b-part="scene:club" media="(prefers-reduced-motion: no-preference) and (scripting: enabled)">
+@supports (animation-timeline: view()) and (order: sibling-index()) {
+@layer scenes {
+#club { view-timeline: --club-t1 block; view-timeline-inset: 0; }
+#club .club__disc, #club-title, #club .club__price, #club .club__perks, #club .m-text-6, #club .club__actions { animation-timeline: --club-t1; animation-fill-mode: both; transform: none; }
+#club .club__disc { animation-name: club-svg-club-disc-scale, club-svg-club-disc-rotate; animation-range: cover 12vh cover calc(48.5437% - 1.5922vh); animation-timing-function: cubic-bezier(0.3333, 0, 0.6667, 0); }
+#club-title, #club .club__price, #club .club__perks, #club .m-text-6, #club .club__actions { animation-name: club-club-title-translate, club-club-title-scale; animation-timing-function: cubic-bezier(0.3333, 1, 0.6667, 1); }
+#club-title { animation-range: cover calc(14.5631% + 7.9223vh) cover calc(36.4078% + 1.8058vh); }
+#club .club__price { animation-range: cover calc(17.9612% + 6.9709vh) cover calc(39.8058% + 0.8544vh); }
+#club .club__perks { animation-range: cover calc(21.3592% + 6.0194vh) cover calc(43.2039% - 0.0971vh); }
+#club .m-text-6 { animation-range: cover calc(24.7573% + 5.068vh) cover calc(46.6019% - 1.0485vh); }
+#club .club__actions { animation-range: cover calc(28.1553% + 4.1165vh) cover calc(50% - 2vh); }
+@keyframes club-svg-club-disc-scale { 0% { scale: 0.07; } 100% { scale: 1; } }
+@keyframes club-svg-club-disc-rotate { 0% { rotate: -160deg; } 100% { rotate: 0deg; } }
+@keyframes club-club-title-translate { 0% { translate: 0px 46px; } 100% { translate: 0px 0px; } }
+@keyframes club-club-title-scale { 0% { scale: 0.92; } 100% { scale: 1; } }
+}
+}
+</style>
+<style data-8b-part="scene:book" media="(prefers-reduced-motion: no-preference) and (scripting: enabled)">
+@supports (animation-timeline: view()) and (order: sibling-index()) {
+@layer scenes {
+#book { view-timeline: --book-t1 block; view-timeline-inset: 0; }
+#book .book__bubbles > div:nth-of-type(-n+3), #book .book__form { animation-timeline: --book-t1; animation-fill-mode: both; transform: none; }
+#book .book__bubbles > div:nth-of-type(-n+3) { animation-range: cover 0% cover 100%; animation-timing-function: linear; }
+#book .book__bubbles > div:nth-of-type(1) { animation-name: book-div-book-layer-translate; }
+#book .book__bubbles > div:nth-of-type(2) { animation-name: book-div-book-layer-translate-2; }
+#book .book__bubbles > div:nth-of-type(3) { animation-name: book-div-book-layer-translate-3; }
+#book .book__form { animation-name: book-form-book-form-rotate, book-form-book-form-translate; animation-range: cover 12vh cover 60vh; animation-timing-function: cubic-bezier(0.3333, 1, 0.6667, 1); }
+@keyframes book-div-book-layer-translate { 0% { translate: 0px 90px; } 100% { translate: 0px -90px; } }
+@keyframes book-div-book-layer-translate-2 { 0% { translate: 0px 220px; } 100% { translate: 0px -220px; } }
+@keyframes book-div-book-layer-translate-3 { 0% { translate: 0px 150px; } 100% { translate: 0px -150px; } }
+@keyframes book-form-book-form-rotate { 0% { rotate: -4deg; } 100% { rotate: 0deg; } }
+@keyframes book-form-book-form-translate { 0% { translate: 0px 70px; } 100% { translate: 0px 0px; } }
+}
+}
+</style>
+<style data-8b-part="scene:top" media="(prefers-reduced-motion: no-preference) and (scripting: enabled)">
+@supports (animation-timeline: view()) and (order: sibling-index()) {
+@layer sections {
+  #top .nav__wrap { animation: nav-in .7s cubic-bezier(.2, .9, .3, 1) backwards; }
+}
+}
+</style>
+<style data-8b-part="scene:wash" media="(prefers-reduced-motion: no-preference) and (scripting: enabled)">
+@supports (animation-timeline: view()) and (order: sibling-index()) {
+@layer sections {
+  #wash .wash__rating, #wash .wash__title .ln, #wash .wash__lede { animation: wash-rise .8s cubic-bezier(.2, .9, .3, 1) backwards; }
+  #wash .wash__title .ln { animation-name: wash-line; }
+  #wash .wash__title .ln:nth-child(2) { animation-delay: .08s; }
+  #wash .wash__lede { animation-delay: .16s; }
+  #wash .wash__stage { animation: wash-stage 1s cubic-bezier(.2, .9, .3, 1) backwards; }
+  #wash .wash__badge { animation: wash-badge .9s cubic-bezier(.3, 1.5, .5, 1) .25s backwards; }
+  #wash .wash__row--front i { animation: wash-drift 6s linear infinite; }
+  #wash .wash__row--back i { animation: wash-drift-back 8s linear infinite; }
+  #wash .wash__disc { animation: wash-turn 14s linear infinite; }
+  #wash .wash__pattern { animation: wash-float 16s linear infinite; }
+  #wash.is-off .wash__row i, #wash.is-off .wash__disc, #wash.is-off .wash__pattern { animation-play-state: paused; }
+  #wash .wash__line { animation: wash-line .8s cubic-bezier(.2, .9, .3, 1) backwards; }
+  #wash .wash__line + .wash__line { animation-delay: .08s; }
+  #wash .wash__statement > p, #wash .wash__cta { animation: wash-rise .8s cubic-bezier(.2, .9, .3, 1) .16s backwards; }
+  #wash .wash__cta { animation-delay: .24s; }
+  #wash .wash__soap { animation: wash-stage 1s cubic-bezier(.2, .9, .3, 1) backwards; }
+@media (prefers-reduced-motion: no-preference) and (max-width: 720px) {
+  #wash .wash__row--front i { animation-name: wash-drift-s; }
+  #wash .wash__row--back i { animation-name: wash-drift-back-s; }
+}
+}
+}
+</style>
+</head>
+<body>
+<!-- navigation: floating pill bar with a menu button, the wordmark, a booking button and a call button; full-screen menu with nine links (animation: scene:top) -->
+<header id="top" data-8b-section="navigation" data-8b-bar="hide" data-8b-bar-after="112px">
+  <div class="nav__wrap">
+    <div class="nav__bar">
+      <button class="m-icon-btn nav__open" type="button" aria-label="Open menu" popovertarget="menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M5 12h9M5 17h12"/></svg></button>
+      <a class="nav__logo" href="#wash"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0C13 7 17 11 24 12C17 13 13 17 12 24C11 17 7 13 0 12C7 11 11 7 12 0Z"/></svg><span>Two Buckets</span></a>
+      <div class="nav__actions">
+        <a class="m-btn nav__book" href="#book"><span class="m-btn__label">Book a wash</span><svg class="m-btn__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"/></svg></a>
+        <a data-8b-placeholder="phone" class="m-btn-3 nav__call" href="tel:+441140000000"><span class="m-btn__square" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z"/></svg></span><span class="m-btn__label">Call the bay</span></a>
+      </div>
+    </div>
+  </div>
+  <div class="menu" id="menu" popover>
+    <div class="menu__head">
+      <p class="menu__title">Two Buckets</p>
+      <button class="m-icon-btn menu__close" type="button" aria-label="Close menu" popovertarget="menu" popovertargetaction="hide" autofocus><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    </div>
+    <nav aria-label="Sections">
+      <ul class="menu__list" data-8b-items>
+        <li><a href="#method">How we wash</a></li>
+        <li><a href="#prices">Wash menu</a></li>
+        <li><a href="#inside">Interiors</a></li>
+        <li><a href="#protect">Protection</a></li>
+        <li><a href="#crew">The crew</a></li>
+        <li><a href="#reviews">Reviews</a></li>
+        <li><a href="#club">Wash Club</a></li>
+        <li><a href="#faq">Questions</a></li>
+        <li><a href="#book">Book a slot</a></li>
+      </ul>
+    </nav>
+    <p class="menu__foot m-text-4">Unit 1, Example Yard, Sheffield S1 0ZZ · Mon–Sat 8:00–18:00, Sun 9:00–16:00</p>
+  </div>
+</header>
+<main>
+<!-- opening: one screen: the h1 with a short paragraph and two actions on the left, a tall rounded photo of a snow-foamed car on the right (animation: scene:wash) -->
+<section id="wash" data-8b-section="opening" aria-labelledby="wash-title">
+  
+  <div class="wash__two">
+    <div class="wash__statement">
+      <h1 class="m-text-2" id="wash-title"><span class="wash__line">Two buckets.</span> <span class="wash__line">Zero swirls.</span></h1>
+      <p class="m-text-6">One bucket holds the shampoo, the other clean water over a grit guard. The mitt goes back into the rinse after every panel, so grit from your sills never gets dragged across your bonnet. No brushes, no tunnel, no rush: about forty minutes a car.</p>
+      <div class="wash__cta"><a class="m-btn" href="#book"><span class="m-btn__label">Book a slot</span><svg class="m-btn__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"/></svg></a><a class="m-link" href="#method">See how a wash goes</a></div>
+    </div>
+    <figure class="wash__soap m-frame"><img src="img/photo-1781890290050-4138ef5afc97-w570.webp" alt="A car covered in thick snow foam on wet cobblestones" width="1067" height="1600" fetchpriority="high"></figure>
+  </div>
+</section>
+<!-- method: five wash steps with timings, next to a held window where each step's photo rises over the last (animation: scene:method) -->
+<section id="method" data-8b-section="method" aria-labelledby="method-title">
+  <div class="l-wrap">
+    <div class="method__intro">
+      <h2 class="m-text-3" id="method-title">How a wash goes</h2>
+      <p class="m-text-6">Same order every time, whatever the car. It is slower than a machine, and that is the point.</p>
+    </div>
+    <div class="method__body">
+      <div class="method__window">
+        <div class="method__frames" data-8b-items data-8b-fixed="5">
+          <figure class="method__frame m-frame"><img src="img/photo-1694025893767-9a212606fbc5-w820.webp" alt="The front of a car dripping with snow foam in the bay" width="1600" height="1065" loading="lazy"></figure>
+          <figure class="method__frame m-frame"><img src="img/photo-1736805439939-ed0405d04213-w570.webp" alt="A gloved hand scrubbing a wheel with a soft brush" width="1067" height="1600" loading="lazy"></figure>
+          <figure class="method__frame m-frame"><img src="img/photo-1781890381002-8cdb499b406a-w570.webp" alt="A wash mitt full of suds moving across dark paint" width="1067" height="1600" loading="lazy"></figure>
+          <figure class="method__frame m-frame"><img src="img/photo-1560037962-467f95c052c9-w820.webp" alt="A white car being rinsed with a hose" width="1600" height="1067" loading="lazy"></figure>
+          <figure class="method__frame m-frame"><img src="img/photo-1587742379711-0083b22a7ba1-w570.webp" alt="A gloved hand drying a panel with a green towel" width="1188" height="1600" loading="lazy"></figure>
+        </div>
+      </div>
+      <ol class="method__steps" data-8b-items data-8b-fixed="5">
+        <li class="method__step"><h3 class="m-text-5">Pre-rinse and snow foam</h3><p class="m-text">We rinse loose grit off from the roof down, then cover the car in thick snow foam and let it dwell for five minutes to lift the dirt before anything touches the paint.</p><span class="m-badge">10 minutes</span><span class="mark method-mark-1" data-8b-motion="mark" data-8b-enter="62% toggle" style="top: 0%" aria-hidden="true" hidden></span><span class="mark method-mark-2" data-8b-motion="mark" data-8b-enter="62% toggle" style="top: 100%" aria-hidden="true" hidden></span></li>
+        <li class="method__step"><h3 class="m-text-5">Wheels and arches first</h3><p class="m-text">Wheels get their own bucket, brushes and mitts, so brake dust never meets your paintwork. Arches are flushed out and tyres scrubbed.</p><span class="m-badge">8 minutes</span><span class="mark method-mark-3" data-8b-motion="mark" data-8b-enter="62% toggle" style="top: 0%" aria-hidden="true" hidden></span><span class="mark method-mark-4" data-8b-motion="mark" data-8b-enter="62% toggle" style="top: 100%" aria-hidden="true" hidden></span></li>
+        <li class="method__step"><h3 class="m-text-5">Two-bucket contact wash</h3><p class="m-text">A lambswool mitt, one panel at a time, roof to sills. After every panel the mitt is rinsed in clean water before it goes back into the shampoo.</p><span class="m-badge">12 minutes</span><span class="mark method-mark-5" data-8b-motion="mark" data-8b-enter="62% toggle" style="top: 0%" aria-hidden="true" hidden></span><span class="mark method-mark-6" data-8b-motion="mark" data-8b-enter="62% toggle" style="top: 100%" aria-hidden="true" hidden></span></li>
+        <li class="method__step"><h3 class="m-text-5">Rinse, top down</h3><p class="m-text">A low-pressure flood rinse sheets the water off glass and panels and carries the last of the suds out of shuts, badges and mirrors.</p><span class="m-badge">4 minutes</span><span class="mark method-mark-7" data-8b-motion="mark" data-8b-enter="62% toggle" style="top: 0%" aria-hidden="true" hidden></span><span class="mark method-mark-8" data-8b-motion="mark" data-8b-enter="62% toggle" style="top: 100%" aria-hidden="true" hidden></span></li>
+        <li class="method__step"><h3 class="m-text-5">Dried by hand</h3><p class="m-text">Twisted-loop towels for the panels and warm air for grilles, badges and mirrors, so nothing drips or spots on the way home.</p><span class="m-badge">6 minutes</span><span class="mark method-mark-9" data-8b-motion="mark" data-8b-enter="62% toggle" style="top: 0%" aria-hidden="true" hidden></span><span class="mark method-mark-10" data-8b-motion="mark" data-8b-enter="62% toggle" style="top: 100%" aria-hidden="true" hidden></span></li>
+      </ol>
+    </div>
+  </div>
+</section>
+<!-- prices: violet price board of six services whose prices change with a vehicle size switch -->
+<section id="prices" class="l-foam" data-8b-section="prices" aria-labelledby="prices-title">
+  <div class="l-wrap">
+    <div class="prices__head">
+      <div data-8b-motion="lather" data-8b-enter="90%">
+        <h2 class="m-text-3" id="prices-title">The wash menu</h2>
+        <p class="m-text-6">Priced by the size of the vehicle. Pick yours and the whole board changes.</p>
+      </div>
+      <fieldset class="prices__sizes">
+        <legend class="m-text-4">Vehicle size</legend>
+        <label><input type="radio" name="size" value="small"><span>Small car</span></label>
+        <label><input type="radio" name="size" value="family" checked><span>Family &amp; estate</span></label>
+        <label><input type="radio" name="size" value="large"><span>SUV &amp; van</span></label>
+      </fieldset>
+    </div>
+    <ul class="prices__board" data-8b-items>
+      <li class="prices__row" data-8b-motion="lather" data-8b-enter="90%"><h3 class="m-text-5">Hand wash</h3><p class="m-text">Snow foam, the two-bucket wash, wheels and tyres, dried by hand.</p><span class="m-badge">40 min</span><data class="prices__price" value="22" data-small="£18" data-family="£22" data-large="£28">£22</data></li>
+      <li class="prices__row" data-8b-motion="lather" data-8b-enter="90%"><h3 class="m-text-5">Wash &amp; vac</h3><p class="m-text">The hand wash, plus a full vacuum, inside glass and a wipe of the dash.</p><span class="m-badge">1 hour</span><data class="prices__price" value="34" data-small="£28" data-family="£34" data-large="£42">£34</data></li>
+      <li class="prices__row" data-8b-motion="lather" data-8b-enter="90%"><h3 class="m-text-5">Mini valet</h3><p class="m-text">Wash &amp; vac, plus door shuts, dressed trims, tyre shine and shampooed mats.</p><span class="m-badge">1½ hours</span><data class="prices__price" value="55" data-small="£45" data-family="£55" data-large="£65">£55</data></li>
+      <li class="prices__row" data-8b-motion="lather" data-8b-enter="90%"><h3 class="m-text-5">Full valet</h3><p class="m-text">Inside and out: seats shampooed or leather fed, headlining cleaned, vents steamed.</p><span class="m-badge">4–5 hours</span><data class="prices__price" value="130" data-small="£110" data-family="£130" data-large="£155">£130</data></li>
+      <li class="prices__row" data-8b-motion="lather" data-8b-enter="90%"><h3 class="m-text-5">Pet hair removal</h3><p class="m-text">Added to any valet: rubber brushes and a slow vacuum through every seat and boot liner.</p><span class="m-badge">+30 min</span><data class="prices__price" value="20" data-small="£15" data-family="£20" data-large="£25">£20</data></li>
+      <li class="prices__row" data-8b-motion="lather" data-8b-enter="90%"><h3 class="m-text-5">Engine bay</h3><p class="m-text">Covered electrics, a gentle degrease, a careful rinse and a dressing for the plastics.</p><span class="m-badge">45 min</span><data class="prices__price" value="30" data-small="£25" data-family="£30" data-large="£35">£30</data></li>
+    </ul>
+    <p class="prices__note m-text-4">Card or cash, paid when you collect. Booked cars go first; walk-ins until 4pm when a bay is free.</p>
+  </div>
+</section>
+<!-- interiors: a heading with a booking button held on the left while five interior photos slide across from the right (animation: scene:inside) -->
+<section id="inside" class="l-foam" data-8b-section="interiors" aria-labelledby="inside-title">
+  <div class="inside__stage">
+    <div class="inside__head">
+      <h2 class="m-text-3" id="inside-title">Inside, too</h2>
+      <p class="m-text-6">Valets happen in the covered bay, seat by seat and seam by seam. Your car comes back smelling of nothing at all.</p>
+      <a class="m-btn" href="#book"><span class="m-btn__label">Book a valet</span><svg class="m-btn__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"/></svg></a>
+    </div>
+    <div class="inside__rail" data-8b-box="inside-rail@section">
+      <ul class="inside__track" data-8b-items data-8b-box="inside-track@section">
+        <li class="inside__card"><figure class="m-frame"><img src="img/photo-1771491237209-b89bc7290588-w1260.webp" alt="A detailing brush working dust out of a dashboard" width="1600" height="900" loading="lazy"></figure><h3 class="m-text-5">Dash and trims</h3><p class="m-text">Brushed into every seam, vents steamed, plastics left matt rather than greasy.</p></li>
+        <li class="inside__card"><figure class="m-frame"><img src="img/photo-1746079074522-2b14240d932c-w1060.webp" alt="A valeter cleaning a front seat from the open door" width="1600" height="1067" loading="lazy"></figure><h3 class="m-text-5">Front seats</h3><p class="m-text">Fabric shampooed and extracted; leather cleaned, then fed so it doesn't crack.</p></li>
+        <li class="inside__card"><figure class="m-frame"><img src="img/photo-1789122848497-1538bd70d8ca-w1060.webp" alt="A gloved hand with a spray bottle beside a door card" width="1600" height="1067" loading="lazy"></figure><h3 class="m-text-5">Glass and door cards</h3><p class="m-text">Streak-free inside glass, door pockets emptied, handles and switches wiped.</p></li>
+        <li class="inside__card"><figure class="m-frame"><img src="img/photo-1602794351477-4b0a974fd386-w950.webp" alt="A clean rear bench seat seen through the open door" width="1600" height="1200" loading="lazy"></figure><h3 class="m-text-5">Rear bench and child seats</h3><p class="m-text">Crumbs out of every crease; child seats taken out, cleaned and refitted.</p></li>
+        <li class="inside__card"><figure class="m-frame"><img src="img/photo-1672658074730-c09b9e739cf6-w1060.webp" alt="Steam rising inside a car with orange seats" width="1600" height="1067" loading="lazy"></figure><h3 class="m-text-5">Steam and odour</h3><p class="m-text">Steam through the vents and footwells, then a treatment that removes smells rather than covering them.</p></li>
+      </ul>
+    </div>
+  </div>
+</section>
+<!-- protection: four coats of paint protection with prices from, beside two overlapping photos (animation: scene:protect) -->
+<section id="protect" class="l-foam" data-8b-section="protection" aria-labelledby="protect-title">
+  <div class="l-wrap protect__inner">
+    <div class="protect__copy">
+      <h2 class="m-text-3" id="protect-title">Gloss that lasts the winter</h2>
+      <p class="m-text-6">Salted roads and bird lime eat through a plain wash in weeks. Each coat below builds on the one before it; most cars need two.</p>
+      <ol class="protect__coats" data-8b-items data-8b-fixed="4">
+        <li class="protect__coat"><h3 class="m-text-5">Decontamination</h3><span class="m-text-4">from £60</span><p class="m-text">Iron fallout remover and a clay bar lift what washing leaves bonded to the paint.</p></li>
+        <li class="protect__coat"><h3 class="m-text-5">Machine polish</h3><span class="m-text-4">from £180</span><p class="m-text">A dual-action polish takes out light swirls and haze and brings the colour back.</p></li>
+        <li class="protect__coat"><h3 class="m-text-5">Sealant</h3><span class="m-text-4">from £45</span><p class="m-text">A polymer layer that beads water and keeps the shine for six months.</p></li>
+        <li class="protect__coat"><h3 class="m-text-5">Ceramic coat</h3><span class="m-text-4">from £420</span><p class="m-text">A hard, glassy coating cured overnight that shrugs off salt for up to five years.</p></li>
+      </ol>
+      <a class="m-btn-2" href="#book"><span class="m-btn__label">Ask about protection</span><svg class="m-btn__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"/></svg></a>
+    </div>
+    <div class="protect__photos">
+      <figure class="protect__photo protect__photo--a m-frame" data-8b-motion="sheen" data-8b-enter="90%"><img src="img/photo-1744502786515-1a7166ff3f16-w850.webp" alt="Raindrops beading on a glossy blue bonnet" width="1600" height="1068" loading="lazy"><span class="sheen" aria-hidden="true"></span></figure>
+      <figure class="protect__photo protect__photo--b m-frame" data-8b-motion="sheen" data-8b-enter="90%"><img src="img/photo-1658244500543-47f32dc51dc2-w640.webp" alt="A machine polisher working on a black car's bodywork" width="1600" height="1067" loading="lazy"><span class="sheen" aria-hidden="true"></span></figure>
+    </div>
+  </div>
+</section>
+<!-- crew: four team portraits with names, roles and one line each -->
+<section id="crew" class="l-foam" data-8b-section="crew" aria-labelledby="crew-title">
+  <div class="l-wrap">
+    <div class="crew__head" data-8b-motion="lather" data-8b-enter="90%">
+      <h2 class="m-text-3" id="crew-title">The people with the mitts</h2>
+      <p class="m-text-6">Four of us, two bays and one rule about buckets.</p>
+    </div>
+    <ul class="crew__line" data-8b-items>
+      <li class="crew__person" data-8b-motion="lather sheen" data-8b-enter="90%"><figure class="m-frame"><img src="img/photo-1694552410572-c059b6be7daa-w280.webp" alt="Kemi, sitting in front of a freshly washed black car" width="1067" height="1600" loading="lazy"><span class="sheen" aria-hidden="true"></span></figure><h3 class="m-text-5">Kemi Adeyemi</h3><p class="crew__role m-text-4">Runs the bay</p><p class="m-text">Checks every car before it leaves and has never once let a brush near one.</p></li>
+      <li class="crew__person" data-8b-motion="lather sheen" data-8b-enter="90%"><figure class="m-frame"><img src="img/photo-1717229773894-8e7c04aac950-w320.webp" alt="Joel, smiling in the workshop in a green T-shirt" width="1067" height="1600" loading="lazy"><span class="sheen" aria-hidden="true"></span></figure><h3 class="m-text-5">Joel Hart</h3><p class="crew__role m-text-4">Wheels and arches</p><p class="m-text">Eleven years of brake dust. Owns more wheel brushes than shoes.</p></li>
+      <li class="crew__person" data-8b-motion="lather sheen" data-8b-enter="90%"><figure class="m-frame"><img src="img/photo-1731960745314-e12045ee74a5-w280.webp" alt="Ray, smiling in a green shirt and a cap" width="1129" height="1600" loading="lazy"><span class="sheen" aria-hidden="true"></span></figure><h3 class="m-text-5">Ray Tran</h3><p class="crew__role m-text-4">Interiors</p><p class="m-text">Shampoos seats, steams vents and finds the earring you lost in 2019.</p></li>
+      <li class="crew__person" data-8b-motion="lather sheen" data-8b-enter="90%"><figure class="m-frame"><img src="img/photo-1632823639409-ce060d5a54cc-w300.webp" alt="Sami working on a car's headlight with a polishing pad" width="1067" height="1600" loading="lazy"><span class="sheen" aria-hidden="true"></span></figure><h3 class="m-text-5">Sami Kaya</h3><p class="crew__role m-text-4">Polish and ceramic</p><p class="m-text">The quiet one with the machine polisher and the inspection lamp.</p></li>
+    </ul>
+  </div>
+</section>
+<!-- reviews: a rating line and eight review cards in two rows sliding in opposite directions (animation: scene:reviews) -->
+<section id="reviews" class="l-foam" data-8b-section="reviews" aria-labelledby="reviews-title">
+  <div class="l-wrap reviews__head">
+    <h2 class="m-text-3" id="reviews-title">What Sheffield says</h2>
+    <p class="m-text-6">Rated <b>4.9 out of 5</b> across more than 640 Google reviews, most of them from people who came back.</p>
+  </div>
+  <div class="reviews__rows">
+    <ul class="reviews__row" data-8b-items>
+      <li class="reviews__card m-surface"><blockquote><p>Dropped the Golf off after a week in the Peak District and got back a car I didn't recognise.</p></blockquote><footer class="m-text-4"><b>Hannah P.</b><span>Volkswagen Golf</span></footer></li>
+      <li class="reviews__card m-surface"><blockquote><p>Two years of dog in the boot. No smell, no hair. I don't know how.</p></blockquote><footer class="m-text-4"><b>Marcus D.</b><span>Skoda Octavia estate</span></footer></li>
+      <li class="reviews__card m-surface"><blockquote><p>They really do use two buckets. I watched. Not one new swirl on black paint since.</p></blockquote><footer class="m-text-4"><b>Priya S.</b><span>BMW 3 Series</span></footer></li>
+      <li class="reviews__card m-surface"><blockquote><p>Same-day slot on a Tuesday, waited with a coffee, done in forty minutes. Proper job.</p></blockquote><footer class="m-text-4"><b>Tom W.</b><span>Ford Transit Custom</span></footer></li>
+    </ul>
+    <ul class="reviews__row" data-8b-items>
+      <li class="reviews__card m-surface"><blockquote><p>Ceramic coat in November and the salt just slides off. Worth every penny.</p></blockquote><footer class="m-text-4"><b>Ellie R.</b><span>Mazda MX-5</span></footer></li>
+      <li class="reviews__card m-surface"><blockquote><p>Kemi talked me out of a polish I didn't need. That's why I keep coming back.</p></blockquote><footer class="m-text-4"><b>Graham B.</b><span>Volvo XC60</span></footer></li>
+      <li class="reviews__card m-surface"><blockquote><p>Got the kids' juice out of the back seats. I had honestly given up on them.</p></blockquote><footer class="m-text-4"><b>Sophie L.</b><span>Kia Sportage</span></footer></li>
+      <li class="reviews__card m-surface"><blockquote><p>The work van goes in on the Wash Club every fortnight. Customers notice.</p></blockquote><footer class="m-text-4"><b>Dev K.</b><span>Volkswagen Crafter</span></footer></li>
+    </ul>
+  </div>
+</section>
+<!-- membership: yellow disc that grows into the ground behind the Wash Club offer: price, four perks and two buttons (animation: scene:club) -->
+<section id="club" class="l-foam" data-8b-section="membership" aria-labelledby="club-title">
+  <div class="club__ground" aria-hidden="true">
+    <svg class="club__disc" viewBox="0 0 200 200"><path d="M100.0 20.0 A19.2 19.2 0 0 1 134.7 27.9 A19.2 19.2 0 0 1 162.5 50.1 A19.2 19.2 0 0 1 178.0 82.2 A19.2 19.2 0 0 1 178.0 117.8 A19.2 19.2 0 0 1 162.5 149.9 A19.2 19.2 0 0 1 134.7 172.1 A19.2 19.2 0 0 1 100.0 180.0 A19.2 19.2 0 0 1 65.3 172.1 A19.2 19.2 0 0 1 37.5 149.9 A19.2 19.2 0 0 1 22.0 117.8 A19.2 19.2 0 0 1 22.0 82.2 A19.2 19.2 0 0 1 37.5 50.1 A19.2 19.2 0 0 1 65.3 27.9 A19.2 19.2 0 0 1 100.0 20.0Z"/></svg>
+  </div>
+  <div class="l-wrap club__inner">
+    <h2 class="m-text-3" id="club-title">The Wash Club</h2>
+    <p class="club__price"><span class="club__amount">£34</span><span class="m-text-4">a month, cancel any month</span></p>
+    <ul class="club__perks" data-8b-items>
+      <li>Two hand washes every month</li>
+      <li>First pick of Saturday slots</li>
+      <li>10% off every valet and coat</li>
+      <li>Pause it while you're away</li>
+    </ul>
+    <p class="m-text-6">For people who like the car clean all the time, not just the week before a wedding.</p>
+    <div class="club__actions">
+      <a class="m-btn" href="#book"><span class="m-btn__label">Join the club</span><svg class="m-btn__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"/></svg></a>
+      <a class="m-btn-3" href="#faq"><span class="m-btn__label">Questions first</span></a>
+    </div>
+  </div>
+</section>
+<!-- faq: five questions and answers (native <details>) -->
+<section id="faq" class="l-foam" data-8b-section="faq" aria-labelledby="faq-title">
+  <div class="l-wrap faq__inner">
+    <div class="faq__head" data-8b-motion="lather" data-8b-enter="90%">
+      <h2 class="m-text-3" id="faq-title">Before you come</h2>
+      <p class="m-text-6">Rather ask a person? Call the bay on <a data-8b-placeholder="phone" class="m-link" href="tel:+441140000000">0114 000 0000</a>.</p>
+    </div>
+    <div class="faq__list" data-8b-items>
+      <details class="faq__item" data-8b-motion="lather" data-8b-enter="90%"><summary><span class="m-text-5">Do I need to book?</span></summary><p class="m-text">Washes take walk-ins until 4pm when a bay is free, but booked cars go first. Valets and protection are by booking only.</p></details>
+      <details class="faq__item" data-8b-motion="lather" data-8b-enter="90%"><summary><span class="m-text-5">Can I wait while you wash?</span></summary><p class="m-text">Yes. There's a warm room with coffee and Wi-Fi. For anything longer than a mini valet we'll text you when the car is ready.</p></details>
+      <details class="faq__item" data-8b-motion="lather" data-8b-enter="90%"><summary><span class="m-text-5">Do you pressure-wash the paint?</span></summary><p class="m-text">Only for the pre-rinse, at low pressure and a safe distance. Anything that touches the paint is a mitt or a towel.</p></details>
+      <details class="faq__item" data-8b-motion="lather" data-8b-enter="90%"><summary><span class="m-text-5">Can you do vans and campers?</span></summary><p class="m-text">Anything up to 2.9 metres tall fits the covered bay. Taller than that, call us and we'll wash it in the yard.</p></details>
+      <details class="faq__item" data-8b-motion="lather" data-8b-enter="90%"><summary><span class="m-text-5">What if it rains on the way home?</span></summary><p class="m-text">Rain beads off a clean, sealed car. If something we missed shows up in daylight, bring it back within 48 hours and we'll redo it free.</p></details>
+    </div>
+  </div>
+</section>
+<!-- booking: violet booking ground with drifting bubbles, the address, hours and contacts, and a booking form (animation: scene:book) -->
+<section id="book" class="l-foam" data-8b-section="booking" aria-labelledby="book-title">
+  <div class="book__bubbles" aria-hidden="true">
+    <div class="book__layer"><i style="--x:6%;--y:12%;--s:120px"></i><i style="--x:44%;--y:70%;--s:60px"></i><i style="--x:88%;--y:28%;--s:90px"></i><i style="--x:70%;--y:88%;--s:140px"></i></div>
+    <div class="book__layer"><i style="--x:30%;--y:8%;--s:18px"></i><i style="--x:92%;--y:62%;--s:26px"></i><i style="--x:12%;--y:76%;--s:14px"></i><i style="--x:58%;--y:40%;--s:20px"></i></div>
+    <div class="book__layer"><i style="--x:20%;--y:44%;--s:46px"></i><i style="--x:80%;--y:6%;--s:36px"></i><i style="--x:52%;--y:96%;--s:70px"></i><i style="--x:-3%;--y:96%;--s:84px"></i></div>
+  </div>
+  <div class="l-wrap book__inner">
+    <div class="book__info">
+      <h2 class="m-text-3" id="book-title">Book a wash</h2>
+      <p class="m-text-6">Pick a service and a day. We text back within the hour to confirm the slot.</p>
+      <dl class="book__facts">
+        <div><dt class="m-text-4">Find us</dt><dd class="m-text">Unit 1, Example Yard<br>Sheffield S1 0ZZ</dd></div>
+        <div><dt class="m-text-4">Open</dt><dd class="m-text">Mon–Sat 8:00–18:00<br>Sun 9:00–16:00</dd></div>
+        <div><dt class="m-text-4">Call</dt><dd class="m-text"><a data-8b-placeholder="phone" class="m-link" href="tel:+441140000000">0114 000 0000</a></dd></div>
+        <div><dt class="m-text-4">Email</dt><dd class="m-text"><a data-8b-placeholder="email" class="m-link" href="mailto:bay@two-buckets.example">bay@two-buckets.example</a></dd></div>
+      </dl>
+    </div>
+    <form data-8b-placeholder="form" class="book__form m-surface" action="#" method="post" data-done="Thanks, we'll text you within the hour to confirm your slot." data-missing="Please add your name and a mobile number so we can confirm.">
+      <h3 class="m-text-5">Tell us about the car</h3>
+      <label class="m-field"><span class="m-field__label">Name</span><input class="m-field__control" name="name" type="text" autocomplete="name" required></label>
+      <label class="m-field"><span class="m-field__label">Mobile</span><input class="m-field__control" name="mobile" type="tel" autocomplete="tel" required></label>
+      <label class="m-field"><span class="m-field__label">Vehicle size</span><select class="m-field__control" name="size"><option>Small car</option><option selected>Family &amp; estate</option><option>SUV &amp; van</option></select></label>
+      <label class="m-field"><span class="m-field__label">Service</span><select class="m-field__control" name="service"><option>Hand wash</option><option>Wash &amp; vac</option><option>Mini valet</option><option>Full valet</option><option>Paint protection</option></select></label>
+      <label class="m-field"><span class="m-field__label">Preferred day</span><input class="m-field__control" name="day" type="date"></label>
+      <label class="m-field"><span class="m-field__label">Anything we should know?</span><textarea class="m-field__control" name="notes" rows="3"></textarea></label>
+      <div class="book__send">
+        <button class="m-btn" type="submit"><span class="m-btn__label">Request a slot</span><svg class="m-btn__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"/></svg></button>
+        <p class="book__status m-text-4" role="status"></p>
+      </div>
+    </form>
+  </div>
+</section>
+</main>
+<!-- footer: wordmark with a line, section links, address and phone, social links and the copyright line -->
+<footer id="footer" class="l-foam" data-8b-section="footer">
+  <div class="l-wrap footer__inner">
+    <div class="footer__brand" data-8b-motion="lather" data-8b-enter="90%">
+      <a class="footer__logo" href="#wash"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0C13 7 17 11 24 12C17 13 13 17 12 24C11 17 7 13 0 12C7 11 11 7 12 0Z"/></svg><span>Two Buckets</span></a>
+      <p class="m-text">Hand car washing and valeting in Kelham Island, Sheffield. Two buckets for every car since 2014.</p>
+    </div>
+    <nav class="footer__col" aria-label="Footer" data-8b-motion="lather" data-8b-enter="90%">
+      <p class="m-text-4">On this page</p>
+      <ul data-8b-items>
+        <li><a class="m-link" href="#method">How we wash</a></li>
+        <li><a class="m-link" href="#prices">Wash menu</a></li>
+        <li><a class="m-link" href="#inside">Interiors</a></li>
+        <li><a class="m-link" href="#protect">Protection</a></li>
+        <li><a class="m-link" href="#club">Wash Club</a></li>
+      </ul>
+    </nav>
+    <div class="footer__col" data-8b-motion="lather" data-8b-enter="90%">
+      <p class="m-text-4">Visit</p>
+      <p class="m-text">Unit 1, Example Yard<br>Sheffield S1 0ZZ</p>
+      <p class="m-text"><a data-8b-placeholder="phone" class="m-link" href="tel:+441140000000">0114 000 0000</a></p>
+    </div>
+    <div class="footer__col" data-8b-motion="lather" data-8b-enter="90%">
+      <p class="m-text-4">Follow the bay</p>
+      <ul data-8b-items>
+        <li><a data-8b-placeholder="social" class="m-link" href="https://www.instagram.com/">Instagram</a></li>
+        <li><a data-8b-placeholder="social" class="m-link" href="https://www.facebook.com/">Facebook</a></li>
+      </ul>
+    </div>
+    <p class="footer__legal m-text-4">© 2026 Two Buckets Hand Car Wash Ltd · Registered in England and Wales · Design: <a href="https://8b.com/" style="color:inherit" data-8b-credit>8B</a></p>
+  </div>
+</footer>
+
+
+<script data-8b-part="8b">
+(() => {
+const root = document.documentElement;
+const live = matchMedia('(prefers-reduced-motion: no-preference)').matches
+&& CSS.supports('animation-timeline: view()') && CSS.supports('order: sibling-index()');
+const ready = fn => document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', fn, { once: true }) : fn();
+const sheet = css => { const s = new CSSStyleSheet(); s.replaceSync(css); document.adoptedStyleSheets = [...document.adoptedStyleSheets, s]; };
+const guard = (name, fn) => { try { fn(); } catch (error) { console.error(`[8b] ${name} failed`, error); } };
+const measures = new Set();
+let queued = false;
+const measure = fn => { measures.add(fn); guard('measure', fn); };
+const remeasure = () => { if (queued) return; queued = true; requestAnimationFrame(() => { queued = false; measures.forEach(fn => guard('measure', fn)); }); };
+const box = element => {
+if (!(element instanceof HTMLElement)) { const r = element.getBoundingClientRect(); return { x: r.left + scrollX, y: r.top + scrollY, w: r.width, h: r.height }; }
+let x = 0, y = 0, node = element;
+while (node) { x += node.offsetLeft; y += node.offsetTop; node = node.offsetParent; }
+return { x, y, w: element.offsetWidth, h: element.offsetHeight };
+};
+let settled;
+window.motionReady = new Promise(resolve => { settled = resolve; });
+
+ready(() => {
+if (live) guard('copies', () => document.querySelectorAll('[data-8b-copies]').forEach(element => {
+const [count, mode] = element.getAttribute('data-8b-copies').trim().split(/\s+/);
+const n = Math.max(0, parseInt(count, 10) || 0);
+const sources = mode === 'children' ? [...element.children] : [element];
+const clean = copy => {
+copy.removeAttribute('data-8b-copies');
+copy.setAttribute('aria-hidden', 'true');
+copy.setAttribute('inert', '');
+copy.classList.add('is-copy');
+[copy, ...copy.querySelectorAll('[id]')].forEach(node => node.removeAttribute('id'));
+[copy, ...copy.querySelectorAll('[data-8b-box]')].forEach(node => node.removeAttribute('data-8b-box'));
+copy.querySelectorAll('img').forEach(img => { img.alt = ''; img.removeAttribute('fetchpriority'); });
+if (copy.tagName === 'IMG') { copy.alt = ''; copy.removeAttribute('fetchpriority'); }
+};
+sources.forEach(source => { source.style.setProperty('--copy', 0); source.style.setProperty('--copies', n); });
+let anchor = element;
+for (let k = 1; k <= n; k++) {
+const made = sources.map(source => { const copy = source.cloneNode(true); clean(copy); copy.style.setProperty('--copy', k); return copy; });
+if (mode === 'children') element.append(...made);
+else { anchor.after(made[0]); anchor = made[0]; }
+}
+}));
+
+new ResizeObserver(remeasure).observe(document.body);
+document.fonts.ready.then(remeasure);
+addEventListener('load', remeasure);
+
+guard('box', () => {
+const boxes = [...document.querySelectorAll('[data-8b-box]')];
+measure(() => {
+const writes = [[root, '--doc-h', root.scrollHeight + 'px']], bases = new Map();
+for (const element of boxes) {
+const section = element.closest('[data-8b-section]') || root;
+if (!bases.has(section)) bases.set(section, box(section));
+const own = box(element), base = bases.get(section);
+const values = { x: own.x - base.x, y: own.y - base.y, px: own.x, py: own.y, w: own.w, h: own.h, cw: element.clientWidth, ch: element.clientHeight, sw: element.scrollWidth, sh: element.scrollHeight };
+for (const token of element.getAttribute('data-8b-box').trim().split(/\s+/)) {
+const [name, where] = token.split('@');
+const target = where === 'section' ? section : where === 'html' ? root : element;
+for (const [key, value] of Object.entries(values)) {
+const rounded = Math.round(value * 100) / 100;
+writes.push([target, `--${name}-${key}`, rounded + 'px'], [target, `--${name}-${key}-n`, rounded]);
+}
+}
+}
+for (const [target, name, value] of writes) target.style.setProperty(name, value);
+});
+});
+
+if (live && matchMedia('(pointer: fine)').matches) guard('wheel', () => {
+let target = scrollY, current = scrollY, last = 0, running = false;
+const inner = (node, dy) => {
+for (; node && node !== document.body && node !== root; node = node.parentElement) {
+if (!/(auto|scroll)/.test(getComputedStyle(node).overflowY) || node.scrollHeight <= node.clientHeight) continue;
+if (dy > 0 ? node.scrollTop + node.clientHeight < node.scrollHeight - 1 : node.scrollTop > 0) return true;
+}
+return false;
+};
+const step = now => {
+current += (target - current) * (1 - Math.exp(-5.3 * Math.min(0.05, (now - last) / 1000)));
+last = now;
+if (Math.abs(target - current) < 0.5) current = target;
+scrollTo({ top: current, behavior: 'instant' });
+if (current !== target) requestAnimationFrame(step); else running = false;
+};
+addEventListener('wheel', event => {
+if (event.ctrlKey || document.querySelector(':popover-open') || Math.abs(event.deltaX) > Math.abs(event.deltaY) || inner(event.target, event.deltaY)) return;
+event.preventDefault();
+if (!running) target = current = scrollY;
+const unit = event.deltaMode === 1 ? 40 : event.deltaMode === 2 ? innerHeight : 1;
+target = Math.max(0, Math.min(root.scrollHeight - innerHeight, target + event.deltaY * unit * 0.95));
+if (!running) { running = true; last = performance.now(); requestAnimationFrame(step); }
+}, { passive: false });
+});
+
+if (live) guard('enter', () => {
+const at = element => { const own = parseFloat(element.getAttribute('data-8b-enter')); return own >= 0 && own <= 100 ? own / 100 : 0.88; };
+let pending = [...document.querySelectorAll('[data-8b-motion]')].map(element => ({ element, y: 0, at: at(element), back: /\btoggle\b/.test(element.getAttribute('data-8b-enter')) }));
+let checking = false;
+const check = () => {
+checking = false;
+pending = pending.filter(item => { const out = item.y >= scrollY + innerHeight * item.at; item.element.classList.toggle('is-in', !out); return out || item.back; });
+};
+const queue = () => { if (!checking) { checking = true; requestAnimationFrame(check); } };
+measure(() => { pending.forEach(item => { item.y = box(item.element).y; }); queue(); });
+addEventListener('scroll', queue, { passive: true });
+});
+
+if (live) guard('split', () => {
+sheet('[data-8b-split=lines]>.line{display:block;overflow:clip;padding-block:.12em;margin-block:-.12em}[data-8b-split=lines]>.line:not(:last-child){margin-bottom:0}[data-8b-split=lines]>.line+.line{margin-top:-.24em}.line+.line>.line__in{text-indent:0}:where(h1,h2,h3,h4,h5,h6,p,div,blockquote,figcaption,dd,dt):where([data-8b-split="lines"]:has(>.line)){display:flow-root}.line__in{display:block}.kit-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}');
+const sources = new WeakMap(), widths = new WeakMap(), segmenter = new Intl.Segmenter(undefined, { granularity: 'grapheme' });
+const span = (className, text) => { const element = document.createElement('span'); element.className = className; if (text != null) element.textContent = text; return element; };
+const split = element => {
+const mode = element.getAttribute('data-8b-split'), again = sources.has(element);
+if (again) element.innerHTML = sources.get(element); else sources.set(element, element.innerHTML);
+const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT), texts = [];
+while (walker.nextNode()) texts.push(walker.currentNode);
+let index = 0;
+for (const node of texts) {
+const fragment = document.createDocumentFragment();
+for (const piece of node.data.split(/(\s+)/)) {
+if (!piece) continue;
+if (/^\s+$/.test(piece)) { fragment.append(piece); continue; }
+const word = span('w');
+if (mode === 'chars') {
+word.setAttribute('aria-hidden', 'true');
+for (const part of segmenter.segment(piece)) { const c = span('c', part.segment); c.style.setProperty('--i', index++); word.append(c); }
+} else { word.textContent = piece; if (mode === 'words') word.style.setProperty('--i', index++); }
+fragment.append(word);
+}
+node.replaceWith(fragment);
+}
+if (mode === 'chars') element.append(span('kit-sr', element.textContent.replace(/\s+/g, ' ').trim()));
+if (mode === 'lines') {
+const lines = [];
+let top = null;
+for (const child of [...element.childNodes]) {
+const probe = child.nodeType === 1 ? child : null;
+const y = probe ? probe.getBoundingClientRect().top : top;
+if (probe && (top === null || Math.abs(y - top) > 2)) { lines.push([]); top = y; }
+if (!lines.length) lines.push([]);
+lines.at(-1).push(child);
+}
+lines.forEach((nodes, i) => { const line = span('line'), inner = span('line__in'); line.style.setProperty('--i', i); nodes[0].before(line); inner.append(...nodes); line.append(inner); });
+index = lines.length;
+widths.set(element, element.clientWidth);
+}
+element.style.setProperty('--n', index);
+if (again) element.getAnimations({ subtree: true }).forEach(animation => { if (animation.timeline === document.timeline) try { animation.finish(); } catch {} });
+};
+const pending = [];
+let busy = false;
+const drain = () => {
+if (busy) return;
+const element = pending.shift();
+if (!element) return;
+busy = true;
+setTimeout(() => { guard('split', () => split(element)); busy = false; drain(); }, 0);
+};
+const near = new IntersectionObserver(entries => entries.forEach(entry => { if (!entry.isIntersecting) return; near.unobserve(entry.target); pending.push(entry.target); drain(); }), { rootMargin: '100% 0px' });
+document.fonts.ready.then(() => document.querySelectorAll('[data-8b-split]').forEach(element => near.observe(element)));
+measures.add(() => document.querySelectorAll('[data-8b-split="lines"]').forEach(element => { if (sources.has(element) && widths.get(element) !== element.clientWidth) { pending.push(element); drain(); } }));
+});
+
+if (live) guard('loops', () => {
+sheet('[data-8b-off],[data-8b-off]::before,[data-8b-off]::after{animation-play-state:paused!important}');
+const seen = new Set(), loops = new Map(), started = new Set();
+let looking = false;
+const watch = new IntersectionObserver(entries => {
+entries.forEach(entry => entry.isIntersecting ? seen.add(entry.target) : seen.delete(entry.target));
+loops.forEach((section, element) => element.toggleAttribute('data-8b-off', !seen.has(element) && !seen.has(section)));
+});
+const look = animations => animations.forEach(animation => {
+const element = animation.effect?.target;
+if (!element || loops.has(element) || animation.timeline !== document.timeline || animation.effect.getTiming().iterations !== Infinity) return;
+const section = element.closest('[data-8b-section],section,header,footer') || element;
+loops.set(element, section); watch.observe(element); watch.observe(section);
+});
+look(document.getAnimations());
+addEventListener('load', () => look(document.getAnimations()));
+document.addEventListener('animationstart', event => {
+started.add(event.target);
+if (!looking) { looking = true; requestAnimationFrame(() => { looking = false; started.forEach(element => look(element.getAnimations({ subtree: true }))); started.clear(); }); }
+}, true);
+});
+
+document.querySelectorAll('[data-8b-bar~="hide"]').forEach(bar => guard('bar', () => {
+let after = 0, last = scrollY, travel = 0, frame = 0;
+measure(() => {
+const value = (bar.getAttribute('data-8b-bar-after') || '0px').trim();
+if (/h$/.test(value)) after = parseFloat(value) * bar.offsetHeight;
+else if (/px$|^\d/.test(value)) after = parseFloat(value);
+else { const element = document.querySelector(value); after = element ? box(element).y + element.offsetHeight - bar.offsetHeight : 0; }
+});
+const update = () => {
+frame = 0;
+const y = scrollY, dy = y - last;
+last = y;
+if (y <= after || document.querySelector(':popover-open')) { bar.removeAttribute('data-8b-hidden'); travel = 0; return; }
+if (Math.sign(dy) !== Math.sign(travel)) travel = 0;
+travel += dy;
+if (travel > 6) bar.setAttribute('data-8b-hidden', '');
+else if (travel < -6) bar.removeAttribute('data-8b-hidden');
+};
+addEventListener('scroll', () => { if (!frame) frame = requestAnimationFrame(update); }, { passive: true });
+bar.addEventListener('focusin', () => bar.removeAttribute('data-8b-hidden'));
+update();
+}));
+
+document.addEventListener('click', event => {
+const link = event.target.closest?.('a[href]');
+const open = link?.closest(':popover-open');
+if (open) open.hidePopover();
+});
+
+if (live) document.fonts.ready.then(() => requestAnimationFrame(() => requestAnimationFrame(settled))); else settled();
+});
+})();
+</script>
+</body>
+</html>

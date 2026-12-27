@@ -1,0 +1,10 @@
+import fs from "node:fs";
+const file=process.argv[2];if(!file)throw Error("Pass Lighthouse JSON path");
+const report=JSON.parse(fs.readFileSync(file,"utf8"));
+const score=Math.round(report.categories.performance.score*100);
+const accessibility=Math.round(report.categories.accessibility.score*100);
+const lcp=report.audits["largest-contentful-paint"].numericValue;
+const cls=report.audits["cumulative-layout-shift"].numericValue;
+const result={performance:score,accessibility,lcpMs:Math.round(lcp),cls};
+console.log(JSON.stringify(result));
+if(score<90||accessibility<90||lcp>=2500||cls>=0.1)process.exitCode=1;

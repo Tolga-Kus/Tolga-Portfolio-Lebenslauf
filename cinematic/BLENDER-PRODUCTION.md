@@ -1,0 +1,2 @@
+# Blender production / V35
+Original segmented ice dome with curved beveled individual blocks, physically based materials, independent lighting and a rendered proof image. Export GLB, editable BLEND and PNG. No third-party model is copied. Run `blender --background --python-exit-code 1 --python cinematic/blender-ice.py -- studio-output`. The GitHub workflow installs Blender on a standard public Ubuntu runner and generates the assets. The preview website remains unchanged until the generated model is reviewed and integrated; workflow success is not a visual acceptance test.

@@ -1,0 +1,22 @@
+{
+  "schema": "mos.company-profile/v1",
+  "slug": "beispiel-praxis",
+  "fictional": true,
+  "industry": "praxis",
+  "brand": { "name": "Praxis Lindenhof", "logoText": "PL" },
+  "city": "Beispielstadt",
+  "claim": "Beweglich bleiben.",
+  "subline": "Physiotherapie mit Zeit für Ihren Rücken",
+  "about": "Fiktive Physiotherapie-Praxis mit drei Behandlungsräumen. Behandlung nach ärztlicher Verordnung oder als Selbstzahlerleistung. Alle Angaben sind erfunden.",
+  "services": [
+    { "title": "Krankengymnastik", "text": "Gezielte Übungen nach Verordnung." },
+    { "title": "Manuelle Therapie", "text": "Behandlung von Gelenken und Muskulatur." },
+    { "title": "Rücken-Training", "text": "Haltung und Kraft für Menschen mit viel Bildschirmarbeit." }
+  ],
+  "proof": [
+    { "kind": "certificate", "text": "Beispiel-Zertifikat „Manuelle Therapie“ (fiktiv, nur Demo)", "source": "fiktives Beispielprofil", "verified": true }
+  ],
+  "contact": { "phone": "+49 000 2468100", "email": "termin@praxis-lindenhof.example", "address": "Lindenallee 3, 00000 Beispielstadt" },
+  "colors": { "primary": "#3fa89c" },
+  "sources": [{ "field": "about", "origin": "sample", "ref": "fiktives Beispielprofil" }]
+}

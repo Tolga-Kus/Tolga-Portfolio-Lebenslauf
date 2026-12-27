@@ -1,0 +1,21 @@
+{
+  "schema": "mos.company-profile/v1",
+  "slug": "beispiel-handwerk",
+  "fictional": true,
+  "industry": "handwerk",
+  "brand": { "name": "Kessler Haustechnik", "logoText": "KH" },
+  "city": "Musterhausen",
+  "claim": "Wärme, Wasser, Strom.",
+  "about": "Fiktiver Meisterbetrieb für Heizung, Sanitär und Elektro. Ein festes Team plant, baut ein und bleibt für Wartung erreichbar. Alle Angaben sind erfunden.",
+  "services": [
+    { "title": "Bad & Sanitär", "text": "Planung und Umbau von Bädern, barrierearm auf Wunsch." },
+    { "title": "Heizung & Wärmepumpe", "text": "Beratung, Einbau und Wartung moderner Heizsysteme." },
+    { "title": "Elektro & Smart Home", "text": "Leitungen, Zählerschrank, Licht- und Heizungssteuerung." },
+    { "title": "Notdienst-Anfragen", "text": "Klärung per Telefon, wann jemand kommen kann." }
+  ],
+  "proof": [
+    { "kind": "testimonial", "text": "Ausgedachte Stimme ohne Bestätigung", "source": "", "verified": false }
+  ],
+  "contact": { "phone": "+49 000 7654321", "address": "Beispielweg 7, 00000 Musterhausen", "hours": "Mo–Fr 7–16 Uhr (fiktiv)" },
+  "sources": [{ "field": "about", "origin": "sample", "ref": "fiktives Beispielprofil" }]
+}

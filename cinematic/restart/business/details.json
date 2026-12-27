@@ -1,0 +1,202 @@
+{
+  "logistik": {
+    "title": "Warenflüsse ohne Blindflug",
+    "problem": "Lieferschein, Buchung und tatsächlicher Bestand werden getrennt geprüft. Abweichungen verursachen Rückfragen und Nacharbeit.",
+    "cases": [
+      "Wareneingang: Lieferavis, Scan und Bestellposition abgleichen",
+      "Bestand: Soll-/Ist-Abweichungen in einer Prüfliste zusammenführen",
+      "Versand: Freigabe und Zeitfenster vor der Übergabe kontrollieren"
+    ],
+    "kpi": "Minuten je Wareneingang; ungeklärte Abweichungen; Nachbuchungen",
+    "pilot": "Eine Warengruppe, anonymisierte Lieferdaten, 30–50 Testvorgänge; Buchungen bleiben zunächst im Testsystem.",
+    "source": "S. 62–75, 88–113; Logistiktransfer als vorgeschlagener Pilot",
+    "labels": [
+      "AVIS",
+      "SCAN",
+      "ABGLEICH",
+      "FREIGABE"
+    ],
+    "color": "#b8f16a",
+    "icon": "warehouse"
+  },
+  "office": {
+    "title": "Posteingang wird Arbeitsprozess",
+    "problem": "E-Mails, Dokumente, Zuständigkeiten und Fristen verteilen sich auf mehrere Programme.",
+    "cases": [
+      "Anfrage klassifizieren und zuständigem Team zuordnen",
+      "Antwortentwurf aus freigegebenen Informationen erstellen",
+      "Frist, Rückfrage und Übergabestatus dokumentieren"
+    ],
+    "kpi": "Bearbeitungszeit pro Nachricht; Rückfragen; offene Vorgänge",
+    "pilot": "Ein Funktionspostfach, anonymisierte Nachrichten, Entwürfe ohne automatische Aussendung.",
+    "source": "S. 3–4, 50–56, 93–105",
+    "labels": [
+      "EINGANG",
+      "SORTIEREN",
+      "ENTWURF",
+      "PRÜFUNG"
+    ],
+    "color": "#89dbe8",
+    "icon": "office"
+  },
+  "sales": {
+    "title": "Vom Bedarf zum konkreten Angebot",
+    "problem": "Unstrukturierte Recherche und wiederholte Standardangebote erschweren eine gezielte Kundenansprache.",
+    "cases": [
+      "Unternehmen und konkreten Bedarf recherchieren",
+      "Individuelle Lösungsskizze und Angebot vorbereiten",
+      "Kontaktfreigabe, Rückmeldung und nächste Schritte erfassen"
+    ],
+    "kpi": "Zeit bis Angebotsentwurf; qualifizierte Gespräche; Angebotsquote",
+    "pilot": "Zehn ausgewählte Unternehmen, nachweisbare Bedarfshypothesen, zulässige Kontaktwege und manuelle Freigabe.",
+    "source": "S. 36–38, 125–130",
+    "labels": [
+      "BEDARF",
+      "ANALYSE",
+      "ANGEBOT",
+      "GESPRÄCH"
+    ],
+    "color": "#e5b878",
+    "icon": "sales"
+  },
+  "shop": {
+    "title": "Produkte und Handel kontrolliert verbinden",
+    "problem": "Produktinformationen, Kosten, Verkaufsdaten und Shop-Aktionen werden häufig getrennt verwaltet.",
+    "cases": [
+      "Produktdaten und Preisentwurf vorbereiten",
+      "Deckungsbeitrag mit tatsächlichen Kosten berechnen",
+      "Digitale Auslieferung nach bestätigtem Zahlungsereignis prüfen"
+    ],
+    "kpi": "Zeit je Produkt; Fehlerquote im Katalog; realisierter Deckungsbeitrag",
+    "pilot": "Ein Testshop, fünf Produkte, kontrollierte Test- und Live-Daten sowie Freigabe vor Veröffentlichung.",
+    "source": "S. 39–40, 48–49, 65; historische Shopify-Einzeltests am 11.11.2026",
+    "labels": [
+      "PRODUKT",
+      "KOSTEN",
+      "SHOP",
+      "PRÜFUNG"
+    ],
+    "color": "#c8ed76",
+    "icon": "shop"
+  },
+  "social": {
+    "title": "Eine Idee. Mehrere Kanäle.",
+    "problem": "Wiederholte Content-Erstellung und unterschiedliche Plattformformate verursachen doppelte Arbeit.",
+    "cases": [
+      "Redaktionsbriefing in plattformspezifische Entwürfe umsetzen",
+      "Medien und Texte vor Veröffentlichung auf Qualität prüfen",
+      "Kampagnenkennzahlen aus belegten Quellen vergleichen"
+    ],
+    "kpi": "Zeit je Content-Stück; Freigabequote; qualifizierte Interaktionen",
+    "pilot": "Eine Themenserie, zwei Kanäle, menschliche Qualitäts- und Veröffentlichungsfreigabe.",
+    "source": "S. 43–47, 64, 97–105; historischer Veröffentlichungsnachweis",
+    "labels": [
+      "BRIEFING",
+      "VARIANTEN",
+      "REVIEW",
+      "KANÄLE"
+    ],
+    "color": "#ec9eb9",
+    "icon": "social"
+  },
+  "web": {
+    "title": "Digitale Kundenwege statt reiner Webseiten",
+    "problem": "Angebote, Zielseiten und Kontaktmöglichkeiten sind nicht immer auf dasselbe Kundenproblem abgestimmt.",
+    "cases": [
+      "Landingpage passend zu einem klaren Angebot entwickeln",
+      "Interaktive Projekt-Demo mit verständlicher Kontaktstrecke verbinden",
+      "Kundenwege und Formulare anhand realer Tests optimieren"
+    ],
+    "kpi": "Ladezeit; Kontaktabschlüsse; qualifizierte Anfragen",
+    "pilot": "Eine Zielgruppe, ein Angebot, eine Seite mit überprüfbarem Kontaktweg; keine garantierte Conversion.",
+    "source": "S. 36–38, 43–47, 108–110, 125–130",
+    "labels": [
+      "ANGEBOT",
+      "ERLEBNIS",
+      "KONTAKT",
+      "MESSUNG"
+    ],
+    "color": "#b0a7f6",
+    "icon": "web"
+  },
+  "dev": {
+    "title": "Softwareänderungen nachvollziehbar entwickeln",
+    "problem": "Anforderungen und KI-generierte Änderungen sind ohne feste Prüfschritte schwer reproduzierbar.",
+    "cases": [
+      "Codebestand und technische Anforderungen strukturiert prüfen",
+      "Änderungsvorschlag mit Diff und Sicherheitsprüfung erstellen",
+      "Tests, Review und Freigabe vor Übernahme dokumentieren"
+    ],
+    "kpi": "Durchlaufzeit bis Review; Regressionen; Nacharbeitsquote",
+    "pilot": "Ein begrenzter Analyse- oder Patch-Auftrag in einer separaten Entwicklungsumgebung.",
+    "source": "S. 5–8, 59–60; datierter Nachweis für Repository-Recherche und Patch-Speicherung",
+    "labels": [
+      "ANFORDERUNG",
+      "CODE",
+      "TEST",
+      "REVIEW"
+    ],
+    "color": "#9ec3ff",
+    "icon": "dev"
+  },
+  "automation": {
+    "title": "Systeme verbinden, Übergaben reduzieren",
+    "problem": "Daten werden mehrfach übertragen; Fehler und unklare Zuständigkeiten erschweren Wiederholbarkeit.",
+    "cases": [
+      "Daten aus zwei autorisierten Quellen zusammenführen",
+      "Regelbasierte Prüfung und Freigabe in einen Ablauf einbauen",
+      "Fehlerfälle und Wiederholungen nachvollziehbar behandeln"
+    ],
+    "kpi": "Manuelle Übergaben; Ausnahmefälle; erfolgreiche Testläufe",
+    "pilot": "Ein definierter Workflow mit Testdaten, Dublettenprüfung, Abbruchregeln und Protokollierung.",
+    "source": "S. 2–4, 88–119; Ausführungsreife pro Integration gesondert prüfen",
+    "labels": [
+      "QUELLE",
+      "REGEL",
+      "FREIGABE",
+      "ERGEBNIS"
+    ],
+    "color": "#8de0c0",
+    "icon": "automation"
+  },
+  "production": {
+    "title": "Medienproduktion aus einem Briefing",
+    "problem": "Bild-, Video-, Audio- und Textvarianten entstehen häufig ohne gemeinsame Versionsführung.",
+    "cases": [
+      "Briefing und Storyboard strukturieren",
+      "Vorhandene freigegebene Medien wiederverwenden",
+      "Varianten, Nutzungsrechte und Kosten vor Ausgabe prüfen"
+    ],
+    "kpi": "Zeit je Variante; Wiederverwendung; Produktionskosten",
+    "pilot": "Ein Produkt, drei Medienvarianten mit eigenen oder lizenzierten Assets; Anbieter und Kosten vorab klären.",
+    "source": "S. 41–42, 43–47, 123–130",
+    "labels": [
+      "BRIEFING",
+      "MEDIEN",
+      "VARIANTEN",
+      "FREIGABE"
+    ],
+    "color": "#f3c087",
+    "icon": "production"
+  },
+  "control": {
+    "title": "Aufträge und Entscheidungen im Überblick",
+    "problem": "Aufgaben, Freigaben, Agenten und Ergebnisse sind schwer gemeinsam nachzuverfolgen.",
+    "cases": [
+      "Auftrag mit Ziel, Verantwortlichkeit und Umfang erfassen",
+      "Entwurf und tatsächliche Ausführung klar unterscheiden",
+      "Ergebnisbelege, offene Entscheidungen und Folgeschritte zusammenführen"
+    ],
+    "kpi": "Offene Freigaben; Zeit bis Entscheidung; belegte Ergebnisse",
+    "pilot": "Ein Team und drei wiederkehrende Aufträge; Rollen, Eskalation und Freigabe vor jeder externen Aktion festlegen.",
+    "source": "S. 1–13, 50–56, 67–74, 88–145",
+    "labels": [
+      "AUFTRAG",
+      "AGENT",
+      "PRÜFUNG",
+      "BELEG"
+    ],
+    "color": "#d5ef8c",
+    "icon": "control"
+  }
+}

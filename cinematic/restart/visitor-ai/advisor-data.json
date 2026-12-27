@@ -1,0 +1,188 @@
+{
+  "services": [
+    {
+      "id": "logistik",
+      "title": "Logistik & Warenfluss",
+      "benefit": "Abweichungen erkennen, bevor sie Nacharbeit verursachen.",
+      "description": "Avis, Lieferschein und Bestand vergleichen; Klärfälle und Übergaben strukturieren.",
+      "caseId": "wareneingang",
+      "evidence": "Pilot"
+    },
+    {
+      "id": "office",
+      "title": "Büro & Kommunikation",
+      "benefit": "Weniger Zeit im Postfach und bei Terminübertragungen.",
+      "description": "Anfragen strukturieren, Antwortentwürfe vorbereiten und Termine kontrolliert erfassen.",
+      "caseId": "mail",
+      "evidence": "Einzelnachweis"
+    },
+    {
+      "id": "sales",
+      "title": "Vertrieb & Akquise",
+      "benefit": "Vom Kundenbedarf zum nachvollziehbaren Angebot.",
+      "description": "Unternehmen recherchieren, Bedarf erfassen, Angebotsentwurf und Kundenportal verbinden.",
+      "caseId": "dachkraft",
+      "evidence": "Lokal getestet"
+    },
+    {
+      "id": "shop",
+      "title": "E-Commerce",
+      "benefit": "Produkte und Preise kontrollierter verwalten.",
+      "description": "Artikelpflege, Preisprüfung, Zahlungslink und digitale Auslieferung vorbereiten.",
+      "caseId": "shopify",
+      "evidence": "Development-Shop"
+    },
+    {
+      "id": "social",
+      "title": "Social Media",
+      "benefit": "Inhalte vorbereiten statt dieselben Aufgaben wiederholen.",
+      "description": "Kampagnenbriefings, Content-Entwürfe und kontrollierte Medienübergaben.",
+      "caseId": "tiktok",
+      "evidence": "Einzelnachweis"
+    },
+    {
+      "id": "web",
+      "title": "Webseiten & Funnel",
+      "benefit": "Aus einem Angebot einen klaren Kundenweg entwickeln.",
+      "description": "Interaktive Landingpages, Angebotsversionen und erreichbare Kontaktwege gestalten.",
+      "caseId": "landing",
+      "evidence": "Einzelnachweis"
+    },
+    {
+      "id": "dev",
+      "title": "KI-Coding",
+      "benefit": "Softwareänderungen nachvollziehbar entwickeln.",
+      "description": "Code analysieren, Änderungen prüfen und Ergebnisse mit Versionsbezug dokumentieren.",
+      "caseId": "patch",
+      "evidence": "Dokumentierter Test"
+    },
+    {
+      "id": "automation",
+      "title": "Workflow-Automatisierung",
+      "benefit": "Manuelle Übergaben reduzieren und Fehler sichtbar machen.",
+      "description": "Datenflüsse, Trigger, Freigaben und definierte Schnittstellen verbinden.",
+      "caseId": "make",
+      "evidence": "Einzelnachweis"
+    },
+    {
+      "id": "production",
+      "title": "Medienproduktion",
+      "benefit": "Aus einem Briefing mehrere verwertbare Medien entwickeln.",
+      "description": "Dokumente, Storyboards, Videos, Mockups und Karussells strukturiert vorbereiten.",
+      "caseId": "media",
+      "evidence": "Lokal getestet"
+    },
+    {
+      "id": "control",
+      "title": "Unternehmenssteuerung",
+      "benefit": "Aufgaben, Freigaben und Ergebnisse an einem Ort nachvollziehen.",
+      "description": "Jarvis, Auftragsstruktur, Prüfprozesse und Ergebnisprotokolle verbinden.",
+      "caseId": "review",
+      "evidence": "Dokumentierter Test"
+    }
+  ],
+  "sectors": [
+    {
+      "id": "industrie",
+      "title": "Industrie & Logistik",
+      "intro": "Warenbewegungen, Abweichungen und Übergaben nachvollziehbar machen.",
+      "keys": [
+        "logistik",
+        "automation",
+        "control"
+      ],
+      "examples": [
+        "Lieferavis und Wareneingang abgleichen",
+        "Bestandsdifferenzen strukturiert prüfen",
+        "Freigabe vor ERP-Buchung"
+      ],
+      "kpi": "Durchlaufzeit je Lieferung, offene Abweichungen, Nacharbeit",
+      "pilot": "Eine Warengruppe und 30–50 anonymisierte Testvorgänge; kein produktiver Schreibzugriff ohne Abnahme."
+    },
+    {
+      "id": "handel",
+      "title": "Handel & Online-Shops",
+      "intro": "Produktdaten, Kosten und Auslieferung in einem kontrollierten Ablauf verbinden.",
+      "keys": [
+        "shop",
+        "production",
+        "automation"
+      ],
+      "examples": [
+        "Produktbeschreibung und Preis prüfen",
+        "Shop- und Zahlungsereignisse abgleichen",
+        "Digitale Auslieferung im Testshop überprüfen"
+      ],
+      "kpi": "Zeit pro Produkt, Katalogfehler, tatsächlicher Deckungsbeitrag",
+      "pilot": "Fünf Testprodukte, dokumentierte Preisfreigabe und getrennte Test-/Live-Daten."
+    },
+    {
+      "id": "dienstleistung",
+      "title": "Dienstleister & Verwaltung",
+      "intro": "Wiederkehrende Anfragen schneller in geprüfte Arbeitsschritte überführen.",
+      "keys": [
+        "office",
+        "sales",
+        "control"
+      ],
+      "examples": [
+        "Anfragen nach Anliegen und Frist sortieren",
+        "Antwort oder Angebot vorbereiten",
+        "Offene Aufgaben und Zuständigkeiten sichtbar halten"
+      ],
+      "kpi": "Zeit je Anfrage, Rückfragen, offene Vorgänge",
+      "pilot": "Ein Funktionspostfach und anonymisierte Beispiele; keine automatische Aussendung."
+    },
+    {
+      "id": "handwerk",
+      "title": "Handwerk & Bau",
+      "intro": "Vom ersten Kundenkontakt zur nachvollziehbaren Projektanfrage.",
+      "keys": [
+        "sales",
+        "web",
+        "office"
+      ],
+      "examples": [
+        "Bedarf und Leistungsumfang einer Anfrage erfassen",
+        "Passende Angebotsseite und Kontaktstrecke vorbereiten",
+        "Rückmeldungen und Freigaben dokumentieren"
+      ],
+      "kpi": "Qualifizierte Anfragen, Zeit bis Entwurf, Übergabefehler",
+      "pilot": "Ein abgegrenztes Angebot und eine Landingpage; zunächst manuelle Angebotsfreigabe."
+    },
+    {
+      "id": "agenturen",
+      "title": "Agenturen & Marketing",
+      "intro": "Medien und Kampagnenvarianten aus einem strukturierten Briefing entwickeln.",
+      "keys": [
+        "social",
+        "production",
+        "web"
+      ],
+      "examples": [
+        "Content-Varianten für zwei Kanäle vorbereiten",
+        "Medienrechte und Qualität prüfen",
+        "Landingpage und Kontaktweg testen"
+      ],
+      "kpi": "Produktionszeit, Freigabequote, qualifizierte Anfragen",
+      "pilot": "Eine Themenserie, drei Varianten und messbare Testziele; Veröffentlichung nach Freigabe."
+    },
+    {
+      "id": "software",
+      "title": "Softwareteams & IT",
+      "intro": "KI-gestützte Entwicklungsprozesse prüfbar organisieren.",
+      "keys": [
+        "dev",
+        "automation",
+        "control"
+      ],
+      "examples": [
+        "Codebestand commit-gebunden untersuchen",
+        "Patch-Vorschlag und Prüfbelege erstellen",
+        "Review, Test und Übergabe nachvollziehen"
+      ],
+      "kpi": "Review-Durchlaufzeit, Regressionen, Nacharbeit",
+      "pilot": "Ein begrenzter Analyse- oder Patch-Auftrag im Testrepository; produktive Ausführung separat abnehmen."
+    }
+  ]
+}

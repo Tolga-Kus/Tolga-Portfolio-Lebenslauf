@@ -1,0 +1,36 @@
+name: Portfolio visual browser QA
+on:
+  push:
+    branches: [portfolio-v21-explorable-universe]
+    paths:
+      - 'cinematic/visual-qa.mjs'
+      - '.github/workflows/portfolio-visual-qa.yml'
+      - 'cinematic/v31.mjs'
+      - 'cinematic/v31.css'
+      - 'cinematic/v31.html'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  visual:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build current site
+        run: bash build.sh
+      - name: Install browser test tools
+        run: |
+          npm install --no-save --no-audit --no-fund playwright
+          npx playwright install --with-deps chromium webkit
+      - name: Run real browser checks
+        run: |
+          python3 -m http.server 8080 --directory public > /tmp/portfolio-http.log 2>&1 &
+          node cinematic/visual-qa.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: portfolio-visual-qa
+          path: visual-qa/
+          retention-days: 7
+          if-no-files-found: warn

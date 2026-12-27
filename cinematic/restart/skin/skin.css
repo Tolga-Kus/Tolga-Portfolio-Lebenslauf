@@ -1,0 +1,203 @@
+/* MASCHINE OS platform skin — the homepage design system as one shared layer for every platform page.
+   Source of the values: the homepage (lumen-assets/style.css :root, .btn, .nav, .footer, .wordmark).
+   Everything is scoped to html[data-mos-skin] (specificity 0,1,1) so it wins over each page family's own :root
+   tokens without !important, and pages without the attribute are untouched. Motion: transform/opacity only. */
+html[data-mos-skin]{
+  --skin-bg:#07080b;--skin-bg-1:#0b0d12;--skin-panel:rgb(18 21 28/.78);--skin-raise:#1a1e27;
+  --skin-line:rgb(160 172 196/.14);--skin-line-2:rgb(160 172 196/.26);
+  --skin-ink:#f4f5f7;--skin-ink-80:rgb(244 245 247/.8);--skin-muted:rgb(244 245 247/.66);
+  --skin-accent:#ff6a2b;--skin-accent-2:#ff9a5c;--skin-accent-ink:#1a0800;
+  --skin-sans:"Geist",ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --skin-serif:"Instrument Serif","Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
+  --skin-mono:"Geist Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --skin-ease:cubic-bezier(.16,1,.3,1);
+  --skin-radius:20px;--skin-radius-sm:12px;
+
+  /* family token remaps: business / home shell */
+  --bg:var(--skin-bg);--bg-2:var(--skin-bg-1);--panel:var(--skin-raise);--line:var(--skin-line-2);--text:var(--skin-ink);
+  --muted:#b9bdc6;--accent:var(--skin-accent);
+  --mos-bg:var(--skin-bg);--mos-panel:#12151c;--mos-line:#262b36;--mos-ink:var(--skin-ink);--mos-muted:#b4bac6;--mos-accent:var(--skin-accent);
+  /* functions catalogue / hub */
+  --ink:var(--skin-ink);--ink-2:var(--skin-muted);--ink-dim:#b4bac6;--ink-faint:#9097a6;
+  --violet:var(--skin-accent);--cyan:var(--skin-accent-2);--amber:var(--skin-accent);
+  --grad:linear-gradient(120deg,var(--skin-accent),var(--skin-accent-2));
+  /* design library, learning pilot, logistics experience, customer portal, prospect studio */
+  --gold:var(--skin-accent-2);--a:var(--skin-accent-2);
+
+  color-scheme:dark;background:var(--skin-bg);color:var(--skin-ink);
+  -webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;
+}
+html[data-mos-skin] body{background:transparent;color:var(--skin-ink);font-family:var(--skin-sans)}
+html[data-mos-skin] ::selection{background:rgb(255 106 43/.35);color:#fff}
+
+/* ---------- universe background (same scene as the homepage planet, raw WebGL; poster underneath) ---------- */
+.mos-universe{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden;contain:strict}
+.mos-universe-poster,.mos-universe canvas{position:absolute;inset:0;width:100%;height:100%}
+.mos-universe-poster{background:
+  radial-gradient(circle at 76% 30%,rgb(255 106 43/.42) 0,transparent 11%),
+  radial-gradient(ellipse 22% 5.5% at 76% 31%,transparent 62%,rgb(255 190 150/.45) 64%,transparent 70%),
+  radial-gradient(circle at 76% 30%,#3a1a0e 0 8.6%,transparent 9%),
+  radial-gradient(circle at 20% 30%,#ffffff55 0 1px,transparent 1.5px) 0 0/97px 89px,
+  radial-gradient(circle at 60% 70%,#ffffff40 0 1px,transparent 1.5px) 0 0/151px 137px,
+  radial-gradient(ellipse at 72% 30%,rgb(255 106 43/.16),transparent 58%),
+  var(--skin-bg,#07080b)}
+.mos-universe canvas{opacity:0;transition:opacity 1.2s var(--skin-ease)}
+[data-universe="live"] .mos-universe canvas{opacity:1}
+/* left-to-right veil keeps copy readable; a second veil darkens everything below the first screen */
+.mos-universe::after{content:"";position:absolute;inset:0;
+  background:linear-gradient(90deg,var(--skin-bg) 0,rgb(7 8 11/.6) 42%,rgb(7 8 11/.12) 78%),
+             linear-gradient(180deg,transparent 55%,rgb(7 8 11/.55))}
+@supports (animation-timeline:scroll()){
+  @media (prefers-reduced-motion:no-preference){
+    .mos-universe{animation:mos-skin-dim linear both;animation-timeline:scroll(root);animation-range:0 120vh}
+  }
+}
+@keyframes mos-skin-dim{to{opacity:.42}}
+
+/* ---------- type ---------- */
+html[data-mos-skin] :is(h1,h2,h3){font-family:var(--skin-sans);text-wrap:balance}
+html[data-mos-skin] h1{font-weight:500;letter-spacing:-.045em;line-height:1}
+html[data-mos-skin] h2{font-weight:500;letter-spacing:-.035em;line-height:1.05}
+html[data-mos-skin] :is(h1,h2) em,html[data-mos-skin] .mos-skin-accent{font-family:var(--skin-serif);font-style:italic;font-weight:400;
+  letter-spacing:-.015em;color:var(--skin-ink-80);padding-right:.06em}
+html[data-mos-skin] :is(.lead,.hero p:not(.eyebrow):not(.kicker)){color:var(--skin-muted)}
+html[data-mos-skin] :is(.eyebrow,.kicker,.mx-kicker,.mos-kicker,.hero-kicker){display:inline-flex;align-items:center;gap:.6em;
+  font-family:var(--skin-sans);font-weight:500;font-size:13px;letter-spacing:.04em;text-transform:none;color:var(--skin-muted)}
+html[data-mos-skin] :is(.eyebrow,.kicker,.mx-kicker,.mos-kicker,.hero-kicker)::before{content:"";flex:none;width:6px;height:6px;
+  border-radius:50%;background:var(--skin-accent);box-shadow:0 0 12px var(--skin-accent)}
+html[data-mos-skin] a{text-decoration-color:rgb(255 154 92/.5);text-underline-offset:.22em}
+html[data-mos-skin] :focus-visible{outline:2px solid var(--skin-accent-2);outline-offset:3px}
+
+/* ---------- buttons: homepage .btn-primary / .btn-ghost ---------- */
+html[data-mos-skin] :is(a.action:not(.secondary),a.btn,a.button:not(.secondary),a.primary,.actions>a:first-child,button[type=submit]){
+  display:inline-flex;align-items:center;justify-content:center;gap:.5em;min-height:44px;padding:0 22px;border-radius:999px;border:0;
+  color:var(--skin-accent-ink);font-weight:600;text-decoration:none;
+  background:radial-gradient(70% 90% at 30% -10%,rgb(255 255 255/.5),transparent 60%),linear-gradient(180deg,#ff8a4f,#ff5a17);
+  box-shadow:inset 0 1px 0 rgb(255 255 255/.5),inset 0 -3px 0 rgb(120 30 0/.32),0 10px 28px -10px rgb(255 106 43/.75),0 0 0 1px rgb(255 140 80/.4);
+  transition:transform .3s var(--skin-ease),box-shadow .35s var(--skin-ease)}
+html[data-mos-skin] :is(a.action:not(.secondary),a.btn,a.button:not(.secondary),a.primary,.actions>a:first-child,button[type=submit]):hover{transform:translateY(-1px);
+  box-shadow:inset 0 1px 0 rgb(255 255 255/.55),inset 0 -3px 0 rgb(120 30 0/.32),0 14px 34px -10px rgb(255 106 43/.95),0 0 0 1px rgb(255 160 110/.55)}
+html[data-mos-skin] :is(a.action:not(.secondary),a.btn,a.button:not(.secondary),a.primary,button[type=submit]):active{transform:translateY(1px)}
+html[data-mos-skin] :is(a.action.secondary,a.button.secondary,a.cta:not(:first-child),.actions>a+a){display:inline-flex;align-items:center;justify-content:center;
+  min-height:44px;padding:0 20px;border-radius:999px;border:0;color:var(--skin-ink);font-weight:500;text-decoration:none;
+  background:rgb(255 255 255/.04);box-shadow:inset 0 1px 0 rgb(255 255 255/.08),0 0 0 1px var(--skin-line-2);
+  transition:background .25s,transform .3s var(--skin-ease)}
+html[data-mos-skin] :is(a.action.secondary,a.button.secondary,a.cta:not(:first-child),.actions>a+a):hover{background:rgb(255 255 255/.09);transform:translateY(-1px)}
+html[data-mos-skin] button:disabled{opacity:.5;cursor:not-allowed;transform:none}
+
+/* ---------- form fields in the tools: same glass surface as the homepage cards ---------- */
+html[data-mos-skin] :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not([type=file]),select,textarea){
+  background:rgb(255 255 255/.035);color:var(--skin-ink);border:1px solid var(--skin-line-2);border-radius:var(--skin-radius-sm)}
+html[data-mos-skin] :is(input,select,textarea):focus-visible{border-color:var(--skin-accent-2);outline:2px solid rgb(255 154 92/.45);outline-offset:1px}
+html[data-mos-skin] :is(input,select,textarea)::placeholder{color:#8a909c}
+html[data-mos-skin] select option{background:#12151c;color:var(--skin-ink)}
+html[data-mos-skin]{accent-color:var(--skin-accent)}
+
+/* ---------- header: homepage floating glass bar ---------- */
+html[data-mos-skin] .mos-skin-bar{position:sticky;top:12px;z-index:40;display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px;
+  width:min(1180px,calc(100% - 24px));margin:12px auto 0;padding:10px 14px 10px 18px;border-radius:16px;box-sizing:border-box;
+  background:rgb(12 14 19/.62);border:1px solid rgb(255 255 255/.08);border-bottom-color:rgb(255 255 255/.08);
+  -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 18px 40px -24px rgb(0 0 0/.8)}
+html[data-mos-skin] .mos-skin-bar a{color:rgb(244 245 247/.72);text-decoration:none;font-size:14px;border-radius:10px;transition:color .2s,background .2s}
+html[data-mos-skin] .mos-skin-bar a:hover{color:var(--skin-ink);background:rgb(255 255 255/.05)}
+html[data-mos-skin] .mos-skin-bar>:first-child{display:inline-flex;align-items:center;gap:10px;margin-right:auto;color:var(--skin-ink);
+  font-weight:600;font-size:16px;letter-spacing:-.02em;text-transform:none}
+html[data-mos-skin] .mos-skin-bar>:first-child::before{content:"";flex:none;width:20px;height:20px;border-radius:50%;box-sizing:border-box;
+  border:2.4px solid var(--skin-accent);background:radial-gradient(circle,var(--skin-accent) 0 30%,transparent 33%)}
+html[data-mos-skin] .mos-skin-bar>:first-child :is(b,span,em){color:var(--skin-accent);font-style:normal}
+html[data-mos-skin] .mos-skin-bar>:last-child:is(a){color:var(--skin-accent-ink);background:linear-gradient(180deg,#ff8a4f,#ff5a17);
+  padding:8px 14px;border-radius:999px;font-weight:600;box-shadow:0 8px 22px -10px rgb(255 106 43/.9)}
+html[data-mos-skin] .mos-skin-bar>:last-child:is(a):hover{color:var(--skin-accent-ink);background:linear-gradient(180deg,#ff9a64,#ff6a2b)}
+html[data-mos-skin] .mos-skin-bar nav{display:flex;flex-wrap:wrap;gap:2px}
+html[data-mos-skin] .mos-skin-bar nav a{padding:7px 11px}
+html[data-mos-skin] .mos-skin-bar>a:not(:first-child):not(:last-child){padding:7px 11px}
+/* pages that also show the visual menu button (top-left): keep the bar clear of it, as on the homepage */
+html[data-mos-skin]:has(#mos-menu-toggle) .mos-skin-bar{width:min(1180px,calc(100% - 300px))}
+@media (max-width:900px){
+  html[data-mos-skin] .mos-skin-bar{position:relative;top:auto;width:calc(100% - 16px);margin-top:8px;padding:8px 10px 8px 14px;gap:4px 10px;overflow:hidden;grid-template-columns:none}
+  html[data-mos-skin] .mos-skin-bar>*{min-width:0;max-width:100%}
+  /* beside the menu button, as on the homepage */
+  html[data-mos-skin]:has(#mos-menu-toggle) .mos-skin-bar{width:calc(100% - 128px);margin:14px 8px 0 auto}
+  html[data-mos-skin] .mos-skin-bar nav{flex:1 1 100%;flex-wrap:nowrap;gap:0;overflow-x:auto;scrollbar-width:none;
+    -webkit-mask-image:linear-gradient(90deg,#000 85%,transparent);mask-image:linear-gradient(90deg,#000 85%,transparent)}
+  html[data-mos-skin] .mos-skin-bar nav::-webkit-scrollbar{display:none}
+  html[data-mos-skin] .mos-skin-bar nav a{white-space:nowrap;padding:6px 9px}
+  html[data-mos-skin] .mos-skin-bar a{font-size:13px}
+  html[data-mos-skin] .mos-skin-bar>:first-child{font-size:15px}
+}
+
+/* ---------- photo band ---------- */
+.mos-skin-photo{position:relative;width:min(1180px,calc(100% - 32px));margin:clamp(8px,2vw,24px) auto clamp(40px,6vw,88px);
+  border-radius:28px;overflow:hidden;isolation:isolate;background:#12151c;
+  box-shadow:0 0 0 1px rgb(255 255 255/.08),0 40px 80px -40px rgb(0 0 0/.9),0 0 90px -30px rgb(255 106 43/.35)}
+.mos-skin-photo img{display:block;width:100%;height:auto;aspect-ratio:16/7;object-fit:cover;
+  transition:transform 1.2s var(--skin-ease)}
+.mos-skin-photo:hover img{transform:scale(1.025)}
+.mos-skin-photo::after{content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(180deg,transparent 55%,rgb(7 8 11/.72)),radial-gradient(120% 90% at 85% 0,rgb(255 106 43/.14),transparent 55%)}
+.mos-skin-photo figcaption{position:absolute;left:18px;bottom:14px;z-index:1;font-size:11px;font-weight:600;letter-spacing:.12em;
+  text-transform:uppercase;color:rgb(244 245 247/.82)}
+.mos-skin-photo figcaption a{color:inherit}
+@media (max-width:760px){.mos-skin-photo{border-radius:20px}.mos-skin-photo img{aspect-ratio:4/3}}
+
+/* ---------- footer: homepage footer with the large wordmark ---------- */
+.mos-skin-foot{position:relative;margin-top:clamp(48px,8vw,120px);padding:56px 0 0;overflow:hidden;
+  border-top:1px solid var(--skin-line,rgb(160 172 196/.14));background:linear-gradient(180deg,rgb(7 8 11/.6),#07080b 40%);
+  font-family:var(--skin-sans);color:var(--skin-muted)}
+.mos-skin-foot-in{width:min(1180px,calc(100% - 32px));margin:0 auto;display:grid;gap:18px}
+.mos-skin-foot-brand{display:inline-flex;align-items:center;gap:10px;color:var(--skin-ink);font-weight:600;font-size:18px;
+  letter-spacing:-.03em;text-decoration:none;width:max-content}
+.mos-skin-foot-brand::before{content:"";width:20px;height:20px;border-radius:50%;box-sizing:border-box;border:2.4px solid var(--skin-accent);
+  background:radial-gradient(circle,var(--skin-accent) 0 30%,transparent 33%)}
+.mos-skin-foot nav{display:flex;flex-wrap:wrap;justify-content:flex-start;gap:6px 22px;padding:0;margin:0;border:0;background:none;position:static}
+.mos-skin-foot nav a{color:rgb(244 245 247/.7);text-decoration:none;font-size:14px;transition:color .2s}
+.mos-skin-foot nav a:hover{color:var(--skin-ink)}
+.mos-skin-foot p{margin:0;font-size:13px;color:rgb(244 245 247/.55)}
+.mos-skin-wordmark{font-size:clamp(56px,16.5vw,300px);font-weight:600;letter-spacing:-.07em;line-height:.78;text-align:center;
+  white-space:nowrap;margin-top:56px;user-select:none;translate:0 8%;
+  background:linear-gradient(180deg,rgb(255 255 255/.22),rgb(255 255 255/0) 85%);-webkit-background-clip:text;background-clip:text;color:transparent}
+
+/* ======================= page families ======================= */
+/* business, functions cases, overview pages (home.css shell): solid panels become homepage glass */
+html[data-mos-skin] body>header:not(.mos-skin-bar){background:rgb(7 8 11/.72);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+html[data-mos-skin] :is(.card,.tile,.panel,.step,.mx-card,.case,.story-before,.story-after,.flow-step){border-color:var(--skin-line-2)}
+html[data-mos-skin] :is(.tile,.story-before,.story-after){background:var(--skin-panel);border-radius:var(--skin-radius-sm)}
+html[data-mos-skin] .story-before,html[data-mos-skin] .story-after{border-left-color:var(--skin-accent)}
+
+html[data-mos-skin]:is([data-mos-skin=functions],[data-mos-skin=business]) main button:not([aria-pressed]):not([role=tab]){
+  color:var(--skin-accent-ink);border-color:transparent;border-radius:999px;
+  background:linear-gradient(180deg,#ff8a4f,#ff5a17);box-shadow:inset 0 1px 0 rgb(255 255 255/.4),0 8px 22px -12px rgb(255 106 43/.9)}
+
+/* design library (design.css) */
+html[data-mos-skin] .hero h1{font-family:var(--skin-sans);font-weight:500;letter-spacing:-.045em}
+html[data-mos-skin] .section h2{font-family:var(--skin-sans);font-weight:500;letter-spacing:-.035em}
+html[data-mos-skin] .story img{border-radius:var(--skin-radius-sm)}
+
+/* working programs and the design tools built on programs.css */
+html[data-mos-skin=programs] main>section,html[data-mos-skin=programs] .web-studio section{border-radius:var(--skin-radius);
+  background:var(--skin-panel);border-color:var(--skin-line-2);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+html[data-mos-skin=programs] :is(output,pre){background:rgb(0 0 0/.35);border-radius:var(--skin-radius-sm)}
+html[data-mos-skin=programs] :is(th,td){border-bottom-color:var(--skin-line-2)}
+html[data-mos-skin=programs] a:not([class]),html[data-mos-skin=programs] .eyebrow{color:var(--skin-accent-2)}
+html[data-mos-skin=programs] button:not([aria-pressed]){color:var(--skin-accent-ink);border-color:transparent;
+  background:linear-gradient(180deg,#ff8a4f,#ff5a17);box-shadow:inset 0 1px 0 rgb(255 255 255/.4),0 8px 22px -12px rgb(255 106 43/.9)}
+html[data-mos-skin=programs] .web-studio{background:transparent}
+html[data-mos-skin=programs] .web-studio h1 span{color:var(--skin-accent-2)}
+html[data-mos-skin=programs] .web-studio :is(input,textarea,select){background:rgb(255 255 255/.035);border-color:var(--skin-line-2)}
+html[data-mos-skin=programs] .web-studio fieldset{border-color:var(--skin-line-2);border-radius:var(--skin-radius-sm)}
+html[data-mos-skin=programs] .web-studio .studio-link{border-color:var(--skin-accent-2);color:var(--skin-accent-2);border-radius:999px}
+html[data-mos-skin=programs] .device-controls button{background:rgb(255 255 255/.05);color:var(--skin-ink);box-shadow:none}
+html[data-mos-skin=programs] .device-controls button[aria-pressed=true]{background:var(--skin-accent);color:var(--skin-accent-ink)}
+
+/* functions catalogue hero (aurora canvas of its own) */
+html[data-mos-skin=functions] .aurora{display:none}
+html[data-mos-skin=functions] .veil{opacity:.6}
+
+/* ---------- motion & media preferences ---------- */
+@media (prefers-reduced-motion:reduce){
+  .mos-universe canvas,.mos-skin-photo img{transition:none}
+  .mos-skin-photo:hover img{transform:none}
+  html[data-mos-skin] :is(a.action,a.cta,a.btn,a.button,a.primary,button[type=submit]){transition:none}
+}
+@media (prefers-contrast:more){.mos-universe{display:none}html[data-mos-skin]{background:#000}}
+@media print{.mos-universe,.mos-skin-wordmark{display:none}}

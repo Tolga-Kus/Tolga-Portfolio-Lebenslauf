@@ -1,0 +1,274 @@
+[
+  {
+    "id": "recruiting",
+    "name": "Recruiting & Bewerbungsprozesse",
+    "headline": "Vom Stellenbedarf zum geprüften Kandidatenprofil.",
+    "project": "office",
+    "problem": "Anforderungen, Kandidatenunterlagen und Rückfragen werden manuell zwischen Postfach und Ablagen übertragen.",
+    "source": "PDF S. 11, 32–35",
+    "proof": "Recherche, Entwürfe sowie Prüf- und Freigabeprozess im Portfolio dokumentiert.",
+    "boundary": "Durchgängige Übergabe und Versand-/Antwort-Nachweis sind für einen neuen Pilot separat zu prüfen.",
+    "deliverable": "Strukturierter Anforderungsbogen, bewertbare Profilübersicht und freizugebender Nachrichtenentwurf.",
+    "metric": "Zeit bis zur geprüften Unterlage; Nacharbeit; offene Rückfragen",
+    "steps": [
+      [
+        "Bedarf erfassen",
+        "Beispiel: Lagerlogistik, Vollzeit, definierte Qualifikationen",
+        "Anforderungsprofil erstellt"
+      ],
+      [
+        "Unterlagen abgleichen",
+        "Beispielprofil ohne personenbezogene Daten mit Anforderungen vergleichen",
+        "Übereinstimmungen und offene Punkte"
+      ],
+      [
+        "Entwurf prüfen",
+        "Einladungs- oder Rückfrageentwurf mit Faktenprüfung",
+        "Geprüfter Entwurf"
+      ],
+      [
+        "Freigabe simulieren",
+        "Verantwortliche Person entscheidet über weitere Bearbeitung",
+        "Lokal dokumentierte Entscheidung"
+      ]
+    ]
+  },
+  {
+    "id": "b2b",
+    "name": "B2B-Vertrieb & Angebote",
+    "headline": "Relevante Angebote statt beliebiger Kontaktlisten.",
+    "project": "sales",
+    "problem": "Recherche, Kundenbedarf, Angebotsumfang und Rückmeldungen liegen in getrennten Systemen.",
+    "source": "PDF S. 11, 36–38",
+    "proof": "Lokales Testportal mit Anfrage, Upload, Angebot und Annahme dokumentiert.",
+    "boundary": "Testzahlung und produktive Kundenlieferung sind nicht als bestätigt auszugeben.",
+    "deliverable": "Bedarfsanalyse, Demo-Angebot und strukturierter Übergabebrief.",
+    "metric": "Zeit bis zum Angebot; qualifizierte Rückmeldungen; offene Freigaben",
+    "steps": [
+      [
+        "Anfrage",
+        "Beispiel: Handwerksbetrieb benötigt eine bessere Anfragebearbeitung",
+        "Bedarfshypothese"
+      ],
+      [
+        "Lösung auswählen",
+        "Landingpage und strukturierter Anfrageprozess",
+        "Projektvorschlag"
+      ],
+      [
+        "Angebot vorbereiten",
+        "Umfang, Annahmen und Abnahmekriterien festhalten",
+        "Angebotsentwurf"
+      ],
+      [
+        "Entscheidung",
+        "Freigabe simulieren, kein Versand",
+        "Übergabebrief"
+      ]
+    ]
+  },
+  {
+    "id": "products",
+    "name": "Digitale Produktfabrik",
+    "headline": "Vom Originalinhalt zur geprüften digitalen Datei.",
+    "project": "shop",
+    "problem": "Produktdateien, Vorschau, Zahlungsereignis und Auslieferung müssen zusammenpassen.",
+    "source": "PDF S. 11, 39–40",
+    "proof": "Originalmanuskripte, PDF/EPUB/ZIP sowie Hash- und Dateiqualitätsprüfungen dokumentiert.",
+    "boundary": "Live-Checkout und Download müssen für den konkreten Shop Ende-zu-Ende abgenommen werden.",
+    "deliverable": "Produktakte mit Dateien, Vorschau, Qualitätscheck und Auslieferungs-Testplan.",
+    "metric": "Zeit bis zum fertigen Produkt; Dateifehler; erfolgreiche Testauslieferungen",
+    "steps": [
+      [
+        "Inhalt",
+        "Beispiel: eigener Leitfaden für Lagerprozesse",
+        "Manuskript-Checkliste"
+      ],
+      [
+        "Dateien",
+        "PDF, Vorschau und Versionsinformationen vorbereiten",
+        "Dateipaket"
+      ],
+      [
+        "Qualitätsprüfung",
+        "Vollständigkeit, Nutzungsrechte und Integrität prüfen",
+        "Prüfliste"
+      ],
+      [
+        "Auslieferung",
+        "Simuliertes Testzahlungsereignis und Zugriffskontrolle",
+        "Abnahmeprotokoll"
+      ]
+    ]
+  },
+  {
+    "id": "creative",
+    "name": "Creative Studio",
+    "headline": "Ein Briefing wird zur strukturierten Medienproduktion.",
+    "project": "production",
+    "problem": "Medienvarianten entstehen in verschiedenen Werkzeugen ohne konsistente Freigabe.",
+    "source": "PDF S. 11, 41–42",
+    "proof": "Lokale Bild-, Video-, Carousel-, Mockup- und Dokumentenpipeline dokumentiert.",
+    "boundary": "Aktuelle Serverannahme und externe Generierungsanbieter separat prüfen.",
+    "deliverable": "Storyboard, Medienliste, drei Variantenkonzepte und Rechtecheck.",
+    "metric": "Zeit je Variante; Wiederverwendung; Freigabequote",
+    "steps": [
+      [
+        "Briefing",
+        "Beispiel: Produktvorstellung für einen Online-Shop",
+        "Zielgruppe und Botschaft"
+      ],
+      [
+        "Storyboard",
+        "Bildfolge und Szenen definieren",
+        "Storyboard-Entwurf"
+      ],
+      [
+        "Varianten",
+        "Carousel, Kurzvideo und Produktgrafik planen",
+        "Medienplan"
+      ],
+      [
+        "Abnahme",
+        "Rechte, Qualität und Kosten prüfen",
+        "Freigabeentwurf"
+      ]
+    ]
+  },
+  {
+    "id": "commerce",
+    "name": "Commerce Factory",
+    "headline": "Verkauf, Kosten und Datenqualität gemeinsam betrachten.",
+    "project": "shop",
+    "problem": "Shop- und Zahlungszahlen werden ohne eindeutige Test-/Live-Abgrenzung zusammengetragen.",
+    "source": "PDF S. 11, 48–49, 65",
+    "proof": "Historische Shopify-Einzeltests und Auswertungsbausteine für Shop- und Zahlungsdaten.",
+    "boundary": "Produktive Datenvollständigkeit und weitere Marktplätze separat qualifizieren.",
+    "deliverable": "Abgestimmte Datenquellen, Kostenschema und Auswertungsprototyp.",
+    "metric": "Datenvollständigkeit; tatsächlicher Deckungsbeitrag; Abweichungen",
+    "steps": [
+      [
+        "Daten",
+        "Beispieldaten für 20 Bestellungen, keine echten Umsätze",
+        "Abgegrenzter Datensatz"
+      ],
+      [
+        "Abgleich",
+        "Bestell- und Zahlungsreferenzen prüfen",
+        "Abweichungsliste"
+      ],
+      [
+        "Kosten",
+        "Gebühren, Einkauf und Versand als Beispielwerte erfassen",
+        "Rechenmodell"
+      ],
+      [
+        "Auswertung",
+        "Testdaten getrennt kennzeichnen",
+        "Berichtsprototyp"
+      ]
+    ]
+  },
+  {
+    "id": "marketing",
+    "name": "Marketing & Publishing",
+    "headline": "Von einem Thema zur geprüften Kampagne.",
+    "project": "social",
+    "problem": "Content, Plattformformat und Landingpage werden oft unabhängig geplant.",
+    "source": "PDF S. 11, 43–47, 64",
+    "proof": "Entwurfsfunktionen, Social-Media-Routing, Funnel und historische Veröffentlichungsnachweise.",
+    "boundary": "Keine autonome Publikation oder garantierter Verkauf im neuen Pilot zugesagt.",
+    "deliverable": "Redaktionsplan, drei Entwürfe, Landingpage-Konzept und Messplan.",
+    "metric": "Zeit je Entwurf; Freigabequote; qualifizierte Anfragen",
+    "steps": [
+      [
+        "Ziel",
+        "Beispiel: mehr qualifizierte Projektanfragen",
+        "Kampagnenziel"
+      ],
+      [
+        "Content",
+        "Formate für zwei Kanäle vorbereiten",
+        "Variantenentwürfe"
+      ],
+      [
+        "Kundenweg",
+        "Angebot, Zielseite und Kontakt verknüpfen",
+        "Funnel-Skizze"
+      ],
+      [
+        "Freigabe",
+        "Qualität und Veröffentlichungsrechte prüfen",
+        "Freigabeentwurf"
+      ]
+    ]
+  },
+  {
+    "id": "academy",
+    "name": "Learning Academy",
+    "headline": "Wissen in nachvollziehbare Lernschritte übersetzen.",
+    "project": "dev",
+    "problem": "Einarbeitung und Wissenstransfer sind häufig nicht einheitlich dokumentiert.",
+    "source": "PDF S. 11, 57–58",
+    "proof": "Originale Lernmaterialien, Lernziele, Quiz, Karteikarten, Aufgaben und Leitner-Plan dokumentiert.",
+    "boundary": "Produktiver LMS-Betrieb und Kursverkäufe sind nicht nachgewiesen.",
+    "deliverable": "Ein Lernmodul mit Lernziel, Übung, Wissenscheck und Wiederholungsplan.",
+    "metric": "Bearbeitungszeit; Aufgabenabschluss; Lernzielerreichung",
+    "steps": [
+      [
+        "Lernbedarf",
+        "Beispiel: neue Mitarbeitende verstehen Wareneingang",
+        "Lernziel"
+      ],
+      [
+        "Material",
+        "Freigegebene Anleitung in kurze Einheiten gliedern",
+        "Lernbaustein"
+      ],
+      [
+        "Wissenscheck",
+        "Beispielfragen und Aufgaben vorbereiten",
+        "Quiz-Entwurf"
+      ],
+      [
+        "Review",
+        "Antworten und Wiederholung dokumentieren",
+        "Lernplan"
+      ]
+    ]
+  },
+  {
+    "id": "jarvis",
+    "name": "JARVIS Management",
+    "headline": "Aufgaben, Freigaben und Belege zusammenführen.",
+    "project": "control",
+    "problem": "Verantwortlichkeiten und der Unterschied zwischen Entwurf und tatsächlicher Wirkung gehen verloren.",
+    "source": "PDF S. 2–10, 11, 50–56",
+    "proof": "Status-, Freigabe-, Job- und Agentenfunktionen; Repository-Lesetest und persistente Patch-Speicherung am 10.12. dokumentiert.",
+    "boundary": "Native Patch-Ausführung, vollständige Plugin-Fusion und autonome Geschäftsprozesse nicht als fertig ausgeben.",
+    "deliverable": "Auftragsmodell, Freigabematrix und Ergebnisprotokoll.",
+    "metric": "Zeit bis Freigabe; offene Aufgaben; belegte Ergebnisse",
+    "steps": [
+      [
+        "Auftrag",
+        "Beispiel: Repository-Analyse mit definiertem Umfang",
+        "Auftragsbeschreibung"
+      ],
+      [
+        "Prüfung",
+        "Autorisierte Quelle und erlaubte Tätigkeit festlegen",
+        "Prüfplan"
+      ],
+      [
+        "Entwurf",
+        "Beispielergebnis mit Quellenbezug erstellen",
+        "Ergebnisentwurf"
+      ],
+      [
+        "Beleg",
+        "Entscheidung dokumentieren; keine externe Aktion",
+        "Lokales Protokoll"
+      ]
+    ]
+  }
+]

@@ -1,0 +1,272 @@
+{
+  "schemaVersion": 1,
+  "repositoryCommit": "0f2cd7d06877956d59a41851eb9f4106960fc3c5",
+  "template": "ashlar",
+  "files": [
+    {
+      "path": "templates/ashlar/img/photo-1666585607888-3f6fe0b323d8-w1600.webp",
+      "sha256": "d408b961d696ee93a6ddec2f3f46025533fb3843ad01ad27ddea08a24e1a145f",
+      "gitBlob": "ac665accdcaded2340a7b3a62b88fd7199532043",
+      "bytes": 159194
+    },
+    {
+      "path": "templates/ashlar/img/photo-1638541363822-6f4c189b5cf7-w840.webp",
+      "sha256": "6f65872163800858c39bd7c94d1a0f835cba4192b8c5e011a654cac744fef732",
+      "gitBlob": "c9f0844c82cf13f567cc85fdc913bbe0b511c469",
+      "bytes": 23744
+    },
+    {
+      "path": "templates/ashlar/img/photo-1691036365036-71da57ac5919-w570.webp",
+      "sha256": "cff29308dde358f1be1a6cfc88f83a386cf2a4e8543991f589db6bd7941f0640",
+      "gitBlob": "79bc11d62667351e946746093782a593031facbb",
+      "bytes": 16132
+    },
+    {
+      "path": "templates/ashlar/img/photo-1723257124316-e1795861c8c8-w840.webp",
+      "sha256": "02739315811da50ae0d301511a973878eb735f8ed011c72f3891cfc5a97b1365",
+      "gitBlob": "4c2458ac3040527038effb4eb681840ac5aea151",
+      "bytes": 29134
+    },
+    {
+      "path": "templates/ashlar/img/photo-1754063257992-bb9eabdbdd86-w710.webp",
+      "sha256": "ff9124f67e3788533b0de7d237eaaa0830ed25c3269d63257df82dcd3bfebce5",
+      "gitBlob": "fe1873e1c59c1f815be813dacc9c4c8aa6410929",
+      "bytes": 49824
+    },
+    {
+      "path": "templates/ashlar/img/photo-1556971014-c739dd2a762f-w570.webp",
+      "sha256": "67d8749138b8ad9033751731419e86306096e404682a7875c210e5430f1c5e81",
+      "gitBlob": "bacad6cf7b91c6edc4d00a6a063a891a0ab37a03",
+      "bytes": 61880
+    },
+    {
+      "path": "templates/ashlar/img/photo-1656733911001-16912b79d2bf-w820.webp",
+      "sha256": "39887cfe45144cdda7c08290471595cf991e4d673d3310563cc5e7ab43046be5",
+      "gitBlob": "50a20b7a7c0e36b718690d5935450e985699897b",
+      "bytes": 110084
+    },
+    {
+      "path": "templates/ashlar/img/photo-1669476441555-3d8d8200e5fe-w280.webp",
+      "sha256": "98f374397d32e9560b1480118f4aabab923bbfba6f5da20c8f1244e8cdeeaedf",
+      "gitBlob": "20102f18efbe49add2c4bb95892fa25bb7f9bb36",
+      "bytes": 10774
+    },
+    {
+      "path": "templates/ashlar/img/photo-1722942116037-97e84b56c990-w280.webp",
+      "sha256": "c2597400cf56011b5f8b733d21b108d388de3356945b781338c313158702e5bf",
+      "gitBlob": "625a68a8428f34c851ad60c4ee478d470c232ed3",
+      "bytes": 16514
+    },
+    {
+      "path": "templates/ashlar/img/photo-1750658080060-54668f9dd29a-w280.webp",
+      "sha256": "fbe8ce5059ba643481f4e30b724154c3722bbb298a288b3258351053e4aeab25",
+      "gitBlob": "021e306235fabc06214bb5126127e09fc6e544de",
+      "bytes": 21710
+    },
+    {
+      "path": "templates/ashlar/img/photo-1758565810995-bee5d73315f0-w280.webp",
+      "sha256": "7054a2693ade556fdc1e18ec700650bb5badc1f2dd2b0a83062b9f3a11946667",
+      "gitBlob": "00f4533d542bee68968ac378104963071f15a26c",
+      "bytes": 18938
+    },
+    {
+      "path": "templates/ashlar/img/photo-1643034738686-d69e7bc047e1-w520.webp",
+      "sha256": "683769560ba8f5a224eb0407b3841a98c1f2fe40d103c0c15949fc071573738a",
+      "gitBlob": "8a14cbe19f6457714022e41ca591c3d95fbd7b8d",
+      "bytes": 23754
+    },
+    {
+      "path": "templates/ashlar/img/photo-1758448018619-4cbe2250b9ad-w280.webp",
+      "sha256": "134f5cd400e169cf17fc0437b7acfeada644ef623021b16e0fe5ffca66bde499",
+      "gitBlob": "693bf5bb0c610bb1045338d04a599db7e8f7a830",
+      "bytes": 15350
+    },
+    {
+      "path": "templates/ashlar/img/photo-1756079664354-34944e001f6d-w300.webp",
+      "sha256": "5d57da2df15b759973d31289987294f2f03cc442e60b92e899953193fed78211",
+      "gitBlob": "f6ee2995dab227fd6403678d25a76d158b8dab3e",
+      "bytes": 24862
+    },
+    {
+      "path": "templates/ashlar/img/photo-1628745423029-59d3491c0b44-w520.webp",
+      "sha256": "e20ed9c8f76f86b841776acb3e8eb3025aaf554aaacd29f6fb82922488f35b9f",
+      "gitBlob": "de9b1774c9a66517516f9b6abefe603a6253f590",
+      "bytes": 25784
+    },
+    {
+      "path": "templates/ashlar/img/photo-1630699375895-fe5996d163ee-w520.webp",
+      "sha256": "67d8e5c842763e2d14db1bb3dc75dcb49473679706ca340da32840901cabe1cd",
+      "gitBlob": "78cc6f9e41e752680b525d8e65e9cf593feb02de",
+      "bytes": 14328
+    },
+    {
+      "path": "templates/ashlar/img/photo-1774199496664-a9690967be5a-w520.webp",
+      "sha256": "2503016a6cc62760e7c586c786fe1cea265ed49e484e4b8be13892a624805354",
+      "gitBlob": "d575bf1e3d39cfe68be470c0878d90471e23028f",
+      "bytes": 29672
+    },
+    {
+      "path": "templates/ashlar/img/photo-1595327775729-266512319652-w280.webp",
+      "sha256": "05d5692180647a701c391035513a8503b5cf5037fd94831d67a9e9d35beb1fd0",
+      "gitBlob": "b09289f8b5be5a3483d2e521fde07d4ecac84e26",
+      "bytes": 17524
+    },
+    {
+      "path": "templates/ashlar/img/photo-1781545343044-c2e3ee33c365-w520.webp",
+      "sha256": "d7f4594c131ead13b4ab52edde25581c2b2635ba86b1dc65065542aaa7228829",
+      "gitBlob": "d133ef390dc29f5dbfe6dc21777ce92c7f898a9b",
+      "bytes": 15516
+    },
+    {
+      "path": "templates/ashlar/img/photo-1708894462826-ba3fa93b41b7-w270.webp",
+      "sha256": "37e5db76d445baa1357174d5437e3c0cf1706896254522072e7826fa927c1df0",
+      "gitBlob": "a42f0e765e461b044a4cbb02d9fdade6e1348484",
+      "bytes": 28162
+    },
+    {
+      "path": "templates/ashlar/img/photo-1785333765025-3796bb7d1ce2-w360.webp",
+      "sha256": "b6a4b396a7daadd47042e0e8e354e654b3ef4cc0bc379cdc681422786d98b23a",
+      "gitBlob": "38436780e5129fd7b460bf20033644c4a0fb4831",
+      "bytes": 49762
+    },
+    {
+      "path": "templates/ashlar/img/photo-1789302557782-6c7be5165e06-w320.webp",
+      "sha256": "29e13ef97fa50527ae53077c1bbd5db8923605d990bb27a5920f8f506303ebe6",
+      "gitBlob": "a667c0f1bdfdfacd240880f19ceb2a309ae6fd37",
+      "bytes": 17908
+    },
+    {
+      "path": "templates/ashlar/img/photo-1668316429902-887bf2dcb8eb-w270.webp",
+      "sha256": "f045570f510db20fea57c65b33d2ac5ac724ffae2f06a8f09d9e3912f9f8f51e",
+      "gitBlob": "4d577596536ec6fcb2c42e7b16c92129a3c6ef4e",
+      "bytes": 64350
+    },
+    {
+      "path": "templates/ashlar/img/photo-1641060689303-c345fbd1f98a-w320.webp",
+      "sha256": "99dce9df71302ba91f2bb2a732b71085c7ee42eb5c10fcf50e2badc489071593",
+      "gitBlob": "89b776a0ea3c42ddf263089363232d9c79e4937d",
+      "bytes": 55750
+    },
+    {
+      "path": "templates/ashlar/img/photo-1679679811837-c28b2586f533-w280.webp",
+      "sha256": "2963e40b3bd7d4b1d833741bb19fabe6b588e0cba40586e0ed3e01467fb84a38",
+      "gitBlob": "0856873d0f74f03060314cdb4199e6953802a6f3",
+      "bytes": 20708
+    },
+    {
+      "path": "templates/ashlar/img/photo-1649219025875-382701c15558-w280.webp",
+      "sha256": "eb0720a4764bdaa979e913cf0ee5f0f62b36ccce49e6dd3d8c455a6c5c0c159f",
+      "gitBlob": "f00221fcbf7306aaa3e229199f7d6a2292501b36",
+      "bytes": 21976
+    },
+    {
+      "path": "templates/ashlar/img/photo-1787672357797-f5fa35bb0d18-w300.webp",
+      "sha256": "0fa46642cc1288a6d4b33acf5630edeca298347ae6689ede7f9d97a26e402f12",
+      "gitBlob": "bbbf8562f86cccd96f3b4199adef009a33cc95e6",
+      "bytes": 17690
+    },
+    {
+      "path": "templates/ashlar/img/photo-1660074127797-1c429fbb8cd6-w280.webp",
+      "sha256": "dcd3756b3d882ba1a5b68870d0f3254a66df59d29dd8b85de62add1dcf676622",
+      "gitBlob": "5966b7f35ff741bcc69136df2321249abd0f3a98",
+      "bytes": 21034
+    },
+    {
+      "path": "templates/ashlar/img/photo-1645564977352-10a805bbdc1b-w280.webp",
+      "sha256": "26a9a31f7d541d1d724304584f71c5a98e29c606d2658eea7c14ae46f8342f87",
+      "gitBlob": "90a06840efb6c7069dd4f46a077e9247f82f2e61",
+      "bytes": 18420
+    },
+    {
+      "path": "templates/ashlar/img/photo-1649560065937-8405481a53d8-w570.webp",
+      "sha256": "354c7c7915c4c5fb2d4a452e644006893fc04af8c21e8b369d9a519435b652c7",
+      "gitBlob": "8b1437a5b2123441fbc8e43a5749205284f13b5a",
+      "bytes": 164038
+    },
+    {
+      "path": "fonts/hostgrotesk-v5-4795f85272.woff2",
+      "sha256": "ce9c9db8a488852eb7e4a52f51fd8ce0c93ef61a8d3bfa054b509ec92958dcfe",
+      "gitBlob": "44d652b50726ae572b4eff1ee44f0b0fe9c95b76",
+      "bytes": 20296
+    },
+    {
+      "path": "fonts/hostgrotesk-v5-17c1ea248b.woff2",
+      "sha256": "194782c85ee857df4373f6c246e4da9c0ba3cccf85756f6d26e1e78de3479495",
+      "gitBlob": "a6b4c6b420224324ae612a189d5ea10bccd6ae8f",
+      "bytes": 11828
+    },
+    {
+      "path": "fonts/tiktoksans-v8-32d3696a4b.woff2",
+      "sha256": "ed887791b8d075549dfc322c81d74ac16af40861d39d380060daaf5bf06bdffa",
+      "gitBlob": "127d2e35ab5cdb7e8c7dd07f993462e848f0254e",
+      "bytes": 15616
+    },
+    {
+      "path": "fonts/tiktoksans-v8-87b1e3f1ca.woff2",
+      "sha256": "7ec8c6f09562c09528e1eff9eb7b1778a86333657b275f25ea33daed4dfbedda",
+      "gitBlob": "8c4a754389dbf70c022aded242445a17fcaa9f8f",
+      "bytes": 28476
+    },
+    {
+      "path": "fonts/tiktoksans-v8-7283c6785f.woff2",
+      "sha256": "7e2ed55ef631fac873b5e0f0721d0907643e3f6926da49f22112d96959a31deb",
+      "gitBlob": "fc1c1700557f8ae491546bbf5e21c34ab809bf86",
+      "bytes": 18368
+    },
+    {
+      "path": "fonts/tiktoksans-v8-350718228f.woff2",
+      "sha256": "b265b072354ea854a08760bab70053115d4878017d9690adf7e438757641ac14",
+      "gitBlob": "c55752808f7a936141f037fa48aeedfd33fa48c5",
+      "bytes": 15320
+    },
+    {
+      "path": "fonts/tiktoksans-v8-490446c671.woff2",
+      "sha256": "7ea078a7195116b1f0a5b6d8a348d5b501b6e067bac27ef81a0807f4b586efb2",
+      "gitBlob": "6302d36eb6f1ec0501714790dd264712b4faf7c1",
+      "bytes": 40624
+    },
+    {
+      "path": "fonts/tiktoksans-v8-0936367401.woff2",
+      "sha256": "974cb07ac631428e098fe996d5c05084500b7043121b479054e9105e1f4157c9",
+      "gitBlob": "453f81e5b762dc14f04c32fb75f88f4177fb26a1",
+      "bytes": 54756
+    },
+    {
+      "path": "templates/ashlar/index.html",
+      "sha256": "5c5328a6b1531867f3a930c54f532b0267fe1675674906bc63ad04bdab3ba7dd",
+      "gitBlob": "3c6595a1a71df1658a9497c4fe73e9e4daf51de8",
+      "bytes": 122468
+    },
+    {
+      "path": "templates/ashlar/LICENSE",
+      "sha256": "bf6dc1ef87d6f84fe3962bf6a46179cd9bbeb4c713a6caf024add08be792578b",
+      "gitBlob": "f88bd5f31f9c756b28d741478845dd7d189c1efe",
+      "bytes": 1076
+    },
+    {
+      "path": "templates/ashlar/CREDITS.md",
+      "sha256": "7d6c050d1d0ba469829f715cf9dc8cfebab446959e708afb6df01f0d93c89b5b",
+      "gitBlob": "74f270f3971b0b9074c33067bb8865c532140517",
+      "bytes": 8379
+    }
+  ],
+  "fontLicenses": [
+    {
+      "path": "hostgrotesk-OFL.txt",
+      "sha256": "f04ad0873907546e160c7a79b1e42bd3cd380c7e5ee4c1b3c11f43faca1675e7",
+      "gitBlob": "058e7cdd2b6cab179224ccd28ecf7f1d62be2ffe",
+      "bytes": 4398
+    },
+    {
+      "path": "tiktoksans-OFL.txt",
+      "sha256": "99e743f68f5eac487004c73aaca69c5d80d91ddb7b75c04bdf5f39331d9b7158",
+      "gitBlob": "94efc6826594afc19b1c5f778ee9e4a9db33d5dc",
+      "bytes": 4370
+    }
+  ],
+  "designSource": {
+    "repo": "8bsite/construction-company-website-template",
+    "commit": "509c692314bde4836c3729a9c343def7a0b5ff8a",
+    "license": "MIT"
+  }
+}

@@ -1,0 +1,102 @@
+MASCHINE OS – Bild- und Schriftnachweise für Menü, Überblick und Kundenportfolio
+
+FOTOS (assets/photos, als Symbolfotos verwendet, kein Kundenprojekt)
+Alle von Wikimedia Commons; auf 16:10 beschnitten, verkleinert und als WebP neu kodiert.
+
+ch-academy: Impressive library collection (Unsplash).jpg
+  Urheber: Mike Wilson mkwlsn · Lizenz: CC0 (http://creativecommons.org/publicdomain/zero/1.0/deed.en)
+  Quelle: https://commons.wikimedia.org/wiki/File:Impressive_library_collection_(Unsplash).jpg
+ch-b2b: Minimalist meeting room (Unsplash).jpg
+  Urheber: Breather breather · Lizenz: CC0 (http://creativecommons.org/publicdomain/zero/1.0/deed.en)
+  Quelle: https://commons.wikimedia.org/wiki/File:Minimalist_meeting_room_(Unsplash).jpg
+ch-commerce: Knit scarf and camera (Unsplash).jpg
+  Urheber: Anete Lūsiņa anete_lusina · Lizenz: CC0 (http://creativecommons.org/publicdomain/zero/1.0/deed.en)
+  Quelle: https://commons.wikimedia.org/wiki/File:Knit_scarf_and_camera_(Unsplash).jpg
+ch-creative: 2018-Pulitzer-Prizes-photo-studio.jpg
+  Urheber: Fuzheado · Lizenz: CC0 (http://creativecommons.org/publicdomain/zero/1.0/deed.en)
+  Quelle: https://commons.wikimedia.org/wiki/File:2018-Pulitzer-Prizes-photo-studio.jpg
+ch-jarvis: Hong Kong skyscrapers in a night of typhoon.jpg
+  Urheber: Wilfredo Rodríguez (Wilfredor) · Lizenz: CC0 (http://creativecommons.org/publicdomain/zero/1.0/deed.en)
+  Quelle: https://commons.wikimedia.org/wiki/File:Hong_Kong_skyscrapers_in_a_night_of_typhoon.jpg
+ch-marketing: Person snapping food (Unsplash).jpg
+  Urheber: Eaters Collective eaterscollective · Lizenz: CC0 (http://creativecommons.org/publicdomain/zero/1.0/deed.en)
+  Quelle: https://commons.wikimedia.org/wiki/File:Person_snapping_food_(Unsplash).jpg
+ch-products: Insert your prototype here (Unsplash).jpg
+  Urheber: Ana Bernardo anamobe · Lizenz: CC0 (http://creativecommons.org/publicdomain/zero/1.0/deed.en)
+  Quelle: https://commons.wikimedia.org/wiki/File:Insert_your_prototype_here_(Unsplash).jpg
+ch-recruiting: Chairs in a meeting room (Unsplash).jpg
+  Urheber: Breather breather · Lizenz: CC0 (http://creativecommons.org/publicdomain/zero/1.0/deed.en)
+  Quelle: https://commons.wikimedia.org/wiki/File:Chairs_in_a_meeting_room_(Unsplash).jpg
+hero-overview: Minato City, Tokyo, Japan (Night).jpg
+  Urheber: David Kernan · Lizenz: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0)
+  Quelle: https://commons.wikimedia.org/wiki/File:Minato_City,_Tokyo,_Japan_(Night).jpg
+sec-agenturen: 120 E 8th St, Los Angeles, United States (Unsplash).jpg
+  Urheber: Breather breather · Lizenz: CC0 (http://creativecommons.org/publicdomain/zero/1.0/deed.en)
+  Quelle: https://commons.wikimedia.org/wiki/File:120_E_8th_St,_Los_Angeles,_United_States_(Unsplash).jpg
+sec-dienstleistung: John-Mark Kuznietsov 2015 (Unsplash).jpg
+  Urheber: John-Mark Kuznietsov mrrrk_smith · Lizenz: CC0 (http://creativecommons.org/publicdomain/zero/1.0/deed.en)
+  Quelle: https://commons.wikimedia.org/wiki/File:John-Mark_Kuznietsov_2015_(Unsplash).jpg
+sec-handel: Pushing It (Unsplash).jpg
+  Urheber: maique madeira maique · Lizenz: CC0 (http://creativecommons.org/publicdomain/zero/1.0/deed.en)
+  Quelle: https://commons.wikimedia.org/wiki/File:Pushing_It_(Unsplash).jpg
+sec-handwerk: At a Building site (Unsplash).jpg
+  Urheber: Clem Onojeghuo clemono2 · Lizenz: CC0 (http://creativecommons.org/publicdomain/zero/1.0/deed.en)
+  Quelle: https://commons.wikimedia.org/wiki/File:At_a_Building_site_(Unsplash).jpg
+sec-industrie: Industrial production line operating in a large modern factory.jpg
+  Urheber: Shixart1985 · Lizenz: CC BY 2.0 (https://creativecommons.org/licenses/by/2.0)
+  Quelle: https://commons.wikimedia.org/wiki/File:Industrial_production_line_operating_in_a_large_modern_factory.jpg
+sec-software: Light Work (Unsplash).jpg
+  Urheber: Émile Perron emilep · Lizenz: CC0 (http://creativecommons.org/publicdomain/zero/1.0/deed.en)
+  Quelle: https://commons.wikimedia.org/wiki/File:Light_Work_(Unsplash).jpg
+svc-automation: Raspberry Pi 4 on a network switch.jpg
+  Urheber: RAIL P (RAIL.PHOTOGRAPHY) · Lizenz: CC0 (http://creativecommons.org/publicdomain/zero/1.0/deed.en)
+  Quelle: https://commons.wikimedia.org/wiki/File:Raspberry_Pi_4_on_a_network_switch.jpg
+svc-control: Blur-chart-data-69760.jpg
+  Urheber: Negative Space · Lizenz: CC0 (http://creativecommons.org/publicdomain/zero/1.0/deed.en)
+  Quelle: https://commons.wikimedia.org/wiki/File:Blur-chart-data-69760.jpg
+svc-dev: Colorful lines of code (Unsplash).jpg
+  Urheber: Ilya Pavlov ilyapavlov · Lizenz: CC0 (http://creativecommons.org/publicdomain/zero/1.0/deed.en)
+  Quelle: https://commons.wikimedia.org/wiki/File:Colorful_lines_of_code_(Unsplash).jpg
+svc-logistik: Warehouse interior showcasing organized shelving and packages.jpg
+  Urheber: Shixart1985 · Lizenz: CC BY 2.0 (https://creativecommons.org/licenses/by/2.0)
+  Quelle: https://commons.wikimedia.org/wiki/File:Warehouse_interior_showcasing_organized_shelving_and_packages.jpg
+svc-office: Desk-laptop-notebook-pen (23958719819).jpg
+  Urheber: www.Pixel.la Free Stock Photos · Lizenz: CC0 (http://creativecommons.org/publicdomain/zero/1.0/deed.en)
+  Quelle: https://commons.wikimedia.org/wiki/File:Desk-laptop-notebook-pen_(23958719819).jpg
+svc-production: Camera Viewfinder (Unsplash).jpg
+  Urheber: Glenn Carstens-Peters glenncarstenspeters · Lizenz: CC0 (http://creativecommons.org/publicdomain/zero/1.0/deed.en)
+  Quelle: https://commons.wikimedia.org/wiki/File:Camera_Viewfinder_(Unsplash).jpg
+svc-sales: Rawpixel.com 2017-06-02 (Unsplash).jpg
+  Urheber: rawpixel.com rawpixel · Lizenz: CC0 (http://creativecommons.org/publicdomain/zero/1.0/deed.en)
+  Quelle: https://commons.wikimedia.org/wiki/File:Rawpixel.com_2017-06-02_(Unsplash).jpg
+svc-shop: Ships out today (Unsplash).jpg
+  Urheber: Bench Accounting benchaccounting · Lizenz: CC0 (http://creativecommons.org/publicdomain/zero/1.0/deed.en)
+  Quelle: https://commons.wikimedia.org/wiki/File:Ships_out_today_(Unsplash).jpg
+svc-social: Colored pen and smartphone on a table (Unsplash 36nRvt6EP2I).jpg
+  Urheber: Gabriel Santiago gabrielssantiago · Lizenz: CC0 (http://creativecommons.org/publicdomain/zero/1.0/deed.en)
+  Quelle: https://commons.wikimedia.org/wiki/File:Colored_pen_and_smartphone_on_a_table_(Unsplash_36nRvt6EP2I).jpg
+svc-web: Designer's two-screen setup (Unsplash).jpg
+  Urheber: Lee  Campbell leecampbell · Lizenz: CC0 (http://creativecommons.org/publicdomain/zero/1.0/deed.en)
+  Quelle: https://commons.wikimedia.org/wiki/File:Designer%27s_two-screen_setup_(Unsplash).jpg
+tool-cockpit: Black car dash with buttons (Unsplash).jpg
+  Urheber: Goh Rhy Yan gryshoots · Lizenz: CC0 (http://creativecommons.org/publicdomain/zero/1.0/deed.en)
+  Quelle: https://commons.wikimedia.org/wiki/File:Black_car_dash_with_buttons_(Unsplash).jpg
+tool-leistungen: 1731 Berkeley Avenue, Los Angeles, California (Unsplash).jpg
+  Urheber: Breather breather · Lizenz: CC0 (http://creativecommons.org/publicdomain/zero/1.0/deed.en)
+  Quelle: https://commons.wikimedia.org/wiki/File:1731_Berkeley_Avenue,_Los_Angeles,_California_(Unsplash).jpg
+tool-phasen: Boston Public Library, Boston, United States (Unsplash).jpg
+  Urheber: Sanwal Deen sanwaldeen · Lizenz: CC0 (http://creativecommons.org/publicdomain/zero/1.0/deed.en)
+  Quelle: https://commons.wikimedia.org/wiki/File:Boston_Public_Library,_Boston,_United_States_(Unsplash).jpg
+tool-pilot: Coffee, notebooks and pen (Unsplash).jpg
+  Urheber: Freddy Castro readysetfreddy · Lizenz: CC0 (http://creativecommons.org/publicdomain/zero/1.0/deed.en)
+  Quelle: https://commons.wikimedia.org/wiki/File:Coffee,_notebooks_and_pen_(Unsplash).jpg
+tool-rechner: Desktop with laptop and calculator (Unsplash).jpg
+  Urheber: AnonymousUnknown author · Lizenz: CC0 (http://creativecommons.org/publicdomain/zero/1.0/deed.en)
+  Quelle: https://commons.wikimedia.org/wiki/File:Desktop_with_laptop_and_calculator_(Unsplash).jpg
+
+SEITENVORSCHAUEN (assets/shots)
+Bildschirmfotos eigener MASCHINE-OS-Seiten dieser Website (Stand der jeweiligen Aufnahme).
+
+SCHRIFTEN (assets/fonts)
+Space Grotesk und Syncopate, SIL Open Font License 1.1 (https://openfontlicense.org), über Google Fonts bezogen;
+  Kopie der bereits im Repository liegenden Dateien aus cinematic/restart/design-engine/vendor/fonts.

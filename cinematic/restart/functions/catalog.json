@@ -1,0 +1,635 @@
+{
+  "cases": [
+    {
+      "id": "mail",
+      "project": "office",
+      "title": "E-Mail: Antwort kontrolliert versenden",
+      "kind": "historisch",
+      "problem": "KI-Texte können falsche Empfänger oder unbelegte Aussagen enthalten.",
+      "flow": "Ausgewählte Nachricht → Antwortentwurf → Inhalts- und Zielfreigabe → Gmail-Versand → Provider-Rückmeldung.",
+      "benefit": "Weniger Schreibarbeit; die verantwortliche Person behält die Entscheidung.",
+      "evidence": "Einzelne reale Gmail-Antwort am 01.10.2026; unzulässige Ziel- und Inhaltsfälle abgewiesen.",
+      "limit": "Kein Nachweis für Massenversand; heutige OAuth-Rechte und Antwortqualität erneut prüfen.",
+      "kpi": "Bearbeitungszeit pro Nachricht; Korrekturen; Fehlversand",
+      "source": "83-S. Portfolio S. 18"
+    },
+    {
+      "id": "calendar",
+      "project": "office",
+      "title": "Kalender: Termin verbindlich eintragen",
+      "kind": "historisch",
+      "problem": "Terminvorschläge werden manuell übertragen; Zeitzonen und Doppelbuchungen können Fehler verursachen.",
+      "flow": "Datum, Zeitzone und Zielkalender prüfen → Freigabe → einzelner Eintrag → Rücklesen.",
+      "benefit": "Weniger Übertragungsarbeit und klarer Terminstatus.",
+      "evidence": "02.10.2026 realer bestätigter Kalendereintrag; zusätzlich Einzelaktion im aktuellen Register.",
+      "limit": "Kalenderberechtigung, Verfügbarkeit und Konflikte vor neuer Buchung prüfen.",
+      "kpi": "Minuten je Termin; Korrekturen; Konflikte",
+      "source": "83-S. Portfolio S. 18"
+    },
+    {
+      "id": "tiktok",
+      "project": "social",
+      "title": "TikTok: Video in den Entwurfsbereich übertragen",
+      "kind": "historisch",
+      "problem": "Fertige Videos liegen außerhalb der App; Ziel und Uploadstatus sind unklar.",
+      "flow": "Datei und Zielkonto binden → Freigabe → geprüfter Upload → Statusnachweis.",
+      "benefit": "Medienübergabe nachvollziehbar und wiederholbar vorbereiten.",
+      "evidence": "03.10.2026 zwei bestätigte Upload-Durchläufe eines eigenen Videos; aktuelles Register enthält TikTok-Einzelaktion vom 06.11.",
+      "limit": "Entwurfsupload ist keine öffentliche Veröffentlichung; heutige Analysefunktion gestört.",
+      "kpi": "Zeit je Upload; fehlgeschlagene Übergaben",
+      "source": "83-S. Portfolio S. 19; Register 14.12."
+    },
+    {
+      "id": "slack",
+      "project": "office",
+      "title": "Slack: Nachricht an den richtigen Kanal",
+      "kind": "historisch",
+      "problem": "Falsches Ziel oder fehlende Rechte führen zu Fehlschlägen.",
+      "flow": "Kanal und Berechtigung prüfen → Nachricht freigeben → API-Aufruf → Ergebnis prüfen.",
+      "benefit": "Weniger manuelle Übergaben und sichtbare Fehler.",
+      "evidence": "18.10.2026 bestätigter Kanalbeitrag nach Korrektur fehlender Berechtigungen.",
+      "limit": "Aktuelle Kanal-Lesefunktion unbestätigt; kein Zugriff auf beliebige Kanäle.",
+      "kpi": "Übergabezeit; Fehlzustellungen",
+      "source": "83-S. Portfolio S. 19"
+    },
+    {
+      "id": "landing",
+      "project": "web",
+      "title": "Landingpage: vom Entwurf zur erreichbaren Seite",
+      "kind": "historisch",
+      "problem": "Ein Seitenentwurf ist noch kein erreichbares Kundenangebot.",
+      "flow": "Version und Zielhosting prüfen → Freigabe → Deploy → HTTP-Status prüfen.",
+      "benefit": "Angebote schneller als überprüfbare Webseiten bereitstellen.",
+      "evidence": "18.10.2026 öffentlich erreichbare Netlify-Seite nach Sichtbarkeitskorrektur; neuerer bestätigter Deploy 27.11.",
+      "limit": "Kein garantierter Umsatz oder Conversion; Inhalte, Rechtsangaben und Hostingrechte prüfen.",
+      "kpi": "Zeit bis Veröffentlichung; Erreichbarkeit; Anfragen",
+      "source": "83-S. Portfolio S. 20; Register 14.12."
+    },
+    {
+      "id": "funnel",
+      "project": "sales",
+      "title": "Funnel: Angebotsversion fest verknüpfen",
+      "kind": "historisch",
+      "problem": "Marketing verweist möglicherweise auf veraltete Angebote.",
+      "flow": "Angebot und veröffentlichte Landingpage anhand Version binden → prüfen → Funnel aktivieren.",
+      "benefit": "Weniger Verwechslungen und konsistente Kundenwege.",
+      "evidence": "22.10.2026 Funnel-Aktivierung bestätigt, ohne erneuten Deploy.",
+      "limit": "Keine gemessene Conversion oder automatische Kundengewinnung.",
+      "kpi": "Falsche Links; Bearbeitungszeit; qualifizierte Anfragen",
+      "source": "83-S. Portfolio S. 20"
+    },
+    {
+      "id": "stripe",
+      "project": "shop",
+      "title": "Stripe: Zahlungslink kontrolliert erproben",
+      "kind": "test",
+      "problem": "Falscher Preis oder Zahlungsziel kann finanziellen Schaden verursachen.",
+      "flow": "Produkt und Preis validieren → zusätzliche Authentifizierung → Freigabe → Test-Zahlungslink.",
+      "benefit": "Bezahlprozess vor echtem Geldverkehr erproben.",
+      "evidence": "18.10.2026 bestätigter Test-Link; zwei Stripe-Link-Aktionen im aktuellen Register.",
+      "limit": "Testmodus; kein Nachweis echter Einnahmen, Checkout und Rückabwicklung separat testen.",
+      "kpi": "Preisabweichungen; erfolgreiche Sandbox-Tests",
+      "source": "83-S. Portfolio S. 21; Register 14.12."
+    },
+    {
+      "id": "review",
+      "project": "control",
+      "title": "Entwürfe versionieren und vergleichen",
+      "kind": "lokal",
+      "problem": "Frühere Fassungen und Entscheidungen gehen bei Änderungen verloren.",
+      "flow": "Entwurf speichern → Revision erstellen → Unterschiede anzeigen → Korrektur oder Export.",
+      "benefit": "Prüfbare Zusammenarbeit und geringere Nacharbeit.",
+      "evidence": "30.09.2026 mehrere Entwurfsfamilien in der Live-Oberfläche erstellt und bearbeitet.",
+      "limit": "Belegt interne Entwurfsarbeit, keine externe Ausführung.",
+      "kpi": "Review-Zeit; Versionsfehler",
+      "source": "83-S. Portfolio S. 21"
+    },
+    {
+      "id": "quality",
+      "project": "dev",
+      "title": "KI-Antworten mit Testfällen absichern",
+      "kind": "lokal",
+      "problem": "Fehlklassifikationen und manipulierte Eingaben können falsche Folgeaktionen auslösen.",
+      "flow": "Bekannte und adversariale Eingaben gegen Soll-Ausgabe prüfen → Regression korrigieren.",
+      "benefit": "Fehler früher erkennen; reproduzierbare Qualitätssicherung.",
+      "evidence": "30.09.2026 dokumentierter Testlauf 44/44; falsch erkannter Nachfassauftrag korrigiert.",
+      "limit": "Keine Garantie für fehlerfreie KI; neue Aufgaben benötigen eigene Tests.",
+      "kpi": "Regressionen; Fehlklassifikationsquote",
+      "source": "83-S. Portfolio S. 22"
+    },
+    {
+      "id": "coding",
+      "project": "dev",
+      "title": "KI-Coding im isolierten Arbeitsbereich",
+      "kind": "lokal",
+      "problem": "Ungeprüfte Änderungen können Produktivcode und Geheimnisse gefährden.",
+      "flow": "Begrenzten Auftrag definieren → isolierten Git-Arbeitsbereich nutzen → Änderungen und Tests prüfen.",
+      "benefit": "Kontrollierbare Codeassistenz mit überprüfbaren Artefakten.",
+      "evidence": "05.09.2026 begrenzter Worker-Aufruf und ANALYZE dokumentiert.",
+      "limit": "Kein automatisches Pushen, Mergen oder Deployen aus diesem Nachweis ableiten.",
+      "kpi": "Review-Zeit; Regressionen; Nacharbeit",
+      "source": "83-S. Portfolio S. 22"
+    },
+    {
+      "id": "workflow",
+      "project": "automation",
+      "title": "Automatisierung zunächst als prüfbaren Entwurf",
+      "kind": "entwurf",
+      "problem": "Falsche Trigger und Zielsysteme können ungewollte Aktionen auslösen.",
+      "flow": "Aufgabenbeschreibung → strukturierter Workflow → Parameter prüfen → exportieren.",
+      "benefit": "Geringeres Risiko vor Integration und weniger Spezifikationsarbeit.",
+      "evidence": "Interne Entwurfs- und Revisionsabläufe im September 2026 dokumentiert.",
+      "limit": "Produktive n8n-/Zapier-Ausführung nicht daraus ableiten; vier Make-Webhooks separat belegt.",
+      "kpi": "Zeit bis prüfbarer Ablauf; Fehlerfälle",
+      "source": "83-S. Portfolio S. 23"
+    },
+    {
+      "id": "content",
+      "project": "production",
+      "title": "Produkt- und Contentdaten wiederverwenden",
+      "kind": "entwurf",
+      "problem": "Kontext, Rechte und Preisannahmen gehen zwischen Medienformaten verloren.",
+      "flow": "Produktangaben versionieren → Content- und Medienbriefings ableiten → Rechte und Kosten prüfen.",
+      "benefit": "Weniger Neuerfassung, konsistentere Kommunikation.",
+      "evidence": "Versionierte Produkt-, Bild-, Video- und Sprachauftragsentwürfe dokumentiert.",
+      "limit": "Entwurf ist keine externe Mediengenerierung oder Publikation.",
+      "kpi": "Zeit je Variante; Wiederverwendung",
+      "source": "83-S. Portfolio S. 23"
+    },
+    {
+      "id": "shopify",
+      "project": "shop",
+      "title": "Shopify: Artikel und Preise kontrolliert pflegen",
+      "kind": "test",
+      "problem": "Artikel und Preise werden mehrfach übertragen; falsche Änderungen können Kunden betreffen.",
+      "flow": "Produktdaten erfassen → Preis und Zielshop prüfen → Freigabe → Produktanlage bzw. Preisänderung → Beleg.",
+      "benefit": "Weniger Katalogarbeit und eindeutige Änderungsnachweise.",
+      "evidence": "11.11.2026 zwei Produktanlagen und eine Preisänderung im Development-Shop, im Register bestätigt.",
+      "limit": "Development-Shop; Live-Shop-Rechte, Produktdaten und Preislogik separat abnehmen.",
+      "kpi": "Zeit pro Artikel; fehlerhafte Preise",
+      "source": "83-S. Portfolio S. 2–3; Register 14.12."
+    },
+    {
+      "id": "dachkraft",
+      "project": "sales",
+      "title": "DachKraft: Anfrage, Kundenportal, Angebot",
+      "kind": "lokal",
+      "problem": "Unstrukturierte Anfragen und verstreute Dateien verzögern Angebote.",
+      "flow": "Validiertes Formular → Ticket → Kundenansicht und Datei-Upload → versioniertes Angebot → Annahme.",
+      "benefit": "Kunden sehen Status; Mitarbeitende haben eine strukturierte Übergabe.",
+      "evidence": "06.12.2026 laut dokumentierten PRs #556/#558/#559 lokale Abnahmen 10/10, 21/21, 28/28.",
+      "limit": "Synthetische Daten, kein echter Kunde; Zahlung und produktive CRM-Integration nicht belegt.",
+      "kpi": "Zeit bis Angebot; fehlende Angaben",
+      "source": "139-S. Portfolio S. 2–3"
+    },
+    {
+      "id": "media",
+      "project": "production",
+      "title": "Medienkette: Webseite in Video und Karussell",
+      "kind": "lokal",
+      "problem": "Mehrere Medienformate werden getrennt und inkonsistent erzeugt.",
+      "flow": "Offline-Screenshots → Storyboard → Video/Blender-Mockup/Karussell → kontrollierte Asset-Übergabe.",
+      "benefit": "Wiederverwendbare Vertriebsmedien aus einem Ausgangsmaterial.",
+      "evidence": "06.12.2026 dokumentiert: 5 Seiten, 26,6-s-Hochformatvideo, 5 Slides; Cross-Agent 5/5 Prozessschritte und 10/10 Übergaben.",
+      "limit": "Lokale Produktion; Upload, Verkauf und Veröffentlichung nicht Teil des E2E.",
+      "kpi": "Zeit je Variante; Medienfehler",
+      "source": "139-S. Portfolio S. 4–5"
+    },
+    {
+      "id": "entitlements",
+      "project": "shop",
+      "title": "Digitale Kaufrechte und Rückabwicklung",
+      "kind": "lokal",
+      "problem": "Öffentliche Downloadlinks und doppelte Zahlungsereignisse gefährden digitale Lieferungen.",
+      "flow": "Signiertes Testereignis prüfen → SKU/Version binden → einmalig Berechtigung erzeugen → Rückerstattung kann Zugriff widerrufen.",
+      "benefit": "Kontrollierte digitale Lieferung und nachvollziehbare Rechte.",
+      "evidence": "06.12.2026 PR #560 gemergt, 149/149 Tests berichtet.",
+      "limit": "Funktion standardmäßig deaktiviert laut damaligem Nachweis; aktuelle Konfiguration und Stripe-Sandboxabnahme erforderlich.",
+      "kpi": "Doppelte Rechte; erfolgreiche Testauslieferungen",
+      "source": "139-S. Portfolio S. 5"
+    },
+    {
+      "id": "patch",
+      "project": "dev",
+      "title": "Codevorschlag speichern und identisch zurücklesen",
+      "kind": "lokal",
+      "problem": "Codevorschläge ohne Herkunft und Versionsbezug sind schwer nachprüfbar.",
+      "flow": "Commit-gebunden lesen → Diff validieren → speichern → Hash und Status zurücklesen.",
+      "benefit": "Reproduzierbare Analyse und Review ohne unkontrollierte Codeänderung.",
+      "evidence": "10.12.2026 produktiver Gateway-Test: 319 Dateien durchsucht; ein Diff gespeichert, Replay ohne Dublette, exakt zurückgelesen.",
+      "limit": "Gespeicherter Patch wurde nicht angewendet; aktueller github.repo.read-Registereintrag gestört.",
+      "kpi": "Recherchezeit; Diffs mit eindeutigem Nachweis",
+      "source": "160-S. Portfolio S. 5–6"
+    },
+    {
+      "id": "wareneingang",
+      "project": "logistik",
+      "title": "Wareneingang: Avis und Lieferschein abgleichen",
+      "kind": "pilot",
+      "problem": "Mengen und Artikel werden mehrfach übertragen; Differenzen fallen spät auf.",
+      "flow": "Strukturierte Avis- und Lieferscheindaten → Soll/Ist-Abgleich → Abweichung markieren → Mitarbeiterfreigabe.",
+      "benefit": "Weniger manuelle Prüfung und schnellere Klärung.",
+      "evidence": "Vorgeschlagener Kundenpilot auf Basis der bestehenden Entwicklungsbausteine; 30 definierte Testbelege als Abnahmekriterium.",
+      "limit": "Noch keine produktive WMS-/ERP-Kundenanbindung oder gemessene Einsparung.",
+      "kpi": "Minuten pro Beleg; erkannte Abweichungen",
+      "source": "83-S. Portfolio S. 4–5"
+    },
+    {
+      "id": "schicht",
+      "project": "logistik",
+      "title": "Schichtübergabe: offene Vorgänge sichern",
+      "kind": "pilot",
+      "problem": "Offene Klärfälle und Verantwortlichkeiten gehen beim Schichtwechsel verloren.",
+      "flow": "Vorgang erfassen → Pflichtfelder prüfen → Verantwortlichen zuordnen → Status und Übergabeexport.",
+      "benefit": "Weniger Informationsverluste, klare Übergaben.",
+      "evidence": "Eigene digitale Vorlagenfamilie laut Portfolio vorhanden; vorgeschlagener Pilot.",
+      "limit": "Kundeneigenes WMS und reale Schichtübergabe separat integrieren.",
+      "kpi": "Offene Fälle; Rückfragen; Übergabezeit",
+      "source": "83-S. Portfolio S. 4"
+    },
+    {
+      "id": "make",
+      "project": "automation",
+      "title": "Make: definierte Webhook-Übergabe",
+      "kind": "historisch",
+      "problem": "Manuelle Übergaben zwischen Anwendungen kosten Zeit und sind schwer reproduzierbar.",
+      "flow": "Ereignis vorbereiten → Ziel und Payload prüfen → Freigabe → Webhook auslösen → Rückmeldung dokumentieren.",
+      "benefit": "Vorhandene Systeme über einen begrenzten Trigger verbinden.",
+      "evidence": "26.11.2026 vier bestätigte Make-Webhook-Aufrufe im Ausführungsregister.",
+      "limit": "Bestätigter Webhook ist kein Nachweis des gesamten Zielworkflows; neue Berechtigungen und Zielwirkung prüfen.",
+      "kpi": "Übergabezeit; bestätigte Trigger; Zielsystemabgleich",
+      "source": "83-S. Portfolio S. 3; Register 14.12."
+    },
+    {
+      "id": "research",
+      "project": "sales",
+      "title": "Webrecherche als Grundlage für Entscheidungen",
+      "kind": "live",
+      "problem": "Manuelle Suche über mehrere Webseiten verzögert Recherche und Angebote.",
+      "flow": "Recherchefrage definieren → öffentliche Quellen suchen → Ergebnisse strukturieren → fachlich prüfen.",
+      "benefit": "Schnellere Informationsbeschaffung; klarer Bezug zum Bedarf.",
+      "evidence": "Register am 14.12.2026: letzter erfolgreicher lesender Lauf 09.12., live qualifiziert.",
+      "limit": "Keine garantierte Vollständigkeit; Quellen und Nutzungsrechte prüfen.",
+      "kpi": "Recherchezeit; überprüfbare Quellen",
+      "source": "Aktueller capability_status 14.12.2026"
+    },
+    {
+      "id": "academy",
+      "project": "dev",
+      "title": "Lernmodul mit Wissenscheck vorbereiten",
+      "kind": "pilot",
+      "problem": "Neue Mitarbeitende benötigen wiederholbare Einarbeitung.",
+      "flow": "Freigegebene Anleitung → Lernziel → Übung und Quiz → Wiederholung und Review.",
+      "benefit": "Einheitliche Lernunterlagen und messbarer Wissensstand.",
+      "evidence": "139-S. Portfolio S. 8 dokumentiert Lernkern-Entwurf; eigene Lernwebseiten separat vorhanden.",
+      "limit": "Keine produktive LMS-Integration oder institutionelle Partnerschaft behauptet.",
+      "kpi": "Lernzielerreichung; Bearbeitungszeit",
+      "source": "139-S. Portfolio S. 8"
+    }
+  ],
+  "capabilities": [
+    {
+      "title": "TikTok-Entwurf",
+      "project": "social",
+      "example": "tiktok",
+      "function": "Hook, Text und Videoablauf vorbereiten",
+      "availability": "verfügbar",
+      "qualification": "veraltet",
+      "last": "2026-11-25",
+      "kind": "Entwurf"
+    },
+    {
+      "title": "Landingpage-Auftrag",
+      "project": "web",
+      "example": "landing",
+      "function": "Angebot und Zielgruppe in einen Seitenauftrag übersetzen",
+      "availability": "unbestätigt",
+      "qualification": "unbewiesen",
+      "last": null,
+      "kind": "Entwurf"
+    },
+    {
+      "title": "Instagram-Entwurf",
+      "project": "social",
+      "example": "content",
+      "function": "Caption, Medienbriefing und Rechteangaben vorbereiten",
+      "availability": "verfügbar",
+      "qualification": "veraltet",
+      "last": "2026-11-25",
+      "kind": "Entwurf"
+    },
+    {
+      "title": "YouTube-Entwurf",
+      "project": "social",
+      "example": "content",
+      "function": "Titel, Beschreibung und Thumbnail-Briefing erstellen",
+      "availability": "verfügbar",
+      "qualification": "veraltet",
+      "last": "2026-11-25",
+      "kind": "Entwurf"
+    },
+    {
+      "title": "Produktangebot",
+      "project": "shop",
+      "example": "shopify",
+      "function": "Produktdaten, Beschreibung und Preisentwurf strukturieren",
+      "availability": "verfügbar",
+      "qualification": "veraltet",
+      "last": "2026-11-25",
+      "kind": "Entwurf"
+    },
+    {
+      "title": "Budgetplanung",
+      "project": "control",
+      "example": "stripe",
+      "function": "Kostenannahmen und Budgetplan vorbereiten",
+      "availability": "unbestätigt",
+      "qualification": "unbewiesen",
+      "last": null,
+      "kind": "Entwurf"
+    },
+    {
+      "title": "Akquiseentwurf",
+      "project": "sales",
+      "example": "research",
+      "function": "Zielgruppenbezug und individuellen Text vorbereiten",
+      "availability": "verfügbar",
+      "qualification": "veraltet",
+      "last": "2026-11-27",
+      "kind": "Entwurf"
+    },
+    {
+      "title": "Sprachauftrag",
+      "project": "production",
+      "example": "content",
+      "function": "Skript und Sprachproduktionsauftrag vorbereiten",
+      "availability": "verfügbar",
+      "qualification": "veraltet",
+      "last": "2026-11-25",
+      "kind": "Entwurf"
+    },
+    {
+      "title": "Videoauftrag",
+      "project": "production",
+      "example": "media",
+      "function": "Storyboard und Produktionsbriefing vorbereiten",
+      "availability": "verfügbar",
+      "qualification": "veraltet",
+      "last": "2026-11-25",
+      "kind": "Entwurf"
+    },
+    {
+      "title": "Bildauftrag",
+      "project": "production",
+      "example": "media",
+      "function": "Motiv und Bildbriefing vorbereiten",
+      "availability": "verfügbar",
+      "qualification": "veraltet",
+      "last": "2026-11-25",
+      "kind": "Entwurf"
+    },
+    {
+      "title": "Funnel-Entwurf",
+      "project": "web",
+      "example": "funnel",
+      "function": "Kundenweg und Seitenbezüge vorbereiten",
+      "availability": "verfügbar",
+      "qualification": "veraltet",
+      "last": "2026-11-25",
+      "kind": "Entwurf"
+    },
+    {
+      "title": "Landingpage-Entwurf",
+      "project": "web",
+      "example": "landing",
+      "function": "Seitenstruktur, Angebot und Handlungsaufforderung entwerfen",
+      "availability": "verfügbar",
+      "qualification": "nur_entwurf",
+      "last": "2026-12-12",
+      "kind": "Entwurf"
+    },
+    {
+      "title": "Workflow-Entwurf",
+      "project": "automation",
+      "example": "workflow",
+      "function": "Trigger, Schritte und Zielsysteme spezifizieren",
+      "availability": "verfügbar",
+      "qualification": "veraltet",
+      "last": "2026-11-25",
+      "kind": "Entwurf"
+    },
+    {
+      "title": "Webrecherche",
+      "project": "sales",
+      "example": "research",
+      "function": "Öffentliche Quellen und Informationen recherchieren",
+      "availability": "verfügbar",
+      "qualification": "live_bestätigt",
+      "last": "2026-12-09",
+      "kind": "Lesend"
+    },
+    {
+      "title": "Kalenderübersicht",
+      "project": "office",
+      "example": "calendar",
+      "function": "Anstehende Termine lesend zusammenfassen",
+      "availability": "verfügbar",
+      "qualification": "veraltet",
+      "last": "2026-11-25",
+      "kind": "Lesend"
+    },
+    {
+      "title": "Postfachübersicht",
+      "project": "office",
+      "example": "mail",
+      "function": "Eingegangene Nachrichten lesend erfassen",
+      "availability": "verfügbar",
+      "qualification": "veraltet",
+      "last": "2026-11-25",
+      "kind": "Lesend"
+    },
+    {
+      "title": "Dateiübersicht",
+      "project": "office",
+      "example": "review",
+      "function": "Datei- und Ordnerinformationen lesend erfassen",
+      "availability": "unbestätigt",
+      "qualification": "unbewiesen",
+      "last": null,
+      "kind": "Lesend"
+    },
+    {
+      "title": "Shopübersicht",
+      "project": "shop",
+      "example": "shopify",
+      "function": "Shop-Zählwerte auslesen",
+      "availability": "unbestätigt",
+      "qualification": "unbewiesen",
+      "last": null,
+      "kind": "Lesend"
+    },
+    {
+      "title": "TikTok-Statistik",
+      "project": "social",
+      "example": "tiktok",
+      "function": "Plattformkennzahlen lesend abrufen",
+      "availability": "gestört",
+      "qualification": "gestört",
+      "last": null,
+      "kind": "Lesend"
+    },
+    {
+      "title": "Slack-Kanäle",
+      "project": "office",
+      "example": "slack",
+      "function": "Kanalübersicht lesen",
+      "availability": "unbestätigt",
+      "qualification": "unbewiesen",
+      "last": null,
+      "kind": "Lesend"
+    },
+    {
+      "title": "Automationsregister",
+      "project": "automation",
+      "example": "workflow",
+      "function": "Workflow-Metadaten lesen",
+      "availability": "unbestätigt",
+      "qualification": "unbewiesen",
+      "last": null,
+      "kind": "Lesend"
+    },
+    {
+      "title": "Make-Übersicht",
+      "project": "automation",
+      "example": "make",
+      "function": "Make-Ablaufdaten lesen",
+      "availability": "unbestätigt",
+      "qualification": "unbewiesen",
+      "last": null,
+      "kind": "Lesend"
+    },
+    {
+      "title": "Repository-Übersicht",
+      "project": "dev",
+      "example": "patch",
+      "function": "Quellcode- und Projektinformationen lesen",
+      "availability": "gestört",
+      "qualification": "gestört",
+      "last": "2026-12-09",
+      "kind": "Lesend"
+    },
+    {
+      "title": "Wichtige E-Mails",
+      "project": "office",
+      "example": "mail",
+      "function": "Priorisierte Nachrichten erkennen",
+      "availability": "unbestätigt",
+      "qualification": "unbewiesen",
+      "last": null,
+      "kind": "Lesend"
+    },
+    {
+      "title": "Einzelne E-Mail lesen",
+      "project": "office",
+      "example": "mail",
+      "function": "Ausgewählten Nachrichteninhalt abrufen",
+      "availability": "unbestätigt",
+      "qualification": "unbewiesen",
+      "last": null,
+      "kind": "Lesend"
+    },
+    {
+      "title": "Antwortentwurf",
+      "project": "office",
+      "example": "mail",
+      "function": "Antwort zur manuellen Prüfung vorbereiten",
+      "availability": "unbestätigt",
+      "qualification": "unbewiesen",
+      "last": null,
+      "kind": "Entwurf"
+    }
+  ],
+  "checked": "2026-12-14",
+  "executions": [
+    {
+      "action": "newsletter.series.activate",
+      "date": "2026-11-27"
+    },
+    {
+      "action": "landing.page.publish",
+      "date": "2026-11-27"
+    },
+    {
+      "action": "make.webhook.fire",
+      "date": "2026-11-26"
+    },
+    {
+      "action": "make.webhook.fire",
+      "date": "2026-11-26"
+    },
+    {
+      "action": "make.webhook.fire",
+      "date": "2026-11-26"
+    },
+    {
+      "action": "make.webhook.fire",
+      "date": "2026-11-26"
+    },
+    {
+      "action": "shopify.product.create",
+      "date": "2026-11-11"
+    },
+    {
+      "action": "shopify.price.update",
+      "date": "2026-11-11"
+    },
+    {
+      "action": "shopify.product.create",
+      "date": "2026-11-11"
+    },
+    {
+      "action": "youtube.video.upload",
+      "date": "2026-11-11"
+    },
+    {
+      "action": "instagram.media.publish",
+      "date": "2026-11-11"
+    },
+    {
+      "action": "tiktok.video.publish",
+      "date": "2026-11-06"
+    },
+    {
+      "action": "github.pr.create",
+      "date": "2026-11-06"
+    },
+    {
+      "action": "calendar.event.create",
+      "date": "2026-11-06"
+    },
+    {
+      "action": "newsletter.campaign.send",
+      "date": "2026-11-06"
+    },
+    {
+      "action": "brevo.offer_mail.send",
+      "date": "2026-11-06"
+    },
+    {
+      "action": "stripe.payment_link.create",
+      "date": "2026-11-06"
+    },
+    {
+      "action": "brevo.offer_mail.send",
+      "date": "2026-11-06"
+    },
+    {
+      "action": "stripe.payment_link.create",
+      "date": "2026-11-06"
+    },
+    {
+      "action": "funnel.activate",
+      "date": "2026-10-22"
+    }
+  ]
+}

@@ -1,0 +1,2 @@
+// Original scene is optional; content/navigation remain native if WebGL is unavailable.
+const reduced=matchMedia('(prefers-reduced-motion: reduce), (max-width: 760px)').matches;if(!reduced){try{await import('./scene.js');document.documentElement.dataset.lumenScene='ready'}catch(e){document.documentElement.dataset.lumenScene='fallback';console.warn('WebGL scene unavailable',e)}}else document.documentElement.dataset.lumenScene='static';

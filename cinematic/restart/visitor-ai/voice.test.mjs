@@ -1,0 +1,2 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {appendTranscript,languages} from './voice.mjs';
+test('speech appends editable text with bounded size',()=>{assert.equal(appendTranscript('Hallo','Jarvis'),'Hallo Jarvis');assert.equal(appendTranscript('',' Türkçe '),'Türkçe');assert.equal(appendTranscript('ab','cdef',4),'ab c');assert.equal(appendTranscript('x',''),'x');assert.deepEqual(Object.keys(languages),['de-DE','en-US','tr-TR'])});

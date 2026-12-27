@@ -1,0 +1,145 @@
+THIRD-PARTY NOTICES – MASCHINE OS 3D template library (design/vorlagen)
+=======================================================================
+
+Code from the open-source projects below is used under the MIT License.
+Upstream files are kept verbatim in cinematic/restart/templates/upstream/<dir>/ (sha256 recorded in
+manifest.json); every change is listed in patches.mjs or lives in an own file. No images, films,
+fonts, models or music from these projects are shipped.
+
+1. Kinosaal  <-  codrops/CinemaSeatPreview
+   https://github.com/codrops/CinemaSeatPreview  commit c1944e38e6d83c6ef303b8f3a0ccc28288aaf9e7
+   License: MIT, Copyright (c) 2009 - 2026 Codrops
+   Used: js/{app,audience,audio,cues,effects,film,gyro,layout,light,map,preview,rig,room,seats}.js, css/base.css
+   Changes: German copy, demo-only seat selection (no booking/payment), own procedural showreel
+   (showreel.js) instead of the film, synthesized pad (showreel-audio.js) instead of the soundtrack.
+   Not used: assets/charge.mp4 and assets/charge-poster.jpg ("Charge" (c) Blender Foundation, CC BY 4.0),
+   Google Fonts hotlink.
+
+2. Galerie  <-  codrops/DepthScrollEffects (variation 10, "easels")
+   https://github.com/codrops/DepthScrollEffects  commit e785467bc847cd25d557aa35b40aa34df58160a7
+   License: MIT, Copyright (c) 2009 - 2026 Codrops
+   Used: js/{index10,demo,easels,scene,view,utils,panel,spring,tilt,corridor}.js, css/{base,panel}.css
+   Changes: own runtime-painted service pictures, German brand shell, settings panel hidden,
+   font face reduced to a local() source.
+   Not used: img/*.webp (Midjourney-generated, no reusable licence), fonts/HostGrotesk (SIL OFL 1.1).
+
+3. Karussell  <-  codrops/3DCarousel
+   https://github.com/codrops/3DCarousel  commit 6b4ecd8d8609f170da38f7067767486fb70180ed
+   License: MIT, Copyright (c) 2009 - 2026 Codrops
+   Used: js/{index,gridTransition,utils}.js, css/base.css
+   Changes: own scenes, previews and runtime-painted pictures from the MASCHINE OS service catalogue,
+   German brand shell, CTA navigation in every preview.
+   Not used: assets/img*.webp (Midjourney-generated), Adobe Fonts (use.typekit.net) hotlink.
+
+Libraries (pinned npm packages, copied at build time, never hotlinked)
+   three@0.186.1      MIT, Copyright 2010-2026 three.js authors (build/three.webgpu.js, three.core.js,
+                      three.tsl.js, examples/jsm/geometries/RoundedBoxGeometry.js, examples/jsm/tsl/display/BloomNode.js)
+   lenis@1.3.30       MIT, Copyright (c) 2024 darkroom.engineering
+   gsap@3.15.0        GSAP Standard "No Charge" License, https://gsap.com/standard-license
+                      (gsap, ScrollTrigger, ScrollSmoother, SplitText; the exact version the upstream
+                      templates bundle; the site's own GSAP 3.13.0 is unchanged)
+
+Full license texts follow.
+
+----- codrops-CinemaSeatPreview-LICENSE.txt -----
+MIT License
+
+Copyright (c) 2009 - 2026 [Codrops](https://codrops.com)
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+----- codrops-DepthScrollEffects-LICENSE.txt -----
+MIT License
+
+Copyright (c) 2009 - 2026 [Codrops](https://codrops.com)
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+----- codrops-3DCarousel-LICENSE.txt -----
+MIT License
+
+Copyright (c) 2009 - 2026 [Codrops](https://codrops.com)
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+----- three.js (three@0.186.1 LICENSE) -----
+The MIT License
+
+Copyright © 2010-2026 three.js authors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+
+----- lenis (lenis@1.3.30 LICENSE) -----
+The MIT License
+
+Copyright (c) 2024 darkroom.engineering
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the “Software”), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED “AS IS”, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.

@@ -1,0 +1,1938 @@
+{
+  "title": "MASCHINE OS Portfolio Gesamt",
+  "date": "10.12.2026",
+  "pages": 160,
+  "roadmapStatus": "Historische Basisfassung 16.11.2026; nicht als heutiger Produktivstatus interpretieren.",
+  "chapters": [
+    "Sichere Grundlagen",
+    "Systeme verbinden",
+    "Wissen in Arbeit verwandeln",
+    "Kontrolliert handeln",
+    "Abläufe orchestrieren",
+    "Geschäftswert erzeugen",
+    "Verlässlich betreiben",
+    "Begrenzte KI-Autonomie"
+  ],
+  "phases": [
+    {
+      "id": 29,
+      "title": "Live Read-only Worker Bridge v0",
+      "status": "INTEGRIERT",
+      "chapter": 1,
+      "page": 89,
+      "problem": "Ungeprüfte Verbindungen zu externen Workern",
+      "function": "Einen freigegebenen Informationsabruf kontrolliert anstoßen",
+      "benefit": "Anbindungen ohne unkontrollierte Schreibrechte testen"
+    },
+    {
+      "id": 30,
+      "title": "Bridge Response Validation Hardening",
+      "status": "INTEGRIERT",
+      "chapter": 1,
+      "page": 89,
+      "problem": "Fremde Antworten können fehlerhaft oder manipuliert sein",
+      "function": "Antworten automatisch gegen festgelegte Formate prüfen",
+      "benefit": "Weniger Folgefehler durch schlechte Eingangsdaten"
+    },
+    {
+      "id": 31,
+      "title": "Bridge Timeout & Abort Handling",
+      "status": "INTEGRIERT",
+      "chapter": 1,
+      "page": 89,
+      "problem": "Hängende Abfragen blockieren Bedienung und Ressourcen",
+      "function": "Timeouts und Abbruchbedingungen regelbasiert durchsetzen",
+      "benefit": "Planbare Reaktionszeiten trotz Störungen"
+    },
+    {
+      "id": 32,
+      "title": "Bridge Payload/Size Limits Hardening",
+      "status": "INTEGRIERT",
+      "chapter": 1,
+      "page": 89,
+      "problem": "Überdimensionierte Antworten überlasten die Anwendung",
+      "function": "Nachrichtengrößen schon am Eingang begrenzen",
+      "benefit": "Stabilere Verarbeitung und geringeres Ausfallrisiko"
+    },
+    {
+      "id": 33,
+      "title": "Live Constraint Visibility Panel",
+      "status": "INTEGRIERT",
+      "chapter": 1,
+      "page": 90,
+      "problem": "Mitarbeitende kennen die Grenzen einer Anbindung nicht",
+      "function": "Erlaubte Aktionen und Einschränkungen im Cockpit anzeigen",
+      "benefit": "Sichere Entscheidungen ohne Rätselraten"
+    },
+    {
+      "id": 34,
+      "title": "Worker Version / Contract Compatibility Check",
+      "status": "INTEGRIERT",
+      "chapter": 1,
+      "page": 90,
+      "problem": "Unpassende API-Versionen führen zu stillen Fehlern",
+      "function": "Schnittstellenversionen vor Datenannahme vergleichen",
+      "benefit": "Integrationen können kontrollierter aktualisiert werden"
+    },
+    {
+      "id": 35,
+      "title": "Safe Health & Degradation Handling",
+      "status": "INTEGRIERT",
+      "chapter": 1,
+      "page": 90,
+      "problem": "Störungen erscheinen sonst als unverständliche Fehler",
+      "function": "Gesundheits- und Einschränkungszustände strukturiert melden",
+      "benefit": "Schnelleres Eingreifen im Betrieb"
+    },
+    {
+      "id": 36,
+      "title": "Bridge Audit / Result Artifact",
+      "status": "INTEGRIERT",
+      "chapter": 1,
+      "page": 90,
+      "problem": "Bei Rückfragen fehlt ein prüfbarer Abrufnachweis",
+      "function": "Leseergebnisse mit Verweis und Zeitpunkt dokumentieren",
+      "benefit": "Bessere Nachvollziehbarkeit für Support und Audit"
+    },
+    {
+      "id": 37,
+      "title": "Explicit Action Control Hardening",
+      "status": "INTEGRIERT",
+      "chapter": 1,
+      "page": 91,
+      "problem": "Mehrfachklicks können unerwünschte Aufträge auslösen",
+      "function": "Aktionen gegen unbeabsichtigte Wiederholung absichern",
+      "benefit": "Weniger doppelte und fehlerhafte Arbeit"
+    },
+    {
+      "id": 38,
+      "title": "Read-only Bridge Adversarial Test Pass",
+      "status": "INTEGRIERT",
+      "chapter": 1,
+      "page": 91,
+      "problem": "Normale Tests finden ungewöhnliche Angriffe nicht",
+      "function": "Manipulierte Antworten systematisch gegen die Brücke testen",
+      "benefit": "Sicherheitsprobleme vor dem Einsatz entdecken"
+    },
+    {
+      "id": 39,
+      "title": "Bridge Documentation & Cross-Repo Contract Freeze",
+      "status": "INTEGRIERT",
+      "chapter": 1,
+      "page": 91,
+      "problem": "Schnittstellen zwischen Teilprojekten driften auseinander",
+      "function": "Gemeinsame Verträge und technische Standards fixieren",
+      "benefit": "Weniger Integrationsfehler bei Änderungen"
+    },
+    {
+      "id": 40,
+      "title": "Live Read-only Worker Bridge - Band Close / Gate Review",
+      "status": "INTEGRIERT",
+      "chapter": 1,
+      "page": 91,
+      "problem": "Einzeltests ersetzen keine Gesamtabnahme",
+      "function": "Ergebnisse zu einer begründeten Freigabeprüfung bündeln",
+      "benefit": "Übersichtliche Qualitätsentscheidung"
+    },
+    {
+      "id": 41,
+      "title": "Provider Read-only Contract Foundation",
+      "status": "INTEGRIERT",
+      "chapter": 2,
+      "page": 93,
+      "problem": "Jeder Anbieter erfordert bisher Sonderlogik",
+      "function": "Einheitliche lesende Provider-Verträge anwenden",
+      "benefit": "Neue Quellen mit weniger Sonderfällen anbinden"
+    },
+    {
+      "id": 42,
+      "title": "Gmail Read-only (metadata)",
+      "status": "INTEGRIERT",
+      "chapter": 2,
+      "page": 93,
+      "problem": "Posteingang wird manuell auf neue Vorgänge gescannt",
+      "function": "Gmail-Metadaten kontrolliert abrufen",
+      "benefit": "Schnellere Übersicht ohne automatischen Versand"
+    },
+    {
+      "id": 43,
+      "title": "Google Calendar Read-only",
+      "status": "INTEGRIERT",
+      "chapter": 2,
+      "page": 93,
+      "problem": "Termine liegen getrennt vom Arbeitscockpit",
+      "function": "Kalenderdaten lesend synchronisieren",
+      "benefit": "Weniger Nachschlagen zwischen Programmen"
+    },
+    {
+      "id": 44,
+      "title": "Google Drive Read-only",
+      "status": "INTEGRIERT",
+      "chapter": 2,
+      "page": 93,
+      "problem": "Datei- und Ordnerinformationen sind verstreut",
+      "function": "Drive-Metadaten kontrolliert erfassen",
+      "benefit": "Dokumente leichter in Abläufe einordnen"
+    },
+    {
+      "id": 45,
+      "title": "GitHub Read-only Expansion",
+      "status": "INTEGRIERT",
+      "chapter": 2,
+      "page": 94,
+      "problem": "Projektstatus verlangt ständiges GitHub-Nachschauen",
+      "function": "Repository- und Issue-Metadaten lesen",
+      "benefit": "Schnellere technische Statusübersicht"
+    },
+    {
+      "id": 46,
+      "title": "Slack Read-only",
+      "status": "INTEGRIERT",
+      "chapter": 2,
+      "page": 94,
+      "problem": "Teamkanäle sind vom zentralen Überblick getrennt",
+      "function": "Slack-Metadaten ohne Nachrichtenversand abrufen",
+      "benefit": "Informationslage besser zusammenführen"
+    },
+    {
+      "id": 47,
+      "title": "Shopify Commerce Metadata Read-only",
+      "status": "INTEGRIERT",
+      "chapter": 2,
+      "page": 94,
+      "problem": "Shopinformationen sind nicht im Prozesscockpit sichtbar",
+      "function": "Produkt- und Bestellmetadaten lesend erfassen",
+      "benefit": "Shopstatus ohne ungewollte Änderungen sehen"
+    },
+    {
+      "id": 48,
+      "title": "TikTok Analytics Metadata Read-only",
+      "status": "INTEGRIERT",
+      "chapter": 2,
+      "page": 94,
+      "problem": "Marketingentscheidungen beruhen auf unverbundenen Zahlen",
+      "function": "TikTok-Analysemetadaten strukturiert lesen",
+      "benefit": "Zentrale Grundlage für spätere Auswertungen"
+    },
+    {
+      "id": 49,
+      "title": "Instagram Analytics Metadata Read-only",
+      "status": "INTEGRIERT",
+      "chapter": 2,
+      "page": 95,
+      "problem": "Instagram-Zugriff ist technisch uneinheitlich",
+      "function": "Lesende Instagram-Verträge und Sicherheitsprüfungen vorbereiten",
+      "benefit": "Voraussetzungen für zuverlässige Analyse klären"
+    },
+    {
+      "id": 50,
+      "title": "YouTube Analytics Metadata Read-only",
+      "status": "INTEGRIERT",
+      "chapter": 2,
+      "page": 95,
+      "problem": "Videokanal-Kennzahlen müssen separat geprüft werden",
+      "function": "YouTube-Metadaten und Analysedaten lesen",
+      "benefit": "Schnellere Sicht auf vorhandene Inhalte"
+    },
+    {
+      "id": 51,
+      "title": "n8n Metadata Read-only",
+      "status": "INTEGRIERT",
+      "chapter": 2,
+      "page": 95,
+      "problem": "Automationsstatus ist auf n8n verteilt",
+      "function": "Workflow-Metadaten lesen, ohne Abläufe zu starten",
+      "benefit": "Bestandsaufnahme ohne Ausführungsrisiko"
+    },
+    {
+      "id": 52,
+      "title": "Make Metadata Read-only",
+      "status": "INTEGRIERT",
+      "chapter": 2,
+      "page": 95,
+      "problem": "Make-Szenarien sind nicht zentral dokumentiert",
+      "function": "Szenario-Metadaten lesend übernehmen",
+      "benefit": "Weniger manuelle Systeminventur"
+    },
+    {
+      "id": 53,
+      "title": "Zapier Metadata Read-only",
+      "status": "INTEGRIERT",
+      "chapter": 2,
+      "page": 96,
+      "problem": "Zapier-Informationen sind von anderen Systemen isoliert",
+      "function": "Zulässige GET-Metadatenabrufe vereinheitlichen",
+      "benefit": "Integrationen leichter überblicken"
+    },
+    {
+      "id": 54,
+      "title": "Research/Search Provider Read-only",
+      "status": "INTEGRIERT",
+      "chapter": 2,
+      "page": 96,
+      "problem": "Recherche ist oft unstrukturiert und schwer prüfbar",
+      "function": "Externe Suchergebnisse begrenzt erfassen und normalisieren",
+      "benefit": "Schnellere Vorrecherche mit Quellenbezug"
+    },
+    {
+      "id": 55,
+      "title": "Provider Read-only Rate Limit & Quota Visibility",
+      "status": "INTEGRIERT",
+      "chapter": 2,
+      "page": 96,
+      "problem": "API-Limits fallen erst bei Fehlern auf",
+      "function": "Quoten und Abrufgrenzen sichtbar machen",
+      "benefit": "Bessere Planung externer Zugriffe"
+    },
+    {
+      "id": 56,
+      "title": "Provider Connection, Credential Lifecycle & Data-Egress Hardening",
+      "status": "INTEGRIERT",
+      "chapter": 2,
+      "page": 96,
+      "problem": "Zugangsdaten und Datenabfluss bergen Risiken",
+      "function": "Credentials und ausgehende Daten regelbasiert schützen",
+      "benefit": "Weniger Risiko bei Provideranbindungen"
+    },
+    {
+      "id": 57,
+      "title": "Provider Read-only Contract & Portability Consistency Audit",
+      "status": "INTEGRIERT",
+      "chapter": 2,
+      "page": 97,
+      "problem": "Viele Adapter erschweren Austausch und Wartung",
+      "function": "Schnittstellen auf Konsistenz und Portabilität prüfen",
+      "benefit": "Niedrigere Abhängigkeit von Einzelanbietern"
+    },
+    {
+      "id": 58,
+      "title": "Provider Error, Degradation & Safe Telemetry Taxonomy",
+      "status": "INTEGRIERT",
+      "chapter": 2,
+      "page": 97,
+      "problem": "Fehlerbilder sind zwischen Anbietern nicht vergleichbar",
+      "function": "Störungen nach einheitlichen Kategorien erfassen",
+      "benefit": "Schnellere Ursachenanalyse"
+    },
+    {
+      "id": 59,
+      "title": "Provider Read-only Red-Team / Regression Suite",
+      "status": "INTEGRIERT",
+      "chapter": 2,
+      "page": 97,
+      "problem": "Änderungen könnten bestehende Integrationen brechen",
+      "function": "Sicherheits- und Regressionstests wiederholen",
+      "benefit": "Weniger Rückfälle nach Releases"
+    },
+    {
+      "id": 60,
+      "title": "Provider Read-only Foundation - Trust Gate Review",
+      "status": "INTEGRIERT",
+      "chapter": 2,
+      "page": 97,
+      "problem": "Lesende Anbindungen müssen als Gesamtsystem bestehen",
+      "function": "Providerpaket an definierten Nachweisen abnehmen",
+      "benefit": "Mehr Vertrauen vor Erweiterung der Rechte"
+    },
+    {
+      "id": 61,
+      "title": "Draft Artifact, Provenance & AI Model Gateway Foundation",
+      "status": "INTEGRIERT",
+      "chapter": 3,
+      "page": 99,
+      "problem": "KI-Inhalte verschwinden in unstrukturierten Chats",
+      "function": "Ergebnisse als versionierte, herkunftsbezogene Entwürfe halten",
+      "benefit": "Weiterbearbeitbare und prüfbare Arbeitsprodukte"
+    },
+    {
+      "id": 62,
+      "title": "Gmail Compose / Reply Artifacts",
+      "status": "INTEGRIERT",
+      "chapter": 3,
+      "page": 99,
+      "problem": "Antworten auf E-Mails kosten Schreibzeit",
+      "function": "E-Mail-Antwortentwürfe strukturiert vorbereiten",
+      "benefit": "Schnellere Bearbeitung bei menschlicher Kontrolle"
+    },
+    {
+      "id": 63,
+      "title": "Calendar Proposal Artifacts",
+      "status": "INTEGRIERT",
+      "chapter": 3,
+      "page": 99,
+      "problem": "Terminvorschläge werden wiederholt per Hand abgestimmt",
+      "function": "Kalenderereignisse zunächst als prüfbare Vorschläge erzeugen",
+      "benefit": "Weniger Format- und Terminkonflikte"
+    },
+    {
+      "id": 64,
+      "title": "TikTok Post Draft Artifacts",
+      "status": "INTEGRIERT",
+      "chapter": 3,
+      "page": 99,
+      "problem": "Jeder TikTok-Post beginnt als manuelle Textarbeit",
+      "function": "Hooks, Captions und Skripte als Entwürfe erzeugen",
+      "benefit": "Schnellere Content-Vorbereitung"
+    },
+    {
+      "id": 65,
+      "title": "Instagram Post Draft Artifacts",
+      "status": "INTEGRIERT",
+      "chapter": 3,
+      "page": 100,
+      "problem": "Reels benötigen viele Text- und Konzeptvarianten",
+      "function": "Instagram-Beitragsentwürfe erstellen und überarbeiten",
+      "benefit": "Weniger repetitive Kreativarbeit"
+    },
+    {
+      "id": 66,
+      "title": "YouTube Post Draft Artifacts",
+      "status": "INTEGRIERT",
+      "chapter": 3,
+      "page": 100,
+      "problem": "YouTube-Titel und Beschreibungen kosten Routinezeit",
+      "function": "Video-Titel und Beschreibungen versioniert vorbereiten",
+      "benefit": "Konsistentere Video-Metadaten"
+    },
+    {
+      "id": 67,
+      "title": "Shopify Product / Offer Draft Artifacts",
+      "status": "INTEGRIERT",
+      "chapter": 3,
+      "page": 100,
+      "problem": "Shopangebote entstehen häufig ohne saubere Versionsspur",
+      "function": "Produkttexte, Preise und Annahmen als Entwürfe führen",
+      "benefit": "Weniger Übertragungs- und Preisfehler"
+    },
+    {
+      "id": 68,
+      "title": "n8n Automation/Webhook Draft Artifacts",
+      "status": "INTEGRIERT",
+      "chapter": 3,
+      "page": 100,
+      "problem": "Automationsideen werden ohne Prüfung live gesetzt",
+      "function": "n8n-Webhook-Payloads zunächst nur entwerfen",
+      "benefit": "Sicherer Übergang von Idee zur Automatisierung"
+    },
+    {
+      "id": 69,
+      "title": "Make Automation/Webhook Draft Artifacts",
+      "status": "INTEGRIERT",
+      "chapter": 3,
+      "page": 101,
+      "problem": "Make-Szenarien sind schwer vergleichbar",
+      "function": "Szenarien und Eingaben vor Ausführung strukturieren",
+      "benefit": "Weniger Nacharbeit beim Aufbau"
+    },
+    {
+      "id": 70,
+      "title": "Zapier Automation/Webhook Draft Artifacts",
+      "status": "INTEGRIERT",
+      "chapter": 3,
+      "page": 101,
+      "problem": "Zapier-Aktionen entstehen aus losem Chattext",
+      "function": "Zapier-Workflows als klar begrenzte Entwürfe halten",
+      "benefit": "Leichter prüfbare Prozessideen"
+    },
+    {
+      "id": 71,
+      "title": "Landingpage Draft Artifacts",
+      "status": "INTEGRIERT",
+      "chapter": 3,
+      "page": 101,
+      "problem": "Landingpage-Ideen bleiben in Dokumenten stecken",
+      "function": "Seitenstruktur und Texte als Artefakt entwerfen",
+      "benefit": "Schnellere Vorbereitung von Kampagnenseiten"
+    },
+    {
+      "id": 72,
+      "title": "Funnel Draft Artifacts",
+      "status": "INTEGRIERT",
+      "chapter": 3,
+      "page": 101,
+      "problem": "Funnel-Schritte werden uneinheitlich geplant",
+      "function": "Mehrstufige Verkaufspfade als Versionen festhalten",
+      "benefit": "Mehr Transparenz über die Kundenreise"
+    },
+    {
+      "id": 73,
+      "title": "AI Image Job Drafts",
+      "status": "INTEGRIERT",
+      "chapter": 3,
+      "page": 102,
+      "problem": "Bildaufträge starten ohne Klärung der Rechte",
+      "function": "Bildprompts mit Budget und Rechtefragen vorbereiten",
+      "benefit": "Weniger rechtliche und finanzielle Überraschungen"
+    },
+    {
+      "id": 74,
+      "title": "AI Video Job Drafts",
+      "status": "INTEGRIERT",
+      "chapter": 3,
+      "page": 102,
+      "problem": "Videoproduktion beginnt häufig ohne klares Briefing",
+      "function": "Storyboards und Videoaufträge strukturiert entwerfen",
+      "benefit": "Weniger teure Korrekturschleifen"
+    },
+    {
+      "id": 75,
+      "title": "AI Voice Job Drafts",
+      "status": "INTEGRIERT",
+      "chapter": 3,
+      "page": 102,
+      "problem": "Stimmenproduktion braucht Zustimmung und Kostenkontrolle",
+      "function": "Sprachaufträge vorab mit Bedingungen spezifizieren",
+      "benefit": "Kontrollierter Einsatz synthetischer Stimme"
+    },
+    {
+      "id": 76,
+      "title": "Outreach Message Drafts",
+      "status": "INTEGRIERT",
+      "chapter": 3,
+      "page": 102,
+      "problem": "Kontaktaufnahmen werden zu schnell oder ungeprüft versendet",
+      "function": "Outreach-Texte zunächst als Entwürfe erzeugen",
+      "benefit": "Weniger Fehlansprachen und Reputationsrisiken"
+    },
+    {
+      "id": 77,
+      "title": "Draft Resource Economics & Budget Reservation Preview",
+      "status": "INTEGRIERT",
+      "chapter": 3,
+      "page": 103,
+      "problem": "KI- und Medienkosten sind vorab unklar",
+      "function": "Kosten und Ressourcenbedarf eines Entwurfs schätzen",
+      "benefit": "Bessere Budgetentscheidungen"
+    },
+    {
+      "id": 78,
+      "title": "Unified Draft Review, Feedback & Manual Fallback UI",
+      "status": "INTEGRIERT",
+      "chapter": 3,
+      "page": 103,
+      "problem": "Entwürfe liegen in inkompatiblen Oberflächen",
+      "function": "Einheitliche Ansicht zum Vergleichen und Korrigieren",
+      "benefit": "Kürzere Review- und Freigabewege"
+    },
+    {
+      "id": 79,
+      "title": "Draft / Model Evaluation & Adversarial Harness",
+      "status": "INTEGRIERT",
+      "chapter": 3,
+      "page": 103,
+      "problem": "KI-Ausgaben können unbemerkt falsche Formate liefern",
+      "function": "Modellantworten und Grenzfälle systematisch evaluieren",
+      "benefit": "Konstantere Datenqualität"
+    },
+    {
+      "id": 80,
+      "title": "Provider Draft Layer - Operator Value & Safety Gate Review",
+      "status": "INTEGRIERT",
+      "chapter": 3,
+      "page": 103,
+      "problem": "Entwurfsfunktionen dürfen nicht allein nach Demo bewertet werden",
+      "function": "Sicherheit und Nutzbarkeit als Gesamtpaket prüfen",
+      "benefit": "Weniger unreife Produktfreigaben"
+    },
+    {
+      "id": 81,
+      "title": "Panzer Execution Safety Kernel / Approval-Gated Write Contract",
+      "status": "INTEGRIERT",
+      "chapter": 4,
+      "page": 105,
+      "problem": "KI-Vorschlag und reale Aktion werden oft vermischt",
+      "function": "Ausführung nur nach bindender menschlicher Freigabe zulassen",
+      "benefit": "Bessere Kontrolle über externe Änderungen"
+    },
+    {
+      "id": 82,
+      "title": "Gmail Send (approval-gated)",
+      "status": "INTEGRIERT · LIVE-EINZELTEST",
+      "chapter": 4,
+      "page": 105,
+      "problem": "E-Mails können an falsche Empfänger gehen",
+      "function": "Genau festgelegte Nachricht nach Freigabe versenden",
+      "benefit": "Nachvollziehbarer Einzelversand"
+    },
+    {
+      "id": 83,
+      "title": "Calendar Event Create (approval-gated)",
+      "status": "INTEGRIERT · LIVE-EINZELTEST",
+      "chapter": 4,
+      "page": 105,
+      "problem": "Kalendereinträge können doppelt oder falsch entstehen",
+      "function": "Bestätigte Termine im richtigen Kalender anlegen",
+      "benefit": "Weniger Terminpflege und Dubletten"
+    },
+    {
+      "id": 84,
+      "title": "TikTok Publish (approval-gated)",
+      "status": "INTEGRIERT · LIVE-EINZELTEST",
+      "chapter": 4,
+      "page": 105,
+      "problem": "Social-Uploads bergen Rechte- und Kontorisiken",
+      "function": "Freigegebenes TikTok-Video in Zielkonto übertragen",
+      "benefit": "Weniger manuelle Schritte bei kontrolliertem Upload"
+    },
+    {
+      "id": 85,
+      "title": "Instagram Publish (approval-gated)",
+      "status": "INTEGRIERT · LIVE-EINZELTEST",
+      "chapter": 4,
+      "page": 106,
+      "problem": "Instagram-Publishing erfordert mehrere manuelle Schritte",
+      "function": "Geprüftes Reel nach Freigabe veröffentlichen",
+      "benefit": "Verlässlicherer Veröffentlichungsvorgang"
+    },
+    {
+      "id": 86,
+      "title": "YouTube Publish (approval-gated)",
+      "status": "INTEGRIERT · LIVE-EINZELTEST",
+      "chapter": 4,
+      "page": 106,
+      "problem": "YouTube-Uploads erfordern Metadaten- und Sichtbarkeitsprüfung",
+      "function": "Freigegebenes Video mit bestätigten Einstellungen hochladen",
+      "benefit": "Einheitliche Upload-Qualität"
+    },
+    {
+      "id": 87,
+      "title": "Shopify Product Publish (approval-gated)",
+      "status": "INTEGRIERT · LIVE-EINZELTEST",
+      "chapter": 4,
+      "page": 106,
+      "problem": "Produktdaten werden oft doppelt in Shops eingetragen",
+      "function": "Geprüftes Angebot als Shopify-Produktentwurf anlegen",
+      "benefit": "Weniger erneutes Eintippen von Shopdaten"
+    },
+    {
+      "id": 88,
+      "title": "Shopify Price Change (approval-gated)",
+      "status": "INTEGRIERT · LIVE-EINZELTEST",
+      "chapter": 4,
+      "page": 106,
+      "problem": "Preisänderungen sind fehleranfällig und wirtschaftlich kritisch",
+      "function": "Alten und neuen Preis vergleichen und gezielt ändern",
+      "benefit": "Geringeres Risiko unbeabsichtigter Preisfehler"
+    },
+    {
+      "id": 89,
+      "title": "n8n Webhook Fire (approval-gated)",
+      "status": "GEPLANT",
+      "chapter": 4,
+      "page": 107,
+      "problem": "n8n-Workflows können unkontrolliert ausgelöst werden",
+      "function": "Einen festgelegten Webhook nach Freigabe starten",
+      "benefit": "Gezielte statt unkontrollierte Prozessauslösung"
+    },
+    {
+      "id": 90,
+      "title": "Make Webhook Fire (approval-gated)",
+      "status": "GEPLANT",
+      "chapter": 4,
+      "page": 107,
+      "problem": "Make-Automationen können falsche Prozesse starten",
+      "function": "Erlaubte Webhooks und Nutzlasten begrenzen",
+      "benefit": "Verlässlicherer Automationsstart"
+    },
+    {
+      "id": 91,
+      "title": "Zapier Webhook Fire (approval-gated)",
+      "status": "GEPLANT",
+      "chapter": 4,
+      "page": 107,
+      "problem": "Zapier-Trigger verursachen bei Fehlern Folgeaktionen",
+      "function": "Einzelne freigegebene Trigger sicher auslösen",
+      "benefit": "Kontrollierbare Schnittstelle zu Zapier"
+    },
+    {
+      "id": 92,
+      "title": "GitHub PR Create (approval-gated)",
+      "status": "GEPLANT",
+      "chapter": 4,
+      "page": 107,
+      "problem": "Codeänderungen brauchen prüfbare Übergabe",
+      "function": "Definierten GitHub-PR nach Bestätigung anlegen",
+      "benefit": "Geordneter Übergang von Entwurf zu Review"
+    },
+    {
+      "id": 93,
+      "title": "GitHub Merge (approval-gated)",
+      "status": "GEPLANT",
+      "chapter": 4,
+      "page": 108,
+      "problem": "Ungeprüfte Merges können Software beschädigen",
+      "function": "Merge nur für geprüften Commit und Autorisierung",
+      "benefit": "Weniger riskante Releases"
+    },
+    {
+      "id": 94,
+      "title": "Slack Message Send (approval-gated)",
+      "status": "INTEGRIERT · LIVE-EINZELTEST",
+      "chapter": 4,
+      "page": 108,
+      "problem": "Teamnachrichten landen leicht im falschen Kanal",
+      "function": "Bestätigte Slack-Nachricht zielgebunden senden",
+      "benefit": "Nachvollziehbare Kommunikation"
+    },
+    {
+      "id": 95,
+      "title": "WhatsApp / SMS / Voice-Call Effects (approval-gated)",
+      "status": "GEPLANT",
+      "chapter": 4,
+      "page": 108,
+      "problem": "Telefon- und Messengeraktionen können aufdringlich sein",
+      "function": "Nur genehmigte, begrenzte Kommunikationsvorlagen senden",
+      "benefit": "Besserer Schutz vor Fehlkontakt"
+    },
+    {
+      "id": 96,
+      "title": "Digistore24 Product Publish (approval-gated)",
+      "status": "GEPLANT",
+      "chapter": 4,
+      "page": 108,
+      "problem": "Produktplattformen haben unterschiedliche Veröffentlichungsregeln",
+      "function": "Digistore24-Produkt nach definierten Prüfungen anlegen",
+      "benefit": "Standardisierbare digitale Produktpflege"
+    },
+    {
+      "id": 97,
+      "title": "Landingpage Publish (approval-gated)",
+      "status": "INTEGRIERT · LIVE-EINZELTEST",
+      "chapter": 4,
+      "page": 109,
+      "problem": "Webseitenveröffentlichungen passieren ohne Versionstreue",
+      "function": "Geprüfte Landingpage gezielt bereitstellen",
+      "benefit": "Reproduzierbare Web-Updates"
+    },
+    {
+      "id": 98,
+      "title": "Funnel Activation (approval-gated)",
+      "status": "INTEGRIERT · LIVE-EINZELTEST",
+      "chapter": 4,
+      "page": 109,
+      "problem": "Kampagnen werden ohne abgestimmte Zielseite aktiviert",
+      "function": "Freigegebene Funnel-Version gezielt aktivieren",
+      "benefit": "Weniger Fehler im Marketingstart"
+    },
+    {
+      "id": 99,
+      "title": "Email Marketing Campaign Send (approval-gated)",
+      "status": "GEPLANT",
+      "chapter": 4,
+      "page": 109,
+      "problem": "Bulk-Mailings bergen Einwilligungs- und Spam-Risiken",
+      "function": "Kampagnen mit Zustimmung und Versandfreigabe starten",
+      "benefit": "Kontrollierbare E-Mail-Kommunikation"
+    },
+    {
+      "id": 100,
+      "title": "Paid Ads Campaign Start (approval-gated)",
+      "status": "GEPLANT",
+      "chapter": 4,
+      "page": 109,
+      "problem": "Werbebudgets können unbemerkt entgleisen",
+      "function": "Anzeigenstart nur mit festem Budget freigeben",
+      "benefit": "Geringeres Ausgabenrisiko"
+    },
+    {
+      "id": 101,
+      "title": "Domain/DNS Change (approval-gated)",
+      "status": "GEPLANT",
+      "chapter": 4,
+      "page": 110,
+      "problem": "DNS-Fehler können Domains unerreichbar machen",
+      "function": "DNS-Änderung mit Vorher-Nachher-Kontrolle ausführen",
+      "benefit": "Sicherere technische Umstellungen"
+    },
+    {
+      "id": 102,
+      "title": "Checkout/Payment Config Change (approval-gated)",
+      "status": "GEPLANT",
+      "chapter": 4,
+      "page": 110,
+      "problem": "Zahlungskonfiguration betrifft Umsatz und Sicherheit",
+      "function": "Checkout-Änderungen mit erhöhter Freigabe prüfen",
+      "benefit": "Weniger Fehlkonfigurationen im Zahlungsfluss"
+    },
+    {
+      "id": 103,
+      "title": "Customer Data Export (approval-gated)",
+      "status": "GEPLANT",
+      "chapter": 4,
+      "page": 110,
+      "problem": "Exporte personenbezogener Daten sind sensibel",
+      "function": "Nur zweckgebundene und minimierte Daten exportieren",
+      "benefit": "Besserer Datenschutz bei Auswertungen"
+    },
+    {
+      "id": 104,
+      "title": "Effectively-Once / Replay / Idempotency Hardening",
+      "status": "GEPLANT",
+      "chapter": 4,
+      "page": 110,
+      "problem": "Wiederholte Requests können doppelte Wirkung erzeugen",
+      "function": "Wiederholungen und Dubletten systematisch abfangen",
+      "benefit": "Weniger doppelte Bestellungen oder Veröffentlichungen"
+    },
+    {
+      "id": 105,
+      "title": "Write Rate, Cost, Reputation & Economic Circuit Breakers",
+      "status": "GEPLANT",
+      "chapter": 4,
+      "page": 111,
+      "problem": "Kosten und Ausführungsraten können eskalieren",
+      "function": "Limits als automatische Bremse durchsetzen",
+      "benefit": "Budget- und Reputationsschutz"
+    },
+    {
+      "id": 106,
+      "title": "Retry / Backoff / Unknown-Effect Policy",
+      "status": "GEPLANT",
+      "chapter": 4,
+      "page": 111,
+      "problem": "Blindes Wiederholen kann denselben Effekt doppelt auslösen",
+      "function": "Retries nur nach Zustandsklärung erlauben",
+      "benefit": "Weniger Folgeschäden bei Störungen"
+    },
+    {
+      "id": 107,
+      "title": "Compensation / Reversibility / Recovery Plans",
+      "status": "GEPLANT",
+      "chapter": 4,
+      "page": 111,
+      "problem": "Fehlerhafte externe Aktionen benötigen Korrekturwege",
+      "function": "Kompensations- und Wiederherstellungspläne vorhalten",
+      "benefit": "Schnellere kontrollierte Fehlerbehebung"
+    },
+    {
+      "id": 108,
+      "title": "Write Audit & Effect Ledger Consolidation",
+      "status": "GEPLANT",
+      "chapter": 4,
+      "page": 111,
+      "problem": "Entscheidung und Ausführung sind schwer zu verbinden",
+      "function": "Freigaben, Effekte und Kosten in einem Ledger erfassen",
+      "benefit": "Auditierbare Geschäftsabläufe"
+    },
+    {
+      "id": 109,
+      "title": "Approval-Gated Write Red-Team Suite",
+      "status": "GEPLANT",
+      "chapter": 4,
+      "page": 112,
+      "problem": "Ein normaler Testlauf deckt Angriffe nicht ab",
+      "function": "Freigabeaktionen gegen Missbrauch testen",
+      "benefit": "Sicherheitsmängel früher erkennen"
+    },
+    {
+      "id": 110,
+      "title": "Approval-Gated External Writes - Pre-Production Gate Review",
+      "status": "GEPLANT",
+      "chapter": 4,
+      "page": 112,
+      "problem": "Schreibzugriffe müssen vor breiter Nutzung abgenommen werden",
+      "function": "Gesamte Ausführungsarchitektur gegen Kriterien prüfen",
+      "benefit": "Reduziertes Risiko beim Produktionsausbau"
+    },
+    {
+      "id": 111,
+      "title": "Orchestration Contract & Secure Ingress Foundation",
+      "status": "GEPLANT",
+      "chapter": 5,
+      "page": 114,
+      "problem": "Automationsereignisse können gefälscht werden",
+      "function": "Signierte Events und versionierte Verträge validieren",
+      "benefit": "Vertrauenswürdiger Start von Workflows"
+    },
+    {
+      "id": 112,
+      "title": "n8n Orchestration Projection (read-only)",
+      "status": "GEPLANT",
+      "chapter": 5,
+      "page": 114,
+      "problem": "n8n-Informationen bleiben in separaten Ansichten",
+      "function": "Workflows lesend im zentralen Cockpit darstellen",
+      "benefit": "Besserer Überblick über Automationslandschaft"
+    },
+    {
+      "id": 113,
+      "title": "Make Orchestration Projection (read-only)",
+      "status": "GEPLANT",
+      "chapter": 5,
+      "page": 114,
+      "problem": "Make-Status ist verstreut",
+      "function": "Szenarien lesend in die zentrale Ansicht übertragen",
+      "benefit": "Weniger Wechsel zwischen Tools"
+    },
+    {
+      "id": 114,
+      "title": "Zapier Orchestration Projection (read-only)",
+      "status": "GEPLANT",
+      "chapter": 5,
+      "page": 114,
+      "problem": "Zapier-Verknüpfungen sind schwer überschaubar",
+      "function": "Zapier-Metadaten als Workflowansichten zusammenführen",
+      "benefit": "Weniger Suchaufwand"
+    },
+    {
+      "id": 115,
+      "title": "Durable Queue Orchestration Foundation",
+      "status": "GEPLANT",
+      "chapter": 5,
+      "page": 115,
+      "problem": "Aufträge gehen bei Neustart oder Last verloren",
+      "function": "Jobs in dauerhafter Warteschlange verwalten",
+      "benefit": "Zuverlässigere Hintergrundverarbeitung"
+    },
+    {
+      "id": 116,
+      "title": "Schedule Definition (draft-only)",
+      "status": "GEPLANT",
+      "chapter": 5,
+      "page": 115,
+      "problem": "Manuell gestartete Routinejobs werden vergessen",
+      "function": "Zeitpläne mit Zeitzonen als Entwurf definieren",
+      "benefit": "Basis für planbare wiederkehrende Arbeit"
+    },
+    {
+      "id": 117,
+      "title": "Schedule Approval Gate",
+      "status": "GEPLANT",
+      "chapter": 5,
+      "page": 115,
+      "problem": "Automatische Termine brauchen Kosten- und Risiko-Freigabe",
+      "function": "Zeitpläne vor Aktivierung verbindlich genehmigen",
+      "benefit": "Keine ungeprüften Daueraufträge"
+    },
+    {
+      "id": 118,
+      "title": "Bounded Dependency Graph Modeling",
+      "status": "GEPLANT",
+      "chapter": 5,
+      "page": 115,
+      "problem": "Komplexe Abläufe haben schwer erkennbare Abhängigkeiten",
+      "function": "Schritte als begrenzten gerichteten Graph modellieren",
+      "benefit": "Vermeidung von Endlosschleifen und Sackgassen"
+    },
+    {
+      "id": 119,
+      "title": "Retry Policy Framework",
+      "status": "GEPLANT",
+      "chapter": 5,
+      "page": 116,
+      "problem": "Transienter Fehler stoppt sonst den ganzen Workflow",
+      "function": "Wiederholungslogik mit Grenzen definieren",
+      "benefit": "Höhere Robustheit bei temporären Ausfällen"
+    },
+    {
+      "id": 120,
+      "title": "Dead-Letter / Redrive Handling",
+      "status": "GEPLANT",
+      "chapter": 5,
+      "page": 116,
+      "problem": "Fehlgeschlagene Jobs verschwinden oder werden blind neu gestartet",
+      "function": "Problemjobs isolieren und kontrolliert erneut anstoßen",
+      "benefit": "Gezieltere Störungsbearbeitung"
+    },
+    {
+      "id": 121,
+      "title": "Incident Integration",
+      "status": "GEPLANT",
+      "chapter": 5,
+      "page": 116,
+      "problem": "Workflowfehler werden ohne Ursachenhistorie bearbeitet",
+      "function": "Ausfälle automatisch mit Incidents verbinden",
+      "benefit": "Schnellere Ursachenanalyse"
+    },
+    {
+      "id": 122,
+      "title": "Workflow Versioning & Immutable Run Pinning",
+      "status": "GEPLANT",
+      "chapter": 5,
+      "page": 116,
+      "problem": "Änderungen an Workflows beeinflussen laufende Prozesse",
+      "function": "Jeden Lauf an eine feste Version binden",
+      "benefit": "Reproduzierbare Ergebnisse"
+    },
+    {
+      "id": 123,
+      "title": "Safe Concurrency / Bulkhead Limits",
+      "status": "GEPLANT",
+      "chapter": 5,
+      "page": 117,
+      "problem": "Zu viele parallele Aufgaben überlasten Systeme",
+      "function": "Gleichzeitige Ausführung begrenzen",
+      "benefit": "Stabilere Lastverteilung"
+    },
+    {
+      "id": 124,
+      "title": "Workflow Money/Time/Run Budget Caps",
+      "status": "GEPLANT",
+      "chapter": 5,
+      "page": 117,
+      "problem": "API-Nutzung kann mehr kosten als geplant",
+      "function": "Zeit-, Lauf- und Geldbudgets pro Workflow deckeln",
+      "benefit": "Kalkulierbare Betriebskosten"
+    },
+    {
+      "id": 125,
+      "title": "Workflow Kill Switch",
+      "status": "GEPLANT",
+      "chapter": 5,
+      "page": 117,
+      "problem": "Fehlerhafte Automationen laufen sonst weiter",
+      "function": "Pausieren und Not-Aus für Workflows bereitstellen",
+      "benefit": "Schnellere Risikobegrenzung"
+    },
+    {
+      "id": 126,
+      "title": "Workflow Execution Sandbox / Shadow Mode",
+      "status": "GEPLANT",
+      "chapter": 5,
+      "page": 117,
+      "problem": "Neue Workflows sind produktiv schwer testbar",
+      "function": "Abläufe zunächst ohne echte Außenwirkung simulieren",
+      "benefit": "Sicherere Inbetriebnahme"
+    },
+    {
+      "id": 127,
+      "title": "Workflow Execution Approval-Gated Live Mode",
+      "status": "GEPLANT",
+      "chapter": 5,
+      "page": 118,
+      "problem": "Produktive Trigger brauchen nachvollziehbare Autorisierung",
+      "function": "Freigegebenen Workflow in kontrolliertem Live-Modus ausführen",
+      "benefit": "Automatisierung ohne Blindflug"
+    },
+    {
+      "id": 128,
+      "title": "Workflow Execution Expansion",
+      "status": "GEPLANT",
+      "chapter": 5,
+      "page": 118,
+      "problem": "Ein erfolgreiches Beispiel reicht nicht für beliebige Abläufe",
+      "function": "Weitere Workflowarten schrittweise qualifizieren",
+      "benefit": "Behutsame Skalierung"
+    },
+    {
+      "id": 129,
+      "title": "Operator Run Control / Observability Dashboard",
+      "status": "GEPLANT",
+      "chapter": 5,
+      "page": 118,
+      "problem": "Operatoren sehen nicht, warum Jobs hängen",
+      "function": "Status, Kosten und Fehler zentral anzeigen",
+      "benefit": "Weniger Diagnosezeit"
+    },
+    {
+      "id": 130,
+      "title": "Workflow SLA / Timeout / Criticality Policies",
+      "status": "GEPLANT",
+      "chapter": 5,
+      "page": 118,
+      "problem": "Nicht alle Prozesse sind gleich kritisch",
+      "function": "Fristen, Prioritäten und Laufzeiten als Regeln abbilden",
+      "benefit": "Bessere Servicequalität"
+    },
+    {
+      "id": 131,
+      "title": "Workflow Rollback / Compensation Hooks",
+      "status": "GEPLANT",
+      "chapter": 5,
+      "page": 119,
+      "problem": "Fehlläufe hinterlassen veränderte Zustände",
+      "function": "Vordefinierte Kompensationsschritte anbieten",
+      "benefit": "Schnellerer Rückweg zum Sollzustand"
+    },
+    {
+      "id": 132,
+      "title": "Cross-Workflow Dependency Safety",
+      "status": "GEPLANT",
+      "chapter": 5,
+      "page": 119,
+      "problem": "Ein Workflow kann andere unkontrolliert starten",
+      "function": "Abhängigkeitsgrenzen über Workflows hinweg prüfen",
+      "benefit": "Schutz vor Fehlerketten"
+    },
+    {
+      "id": 133,
+      "title": "Workflow Cost / Value Attribution",
+      "status": "GEPLANT",
+      "chapter": 5,
+      "page": 119,
+      "problem": "Es fehlt die Zuordnung von Aufwand zu Nutzen",
+      "function": "Kosten und Resultate einem Ablauf zuordnen",
+      "benefit": "Basis für Automations-ROI"
+    },
+    {
+      "id": 134,
+      "title": "Workflow Audit Trail Consolidation",
+      "status": "GEPLANT",
+      "chapter": 5,
+      "page": 119,
+      "problem": "Später lässt sich nicht rekonstruieren, was geschah",
+      "function": "Prozesszustände lückenarm protokollieren",
+      "benefit": "Prüfbare Nachweise"
+    },
+    {
+      "id": 135,
+      "title": "Workflow Rate / Economic Guard Hardening",
+      "status": "GEPLANT",
+      "chapter": 5,
+      "page": 120,
+      "problem": "Hohe Triggerzahl erzeugt technische und wirtschaftliche Schäden",
+      "function": "Rate- und Kostenschutz auf Workflows legen",
+      "benefit": "Weniger Kostenexplosionen"
+    },
+    {
+      "id": 136,
+      "title": "Workflow Technical & Economic Anomaly Detection",
+      "status": "GEPLANT",
+      "chapter": 5,
+      "page": 120,
+      "problem": "Anomalien bleiben unbemerkt",
+      "function": "Technische und wirtschaftliche Abweichungen erkennen",
+      "benefit": "Frühere Fehlererkennung"
+    },
+    {
+      "id": 137,
+      "title": "Workflow-Local Access Control Scoping",
+      "status": "GEPLANT",
+      "chapter": 5,
+      "page": 120,
+      "problem": "Teams sehen oder verändern zu viele Prozesse",
+      "function": "Rechte je Workflow fein begrenzen",
+      "benefit": "Weniger Berechtigungsrisiken"
+    },
+    {
+      "id": 138,
+      "title": "Workflow Regression Suite",
+      "status": "GEPLANT",
+      "chapter": 5,
+      "page": 120,
+      "problem": "Kleine Releases zerstören alte Workflowfunktionen",
+      "function": "Regressionen automatisiert prüfen",
+      "benefit": "Weniger Nacharbeiten nach Updates"
+    },
+    {
+      "id": 139,
+      "title": "Workflow Adversarial / Chaos Test Pass",
+      "status": "GEPLANT",
+      "chapter": 5,
+      "page": 121,
+      "problem": "Ausfälle unter Stress sind schwer vorhersehbar",
+      "function": "Chaos-, Duplikat- und Angriffsszenarien testen",
+      "benefit": "Besser belastbare Automationen"
+    },
+    {
+      "id": 140,
+      "title": "Workflow / Automation / Orchestration - Band Close / Gate Review",
+      "status": "GEPLANT",
+      "chapter": 5,
+      "page": 121,
+      "problem": "Einzelmodule ergeben noch keine betriebssichere Plattform",
+      "function": "Gesamte Orchestrierung vor Einsatz prüfen",
+      "benefit": "Klare Produktionsreifeentscheidung"
+    },
+    {
+      "id": 141,
+      "title": "Evidence-Based Trend / Signal Radar",
+      "status": "GEPLANT",
+      "chapter": 6,
+      "page": 123,
+      "problem": "Trends basieren oft auf Bauchgefühl",
+      "function": "Marktsignale mit Quellen und Datum bündeln",
+      "benefit": "Besser begründete Geschäftsideen"
+    },
+    {
+      "id": 142,
+      "title": "Opportunity Portfolio & Capital Allocation Engine",
+      "status": "GEPLANT",
+      "chapter": 6,
+      "page": 123,
+      "problem": "Zu viele Geschäftsideen konkurrieren um knappe Zeit",
+      "function": "Chancen nach Wert, Aufwand und Risiko sortieren",
+      "benefit": "Fokus auf prüfbare Chancen"
+    },
+    {
+      "id": 143,
+      "title": "Content Factory Expansion / Repurposing & Asset Reuse",
+      "status": "GEPLANT",
+      "chapter": 6,
+      "page": 123,
+      "problem": "Inhalte werden für jeden Kanal neu produziert",
+      "function": "Vorhandene Assets in mehrere Formate übertragen",
+      "benefit": "Weniger doppelte Content-Arbeit"
+    },
+    {
+      "id": 144,
+      "title": "AI Image Generation Engine (cost-capped, approval-aware)",
+      "status": "GEPLANT",
+      "chapter": 6,
+      "page": 123,
+      "problem": "Bildproduktion verursacht ungeplante Kosten",
+      "function": "KI-Bilder nach Rechte- und Budgetprüfung erzeugen",
+      "benefit": "Kalkulierbare kreative Produktion"
+    },
+    {
+      "id": 145,
+      "title": "AI Video Generation Engine (cost-capped, approval-aware)",
+      "status": "GEPLANT",
+      "chapter": 6,
+      "page": 124,
+      "problem": "Videoerstellung ist teuer und aufwendig",
+      "function": "KI-Videos erst nach Kostengrenzen erstellen",
+      "benefit": "Kontrollierter Produktionsaufwand"
+    },
+    {
+      "id": 146,
+      "title": "AI Voice Generation Engine (cost-capped, approval-aware)",
+      "status": "GEPLANT",
+      "chapter": 6,
+      "page": 124,
+      "problem": "Sprachproduktion braucht transparente Zustimmung",
+      "function": "Voice-Jobs regelgebunden ausführen",
+      "benefit": "Weniger Compliance-Risiken"
+    },
+    {
+      "id": 147,
+      "title": "Product & Offer Factory",
+      "status": "GEPLANT",
+      "chapter": 6,
+      "page": 124,
+      "problem": "Angebote entstehen ohne konsistente Preis- und Nutzenlogik",
+      "function": "Produkte und Leistungen aus strukturierten Eingaben entwickeln",
+      "benefit": "Bessere Wiederverwendbarkeit von Angeboten"
+    },
+    {
+      "id": 148,
+      "title": "Shop / Landingpage Factory Draft Engine",
+      "status": "GEPLANT",
+      "chapter": 6,
+      "page": 124,
+      "problem": "Shops und Landingpages werden einzeln konzipiert",
+      "function": "Entwurfsvarianten aus freigegebenen Angeboten generieren",
+      "benefit": "Schnelleres Experimentieren mit Angeboten"
+    },
+    {
+      "id": 149,
+      "title": "Funnel Builder Draft Engine",
+      "status": "GEPLANT",
+      "chapter": 6,
+      "page": 125,
+      "problem": "Verkaufsstrecken verlieren den Zusammenhang zum Produkt",
+      "function": "Funnel aus Angebotsversion ableiten",
+      "benefit": "Weniger widersprüchliche Botschaften"
+    },
+    {
+      "id": 150,
+      "title": "Outreach Engine Draft",
+      "status": "GEPLANT",
+      "chapter": 6,
+      "page": 125,
+      "problem": "Kundenansprache wird unkoordiniert wiederholt",
+      "function": "Kontaktsequenzen mit Sperrlisten vorbereiten",
+      "benefit": "Weniger redundante Ansprache"
+    },
+    {
+      "id": 151,
+      "title": "Email Marketing Draft Engine",
+      "status": "GEPLANT",
+      "chapter": 6,
+      "page": 125,
+      "problem": "Newsletter benötigen manuelle Prüfungen",
+      "function": "Entwürfe einschließlich Einwilligung vorbereiten",
+      "benefit": "Sicherere Kampagnenvorbereitung"
+    },
+    {
+      "id": 152,
+      "title": "Creator / Workshop Business Engine",
+      "status": "GEPLANT",
+      "chapter": 6,
+      "page": 125,
+      "problem": "Workshops und Kurse haben viele Einzelschritte",
+      "function": "Angebot, Termine, Inhalte und Kalkulation verbinden",
+      "benefit": "Mehr Übersicht im Creator-Geschäft"
+    },
+    {
+      "id": 153,
+      "title": "Career / Job Application Pipeline Engine",
+      "status": "GEPLANT",
+      "chapter": 6,
+      "page": 126,
+      "problem": "Bewerbungen werden in verstreuten Dateien verwaltet",
+      "function": "Stellen, Unterlagen und Antworten als Pipeline führen",
+      "benefit": "Weniger verlorene Bewerbungsfristen"
+    },
+    {
+      "id": 154,
+      "title": "Software Job Demand -> Skill Gap -> Portfolio Engine",
+      "status": "GEPLANT",
+      "chapter": 6,
+      "page": 126,
+      "problem": "Qualifikationslücken werden nur subjektiv bewertet",
+      "function": "Stellenanforderungen gegen belegte Skills vergleichen",
+      "benefit": "Gezielteres Lernen und Bewerben"
+    },
+    {
+      "id": 155,
+      "title": "Unified Analytics & Metric Foundation",
+      "status": "GEPLANT",
+      "chapter": 6,
+      "page": 126,
+      "problem": "Kennzahlen aus Systemen sind nicht vergleichbar",
+      "function": "Daten aus mehreren Quellen normalisieren",
+      "benefit": "Einheitlicher Überblick"
+    },
+    {
+      "id": 156,
+      "title": "Unified Conversion / Outcome Model",
+      "status": "GEPLANT",
+      "chapter": 6,
+      "page": 126,
+      "problem": "Marketingkontakte lassen sich schwer Ergebnissen zuordnen",
+      "function": "Kontakt- und Vertriebsresultate verknüpfen",
+      "benefit": "Bessere Erfolgsbewertung"
+    },
+    {
+      "id": 157,
+      "title": "Bounded Experimentation / A-B Framework",
+      "status": "GEPLANT",
+      "chapter": 6,
+      "page": 127,
+      "problem": "Varianten werden ohne definiertes Ziel ausprobiert",
+      "function": "Tests mit Kriterien und Budgetgrenzen durchführen",
+      "benefit": "Lernbare Experimente statt Zufall"
+    },
+    {
+      "id": 158,
+      "title": "Outcome / Profit / Value Attribution",
+      "status": "GEPLANT",
+      "chapter": 6,
+      "page": 127,
+      "problem": "Ertrag wird nicht auf Maßnahmen zurückgeführt",
+      "function": "Kosten und Gewinnbeiträge zu Aktionen zuordnen",
+      "benefit": "Fundiertere Investitionsentscheidungen"
+    },
+    {
+      "id": 159,
+      "title": "Booking / Outreach / CRM-Light Pipeline",
+      "status": "GEPLANT",
+      "chapter": 6,
+      "page": 127,
+      "problem": "Anfragen und Buchungen gehen über viele Kanäle ein",
+      "function": "Kontakte und Termine in einer leichten Pipeline verwalten",
+      "benefit": "Weniger verpasste Chancen"
+    },
+    {
+      "id": 160,
+      "title": "Pricing / Offer Economics Draft Engine",
+      "status": "GEPLANT",
+      "chapter": 6,
+      "page": 127,
+      "problem": "Preise beruhen auf unsicheren Annahmen",
+      "function": "Angebote aus Aufwand, Kosten und Marge kalkulieren",
+      "benefit": "Nachvollziehbarere Preisentscheidungen"
+    },
+    {
+      "id": 161,
+      "title": "Compliance, Rights, Truthfulness & Reputation Guard",
+      "status": "GEPLANT",
+      "chapter": 6,
+      "page": 128,
+      "problem": "Rechte- und Reputationsrisiken treten spät auf",
+      "function": "Einwilligungen und Werbeaussagen prüfen",
+      "benefit": "Weniger rechtliche Überraschungen"
+    },
+    {
+      "id": 162,
+      "title": "Business Money / Time / Capacity Guardrails",
+      "status": "GEPLANT",
+      "chapter": 6,
+      "page": 128,
+      "problem": "Geschäftsprozesse überschreiten Zeit und Budget",
+      "function": "Globale Kapazitäts- und Kostenlimits setzen",
+      "benefit": "Schutz vor Überforderung"
+    },
+    {
+      "id": 163,
+      "title": "Business Engine Approval Routing Consolidation",
+      "status": "GEPLANT",
+      "chapter": 6,
+      "page": 128,
+      "problem": "Jede Geschäftsaktion hat andere Freigaberegeln",
+      "function": "Freigabearten zentral zusammenführen",
+      "benefit": "Einheitliche Entscheidungen"
+    },
+    {
+      "id": 164,
+      "title": "Business Decision / Audit Ledger",
+      "status": "GEPLANT",
+      "chapter": 6,
+      "page": 128,
+      "problem": "Geschäftsentscheidungen werden nicht dokumentiert",
+      "function": "Entscheidungen mit Belegen und Resultaten verbinden",
+      "benefit": "Transparente Verantwortung"
+    },
+    {
+      "id": 165,
+      "title": "Personal Operator Mission Control",
+      "status": "GEPLANT",
+      "chapter": 6,
+      "page": 129,
+      "problem": "Betreiber verlieren Überblick über Chancen und Probleme",
+      "function": "Risiken, Projekte und nächste Entscheidungen bündeln",
+      "benefit": "Bessere Priorisierung im Alltag"
+    },
+    {
+      "id": 166,
+      "title": "Business Engine Regression Suite",
+      "status": "GEPLANT",
+      "chapter": 6,
+      "page": 129,
+      "problem": "Änderungen verfälschen Kennzahlen und Prozesse",
+      "function": "Geschäftslogik regelmäßig auf Regression testen",
+      "benefit": "Weniger fehlerhafte Entscheidungen"
+    },
+    {
+      "id": 167,
+      "title": "Business Engine Adversarial / Failure-Economics Test Pass",
+      "status": "GEPLANT",
+      "chapter": 6,
+      "page": 129,
+      "problem": "Manipulierte Marktsignale täuschen Profitabilität vor",
+      "function": "Anomalien und Fehlanreize adversarial testen",
+      "benefit": "Schutz vor Scheinerfolgen"
+    },
+    {
+      "id": 168,
+      "title": "Business Engine Documentation / Feature ROI & Sunset Review",
+      "status": "GEPLANT",
+      "chapter": 6,
+      "page": 129,
+      "problem": "Module liefern nicht immer genug Gegenwert",
+      "function": "Funktionen nach Aufwand und messbarem Nutzen überprüfen",
+      "benefit": "Ressourcen auf lohnende Funktionen lenken"
+    },
+    {
+      "id": 169,
+      "title": "No-Guarantee / No-Deception / Reputation Policy Enforcement",
+      "status": "GEPLANT",
+      "chapter": 6,
+      "page": 130,
+      "problem": "Marketing verspricht mehr als belegt werden kann",
+      "function": "Überzogene Claims automatisch zurückweisen",
+      "benefit": "Glaubwürdige Außenkommunikation"
+    },
+    {
+      "id": 170,
+      "title": "Personal Value / Business / Creator Engines - Band Close / Gate R…",
+      "status": "GEPLANT",
+      "chapter": 6,
+      "page": 130,
+      "problem": "Viele Geschäftsbausteine bilden noch kein stabiles System",
+      "function": "Wirtschaftliche und rechtliche Gesamtprüfung bündeln",
+      "benefit": "Sicherer Markteintritt"
+    },
+    {
+      "id": 171,
+      "title": "System-wide RBAC Foundation",
+      "status": "GEPLANT",
+      "chapter": 7,
+      "page": 132,
+      "problem": "Unklare Rollen geben zu breite Systemrechte",
+      "function": "Zentrale Rollenberechtigungen durchsetzen",
+      "benefit": "Weniger Zugriffsmissbrauch"
+    },
+    {
+      "id": 172,
+      "title": "ABAC Policy Layer",
+      "status": "GEPLANT",
+      "chapter": 7,
+      "page": 132,
+      "problem": "Statische Rollen reichen für komplexe Situationen nicht",
+      "function": "Berechtigungen nach Kontext und Risiko prüfen",
+      "benefit": "Präziserer Zugriffsschutz"
+    },
+    {
+      "id": 173,
+      "title": "Panzer Policy-as-Code Engine",
+      "status": "GEPLANT",
+      "chapter": 7,
+      "page": 132,
+      "problem": "Sicherheitsregeln liegen verstreut im Code",
+      "function": "Regeln als testbare Policy zentralisieren",
+      "benefit": "Weniger Widersprüche"
+    },
+    {
+      "id": 174,
+      "title": "Repo-wide Secret / Credential Isolation Hardening",
+      "status": "GEPLANT",
+      "chapter": 7,
+      "page": 132,
+      "problem": "Geheimnisse können an unerwarteten Stellen liegen",
+      "function": "Repo-weit Zugangsdaten finden und isolieren",
+      "benefit": "Geringeres Leckagerisiko"
+    },
+    {
+      "id": 175,
+      "title": "Credential Rotation / Revocation / Connection Recovery Policy",
+      "status": "GEPLANT",
+      "chapter": 7,
+      "page": 133,
+      "problem": "Abgelaufene Schlüssel bleiben zu lange aktiv",
+      "function": "Rotation und Entzug von Zugangsdaten standardisieren",
+      "benefit": "Schnellere Wiederherstellung nach Vorfällen"
+    },
+    {
+      "id": 176,
+      "title": "Audit Integrity / Tamper Resistance",
+      "status": "GEPLANT",
+      "chapter": 7,
+      "page": 133,
+      "problem": "Auditlogs könnten unbemerkt verändert werden",
+      "function": "Verlaufsdaten gegen Manipulation härten",
+      "benefit": "Verlässlichere Nachweise"
+    },
+    {
+      "id": 177,
+      "title": "Backup Verification Automation",
+      "status": "GEPLANT",
+      "chapter": 7,
+      "page": 133,
+      "problem": "Backups bestehen möglicherweise nur auf dem Papier",
+      "function": "Sicherungen automatisch auf Integrität prüfen",
+      "benefit": "Weniger Datenverlustrisiko"
+    },
+    {
+      "id": 178,
+      "title": "Restore Drill Automation",
+      "status": "GEPLANT",
+      "chapter": 7,
+      "page": 133,
+      "problem": "Wiederherstellungen scheitern häufig im Ernstfall",
+      "function": "Restore in isolierter Umgebung regelmäßig erproben",
+      "benefit": "Kürzere Ausfallzeiten im Notfall"
+    },
+    {
+      "id": 179,
+      "title": "Chaos / Failure Testing Framework",
+      "status": "GEPLANT",
+      "chapter": 7,
+      "page": 134,
+      "problem": "Systeme wurden nur unter Normalbedingungen geprüft",
+      "function": "Fehler und Ausfälle kontrolliert simulieren",
+      "benefit": "Mehr Resilienz"
+    },
+    {
+      "id": 180,
+      "title": "Global Rate / Cost / Resource Budget Enforcement",
+      "status": "GEPLANT",
+      "chapter": 7,
+      "page": 134,
+      "problem": "Unbegrenzter Ressourcenverbrauch verursacht Folgekosten",
+      "function": "Globale Budgets automatisch durchsetzen",
+      "benefit": "Kostenkontrolle über alle Module"
+    },
+    {
+      "id": 181,
+      "title": "Incident Response Playbooks",
+      "status": "GEPLANT",
+      "chapter": 7,
+      "page": 134,
+      "problem": "Bei Störungen fehlen klare Handlungsanweisungen",
+      "function": "Schritte für typische Vorfälle standardisieren",
+      "benefit": "Schnellere Reaktion"
+    },
+    {
+      "id": 182,
+      "title": "Distributed Observability / Tracing Foundation",
+      "status": "GEPLANT",
+      "chapter": 7,
+      "page": 134,
+      "problem": "Fehler über Systemgrenzen sind schwer zuzuordnen",
+      "function": "Verteilte Abläufe systemweit verfolgen",
+      "benefit": "Kürzere Fehleranalyse"
+    },
+    {
+      "id": 183,
+      "title": "SLO / RTO / RPO Definition & Monitoring",
+      "status": "GEPLANT",
+      "chapter": 7,
+      "page": 135,
+      "problem": "Verfügbarkeitsziele sind nicht messbar",
+      "function": "Service- und Wiederherstellungsziele überwachen",
+      "benefit": "Transparenter Qualitätsstand"
+    },
+    {
+      "id": 184,
+      "title": "Data Retention / Storage Economics Enforcement",
+      "status": "GEPLANT",
+      "chapter": 7,
+      "page": 135,
+      "problem": "Daten und Logs wachsen unbegrenzt",
+      "function": "Speicher- und Löschregeln anwenden",
+      "benefit": "Begrenzte Infrastrukturkosten"
+    },
+    {
+      "id": 185,
+      "title": "Privacy / PII Policy Enforcement",
+      "status": "GEPLANT",
+      "chapter": 7,
+      "page": 135,
+      "problem": "Persönliche Daten werden zu breit verarbeitet",
+      "function": "Datenminimierung und Schutzregeln durchsetzen",
+      "benefit": "Weniger Datenschutzrisiken"
+    },
+    {
+      "id": 186,
+      "title": "Compliance / AI Transparency Checklist Automation",
+      "status": "GEPLANT",
+      "chapter": 7,
+      "page": 135,
+      "problem": "Rechtliche KI-Pflichten werden leicht vergessen",
+      "function": "Compliance-Checks im Releaseprozess einbauen",
+      "benefit": "Weniger ungeprüfte Einführung"
+    },
+    {
+      "id": 187,
+      "title": "Supply-Chain / Dependency / Build Provenance Security",
+      "status": "GEPLANT",
+      "chapter": 7,
+      "page": 136,
+      "problem": "Fremdpakete können die Software-Lieferkette kompromittieren",
+      "function": "Abhängigkeiten und Buildherkunft überprüfen",
+      "benefit": "Weniger Supply-Chain-Risiken"
+    },
+    {
+      "id": 188,
+      "title": "Dependency Update / Compatibility Policy & Cadence",
+      "status": "GEPLANT",
+      "chapter": 7,
+      "page": 136,
+      "problem": "Unkontrollierte Updates bringen Brüche",
+      "function": "Abhängigkeiten nach planbaren Regeln aktualisieren",
+      "benefit": "Stabilere Wartung"
+    },
+    {
+      "id": 189,
+      "title": "Security Regression Suite Consolidation",
+      "status": "GEPLANT",
+      "chapter": 7,
+      "page": 136,
+      "problem": "Sicherheitsprüfungen sind über Tools verstreut",
+      "function": "Tests in einem Gate bündeln",
+      "benefit": "Übersichtlicher Sicherheitsstatus"
+    },
+    {
+      "id": 190,
+      "title": "Internal Penetration Test Scenario Suite",
+      "status": "GEPLANT",
+      "chapter": 7,
+      "page": 136,
+      "problem": "Angriffe werden nur theoretisch behandelt",
+      "function": "Definierte Penetrationstests intern ausführen",
+      "benefit": "Risiken früher beseitigen"
+    },
+    {
+      "id": 191,
+      "title": "GenAI / Agentic Adversarial Security Suite",
+      "status": "GEPLANT",
+      "chapter": 7,
+      "page": 137,
+      "problem": "KI-Agenten können manipulierten Text als Anweisung lesen",
+      "function": "Prompt-Injection- und Datenabflussszenarien testen",
+      "benefit": "Schutz vor unzulässigen Aktionen"
+    },
+    {
+      "id": 192,
+      "title": "Access / Session / Step-up Review Automation",
+      "status": "GEPLANT",
+      "chapter": 7,
+      "page": 137,
+      "problem": "Alte Sessions behalten unbemerkt Rechte",
+      "function": "Zugriff und Step-up-Anforderungen regelmäßig prüfen",
+      "benefit": "Weniger veraltete Berechtigungen"
+    },
+    {
+      "id": 193,
+      "title": "Cross-System Least-Privilege / Capability Audit",
+      "status": "GEPLANT",
+      "chapter": 7,
+      "page": 137,
+      "problem": "Mehrere Dienste erlauben kombiniert zu viel",
+      "function": "Effektive Rechte systemübergreifend auditieren",
+      "benefit": "Minimierte Angriffsfläche"
+    },
+    {
+      "id": 194,
+      "title": "System-wide Production Readiness / Pre-Autonomy Gate",
+      "status": "GEPLANT",
+      "chapter": 7,
+      "page": 137,
+      "problem": "Viele gute Einzeltests ersetzen keine Gesamtzulassung",
+      "function": "Produktionsreife vor autonomer Nutzung prüfen",
+      "benefit": "Kein verfrühter Autonomiestart"
+    },
+    {
+      "id": 195,
+      "title": "Disaster Recovery / Business Continuity Plan",
+      "status": "GEPLANT",
+      "chapter": 7,
+      "page": 138,
+      "problem": "Ausfälle können den Geschäftsbetrieb stoppen",
+      "function": "Notfallwiederherstellung und Fortführung planen",
+      "benefit": "Bessere Geschäftskontinuität"
+    },
+    {
+      "id": 196,
+      "title": "Security / Operational Incident Postmortem Process",
+      "status": "GEPLANT",
+      "chapter": 7,
+      "page": 138,
+      "problem": "Fehler wiederholen sich ohne Ursachenanalyse",
+      "function": "Vorfälle nachbereiten und Gegenmaßnahmen festhalten",
+      "benefit": "Organisatorisches Lernen"
+    },
+    {
+      "id": 197,
+      "title": "Production Hardening Regression / Recovery Suite",
+      "status": "GEPLANT",
+      "chapter": 7,
+      "page": 138,
+      "problem": "Fixes können neue Betriebsfehler erzeugen",
+      "function": "Recovery- und Hardeningtests wiederholen",
+      "benefit": "Weniger Rückfälle"
+    },
+    {
+      "id": 198,
+      "title": "Production Hardening Documentation / Portability Consolidation",
+      "status": "GEPLANT",
+      "chapter": 7,
+      "page": 138,
+      "problem": "Wissen über den Betrieb hängt an Einzelpersonen",
+      "function": "Anleitungen und portable Betriebsprozesse dokumentieren",
+      "benefit": "Leichterer Wissenstransfer"
+    },
+    {
+      "id": 199,
+      "title": "Independent Security Review & Remediation Gate",
+      "status": "GEPLANT",
+      "chapter": 7,
+      "page": 139,
+      "problem": "Selbsteinschätzungen ersetzen keinen unabhängigen Blick",
+      "function": "Externe Sicherheitsprüfung und Nachbesserung verlangen",
+      "benefit": "Mehr Vertrauen in die Produktionsreife"
+    },
+    {
+      "id": 200,
+      "title": "Production / Security Hardening - Band Close / Autonomy Gate Revi…",
+      "status": "GEPLANT",
+      "chapter": 7,
+      "page": 139,
+      "problem": "Autonomie wäre ohne Sicherheitsabschluss verfrüht",
+      "function": "Gesamte Sicherheit als Freigabekriterium bewerten",
+      "benefit": "Klare Grenze vor autonomen Aktionen"
+    },
+    {
+      "id": 201,
+      "title": "Autonomy Eligibility / Low-Risk Allowlist Contract",
+      "status": "GEPLANT",
+      "chapter": 8,
+      "page": 141,
+      "problem": "Agenten könnten für alles eingesetzt werden",
+      "function": "Nur risikoarme Aufgaben auf Positivliste zulassen",
+      "benefit": "Automatisierung mit begrenztem Schadenpotenzial"
+    },
+    {
+      "id": 202,
+      "title": "Autonomy Money / Time / Execution Budget Framework",
+      "status": "GEPLANT",
+      "chapter": 8,
+      "page": 141,
+      "problem": "Unbegrenzte Agentenläufe erzeugen Kosten und Last",
+      "function": "Budgets je autonomer Aufgabe setzen",
+      "benefit": "Kalkulierbare Automatisierung"
+    },
+    {
+      "id": 203,
+      "title": "Per-Agent Capability Isolation & Attenuation",
+      "status": "GEPLANT",
+      "chapter": 8,
+      "page": 141,
+      "problem": "Ein Agent erhält häufig zu viele Berechtigungen",
+      "function": "Fähigkeiten je Agent strikt isolieren",
+      "benefit": "Weniger Missbrauchsrisiko"
+    },
+    {
+      "id": 204,
+      "title": "Agent-to-Agent Contract / Trust Validation",
+      "status": "GEPLANT",
+      "chapter": 8,
+      "page": 141,
+      "problem": "Agenten können sich gegenseitig falsche Aufgaben geben",
+      "function": "Delegationen und Nachrichten validieren",
+      "benefit": "Vertrauenswürdige Zusammenarbeit"
+    },
+    {
+      "id": 205,
+      "title": "Planner / Executor Separation",
+      "status": "GEPLANT",
+      "chapter": 8,
+      "page": 142,
+      "problem": "KI kann Planung mit eigenmächtiger Ausführung vermengen",
+      "function": "Planer und Ausführer technisch trennen",
+      "benefit": "Menschliche Kontrolle bleibt möglich"
+    },
+    {
+      "id": 206,
+      "title": "No-Self-Granting-Privileges Enforcement",
+      "status": "GEPLANT",
+      "chapter": 8,
+      "page": 142,
+      "problem": "Agenten könnten sich selbst Rechte hinzufügen",
+      "function": "Selbstvergabe von Rechten technisch verbieten",
+      "benefit": "Schutz vor Eskalation"
+    },
+    {
+      "id": 207,
+      "title": "No-Self-Modifying-Panzer / Safety Rules Enforcement",
+      "status": "GEPLANT",
+      "chapter": 8,
+      "page": 142,
+      "problem": "Agenten könnten ihre Schutzregeln selbst verändern",
+      "function": "Änderungen an Sicherheitsregeln sperren",
+      "benefit": "Konstante Sicherheitsgrenzen"
+    },
+    {
+      "id": 208,
+      "title": "Human Override Foundation",
+      "status": "GEPLANT",
+      "chapter": 8,
+      "page": 142,
+      "problem": "Menschen verlieren bei Autonomie die Eingriffsmöglichkeit",
+      "function": "Übersteuerung und Abbruch jederzeit vorsehen",
+      "benefit": "Verantwortung bleibt beim Betreiber"
+    },
+    {
+      "id": 209,
+      "title": "Global Autonomy Kill Switch",
+      "status": "GEPLANT",
+      "chapter": 8,
+      "page": 143,
+      "problem": "Ein Fehlverhalten muss sofort stoppbar sein",
+      "function": "Globalen Not-Aus unabhängig bereitstellen",
+      "benefit": "Schnelle Schadensbegrenzung"
+    },
+    {
+      "id": 210,
+      "title": "Bounded Autonomous Scheduling",
+      "status": "GEPLANT",
+      "chapter": 8,
+      "page": 143,
+      "problem": "Unbeaufsichtigte Jobs laufen zur falschen Zeit",
+      "function": "Autonome Zeitpläne mit festen Grenzen ausführen",
+      "benefit": "Wiederkehrende Routine mit Kontrolle"
+    },
+    {
+      "id": 211,
+      "title": "Bounded Autonomous Retry / Loop Framework",
+      "status": "GEPLANT",
+      "chapter": 8,
+      "page": 143,
+      "problem": "Agentenschleifen können endlos arbeiten",
+      "function": "Iteration und Delegation automatisch begrenzen",
+      "benefit": "Weniger Kosten und Stillstand"
+    },
+    {
+      "id": 212,
+      "title": "Bounded Autonomous Cost / Resource Framework",
+      "status": "GEPLANT",
+      "chapter": 8,
+      "page": 143,
+      "problem": "Autonome Aufgaben verbrauchen unbemerkt Ressourcen",
+      "function": "Zeit, Geld und Rechenleistung deckeln",
+      "benefit": "Wirtschaftlich kontrollierbare Abläufe"
+    },
+    {
+      "id": 213,
+      "title": "Incident Auto-Pause / Quarantine",
+      "status": "GEPLANT",
+      "chapter": 8,
+      "page": 144,
+      "problem": "Störende Agenten laufen sonst weiter",
+      "function": "Bei Vorfällen automatisch pausieren und isolieren",
+      "benefit": "Weniger Kettenreaktionen"
+    },
+    {
+      "id": 214,
+      "title": "Confidence / Ambiguity Approval Escalation",
+      "status": "GEPLANT",
+      "chapter": 8,
+      "page": 144,
+      "problem": "KI ist manchmal unsicher, handelt aber dennoch",
+      "function": "Unsichere Fälle zur Freigabe eskalieren",
+      "benefit": "Weniger Fehlentscheidungen"
+    },
+    {
+      "id": 215,
+      "title": "Simulation -> Replay -> Shadow -> Canary / ReCertification Gate",
+      "status": "GEPLANT",
+      "chapter": 8,
+      "page": 144,
+      "problem": "Neue Autonomie ist ohne stufenweise Tests riskant",
+      "function": "Simulation bis begrenztem Pilotlauf als Gates nutzen",
+      "benefit": "Nachweisbare statt behauptete Reife"
+    },
+    {
+      "id": 216,
+      "title": "Low-Risk Autonomous Pilot - Internal/Reversible Flow",
+      "status": "GEPLANT",
+      "chapter": 8,
+      "page": 144,
+      "problem": "Erster autonomer Einsatz kann Außenwirkung haben",
+      "function": "Mit reversibler interner Aufgabe pilotieren",
+      "benefit": "Lernchance mit geringem Risiko"
+    },
+    {
+      "id": 217,
+      "title": "Earned Low-Risk Autonomous Expansion",
+      "status": "GEPLANT",
+      "chapter": 8,
+      "page": 145,
+      "problem": "Mehr Autonomie wird zu früh freigeschaltet",
+      "function": "Fähigkeiten erst nach belegtem Erfolg erweitern",
+      "benefit": "Sicheres Wachstum der Automatisierung"
+    },
+    {
+      "id": 218,
+      "title": "Multi-Agent Coordination with Loop / Delegation Budgets",
+      "status": "GEPLANT",
+      "chapter": 8,
+      "page": 145,
+      "problem": "Mehrere Agenten können sich gegenseitig hochschaukeln",
+      "function": "Delegations- und Kostenbudgets für Teams setzen",
+      "benefit": "Kontrollierte Mehragentenarbeit"
+    },
+    {
+      "id": 219,
+      "title": "Playbook-Only Self-Healing / Anomaly Recovery",
+      "status": "GEPLANT",
+      "chapter": 8,
+      "page": 145,
+      "problem": "Selbstreparatur kann unerwartete Änderungen auslösen",
+      "function": "Nur vorher genehmigte Reparaturplaybooks erlauben",
+      "benefit": "Schnellere Erholung ohne Experimente am Livebetrieb"
+    },
+    {
+      "id": 220,
+      "title": "Controlled Autonomy - Final Band Close / Gate Review",
+      "status": "GEPLANT",
+      "chapter": 8,
+      "page": 145,
+      "problem": "Volle KI-Autonomie birgt unüberschaubare Risiken",
+      "function": "Abschlussprüfung aller Begrenzungen und Stopps",
+      "benefit": "Nachvollziehbare Entscheidung über begrenzte Autonomie"
+    }
+  ]
+}

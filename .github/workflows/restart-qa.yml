@@ -1,0 +1,36 @@
+name: Platform browser QA
+on:
+  push:
+    branches: [portfolio-v21-explorable-universe, portfolio-v80-company-world]
+    paths:
+      - 'cinematic/restart/**'
+      - '.github/workflows/restart-qa.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  visual:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Build all local source-based experiences
+        run: bash build.sh
+      - name: Install browser test dependencies
+        run: |
+          npm install --no-save --no-audit --no-fund playwright
+          npx playwright install --with-deps chromium webkit
+      - name: Test platform pages
+        run: |
+          python3 -m http.server 8080 --directory public >/tmp/mos-http.log 2>&1 &
+          node cinematic/restart/restart-qa.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: source-first-visual-qa
+          path: restart-qa/
+          retention-days: 7
+          if-no-files-found: warn

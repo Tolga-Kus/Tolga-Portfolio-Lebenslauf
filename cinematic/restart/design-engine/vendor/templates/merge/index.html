@@ -1,0 +1,1611 @@
+<!doctype html>
+<!--
+  Free website template by 8B: https://8b.com/templates/merge/
+  Source: https://github.com/8bsite/driving-school-website-template
+  Copyright (c) 2026 8B (https://8b.com/). MIT License: free for any use; the only condition is to keep this notice.
+  Photos: Unsplash License, see CREDITS.md · Fonts: Google Fonts (OFL)
+  One HTML file, no build step. Notes for people and AI agents: README.md and AGENTS.md.
+  Scroll motion: CSS scroll-driven animations and an inline script, no libraries. A GSAP build of this page: index.gsap.html.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>merge. — Driving school in Manchester for nervous beginners</title>
+<meta name="description" content="merge. is a Manchester driving school for first-time and nervous learners: patient instructors, dual-control cars, door-to-door pick-up and one price that covers everything.">
+<meta name="generator" content="8B Templates">
+<meta property="og:type" content="website">
+<meta property="og:title" content="merge. — Driving school in Manchester for nervous beginners">
+<meta property="og:description" content="merge. is a Manchester driving school for first-time and nervous learners: patient instructors, dual-control cars, door-to-door pick-up and one price that covers everything.">
+<meta property="og:image" content="https://your-domain.example/preview.png" data-8b-placeholder="og-image">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2064%2064'%3E%3Crect%20width%3D'64'%20height%3D'64'%20rx%3D'14'%20fill%3D'%23a15cf6'%2F%3E%3Ctext%20x%3D'32'%20y%3D'45'%20font-family%3D'Arial%2CHelvetica%2Csans-serif'%20font-size%3D'38'%20font-weight%3D'700'%20text-anchor%3D'middle'%20fill%3D'%230e0e10'%3Em%3C%2Ftext%3E%3C%2Fsvg%3E" data-8b-placeholder="favicon">
+<link rel="preload" href="../../fonts/hostgrotesk-v5-4795f85272.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../../fonts/pliant-v1-17235083ad.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+/* latin-ext */
+@font-face {
+  font-family: 'Host Grotesk';
+  font-style: normal;
+  font-weight: 400 600;
+  font-display: swap;
+  src: url(../../fonts/hostgrotesk-v5-17c1ea248b.woff2) format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* latin */
+@font-face {
+  font-family: 'Host Grotesk';
+  font-style: normal;
+  font-weight: 400 600;
+  font-display: swap;
+  src: url(../../fonts/hostgrotesk-v5-4795f85272.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* cyrillic-ext */
+@font-face {
+  font-family: 'Pliant';
+  font-style: normal;
+  font-weight: 800;
+  font-stretch: 115%;
+  font-display: swap;
+  src: url(../../fonts/pliant-v1-7cb0966fa5.woff2) format('woff2');
+  unicode-range: U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F;
+}
+/* cyrillic */
+@font-face {
+  font-family: 'Pliant';
+  font-style: normal;
+  font-weight: 800;
+  font-stretch: 115%;
+  font-display: swap;
+  src: url(../../fonts/pliant-v1-ba32a2be16.woff2) format('woff2');
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+/* greek-ext */
+@font-face {
+  font-family: 'Pliant';
+  font-style: normal;
+  font-weight: 800;
+  font-stretch: 115%;
+  font-display: swap;
+  src: url(../../fonts/pliant-v1-2f9b85b6c7.woff2) format('woff2');
+  unicode-range: U+1F00-1FFF;
+}
+/* greek */
+@font-face {
+  font-family: 'Pliant';
+  font-style: normal;
+  font-weight: 800;
+  font-stretch: 115%;
+  font-display: swap;
+  src: url(../../fonts/pliant-v1-eb3aca1a34.woff2) format('woff2');
+  unicode-range: U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03FF;
+}
+/* latin-ext */
+@font-face {
+  font-family: 'Pliant';
+  font-style: normal;
+  font-weight: 800;
+  font-stretch: 115%;
+  font-display: swap;
+  src: url(../../fonts/pliant-v1-0c68431c5b.woff2) format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* latin */
+@font-face {
+  font-family: 'Pliant';
+  font-style: normal;
+  font-weight: 800;
+  font-stretch: 115%;
+  font-display: swap;
+  src: url(../../fonts/pliant-v1-17235083ad.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+</style>
+<style data-8b-part="layers">
+@layer tokens, base, atoms, layout, sections, scenes;
+</style>
+<style data-8b-part="tokens">
+@layer tokens {
+:root {
+  --color-1: #eef0f3;
+  --color-2: #0e0e10;
+  --color-3: #ffffff;
+  --color-4: #ffb300;
+  --color-5: #ff5b37;
+  --color-6: #ec3b41;
+  --color-7: #22c35d;
+  --color-8: #3d84f7;
+  --color-9: #a15cf6;
+  --color-10: #cdb4fa;
+  --color-11: #575a62;
+  --font-1: "Pliant", "Pliant Fallback", "Arial Black", Arial, sans-serif;
+  --font-2: "Host Grotesk", "Host Grotesk Fallback", Arial, sans-serif;
+  --radius-1: clamp(22px, 2.6vw, 34px);
+  --radius-2: 999px;
+  --radius-3: 14px;
+  --space-1: clamp(10px, 1.5vw, 20px);
+  --space-2: clamp(20px, 2.6vw, 36px);
+  --shadow-1: 0 0 0 3px var(--color-3);
+}
+}
+</style>
+<style data-8b-part="base">
+/* font fallbacks */
+@font-face { font-family: "Pliant Fallback"; src: local("Arial Black"), local("Arial-Black"), local("Arial Bold"); font-weight: 800 1000; size-adjust: 101.3%; ascent-override: 93.8%; descent-override: 24.7%; line-gap-override: 0%; }
+@font-face { font-family: "Host Grotesk Fallback"; src: local("Arial Bold"), local("Arial-BoldMT"), local("Helvetica Bold"); font-weight: 550 799; size-adjust: 96.4%; ascent-override: 105.8%; descent-override: 33.2%; line-gap-override: 0%; }
+@font-face { font-family: "Host Grotesk Fallback"; src: local("Arial"), local("ArialMT"), local("Helvetica"); font-weight: 100 549; size-adjust: 105.2%; ascent-override: 96.9%; descent-override: 30.4%; line-gap-override: 0%; }
+/* end font fallbacks */
+@layer base {
+  *, *::before, *::after { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background-color: var(--color-1);
+    color: var(--color-2);
+    font-family: var(--font-2);
+    font-size: 1.0625rem;
+    font-weight: 400;
+    line-height: 1.45;
+  }
+  img { display: block; max-width: 100%; }
+  h1, h2, h3, h4, p, ul, ol, dl, dd, figure, blockquote { margin: 0; }
+  ul, ol { padding: 0; }
+  a { color: inherit; }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  :focus-visible { outline: 3px solid var(--color-2); outline-offset: 3px; box-shadow: var(--shadow-1); }
+  [hidden] { display: none; }
+}
+</style>
+<style data-8b-part="8b-style">
+@property --i { syntax: '<number>'; inherits: true; initial-value: 0; }
+@property --n { syntax: '<number>'; inherits: true; initial-value: 0; }
+@layer base { [data-8b-items] > * { --i: calc(sibling-index() - 1); --n: sibling-count(); } }
+</style>
+<style data-8b-part="system">
+@layer atoms {
+  .m-text { font-family: var(--font-2); font-size: 1.0625rem; font-weight: 400; line-height: 1.45; letter-spacing: 0; text-transform: none; font-style: normal; }
+  .m-text-2 { font-family: var(--font-1); font-size: clamp(2.6rem, 6.2vw, 5.6rem); font-weight: 800; font-stretch: 115%; line-height: .96; letter-spacing: -.02em; word-spacing: .06em; text-transform: none; font-style: normal; }
+  .m-text-3 { font-family: var(--font-1); font-size: clamp(2rem, 4.1vw, 3.5rem); font-weight: 800; font-stretch: 115%; line-height: 1; letter-spacing: -.015em; word-spacing: .06em; text-transform: none; font-style: normal; }
+  .m-text-4 { font-family: var(--font-1); font-size: clamp(1.3rem, 1.9vw, 1.7rem); font-weight: 800; font-stretch: 115%; line-height: 1.05; letter-spacing: -.01em; word-spacing: .05em; text-transform: none; font-style: normal; }
+  .m-text-5 { font-family: var(--font-2); font-size: .875rem; font-weight: 600; line-height: 1.3; letter-spacing: .01em; text-transform: none; font-style: normal; }
+  .m-text-6 { font-family: var(--font-2); font-size: clamp(1.1rem, 1.45vw, 1.35rem); font-weight: 500; line-height: 1.35; letter-spacing: 0; text-transform: none; font-style: normal; }
+
+  .m-btn, .m-btn-2, .m-btn-3 {
+    position: relative; isolation: isolate; overflow: hidden;
+    display: inline-flex; align-items: center; justify-content: center; gap: .55em;
+    min-height: 3.1rem; padding: .8em 1.45em; border-radius: var(--radius-2);
+    font-family: var(--font-2); font-size: 1rem; font-weight: 600; line-height: 1.1; letter-spacing: 0; text-transform: none; font-style: normal;
+    text-decoration: none; cursor: pointer; border: 0;
+    transition: color .35s ease;
+  }
+  .m-btn { background-color: var(--color-2); color: var(--color-3); }
+  .m-btn::before, .m-btn-2::before, .m-btn-3::before {
+    content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit;
+    transform: translateX(-101%); transition: transform .45s cubic-bezier(.65, 0, .35, 1);
+  }
+  .m-btn::before { background-color: var(--color-4); }
+  .m-btn__icon { width: 1em; height: 1em; flex: none; fill: none; stroke: currentColor; stroke-width: 1.9; }
+  .m-btn-2 { background-color: transparent; color: inherit; border: 2px solid currentColor; }
+  .m-btn-2::before { background-color: var(--color-4); }
+  .m-btn-3 { background-color: var(--color-9); color: var(--color-2); }
+  .m-btn-3::before { background-color: var(--color-3); }
+  @media (hover: hover) {
+    .m-btn:hover, .m-btn-2:hover, .m-btn-3:hover { color: var(--color-2); }
+    .m-btn:hover::before, .m-btn-2:hover::before, .m-btn-3:hover::before { transform: translateX(0); }
+  }
+
+  .m-link {
+    color: inherit; text-decoration: none;
+    background-image: linear-gradient(currentColor, currentColor); background-repeat: no-repeat;
+    background-size: 100% 2px; background-position: 100% 100%; padding-bottom: 2px;
+  }
+  @keyframes m-link-lane {
+    0% { background-size: 100% 2px; background-position: 100% 100%; }
+    45% { background-size: 0% 2px; background-position: 100% 100%; }
+    46% { background-size: 0% 2px; background-position: 0% 100%; }
+    100% { background-size: 100% 2px; background-position: 0% 100%; }
+  }
+  @media (hover: hover) { .m-link:hover { animation: m-link-lane .6s cubic-bezier(.65, 0, .35, 1) both; } }
+
+  .m-icon-btn {
+    display: inline-grid; place-items: center; width: 3.1rem; height: 3.1rem; flex: none;
+    border: 0; border-radius: var(--radius-3); background-color: var(--color-2); color: var(--color-3);
+    cursor: pointer; transition: background-color .3s ease, color .3s ease;
+  }
+  .m-icon-btn__icon { width: 1.5rem; height: 1.5rem; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; }
+  @keyframes m-icon-hop { 0% { transform: translate(0, 0); } 45% { transform: translate(60%, -60%); } 46% { transform: translate(-60%, 60%); } 100% { transform: translate(0, 0); } }
+  @media (hover: hover) {
+    .m-icon-btn:hover { background-color: var(--color-4); color: var(--color-2); }
+    .m-icon-btn:hover .m-icon-btn__icon { animation: m-icon-hop .5s cubic-bezier(.65, 0, .35, 1); }
+  }
+
+  .m-badge {
+    display: inline-flex; align-items: center; gap: .45em; width: max-content; max-width: 100%;
+    padding: .32em .9em; border-radius: var(--radius-2); border: 1.5px solid currentColor;
+    font-family: var(--font-2); font-size: .875rem; font-weight: 500; line-height: 1.2; letter-spacing: 0; text-transform: none; font-style: normal;
+  }
+
+  .m-surface { border-radius: var(--radius-1); padding: var(--space-2); background-color: var(--color-3); color: var(--color-2); }
+  .m-surface-2 { border-radius: var(--radius-1); padding: var(--space-2); background-color: transparent; color: var(--color-2); border: 1.5px solid var(--color-2); }
+  .m-surface-3 { border-radius: var(--radius-1); padding: var(--space-2); background-color: var(--color-2); color: var(--color-3); }
+
+  .m-field { display: grid; gap: .4rem; }
+  .m-field__label { font-family: var(--font-2); font-size: .875rem; font-weight: 600; line-height: 1.3; letter-spacing: .01em; text-transform: none; font-style: normal; }
+  .m-field__control {
+    width: 100%; min-height: 3.1rem; padding: .75rem 1rem; border: 0; border-radius: var(--radius-3);
+    background-color: var(--color-3); color: var(--color-2); font-family: var(--font-2); font-size: 1rem; line-height: 1.3;
+  }
+  textarea.m-field__control { min-height: 7rem; resize: vertical; }
+  .m-field__control:focus-visible { outline-color: var(--color-4); box-shadow: none; }
+}
+</style>
+<style data-8b-part="layout">
+@layer layout {
+  .page-main, .page-foot { margin-inline: var(--space-1); }
+  @media (min-width: 1024px) {
+    .page-main, .page-foot { margin-left: calc(8.75rem + 2 * var(--space-1)); margin-right: var(--space-1); }
+  }
+  .page-main > section { margin-top: var(--space-1); }
+  .skip-link { position: fixed; z-index: 70; left: var(--space-1); top: var(--space-1); transform: translateY(-200%); }
+  .skip-link:focus-visible { transform: none; }
+}
+</style>
+<style data-8b-part="section:navigation">
+@layer sections {
+  #navigation { z-index: 50; }
+  #navigation .nav__logo { display: grid; gap: .3rem; text-decoration: none; color: var(--color-2); }
+  #navigation .nav__word { font-family: var(--font-1); font-size: 2.25rem; font-weight: 800; font-stretch: 115%; line-height: .85; letter-spacing: -.05em; }
+  #navigation .nav__sub { font-family: var(--font-2); font-size: .6875rem; font-weight: 600; line-height: 1.2; }
+  #navigation .nav__tile {
+    position: relative; isolation: isolate; overflow: hidden;
+    display: grid; grid-template-rows: auto 1fr auto; align-items: start;
+    border-radius: var(--radius-3); padding: .75rem .8rem; color: var(--color-2); text-decoration: none;
+    transition: color .35s ease;
+  }
+  #navigation .nav__tile::before {
+    content: ""; position: absolute; inset: 0; z-index: -1; background-color: var(--color-2);
+    transform: translateX(-101%); transition: transform .45s cubic-bezier(.65, 0, .35, 1);
+  }
+  #navigation .nav__tile-top { display: flex; justify-content: space-between; align-items: center; }
+  #navigation .nav__tile-label { grid-row: 3; }
+  #navigation .nav__tile .m-btn__icon { width: .9rem; height: .9rem; }
+  #navigation li:nth-child(4n + 1) > .nav__tile { background-color: var(--color-8); }
+  #navigation li:nth-child(4n + 2) > .nav__tile { background-color: var(--color-4); }
+  #navigation li:nth-child(4n + 3) > .nav__tile { background-color: var(--color-5); }
+  #navigation li:nth-child(4n + 4) > .nav__tile { background-color: var(--color-7); }
+  @media (hover: hover) {
+    #navigation .nav__tile:hover { color: var(--color-3); }
+    #navigation .nav__tile:hover::before { transform: translateX(0); }
+  }
+  #navigation .nav__phone { text-align: center; font-family: var(--font-2); font-size: .875rem; font-weight: 600; }
+
+  /* phones and tablets: a top bar */
+  #navigation {
+    position: sticky; top: 0; height: 4.5rem; padding-inline: var(--space-1);
+    display: flex; align-items: center; gap: .6rem; background-color: var(--color-1);
+    transition: transform .4s cubic-bezier(.65, 0, .35, 1);
+  }
+  :root #navigation:where(#navigation[data-8b-hidden]) { transform: translateY(-100%); }
+  #navigation .nav__logo { margin-right: auto; }
+  #navigation .nav__tiles, #navigation .nav__phone { display: none; }
+  #navigation .nav__book { min-height: 2.75rem; padding-inline: 1.1em; }
+
+  #navigation .nav__sheet[hidden] { display: none; }
+  #navigation .nav__sheet {
+    position: fixed; inset: 0; z-index: 60; overflow-y: auto;
+    display: grid; grid-template-rows: auto 1fr auto; gap: var(--space-1);
+    padding: var(--space-1); background-color: var(--color-1);
+  }
+  #navigation .nav__sheet-head { display: flex; justify-content: space-between; align-items: center; min-height: 4.5rem; margin-top: calc(-1 * var(--space-1)); }
+  #navigation .nav__sheet-tiles { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-1); list-style: none; }
+  #navigation .nav__sheet-tiles .nav__tile { min-height: 9rem; height: 100%; font-size: 1.15rem; }
+  #navigation .nav__sheet-foot { display: grid; gap: .8rem; justify-items: start; }
+
+  @media (min-width: 1024px) {
+    #navigation {
+      position: fixed; left: var(--space-1); top: var(--space-1); bottom: var(--space-1); height: auto;
+      width: 8.75rem; padding: 0; flex-direction: column; align-items: stretch; gap: .6rem; background-color: transparent;
+      transform: none;
+    }
+    #navigation .nav__logo { margin: .35rem 0 .5rem; }
+    #navigation > nav { display: flex; flex: 1; min-height: 0; }
+    #navigation .nav__tiles { display: flex; flex-direction: column; gap: .6rem; flex: 1; min-height: 0; list-style: none; }
+    #navigation .nav__tiles li { display: flex; flex: 1; min-height: 0; }
+    #navigation .nav__tiles .nav__tile { flex: 1; min-height: 4.6rem; }
+    #navigation .nav__book { min-height: 3.6rem; border-radius: var(--radius-3); }
+    #navigation .nav__phone { display: block; padding: .8rem .5rem; border-radius: var(--radius-3); border: 1.5px solid var(--color-2); }
+    #navigation .nav__menu, #navigation .nav__sheet { display: none; }
+  }
+}
+@layer sections {
+#navigation #menu[popover]:not(:popover-open) { display: none; }
+}
+@layer base { #navigation :where(#menu[popover]) { position: static; inset: auto; margin: 0; border: 0; padding: 0; width: auto; height: auto; max-width: none; max-height: none; overflow: visible; color: inherit; background-color: transparent; } }
+</style>
+<style data-8b-part="section:opening">
+@layer sections {
+  #opening { position: relative; overflow-x: clip; }
+  #opening .opening__frame {
+    position: relative; isolation: isolate; overflow: hidden;
+    height: calc(100svh - 4.5rem - var(--space-1)); min-height: 34rem;
+    border-radius: var(--radius-1); background-color: var(--color-2);
+  }
+  #opening .opening__pan { position: absolute; inset: 0; transform: scale(1.12); }
+  #opening .opening__photo { width: 100%; height: 100%; object-fit: cover; object-position: 10% 45%; }
+  @media (min-width: 760px) { #opening .opening__photo { object-position: 38% 45%; } }
+  #opening .opening__shade {
+    position: absolute; inset: 0;
+    background:
+      radial-gradient(ellipse 70% 60% at 50% 52%, color-mix(in srgb, var(--color-2) 70%, transparent), color-mix(in srgb, var(--color-2) 36%, transparent));
+  }
+  #opening .opening__copy {
+    position: absolute; inset: 0; z-index: 3;
+    display: grid; place-content: center; justify-items: center; text-align: center;
+    padding: var(--space-2); color: var(--color-3);
+  }
+  #opening .opening__rise { display: grid; justify-items: center; gap: clamp(1rem, 2vw, 1.6rem); }
+  #opening .opening__title { max-width: 11em; text-wrap: balance; }
+  #opening .opening__lead { max-width: 34rem; text-wrap: balance; }
+  #opening .opening__actions { display: flex; flex-wrap: wrap; justify-content: center; gap: .7rem; margin-top: .4rem; }
+
+  #opening .opening__stages {
+    position: relative; z-index: 2; min-height: 100svh;
+    display: grid; grid-template-rows: auto 1fr; gap: var(--space-1);
+    padding-top: clamp(2rem, 5vw, 4.5rem); background-color: var(--color-1);
+  }
+  #opening .opening__intro { display: grid; gap: 1rem; padding-inline: clamp(.25rem, 1.4vw, 1.25rem); }
+  #opening .opening__intro .m-text { max-width: 30rem; color: var(--color-11); }
+  #opening .opening__lanes { list-style: none; display: grid; grid-auto-rows: minmax(6.5rem, 1fr); gap: calc(var(--space-1) * .6); }
+  #opening .opening__lane {
+    display: grid; grid-template-columns: auto 1fr auto; grid-template-areas: "num name hours" "text text text";
+    align-content: center; column-gap: 1rem; row-gap: .45rem;
+    padding: 1rem 1.4rem; border-radius: var(--radius-1);
+  }
+  #opening .opening__lane:nth-child(5n + 1) { background-color: var(--color-6); }
+  #opening .opening__lane:nth-child(5n + 2) { background-color: var(--color-4); }
+  #opening .opening__lane:nth-child(5n + 3) { background-color: var(--color-7); }
+  #opening .opening__lane:nth-child(5n + 4) { background-color: var(--color-8); }
+  #opening .opening__lane:nth-child(5n + 5) { background-color: var(--color-9); }
+  #opening .opening__num { grid-area: num; }
+  #opening .opening__name { grid-area: name; }
+  #opening .opening__hours { grid-area: hours; justify-self: end; }
+  #opening .opening__text { grid-area: text; max-width: 40rem; }
+
+  @media (min-width: 760px) {
+    #opening .opening__intro { grid-template-columns: 1.1fr 1fr; align-items: end; }
+    #opening .opening__intro .m-text { justify-self: end; }
+    #opening .opening__lane {
+      grid-template-columns: 3.5rem minmax(11rem, 1fr) minmax(0, 2.2fr) auto; grid-template-areas: "num name text hours";
+      column-gap: 1.6rem; padding: .9rem 2.2rem; border-radius: var(--radius-2);
+    }
+  }
+  @media (min-width: 1024px) {
+    #opening .opening__frame { height: calc(100svh - 2 * var(--space-1)); }
+    #opening { margin-top: 0; padding-top: var(--space-1); }
+    #opening .opening__stages { min-height: calc(100svh - var(--space-1)); }
+  }
+
+  #opening .opening__intro h1 { margin: 0; }
+  #opening .opening__aside { display: grid; gap: 1.1rem; justify-items: start; }
+  #opening .opening__aside .opening__actions { justify-content: flex-start; margin-top: 0; }
+  @media (min-width: 760px) {
+    #opening .opening__aside { justify-self: end; max-width: 30rem; }
+    #opening .opening__intro .opening__aside .m-text { justify-self: start; }
+  }
+  @media (max-width: 759px) {
+    #opening .opening__stages { padding-top: 1.25rem; }
+    #opening .opening__actions .m-btn, #opening .opening__actions .m-btn-2 { min-height: 2.9rem; padding: .7em 1.2em; font-size: .95rem; }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    @keyframes opening-open { from { clip-path: inset(5% 4% 5% 4% round var(--radius-1)); } to { clip-path: inset(0 0 0 0 round var(--radius-1)); } }
+    @keyframes opening-rise { from { transform: translateY(28px); } to { transform: none; } }
+    @keyframes opening-pan {
+      0% { transform: scale(1.14) translate3d(-34px, 6px, 0); }
+      100% { transform: scale(1.14) translate3d(34px, -6px, 0); }
+    }
+    @keyframes opening-intro-rise { from { transform: translateY(28px); opacity: 0; } }
+    @keyframes opening-lane-in { from { transform: translateX(var(--opening-lane-from)); } }
+  }
+}
+</style>
+
+<style data-8b-part="section:included">
+@layer sections {
+  #included .included__grid {
+    position: relative; display: grid; gap: var(--space-1);
+    grid-template-columns: 1fr; grid-template-areas: "main" "amber" "lilac" "photo" "hours";
+  }
+  #included .included__main {
+    grid-area: main; position: relative; z-index: 2; background-color: var(--color-5);
+    display: grid; align-content: space-between; gap: 3rem; min-height: 30rem;
+  }
+  #included .included__main-copy { display: grid; gap: 1rem; max-width: 34rem; }
+  #included .included__unit { position: relative; z-index: 1; display: grid; align-content: start; gap: .5rem; }
+  #included .included__unit--amber { grid-area: amber; background-color: var(--color-4); }
+  #included .included__unit--lilac { grid-area: lilac; background-color: var(--color-10); }
+  #included .included__hours { grid-area: hours; background-color: var(--color-7); }
+  #included .included__photo { grid-area: photo; display: block; overflow: hidden; border-radius: var(--radius-1); min-height: 22rem; background-color: var(--color-2); }
+  #included .included__photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 60% 40%; }
+  #included .included__list { list-style: none; margin-top: 1.2rem; display: grid; align-content: start; }
+  #included .included__list li { padding: .6rem 0; border-bottom: 1.5px solid var(--color-2); }
+  #included .included__list li:first-child { border-top: 1.5px solid var(--color-2); }
+  @media (min-width: 760px) {
+    #included .included__grid { grid-template-columns: 1fr 1fr; grid-template-areas: "main main" "amber lilac" "photo photo" "hours hours"; }
+    #included .included__photo { min-height: 26rem; }
+  }
+  @media (min-width: 1024px) {
+    #included .included__grid {
+      grid-template-columns: 1.25fr 1fr 1fr; grid-template-areas: "main amber photo" "main lilac photo" "hours hours hours";
+    }
+    #included .included__main { min-height: 36rem; }
+    #included .included__hours { grid-template-columns: minmax(12rem, 1fr) 3fr; align-items: center; column-gap: var(--space-2); }
+    #included .included__list--row { grid-template-columns: repeat(3, 1fr); column-gap: var(--space-2); margin-top: 0; }
+    #included .included__list--row li:first-child { border-top: 0; }
+    #included .included__list--row li { border-bottom: 0; border-left: 1.5px solid var(--color-2); padding: .2rem 0 .2rem 1rem; }
+  }
+}
+</style>
+<style data-8b-part="section:fleet">
+@layer sections {
+  #fleet .fleet__grid { display: grid; gap: var(--space-1); }
+  #fleet .fleet__text { display: grid; align-content: space-between; gap: 2.5rem; }
+  #fleet .fleet__copy { display: grid; gap: 1.1rem; justify-items: start; max-width: 32rem; }
+  #fleet .fleet__features { list-style: none; display: grid; grid-template-columns: 1fr 1fr; gap: .7rem 1.2rem; margin: .4rem 0 .8rem; }
+  #fleet .fleet__features li { display: flex; gap: .6rem; align-items: baseline; }
+  #fleet .fleet__features li::before { content: ""; flex: none; width: .75rem; height: .75rem; background-color: var(--color-2); }
+  #fleet .fleet__features li:nth-child(5n + 1)::before { background-color: var(--color-6); }
+  #fleet .fleet__features li:nth-child(5n + 2)::before { background-color: var(--color-4); }
+  #fleet .fleet__features li:nth-child(5n + 3)::before { background-color: var(--color-7); }
+  #fleet .fleet__features li:nth-child(5n + 4)::before { background-color: var(--color-8); }
+  #fleet .fleet__features li:nth-child(5n + 5)::before { background-color: var(--color-9); }
+
+  #fleet .fleet__tunnel {
+    --fleet-u: 64px; --fleet-depth: calc(var(--fleet-u) * 20);
+    position: relative; overflow: hidden; aspect-ratio: 1; border-radius: var(--radius-1);
+    border: 1.5px solid var(--color-2); background-color: var(--color-1);
+    perspective: calc(var(--fleet-u) * 8); perspective-origin: 50% 50%;
+  }
+  #fleet .fleet__space { position: absolute; inset: 0; transform-style: preserve-3d; }
+  #fleet .fleet__face { position: absolute; overflow: hidden; }
+  #fleet .fleet__face--floor { left: 0; top: 100%; width: 100%; height: var(--fleet-depth); transform-origin: 50% 0; transform: rotateX(-90deg); }
+  #fleet .fleet__face--ceiling { left: 0; bottom: 100%; width: 100%; height: var(--fleet-depth); transform-origin: 50% 100%; transform: rotateX(90deg); }
+  #fleet .fleet__face--left { top: 0; right: 100%; height: 100%; width: var(--fleet-depth); transform-origin: 100% 50%; transform: rotateY(-90deg); }
+  #fleet .fleet__face--right { top: 0; left: 100%; height: 100%; width: var(--fleet-depth); transform-origin: 0 50%; transform: rotateY(90deg); }
+  #fleet .fleet__track { position: absolute; }
+  #fleet .fleet__face--floor .fleet__track { left: 0; width: 100%; top: calc(var(--fleet-u) * -6); height: calc(var(--fleet-depth) + var(--fleet-u) * 6); }
+  #fleet .fleet__face--ceiling .fleet__track { left: 0; width: 100%; top: 0; height: calc(var(--fleet-depth) + var(--fleet-u) * 6); }
+  #fleet .fleet__face--left .fleet__track { top: 0; height: 100%; left: 0; width: calc(var(--fleet-depth) + var(--fleet-u) * 6); }
+  #fleet .fleet__face--right .fleet__track { top: 0; height: 100%; left: calc(var(--fleet-u) * -6); width: calc(var(--fleet-depth) + var(--fleet-u) * 6); }
+  #fleet .fleet__face--floor .fleet__track, #fleet .fleet__face--ceiling .fleet__track {
+    background-image: linear-gradient(to bottom, var(--color-2) 2px, transparent 2px), linear-gradient(to right, var(--color-2) 2px, transparent 2px);
+    background-size: 100% calc(var(--fleet-u) * 2), 25% 100%;
+  }
+  #fleet .fleet__face--left .fleet__track, #fleet .fleet__face--right .fleet__track {
+    background-image: linear-gradient(to right, var(--color-2) 2px, transparent 2px), linear-gradient(to bottom, var(--color-2) 2px, transparent 2px);
+    background-size: calc(var(--fleet-u) * 2) 100%, 100% 25%;
+  }
+  #fleet .fleet__item { position: absolute; overflow: hidden; }
+  #fleet .fleet__item img { width: 100%; height: 100%; object-fit: cover; }
+  #fleet .fleet__item--red { background-color: var(--color-6); }
+  #fleet .fleet__item--amber { background-color: var(--color-4); }
+  #fleet .fleet__item--green { background-color: var(--color-7); }
+  #fleet .fleet__item--blue { background-color: var(--color-8); }
+  #fleet .fleet__item--purple { background-color: var(--color-9); }
+  #fleet .fleet__item--orange { background-color: var(--color-5); }
+  /* walls: position along depth with --fleet-near (units from the open end) and --fleet-len, across with top/height */
+  #fleet .fleet__face--left .fleet__item { right: calc(var(--fleet-u) * (6 + var(--fleet-near))); width: calc(var(--fleet-u) * var(--fleet-len)); }
+  #fleet .fleet__face--right .fleet__item { left: calc(var(--fleet-u) * (6 + var(--fleet-near))); width: calc(var(--fleet-u) * var(--fleet-len)); }
+  #fleet .fleet__face--floor .fleet__item { top: calc(var(--fleet-u) * (6 + var(--fleet-near))); height: calc(var(--fleet-u) * var(--fleet-len)); }
+  #fleet .fleet__face--ceiling .fleet__item { bottom: calc(var(--fleet-u) * (6 + var(--fleet-near))); height: calc(var(--fleet-u) * var(--fleet-len)); }
+  #fleet .fleet__face--left .fleet__track { width: calc(var(--fleet-depth) + var(--fleet-u) * 6); }
+  @media (min-width: 1024px) {
+    #fleet .fleet__grid { grid-template-columns: 1fr 1.15fr; }
+    #fleet .fleet__tunnel { --fleet-u: 92px; aspect-ratio: auto; min-height: 40rem; }
+  }
+  @media (min-width: 760px) and (max-width: 1023px) { #fleet .fleet__tunnel { --fleet-u: 90px; } }
+}
+</style>
+<style data-8b-part="section:instructors">
+@layer sections {
+  #instructors .instructors__head { display: grid; gap: 1rem; justify-items: start; padding: clamp(2rem, 5vw, 4.5rem) clamp(.25rem, 1.4vw, 1.25rem) clamp(1.2rem, 3vw, 2.4rem); }
+  #instructors .instructors__head .m-text-3 { max-width: 10.5em; }
+  #instructors .instructors__head .m-text { max-width: 34rem; color: var(--color-11); }
+  #instructors .instructors__list { list-style: none; display: grid; gap: var(--space-1); }
+  #instructors .instructors__person { display: grid; grid-template-rows: auto 1fr; gap: calc(var(--space-1) * .6); }
+  #instructors .instructors__photo { overflow: hidden; border-radius: var(--radius-1); aspect-ratio: 4 / 4.4; background-color: var(--color-2); }
+  #instructors .instructors__photo img { width: 100%; height: 100%; object-fit: cover; }
+  #instructors .instructors__card { display: grid; align-content: start; gap: .7rem; }
+  #instructors .instructors__person:nth-child(4n + 1) .instructors__card { background-color: var(--color-8); }
+  #instructors .instructors__person:nth-child(4n + 2) .instructors__card { background-color: var(--color-4); }
+  #instructors .instructors__person:nth-child(4n + 3) .instructors__card { background-color: var(--color-7); }
+  #instructors .instructors__person:nth-child(4n + 4) .instructors__card { background-color: var(--color-9); }
+  #instructors .instructors__free { margin-top: auto; padding-top: .6rem; border-top: 1.5px solid var(--color-2); display: grid; gap: .55rem; }
+  #instructors .instructors__slots { list-style: none; display: flex; flex-wrap: wrap; gap: .4rem; }
+  @media (min-width: 760px) {
+    #instructors .instructors__list { grid-template-columns: 1fr 1fr; }
+    #instructors .instructors__person:nth-child(even) { margin-top: 4rem; }
+  }
+  @media (min-width: 1200px) {
+    #instructors .instructors__list { grid-template-columns: repeat(4, 1fr); }
+    #instructors .instructors__person:nth-child(4n + 2) { margin-top: 3rem; }
+    #instructors .instructors__person:nth-child(4n + 3) { margin-top: 6rem; }
+    #instructors .instructors__person:nth-child(4n + 4) { margin-top: 9rem; }
+  }
+}
+</style>
+<style data-8b-part="section:areas">
+@layer sections {
+  #areas .areas__grid { display: grid; gap: var(--space-1); }
+  #areas .areas__card { background-color: var(--color-4); display: grid; align-content: space-between; gap: 2.5rem; }
+  #areas .areas__copy { display: grid; gap: 1rem; max-width: 30rem; }
+  #areas .areas__legend { list-style: none; display: grid; gap: .55rem; }
+  #areas .areas__legend li { display: flex; align-items: center; gap: .6rem; }
+  #areas .areas__legend li::before { content: ""; width: 1rem; height: 1rem; flex: none; background-color: var(--color-2); }
+  #areas .areas__legend .areas__key--north::before { background-color: var(--color-8); }
+  #areas .areas__legend .areas__key--east::before { background-color: var(--color-9); }
+  #areas .areas__legend .areas__key--south::before { background-color: var(--color-7); }
+  #areas .areas__board { overflow: hidden; border-radius: var(--radius-1); border: 1.5px solid var(--color-2); background-color: var(--color-2); }
+  #areas .areas__cells { list-style: none; display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5px; }
+  #areas .areas__cell {
+    display: grid; align-content: space-between; gap: .3rem; min-height: 5.4rem; padding: .7rem .75rem;
+    background-color: var(--color-3); color: var(--color-2);
+  }
+  #areas .areas__cell--north { background-color: var(--color-8); }
+  #areas .areas__cell--east { background-color: var(--color-9); }
+  #areas .areas__cell--south { background-color: var(--color-7); }
+  #areas .areas__cell--centre { background-color: var(--color-2); color: var(--color-3); }
+  #areas .areas__note { display: flex; align-items: center; gap: .4rem; font-weight: 500; }
+  #areas .areas__note::before { content: ""; width: .7rem; height: .7rem; background-color: var(--color-3); }
+  #areas .areas__cell--north .areas__note::before { background-color: var(--color-8); }
+  #areas .areas__cell--east .areas__note::before { background-color: var(--color-9); }
+  #areas .areas__cell--south .areas__note::before { background-color: var(--color-7); }
+  @media (min-width: 760px) { #areas .areas__cells { grid-template-columns: repeat(4, 1fr); } #areas .areas__cell { min-height: 6.2rem; } }
+  @media (min-width: 1024px) { #areas .areas__grid { grid-template-columns: 1fr 1.5fr; } }
+}
+</style>
+<style data-8b-part="section:nervous">
+@layer sections {
+  #nervous .nervous__stage { display: grid; gap: var(--space-1); }
+  #nervous .nervous__panel {
+    display: grid; align-content: space-between; gap: 2rem; min-height: min(80svh, 46rem);
+    border-radius: var(--radius-1); padding: var(--space-2); color: var(--color-2);
+  }
+  #nervous .nervous__panel--red { background-color: var(--color-6); }
+  #nervous .nervous__panel--amber { background-color: var(--color-4); }
+  #nervous .nervous__panel--green { background-color: var(--color-7); }
+  #nervous .nervous__word { font-size: min(12rem, calc((100vw - 3rem - 2 * var(--space-2)) / (var(--len) * .74))); line-height: .9; }
+  #nervous .nervous__foot { display: grid; gap: 1.4rem; justify-items: start; max-width: 36rem; }
+  @media (min-width: 1024px) {
+    #nervous .nervous__word { font-size: min(13rem, calc((100vw - 8.75rem - 3 * var(--space-1) - 2 * var(--space-2)) / (var(--len) * .74))); }
+    #nervous .nervous__foot { justify-self: end; }
+  }
+}
+</style>
+<style data-8b-part="section:method">
+@layer sections {
+  #method .method__head { display: grid; gap: 1rem; justify-items: start; padding: clamp(2rem, 5vw, 4.5rem) clamp(.25rem, 1.4vw, 1.25rem) clamp(1.2rem, 3vw, 2.4rem); }
+  #method .method__head .m-text { max-width: 34rem; color: var(--color-11); }
+  #method .method__table { display: grid; gap: calc(var(--space-1) * .6); }
+  #method .method__row { display: grid; gap: calc(var(--space-1) * .6); }
+  #method .method__jargon, #method .method__plain { margin: 0; border-radius: var(--radius-1); padding: 1.2rem 1.5rem; min-height: 5.6rem; display: flex; align-items: center; }
+  #method .method__jargon { position: relative; z-index: 2; background-color: var(--color-3); color: var(--color-11); }
+  #method .method__term { position: relative; display: inline-block; }
+  #method .method__label { display: inline; }
+  #method .method__strike { position: absolute; left: -.2em; right: -.2em; top: 52%; height: .14em; background-color: var(--color-6); transform-origin: 0 50%; }
+  #method .method__plain { overflow: hidden; }
+  #method .method__row:nth-child(5n + 1) .method__plain { background-color: var(--color-8); }
+  #method .method__row:nth-child(5n + 2) .method__plain { background-color: var(--color-4); }
+  #method .method__row:nth-child(5n + 3) .method__plain { background-color: var(--color-7); }
+  #method .method__row:nth-child(5n + 4) .method__plain { background-color: var(--color-10); }
+  #method .method__row:nth-child(5n + 5) .method__plain { background-color: var(--color-5); }
+  #method .method__words { display: block; }
+  @media (min-width: 760px) {
+    #method .method__row { grid-template-columns: 1fr 1.35fr; }
+    #method .method__jargon, #method .method__plain { min-height: 7rem; padding-inline: 2rem; }
+  }
+}
+</style>
+<style data-8b-part="section:passed">
+@layer sections {
+  #passed .passed__head { display: grid; gap: 1rem; justify-items: start; padding: clamp(2rem, 5vw, 4.5rem) clamp(.25rem, 1.4vw, 1.25rem) clamp(1.2rem, 3vw, 2.4rem); }
+  #passed .passed__head .m-text { max-width: 34rem; color: var(--color-11); }
+  #passed .passed__reel { overflow-x: auto; border-radius: var(--radius-1); }
+  #passed .passed__track { list-style: none; display: flex; width: max-content; }
+  #passed .passed__item { position: relative; flex: none; width: clamp(15rem, 24vw, 21rem); aspect-ratio: 4 / 5; margin-right: var(--space-1); overflow: hidden; border-radius: var(--radius-1); background-color: var(--color-2); }
+  #passed .passed__item img { width: 100%; height: 100%; object-fit: cover; }
+  #passed .passed__quotes { list-style: none; display: grid; gap: var(--space-1); margin-top: var(--space-1); }
+  #passed .passed__quote { display: grid; align-content: space-between; gap: 1.6rem; background-color: var(--color-3); }
+  #passed .passed__quote:nth-child(3n + 1) { background-color: var(--color-10); }
+  #passed .passed__quote:nth-child(3n + 2) { background-color: var(--color-5); }
+  #passed .passed__quote:nth-child(3n + 3) { background-color: var(--color-8); }
+  @media (min-width: 900px) { #passed .passed__quotes { grid-template-columns: repeat(3, 1fr); } }
+  @media (prefers-reduced-motion: no-preference) {
+    @keyframes passed-roll { to { transform: translateX(-50%); } }
+  }
+}
+</style>
+<style data-8b-part="section:prices">
+@layer sections {
+  #prices .prices__head { display: grid; gap: 1rem; justify-items: start; padding: clamp(2rem, 5vw, 4.5rem) clamp(.25rem, 1.4vw, 1.25rem) clamp(1.2rem, 3vw, 2.4rem); }
+  #prices .prices__head .m-text { max-width: 36rem; color: var(--color-11); }
+  #prices .prices__list { list-style: none; display: grid; gap: var(--space-1); }
+  #prices .prices__card { display: grid; grid-template-rows: auto auto auto auto 1fr auto; gap: 1rem; justify-items: start; }
+  #prices .prices__card:nth-child(3n + 1) { background-color: var(--color-4); }
+  #prices .prices__card:nth-child(3n + 2) { background-color: var(--color-8); }
+  #prices .prices__card:nth-child(3n + 3) { background-color: var(--color-9); }
+  #prices .prices__price { margin-top: .4rem; }
+  #prices .prices__cells { display: grid; grid-template-columns: repeat(10, 1fr); gap: 4px; width: 100%; max-width: 22rem; }
+  #prices .prices__cell { aspect-ratio: 1; border: 1.5px solid var(--color-2); background-color: var(--color-2); }
+  #prices .prices__note { color: var(--color-2); }
+  @media (min-width: 900px) { #prices .prices__list { grid-template-columns: repeat(3, 1fr); } }
+}
+</style>
+<style data-8b-part="section:contact">
+@layer sections {
+  #contact .contact__grid { display: grid; gap: var(--space-1); }
+  #contact .contact__book { display: grid; gap: 1.2rem; align-content: start; }
+  #contact .contact__book > .m-text { max-width: 34rem; }
+  #contact .contact__book :focus-visible { outline-color: var(--color-3); }
+  #contact .contact__form { display: grid; gap: 1rem; margin-top: .8rem; }
+  #contact .contact__send { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; }
+  #contact .contact__status { color: var(--color-4); }
+  #contact .contact__info { background-color: var(--color-7); display: grid; align-content: space-between; gap: 2rem; }
+  #contact .contact__list { display: grid; gap: 1.1rem; }
+  #contact .contact__list div { display: grid; gap: .2rem; padding-top: .8rem; border-top: 1.5px solid var(--color-2); }
+  #contact .contact__list dd { margin: 0; }
+  @media (min-width: 760px) {
+    #contact .contact__form { grid-template-columns: 1fr 1fr; }
+    #contact .contact__wide { grid-column: 1 / -1; }
+  }
+  @media (min-width: 1024px) { #contact .contact__grid { grid-template-columns: 1.6fr 1fr; } }
+}
+</style>
+<style data-8b-part="section:footer">
+@layer sections {
+  #footer { margin-top: var(--space-1); padding-bottom: var(--space-1); }
+  #footer .footer__field {
+    position: relative; overflow: hidden; aspect-ratio: 2.4 / 1; min-height: 18rem;
+    border-radius: var(--radius-1); border: 1.5px solid var(--color-2);
+    background-image:
+      linear-gradient(to right, var(--color-2) 1.5px, transparent 1.5px),
+      linear-gradient(to bottom, var(--color-2) 1.5px, transparent 1.5px);
+    background-size: calc(100% / 16) calc(100% / 6.6);
+  }
+  #footer .footer__cell {
+    position: absolute; width: calc(100% / 16); aspect-ratio: 1; left: calc(var(--footer-x) * 100% / 16); top: calc(var(--footer-y) * 100% / 6.6);
+    max-height: calc(100% / 6.6);
+  }
+  #footer .footer__cell:nth-child(6n + 1) { background-color: var(--color-6); }
+  #footer .footer__cell:nth-child(6n + 2) { background-color: var(--color-4); }
+  #footer .footer__cell:nth-child(6n + 3) { background-color: var(--color-7); }
+  #footer .footer__cell:nth-child(6n + 4) { background-color: var(--color-8); }
+  #footer .footer__cell:nth-child(6n + 5) { background-color: var(--color-9); }
+  #footer .footer__cell:nth-child(6n + 6) { background-color: var(--color-5); }
+  #footer .footer__word {
+    position: absolute; left: 3%; right: 3%; bottom: 4%;
+    font-family: var(--font-1); font-weight: 800; font-stretch: 115%; letter-spacing: -.06em; line-height: .78;
+    font-size: min(22vw, calc((100vw - 14rem) / (var(--len) * .66)));
+  }
+  #footer .footer__bar { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1rem 2rem; padding: 1.2rem .4rem 0; }
+  #footer .footer__legal { display: grid; gap: .2rem; color: var(--color-11); }
+  #footer .footer__links { display: flex; flex-wrap: wrap; gap: .5rem 1.4rem; list-style: none; }
+  @media (max-width: 1023px) {
+    #footer .footer__word { font-size: calc((100vw - 3rem) / (var(--len) * .66)); }
+  }
+  @media (max-width: 759px) {
+    #footer .footer__field { aspect-ratio: 1 / 1.05; background-size: calc(100% / 8) calc(100% / 8.4); }
+    #footer .footer__cell { width: calc(100% / 8); left: calc(var(--footer-x-phone) * 100% / 8); top: calc(var(--footer-y-phone) * 100% / 8.4); max-height: calc(100% / 8.4); }
+  }
+}
+</style>
+<style data-8b-part="motion" media="(prefers-reduced-motion: no-preference) and (scripting: enabled)">
+@supports (animation-timeline: view()) and (order: sibling-index()) {
+@layer scenes {
+html { --ease-power3-inout: linear(0, 0.002 12.5%, 0.0058 16.4%, 0.0123 19.8%, 0.0228 23.1%, 0.0371 26.1%, 0.0558 28.9%, 0.0788 31.5%, 0.0949 33%, 0.112 34.4%, 0.1314 35.8%, 0.1516 37.1%, 0.1739 38.4%, 0.1987 39.7%, 0.2239 40.9%, 0.2513 42.1%, 0.2812 43.3%, 0.3109 44.4%, 0.3429 45.5%, 0.3773 46.6%, 0.4426 48.5%, 0.5426 51.1%, 0.5927 52.5%, 0.648 54.2%, 0.7002 56%, 0.729 57.1%, 0.7558 58.2%, 0.8033 60.4%, 0.8451 62.7%, 0.8827 65.2%, 0.9004 66.6%, 0.9172 68.1%, 0.9317 69.6%, 0.945 71.2%, 0.9662 74.5%, 0.9816 78.1%, 0.9912 81.8%, 0.9971 86.2%, 0.9995 91.3%, 1); }
+[data-8b-motion~="cell"] { animation-duration: 1s; animation-delay: 0s; animation-timing-function: var(--ease-power3-inout); animation-fill-mode: both; animation-play-state: paused; }
+[data-8b-motion~="cell"].is-in { animation-play-state: running; }
+/* The clip's corners follow the element's own rounding: the shared --radius-1, or --motion-cell-radius on the element. */
+@keyframes motion-cell-clippath { 0% { clip-path: inset(0% 78% 78% 0% round var(--motion-cell-radius, var(--radius-1))); } 99.998% { clip-path: inset(0% round var(--motion-cell-radius, var(--radius-1))); } 100% { clip-path: none; } }
+[data-8b-motion~="cell"] { animation-name: motion-cell-clippath; }
+/* lanes: the heading's lines (data-8b-split="lines") come in from alternate sides, each a little slower and later than the one above. */
+html { --ease-power3-out: linear(0, 0.0776 2%, 0.1542 4.1%, 0.2259 6.2%, 0.2929 8.3%, 0.3555 10.4%, 0.4165 12.6%, 0.4731 14.8%, 0.5277 17.1%, 0.578 19.4%, 0.626 21.8%, 0.6699 24.2%, 0.7097 26.6%, 0.7473 29.1%, 0.7824 31.7%, 0.8137 34.3%, 0.8425 37%, 0.8669 39.6%, 0.8884 42.2%, 0.9085 45%, 0.9258 47.8%, 0.9409 50.7%, 0.9544 53.8%, 0.9658 57%, 0.9752 60.3%, 0.9883 67.1%, 0.9961 75%, 0.9994 84.3%, 1); }
+@keyframes motion-lanes-in { 0% { translate: calc(28% * mod(var(--i), 2) - 14%) 0; opacity: 0; } 100% { translate: 0 0; opacity: 1; } }
+/* The heading clips sideways until its last line has arrived (n lines: the last ends at .85s + (n - 1) × .18s), then lets go. */
+@keyframes motion-lanes-clip { 0%, 100% { overflow-x: clip; } }
+[data-8b-motion~="lanes"]:has(> .line) { animation-name: motion-lanes-clip; animation-duration: calc(.85s + (var(--n) - 1) * .18s); animation-timing-function: linear; animation-fill-mode: backwards; animation-play-state: paused; }
+[data-8b-motion~="lanes"] > .line { animation-name: motion-lanes-in; animation-duration: calc(.85s + var(--i) * .12s); animation-delay: calc(var(--i) * .06s); animation-timing-function: var(--ease-power3-out); animation-fill-mode: both; animation-play-state: paused; }
+[data-8b-motion~="lanes"].is-in, [data-8b-motion~="lanes"].is-in > .line { animation-play-state: running; }
+}
+}
+</style>
+<style data-8b-part="scene:unpack" media="(prefers-reduced-motion: no-preference) and (scripting: enabled)">
+@property --included-p { syntax: '<number>'; inherits: false; initial-value: 0; }
+@supports (animation-timeline: view()) and (order: sibling-index()) {
+@layer scenes {
+html { --ease-power3-out: linear(0, 0.0776 2%, 0.1542 4.1%, 0.2259 6.2%, 0.2929 8.3%, 0.3555 10.4%, 0.4165 12.6%, 0.4731 14.8%, 0.5277 17.1%, 0.578 19.4%, 0.626 21.8%, 0.6699 24.2%, 0.7097 26.6%, 0.7473 29.1%, 0.7824 31.7%, 0.8137 34.3%, 0.8425 37%, 0.8669 39.6%, 0.8884 42.2%, 0.9085 45%, 0.9258 47.8%, 0.9409 50.7%, 0.9544 53.8%, 0.9658 57%, 0.9752 60.3%, 0.9883 67.1%, 0.9961 75%, 0.9994 84.3%, 1); }
+#included { view-timeline: --included-t1 block; view-timeline-inset: 0; }
+#included .included__unit--amber, #included .included__unit--lilac, #included .included__photo, #included .included__hours { animation-name: included-unpack; animation-timeline: --included-t1; animation-timing-function: var(--ease-power3-out); animation-fill-mode: both; transform: none;
+  translate: calc(var(--included-dx) * var(--included-p)) calc(var(--included-dy) * var(--included-p)); scale: calc(1 - (1 - var(--included-s)) * var(--included-p)); }
+/* --included-p goes 1 → 0; the offsets are computed outside the keyframes from the measured boxes (positions in the section, transforms ignored). */
+@keyframes included-unpack { 0% { --included-p: 1; } 100% { --included-p: 0; } }
+#included .included__unit--lilac { --included-prev-y: var(--included-amber-y); --included-prev-h: var(--included-amber-h); }
+#included .included__photo { --included-prev-y: var(--included-lilac-y); --included-prev-h: var(--included-lilac-h); }
+#included .included__hours { --included-prev-y: var(--included-photo-y); --included-prev-h: var(--included-photo-h); }
+@media (min-width: 760px) {
+  #included .included__unit {
+    --included-dx: calc(var(--included-main-x) + var(--included-main-w) / 2 - var(--included-unit-x) - var(--included-unit-w) / 2);
+    --included-dy: calc(var(--included-main-y) + var(--included-main-h) / 2 - var(--included-unit-y) - var(--included-unit-h) / 2);
+    --included-s: min(0.55, var(--included-main-w-n) * 0.9 / var(--included-unit-w-n));
+  }
+}
+@media (max-width: 759px) {
+  #included .included__unit {
+    --included-dx: 0px;
+    --included-dy: calc(var(--included-prev-y, var(--included-main-y)) + var(--included-prev-h, var(--included-main-h)) / 2 - var(--included-unit-y) - var(--included-unit-h) / 2);
+    --included-s: 0.9;
+  }
+}
+@media (min-width: 760px) {
+  #included .included__unit--amber { animation-range: cover 15vh cover calc(31.25% - 0.625vh); }
+  #included .included__unit--lilac { animation-range: cover calc(6.25% + 11.875vh) cover calc(37.5% - 3.75vh); }
+  #included .included__photo { animation-range: cover calc(12.5% + 8.75vh) cover calc(43.75% - 6.875vh); }
+  #included .included__hours { animation-range: cover calc(18.75% + 5.625vh) cover calc(50% - 10vh); }
+}
+@media (max-width: 759px) {
+  #included .included__unit--amber { animation-range: cover 15vh cover calc(62.5% - 56.875vh); }
+  #included .included__unit--lilac { animation-range: cover calc(12.5% + 0.625vh) cover calc(75% - 71.25vh); }
+  #included .included__photo { animation-range: cover calc(25% - 13.75vh) cover calc(87.5% - 85.625vh); }
+  #included .included__hours { animation-range: cover calc(37.5% - 28.125vh) cover calc(100% - 100vh); }
+}
+}
+}
+</style>
+<style data-8b-part="scene:tunnel" media="(prefers-reduced-motion: no-preference) and (scripting: enabled)">
+@supports (animation-timeline: view()) and (order: sibling-index()) {
+@layer scenes {
+#fleet .fleet__tunnel { view-timeline: --fleet-t1 block; view-timeline-inset: 0; }
+#fleet .fleet__face--floor > .fleet__track, #fleet .fleet__face--ceiling > .fleet__track, #fleet .fleet__face--left > .fleet__track, #fleet .fleet__face--right > .fleet__track { animation-timeline: --fleet-t1; animation-range: cover 8vh cover calc(100% - 85vh); animation-timing-function: linear; animation-fill-mode: both; transform: none; }
+/* The travel is six grid units of the tunnel (--fleet-u, set per layout in section:fleet). */
+@keyframes fleet-div-fleet-track-translate { 0% { translate: 0px calc(var(--fleet-u) * 6); } 100% { translate: 0px 0px; } }
+@keyframes fleet-div-fleet-track-translate-2 { 0% { translate: 0px calc(var(--fleet-u) * -6); } 100% { translate: 0px 0px; } }
+@keyframes fleet-div-fleet-track-translate-3 { 0% { translate: calc(var(--fleet-u) * -6) 0px; } 100% { translate: 0px 0px; } }
+@keyframes fleet-div-fleet-track-translate-4 { 0% { translate: calc(var(--fleet-u) * 6) 0px; } 100% { translate: 0px 0px; } }
+#fleet .fleet__face--floor > .fleet__track { animation-name: fleet-div-fleet-track-translate; }
+#fleet .fleet__face--ceiling > .fleet__track { animation-name: fleet-div-fleet-track-translate-2; }
+#fleet .fleet__face--left > .fleet__track { animation-name: fleet-div-fleet-track-translate-3; }
+#fleet .fleet__face--right > .fleet__track { animation-name: fleet-div-fleet-track-translate-4; }
+}
+}
+</style>
+<style data-8b-part="scene:coverage" media="(prefers-reduced-motion: no-preference) and (scripting: enabled)">
+@supports (animation-timeline: view()) and (order: sibling-index()) {
+@layer scenes {
+html { --ease-power1-inout: linear(0, 0.0019 3.1%, 0.0077 6.2%, 0.0173 9.3%, 0.0313 12.5%, 0.0487 15.6%, 0.0699 18.7%, 0.095 21.8%, 0.125 25%, 0.1602 28.3%, 0.201 31.7%, 0.2464 35.1%, 0.2964 38.5%, 0.3478 41.7%, 0.4032 44.9%, 0.4551 47.7%, 0.5713 53.7%, 0.6163 56.2%, 0.6589 58.7%, 0.7066 61.7%, 0.7508 64.7%, 0.7913 67.7%, 0.8295 70.8%, 0.8689 74.4%, 0.9041 78.1%, 0.933 81.7%, 0.9574 85.4%, 0.9758 89%, 0.9893 92.7%, 0.9973 96.3%, 1); }
+#areas .areas__board { view-timeline: --areas-t1 block; view-timeline-inset: 0; }
+/* Every district but the centres takes its zone's colour; the step (cells to its centre) differs per layout, so the
+   ranges come per grid: four columns from 760 px, three below (data-8b-fixed="24": the board is a fixed map). */
+#areas .areas__cells > .areas__cell:not(.areas__cell--centre) { animation-timeline: --areas-t1; animation-timing-function: var(--ease-power1-inout); animation-fill-mode: both; }
+#areas .areas__cells > .areas__cell--north:not(.areas__cell--centre) { animation-name: areas-li-areas-cell-backgroundcolor; }
+#areas .areas__cells > .areas__cell--east:not(.areas__cell--centre) { animation-name: areas-li-areas-cell-backgroundcolor-3; }
+#areas .areas__cells > .areas__cell--south:not(.areas__cell--centre) { animation-name: areas-li-areas-cell-backgroundcolor-8; }
+@media (min-width: 760px) {
+  #areas .areas__cells > li:is(:nth-of-type(1), :nth-of-type(2), :nth-of-type(3), :nth-of-type(4), :nth-of-type(5), :nth-of-type(7), :nth-of-type(9), :nth-of-type(10), :nth-of-type(11), :nth-of-type(12), :nth-of-type(17), :nth-of-type(18), :nth-of-type(19), :nth-of-type(21), :nth-of-type(23)) { animation-range: cover 20vh cover calc(39.1304% - 15.2174vh); }
+  #areas .areas__cells > li:is(:nth-of-type(13), :nth-of-type(14), :nth-of-type(15), :nth-of-type(16), :nth-of-type(24)) { animation-range: cover calc(30.4348% - 7.3913vh) cover calc(69.5652% - 42.6087vh); }
+  #areas .areas__cells > li:is(:nth-of-type(20)) { animation-range: cover calc(60.8696% - 34.7826vh) cover calc(100% - 70vh); }
+}
+@media (max-width: 759px) {
+  #areas .areas__cells > li:is(:nth-of-type(2), :nth-of-type(3), :nth-of-type(4), :nth-of-type(5), :nth-of-type(9), :nth-of-type(11), :nth-of-type(12), :nth-of-type(19), :nth-of-type(23)) { animation-range: cover 20vh cover calc(36.3636% - 12.7273vh); }
+  #areas .areas__cells > li:is(:nth-of-type(1), :nth-of-type(7), :nth-of-type(10), :nth-of-type(17), :nth-of-type(18), :nth-of-type(21), :nth-of-type(24)) { animation-range: cover calc(21.2121% + 0.9091vh) cover calc(57.5758% - 31.8182vh); }
+  #areas .areas__cells > li:is(:nth-of-type(13), :nth-of-type(14), :nth-of-type(15), :nth-of-type(16)) { animation-range: cover calc(42.4242% - 18.1818vh) cover calc(78.7879% - 50.9091vh); }
+  #areas .areas__cells > li:is(:nth-of-type(20)) { animation-range: cover calc(63.6364% - 37.2727vh) cover calc(100% - 70vh); }
+}
+@keyframes areas-li-areas-cell-backgroundcolor { 0% { background-color: var(--color-3); } 100% { background-color: var(--color-8); } }
+@keyframes areas-li-areas-cell-backgroundcolor-3 { 0% { background-color: var(--color-3); } 100% { background-color: var(--color-9); } }
+@keyframes areas-li-areas-cell-backgroundcolor-8 { 0% { background-color: var(--color-3); } 100% { background-color: var(--color-7); } }
+}
+}
+</style>
+<style data-8b-part="scene:signal" media="(prefers-reduced-motion: no-preference) and (scripting: enabled)">
+@supports (animation-timeline: view()) and (order: sibling-index()) {
+@layer scenes {
+    #nervous .nervous__track { height: 330svh; }
+    #nervous .nervous__stage { display: block; position: sticky; top: var(--space-1); height: calc(100svh - 2 * var(--space-1)); }
+    @media (max-width: 1023px) {
+      #nervous .nervous__stage { top: calc(4.5rem + var(--space-1)); height: calc(100svh - 4.5rem - 2 * var(--space-1)); }
+    }
+    #nervous .nervous__panel { position: absolute; inset: 0; min-height: 0; padding-bottom: calc(var(--space-2) + 16vmin); }
+}
+@layer scenes {
+html { --ease-power2-inout: linear(0, 0.001 6.3%, 0.0052 10.9%, 0.0135 15%, 0.0266 18.8%, 0.0456 22.5%, 0.0703 26%, 0.1006 29.3%, 0.1373 32.5%, 0.1745 35.2%, 0.216 37.8%, 0.2638 40.4%, 0.3158 42.9%, 0.3645 45%, 0.4153 47%, 0.462 48.7%, 0.5521 51.8%, 0.6132 54.1%, 0.6753 56.7%, 0.7303 59.3%, 0.7822 62.1%, 0.8285 65%, 0.8689 68%, 0.9034 71.1%, 0.9289 73.9%, 0.9507 76.9%, 0.968 80%, 0.9814 83.3%, 0.9906 86.7%, 0.9965 90.4%, 0.9993 94.5%, 1); }
+#nervous .nervous__track { view-timeline: --nervous-t1 block; view-timeline-inset: 0; }
+#nervous .nervous__panel--amber { animation-timeline: --nervous-t1; animation-range: cover 100vh cover calc(37.234% + 25.5319vh); animation-timing-function: var(--ease-power2-inout); animation-fill-mode: both; }
+#nervous .nervous__panel--amber > .nervous__word { animation-name: nervous-p-nervous-word-translate, nervous-p-nervous-word-opacity; animation-timeline: --nervous-t1; animation-range: cover calc(21.2766% + 57.4468vh) cover calc(37.234% + 25.5319vh); animation-timing-function: cubic-bezier(0.3333, 1, 0.6667, 1); animation-fill-mode: both; transform: none; }
+#nervous .nervous__panel--amber > .nervous__foot { animation-name: nervous-p-nervous-word-translate, nervous-p-nervous-word-opacity; animation-timeline: --nervous-t1; animation-range: cover calc(26.5957% + 46.8085vh) cover calc(42.5532% + 14.8936vh); animation-timing-function: cubic-bezier(0.3333, 1, 0.6667, 1); animation-fill-mode: both; transform: none; }
+#nervous .nervous__panel--green { animation-timeline: --nervous-t1; animation-range: cover calc(44.6809% + 10.6383vh) cover calc(86.1702% - 72.3404vh); animation-timing-function: linear; animation-fill-mode: both; }
+#nervous .nervous__panel--green > .nervous__word { animation-name: nervous-p-nervous-word-translate, nervous-p-nervous-word-opacity; animation-timeline: --nervous-t1; animation-range: cover calc(70.2128% - 40.4255vh) cover calc(86.1702% - 72.3404vh); animation-timing-function: cubic-bezier(0.3333, 1, 0.6667, 1); animation-fill-mode: both; transform: none; }
+#nervous .nervous__panel--green > .nervous__foot { animation-name: nervous-p-nervous-word-translate, nervous-p-nervous-word-opacity; animation-timeline: --nervous-t1; animation-range: cover calc(75.5319% - 51.0638vh) cover calc(91.4894% - 82.9787vh); animation-timing-function: cubic-bezier(0.3333, 1, 0.6667, 1); animation-fill-mode: both; transform: none; }
+@keyframes nervous-article-nervous-panel-clippath { 0% { clip-path: inset(calc(100% - 16vmin) 0px 0px calc(100% - 16vmin) round var(--radius-1)); } 2.8571% { clip-path: inset(calc(100% - 16vmin) 0px 0px calc(100% - 16vmin) round var(--radius-1)); } 17.1429% { clip-path: inset(calc(100% - 16vmin) 0px 0px calc(100% - 16vmin) round var(--radius-1)); } 97.1429% { clip-path: inset(0px round var(--radius-1)); } 99.998% { clip-path: inset(0px round var(--radius-1)); } 100% { clip-path: none; } }
+@keyframes nervous-p-nervous-word-translate { 0% { translate: 0px 10vh; } 0.002% { translate: 0px 9.98vh; } 100% { translate: 0px 0px; } }
+@keyframes nervous-p-nervous-word-opacity { 0% { opacity: 0; } 100% { opacity: 1; } }
+@keyframes nervous-article-nervous-panel-clippath-2 { 0% { clip-path: inset(100% 0px 0px 100% round var(--radius-1)); animation-timing-function: cubic-bezier(0.3333, 1, 0.6667, 1); } 15.3846% { clip-path: inset(calc(100% - 16vmin) 0px 0px calc(100% - 16vmin) round var(--radius-1)); } 25.641% { clip-path: inset(calc(100% - 16vmin) 0px 0px calc(100% - 16vmin) round var(--radius-1)); animation-timing-function: linear(0, 0.001 6.3%, 0.0052 10.9%, 0.0135 15%, 0.0266 18.8%, 0.0456 22.5%, 0.0703 26%, 0.1006 29.3%, 0.1373 32.5%, 0.1745 35.2%, 0.216 37.8%, 0.2638 40.4%, 0.3158 42.9%, 0.3645 45%, 0.4153 47%, 0.462 48.7%, 0.5521 51.8%, 0.6132 54.1%, 0.6753 56.7%, 0.7303 59.3%, 0.7822 62.1%, 0.8285 65%, 0.8689 68%, 0.9034 71.1%, 0.9289 73.9%, 0.9507 76.9%, 0.968 80%, 0.9814 83.3%, 0.9906 86.7%, 0.9965 90.4%, 0.9993 94.5%, 1); } 97.4359% { clip-path: inset(0px round var(--radius-1)); } 99.998% { clip-path: inset(0px round var(--radius-1)); } 100% { clip-path: none; } }
+#nervous .nervous__panel--amber { animation-name: nervous-article-nervous-panel-clippath; }
+#nervous .nervous__panel--green { animation-name: nervous-article-nervous-panel-clippath-2; }
+}
+}
+</style>
+<style data-8b-part="scene:plain" media="(prefers-reduced-motion: no-preference) and (scripting: enabled)">
+@property --method-span-method-term-tx { syntax: '<number>'; inherits: true; initial-value: 0; }
+@supports (animation-timeline: view()) and (order: sibling-index()) {
+@layer scenes {
+html { --ease-power2-inout: linear(0, 0.001 6.3%, 0.0052 10.9%, 0.0135 15%, 0.0266 18.8%, 0.0456 22.5%, 0.0703 26%, 0.1006 29.3%, 0.1373 32.5%, 0.1745 35.2%, 0.216 37.8%, 0.2638 40.4%, 0.3158 42.9%, 0.3645 45%, 0.4153 47%, 0.462 48.7%, 0.5521 51.8%, 0.6132 54.1%, 0.6753 56.7%, 0.7303 59.3%, 0.7822 62.1%, 0.8285 65%, 0.8689 68%, 0.9034 71.1%, 0.9289 73.9%, 0.9507 76.9%, 0.968 80%, 0.9814 83.3%, 0.9906 86.7%, 0.9965 90.4%, 0.9993 94.5%, 1); --ease-power3-out: linear(0, 0.0776 2%, 0.1542 4.1%, 0.2259 6.2%, 0.2929 8.3%, 0.3555 10.4%, 0.4165 12.6%, 0.4731 14.8%, 0.5277 17.1%, 0.578 19.4%, 0.626 21.8%, 0.6699 24.2%, 0.7097 26.6%, 0.7473 29.1%, 0.7824 31.7%, 0.8137 34.3%, 0.8425 37%, 0.8669 39.6%, 0.8884 42.2%, 0.9085 45%, 0.9258 47.8%, 0.9409 50.7%, 0.9544 53.8%, 0.9658 57%, 0.9752 60.3%, 0.9883 67.1%, 0.9961 75%, 0.9994 84.3%, 1); }
+#method .method__table > .method__row { view-timeline: --method-item block; view-timeline-inset: 0; }
+#method .method__table > .method__row > .method__jargon > .method__term { animation-timeline: --method-item; animation-range: cover 12.4vh cover 38.8vh; animation-timing-function: var(--ease-power2-inout); animation-fill-mode: both; transform: none; }
+#method .method__table > .method__row > .method__plain > .method__words { animation-name: method-span-method-words-translate; animation-timeline: --method-item; animation-range: cover 34.4vh cover 52vh; animation-timing-function: var(--ease-power3-out); animation-fill-mode: both; transform: none; }
+#method .method__table > .method__row > .method__jargon > .method__term > .method__strike { animation-name: method-span-method-strike-scale; animation-timeline: --method-item; animation-range: cover 35.28vh cover 46.28vh; animation-timing-function: cubic-bezier(0.3333, 1, 0.6667, 1); animation-fill-mode: both; transform: none; }
+@keyframes method-span-method-term-scale { 0% { scale: 1.12; } 100% { scale: 1; } }
+@keyframes method-span-method-term-color { 0% { color: var(--color-2); } 100% { color: var(--color-11); } }
+@keyframes method-span-method-term---method-span-method-term-tx { 0% { --method-span-method-term-tx: 1; } 100% { --method-span-method-term-tx: 0; } }
+@keyframes method-span-method-words-translate { 0% { translate: 0px 160%; } 100% { translate: 0px 0px; } }
+@keyframes method-span-method-strike-scale { 0% { scale: 0 1; } 0.002% { scale: 0.0012 1; } 100% { scale: 1; } }
+/* The term starts over the plain cell: the offset of that cell from the row's start (its jargon cell), sideways on wide rows, down on stacked ones. */
+#method .method__table > .method__row > .method__jargon > .method__term { animation-name: method-span-method-term-scale, method-span-method-term-color, method-span-method-term---method-span-method-term-tx; }
+#method .method__table > div:nth-of-type(1) > .method__jargon > .method__term { translate: calc(var(--method-span-method-term-tx) * (var(--method-p1-x) - var(--method-m1-x))) calc(var(--method-span-method-term-tx) * (var(--method-p1-y) - var(--method-m1-y))); }
+#method .method__table > div:nth-of-type(2) > .method__jargon > .method__term { translate: calc(var(--method-span-method-term-tx) * (var(--method-p2-x) - var(--method-m2-x))) calc(var(--method-span-method-term-tx) * (var(--method-p2-y) - var(--method-m2-y))); }
+#method .method__table > div:nth-of-type(3) > .method__jargon > .method__term { translate: calc(var(--method-span-method-term-tx) * (var(--method-p3-x) - var(--method-m3-x))) calc(var(--method-span-method-term-tx) * (var(--method-p3-y) - var(--method-m3-y))); }
+#method .method__table > div:nth-of-type(4) > .method__jargon > .method__term { translate: calc(var(--method-span-method-term-tx) * (var(--method-p4-x) - var(--method-m4-x))) calc(var(--method-span-method-term-tx) * (var(--method-p4-y) - var(--method-m4-y))); }
+#method .method__table > div:nth-of-type(5) > .method__jargon > .method__term { translate: calc(var(--method-span-method-term-tx) * (var(--method-p5-x) - var(--method-m5-x))) calc(var(--method-span-method-term-tx) * (var(--method-p5-y) - var(--method-m5-y))); }
+}
+}
+</style>
+<style data-8b-part="scene:hours" media="(prefers-reduced-motion: no-preference) and (scripting: enabled)">
+@property --prices-fill { syntax: '<number>'; inherits: false; initial-value: 1; }
+@supports (animation-timeline: view()) and (order: sibling-index()) {
+@layer scenes {
+#prices { timeline-scope: --prices-t1, --prices-t2, --prices-t3; }
+#prices .prices__list > .prices__card > .prices__cells { view-timeline-inset: 0; }
+#prices .prices__list > li:nth-of-type(1) > .prices__cells { view-timeline: --prices-t1 block; }
+#prices .prices__list > li:nth-of-type(2) > .prices__cells { view-timeline: --prices-t2 block; }
+#prices .prices__list > li:nth-of-type(3) > .prices__cells { view-timeline: --prices-t3 block; }
+#prices .prices__list > .prices__card > .prices__cells > span:nth-child(-n+10), #prices .prices__list > li:nth-of-type(2) > .prices__cells > span:is(:nth-child(11), :nth-child(12), :nth-child(13), :nth-child(14), :nth-child(15), :nth-child(16), :nth-child(17), :nth-child(18), :nth-child(19), :nth-child(20)), #prices .prices__list > li:nth-of-type(3) > .prices__cells > span:is(:nth-child(11), :nth-child(12), :nth-child(13), :nth-child(14), :nth-child(15), :nth-child(16), :nth-child(17), :nth-child(18), :nth-child(19), :nth-child(20)), #prices .prices__list > li:last-of-type > .prices__cells > span:is(:nth-child(21), :nth-child(22), :nth-child(23), :nth-child(24), :nth-child(25), :nth-child(26), :nth-child(27), :nth-child(28), :nth-child(29), :nth-child(30)) { animation-name: prices-div-prices-cells-span-prices-cell-backgroundcolor; animation-timing-function: linear; animation-fill-mode: both; }
+#prices .prices__list > .prices__card > .prices__cells > span:nth-child(1) { animation-range: cover 12vh cover 13.9333vh; }
+#prices .prices__list > li:nth-of-type(1) > .prices__cells > span:nth-child(-n+10) { animation-timeline: --prices-t1; }
+#prices .prices__list > .prices__card > .prices__cells > span:nth-child(2) { animation-range: cover 13.9333vh cover 15.8667vh; }
+#prices .prices__list > .prices__card > .prices__cells > span:nth-child(3) { animation-range: cover 15.8667vh cover 17.8vh; }
+#prices .prices__list > .prices__card > .prices__cells > span:nth-child(4) { animation-range: cover 17.8vh cover 19.7333vh; }
+#prices .prices__list > .prices__card > .prices__cells > span:nth-child(5) { animation-range: cover 19.7333vh cover 21.6667vh; }
+#prices .prices__list > .prices__card > .prices__cells > span:nth-child(6) { animation-range: cover 21.6667vh cover 23.6vh; }
+#prices .prices__list > .prices__card > .prices__cells > span:nth-child(7) { animation-range: cover 23.6vh cover 25.5333vh; }
+#prices .prices__list > .prices__card > .prices__cells > span:nth-child(8) { animation-range: cover 25.5333vh cover 27.4667vh; }
+#prices .prices__list > .prices__card > .prices__cells > span:nth-child(9) { animation-range: cover 27.4667vh cover 29.4vh; }
+#prices .prices__list > .prices__card > .prices__cells > span:nth-child(10) { animation-range: cover 29.4vh cover 31.3333vh; }
+#prices .prices__list > li:nth-of-type(2) > .prices__cells > span:nth-child(-n+10) { animation-timeline: --prices-t2; }
+#prices .prices__list > li:nth-of-type(2) > .prices__cells > span:nth-child(11) { animation-timeline: --prices-t2; animation-range: cover 31.3333vh cover 33.2667vh; }
+#prices .prices__list > li:nth-of-type(2) > .prices__cells > span:nth-child(12) { animation-timeline: --prices-t2; animation-range: cover 33.2667vh cover 35.2vh; }
+#prices .prices__list > li:nth-of-type(2) > .prices__cells > span:nth-child(13) { animation-timeline: --prices-t2; animation-range: cover 35.2vh cover 37.1333vh; }
+#prices .prices__list > li:nth-of-type(2) > .prices__cells > span:nth-child(14) { animation-timeline: --prices-t2; animation-range: cover 37.1333vh cover 39.0667vh; }
+#prices .prices__list > li:nth-of-type(2) > .prices__cells > span:nth-child(15) { animation-timeline: --prices-t2; animation-range: cover 39.0667vh cover 41vh; }
+#prices .prices__list > li:nth-of-type(2) > .prices__cells > span:nth-child(16) { animation-timeline: --prices-t2; animation-range: cover 41vh cover 42.9333vh; }
+#prices .prices__list > li:nth-of-type(2) > .prices__cells > span:nth-child(17) { animation-timeline: --prices-t2; animation-range: cover 42.9333vh cover 44.8667vh; }
+#prices .prices__list > li:nth-of-type(2) > .prices__cells > span:nth-child(18) { animation-timeline: --prices-t2; animation-range: cover 44.8667vh cover 46.8vh; }
+#prices .prices__list > li:nth-of-type(2) > .prices__cells > span:nth-child(19) { animation-timeline: --prices-t2; animation-range: cover 46.8vh cover 48.7333vh; }
+#prices .prices__list > li:nth-of-type(2) > .prices__cells > span:nth-child(20) { animation-timeline: --prices-t2; animation-range: cover 48.7333vh cover 50.6667vh; }
+#prices .prices__list > li:nth-of-type(3) > .prices__cells > span:nth-child(-n+10), #prices .prices__list > li:nth-of-type(3) > .prices__cells > span:is(:nth-child(11), :nth-child(12), :nth-child(13), :nth-child(14), :nth-child(15), :nth-child(16), :nth-child(17), :nth-child(18), :nth-child(19), :nth-child(20)), #prices .prices__list > li:last-of-type > .prices__cells > span:is(:nth-child(21), :nth-child(22), :nth-child(23), :nth-child(24), :nth-child(25), :nth-child(26), :nth-child(27), :nth-child(28), :nth-child(29), :nth-child(30)) { animation-timeline: --prices-t3; }
+#prices .prices__list > li:nth-of-type(3) > .prices__cells > span:nth-child(11) { animation-range: cover 31.3333vh cover 33.2667vh; }
+#prices .prices__list > li:nth-of-type(3) > .prices__cells > span:nth-child(12) { animation-range: cover 33.2667vh cover 35.2vh; }
+#prices .prices__list > li:nth-of-type(3) > .prices__cells > span:nth-child(13) { animation-range: cover 35.2vh cover 37.1333vh; }
+#prices .prices__list > li:nth-of-type(3) > .prices__cells > span:nth-child(14) { animation-range: cover 37.1333vh cover 39.0667vh; }
+#prices .prices__list > li:nth-of-type(3) > .prices__cells > span:nth-child(15) { animation-range: cover 39.0667vh cover 41vh; }
+#prices .prices__list > li:nth-of-type(3) > .prices__cells > span:nth-child(16) { animation-range: cover 41vh cover 42.9333vh; }
+#prices .prices__list > li:nth-of-type(3) > .prices__cells > span:nth-child(17) { animation-range: cover 42.9333vh cover 44.8667vh; }
+#prices .prices__list > li:nth-of-type(3) > .prices__cells > span:nth-child(18) { animation-range: cover 44.8667vh cover 46.8vh; }
+#prices .prices__list > li:nth-of-type(3) > .prices__cells > span:nth-child(19) { animation-range: cover 46.8vh cover 48.7333vh; }
+#prices .prices__list > li:nth-of-type(3) > .prices__cells > span:nth-child(20) { animation-range: cover 48.7333vh cover 50.6667vh; }
+#prices .prices__list > li:last-of-type > .prices__cells > span:nth-child(21) { animation-range: cover 50.6667vh cover 52.6vh; }
+#prices .prices__list > li:last-of-type > .prices__cells > span:nth-child(22) { animation-range: cover 52.6vh cover 54.5333vh; }
+#prices .prices__list > li:last-of-type > .prices__cells > span:nth-child(23) { animation-range: cover 54.5333vh cover 56.4667vh; }
+#prices .prices__list > li:last-of-type > .prices__cells > span:nth-child(24) { animation-range: cover 56.4667vh cover 58.4vh; }
+#prices .prices__list > li:last-of-type > .prices__cells > span:nth-child(25) { animation-range: cover 58.4vh cover 60.3333vh; }
+#prices .prices__list > li:last-of-type > .prices__cells > span:nth-child(26) { animation-range: cover 60.3333vh cover 62.2667vh; }
+#prices .prices__list > li:last-of-type > .prices__cells > span:nth-child(27) { animation-range: cover 62.2667vh cover 64.2vh; }
+#prices .prices__list > li:last-of-type > .prices__cells > span:nth-child(28) { animation-range: cover 64.2vh cover 66.1333vh; }
+#prices .prices__list > li:last-of-type > .prices__cells > span:nth-child(29) { animation-range: cover 66.1333vh cover 68.0667vh; }
+#prices .prices__list > li:last-of-type > .prices__cells > span:nth-child(30) { animation-range: cover 68.0667vh cover 70vh; }
+/* GSAP blends the ink from transparent black channel by channel (not premultiplied): the fill multiplies every channel of the ink. */
+@keyframes prices-div-prices-cells-span-prices-cell-backgroundcolor { 0% { --prices-fill: 0; } 100% { --prices-fill: 1; } }
+#prices .prices__cells > .prices__cell { background-color: rgb(from var(--color-2) calc(r * var(--prices-fill)) calc(g * var(--prices-fill)) calc(b * var(--prices-fill)) / calc(alpha * var(--prices-fill))); }
+}
+}
+</style>
+<style data-8b-part="scene:footer-cells" media="(prefers-reduced-motion: no-preference) and (scripting: enabled)">
+@supports (animation-timeline: view()) and (order: sibling-index()) {
+@layer scenes {
+#footer .footer__field { view-timeline: --footer-t1 block; view-timeline-inset: 0; }
+#footer .footer__field > span:nth-of-type(-n+6) { animation-timeline: --footer-t1; animation-timing-function: linear; animation-fill-mode: both; transform: none; }
+#footer .footer__field > span:nth-of-type(1) { animation-range: cover 0% cover calc(82.6087% - 82.6087vh); }
+#footer .footer__field > span:nth-of-type(2) { animation-range: cover calc(3.4783% - 3.4783vh) cover calc(86.087% - 86.087vh); }
+#footer .footer__field > span:nth-of-type(3) { animation-range: cover calc(6.9565% - 6.9565vh) cover calc(89.5652% - 89.5652vh); }
+#footer .footer__field > span:nth-of-type(4) { animation-range: cover calc(10.4348% - 10.4348vh) cover calc(93.0435% - 93.0435vh); }
+#footer .footer__field > span:nth-of-type(5) { animation-range: cover calc(13.913% - 13.913vh) cover calc(96.5217% - 96.5217vh); }
+#footer .footer__field > span:nth-of-type(6) { animation-range: cover calc(17.3913% - 17.3913vh) cover calc(100% - 100vh); }
+@keyframes footer-span-footer-cell-translate { 0% { translate: -300% 200%; } 12.1579% { translate: -300% 200%; } 13.1579% { translate: -200% 200%; } 25.3158% { translate: -200% 200%; } 26.3158% { translate: -100% 200%; } 38.4737% { translate: -100% 200%; } 39.4737% { translate: 0% 200%; } 67.4211% { translate: 0% 200%; } 68.4211% { translate: 0% 100%; } 83.2105% { translate: 0% 100%; } 84.2105% { translate: 0% 0%; } 100% { translate: 0% 0%; } }
+@keyframes footer-span-footer-cell-translate-2 { 0% { translate: 200% 300%; } 16.5439% { translate: 200% 300%; } 17.5439% { translate: 100% 300%; } 34.0877% { translate: 100% 300%; } 35.0877% { translate: 0% 300%; } 63.4737% { translate: 0% 300%; } 64.4737% { translate: 0% 200%; } 75.3158% { translate: 0% 200%; } 76.3158% { translate: 0% 100%; } 87.1579% { translate: 0% 100%; } 88.1579% { translate: 0% 0%; } 100% { translate: 0% 0%; } }
+@keyframes footer-span-footer-cell-translate-3 { 0% { translate: -400% -100%; } 9.5263% { translate: -400% -100%; } 10.5263% { translate: -300% -100%; } 20.0526% { translate: -300% -100%; } 21.0526% { translate: -200% -100%; } 30.5789% { translate: -200% -100%; } 31.5789% { translate: -100% -100%; } 41.1053% { translate: -100% -100%; } 42.1053% { translate: 0% -100%; } 75.3158% { translate: 0% -100%; } 76.3158% { translate: 0% 0%; } 100% { translate: 0% 0%; } }
+@keyframes footer-span-footer-cell-translate-4 { 0% { translate: 300% 100%; } 12.1579% { translate: 300% 100%; } 13.1579% { translate: 200% 100%; } 25.3158% { translate: 200% 100%; } 26.3158% { translate: 100% 100%; } 38.4737% { translate: 100% 100%; } 39.4737% { translate: 0% 100%; } 75.3158% { translate: 0% 100%; } 76.3158% { translate: 0% 0%; } 100% { translate: 0% 0%; } }
+@keyframes footer-span-footer-cell-translate-5 { 0% { translate: -200% -300%; } 16.5439% { translate: -200% -300%; } 17.5439% { translate: -100% -300%; } 34.0877% { translate: -100% -300%; } 35.0877% { translate: 0% -300%; } 63.4737% { translate: 0% -300%; } 64.4737% { translate: 0% -200%; } 75.3158% { translate: 0% -200%; } 76.3158% { translate: 0% -100%; } 87.1579% { translate: 0% -100%; } 88.1579% { translate: 0% 0%; } 100% { translate: 0% 0%; } }
+@keyframes footer-span-footer-cell-translate-6 { 0% { translate: 400% 200%; } 9.5263% { translate: 400% 200%; } 10.5263% { translate: 300% 200%; } 20.0526% { translate: 300% 200%; } 21.0526% { translate: 200% 200%; } 30.5789% { translate: 200% 200%; } 31.5789% { translate: 100% 200%; } 41.1053% { translate: 100% 200%; } 42.1053% { translate: 0% 200%; } 67.4211% { translate: 0% 200%; } 68.4211% { translate: 0% 100%; } 83.2105% { translate: 0% 100%; } 84.2105% { translate: 0% 0%; } 100% { translate: 0% 0%; } }
+#footer .footer__field > span:nth-of-type(1) { animation-name: footer-span-footer-cell-translate; }
+#footer .footer__field > span:nth-of-type(2) { animation-name: footer-span-footer-cell-translate-2; }
+#footer .footer__field > span:nth-of-type(3) { animation-name: footer-span-footer-cell-translate-3; }
+#footer .footer__field > span:nth-of-type(4) { animation-name: footer-span-footer-cell-translate-4; }
+#footer .footer__field > span:nth-of-type(5) { animation-name: footer-span-footer-cell-translate-5; }
+#footer .footer__field > span:nth-of-type(6) { animation-name: footer-span-footer-cell-translate-6; }
+}
+}
+</style>
+<style data-8b-part="scene:opening" media="(prefers-reduced-motion: no-preference) and (scripting: enabled)">
+@supports (animation-timeline: view()) and (order: sibling-index()) {
+@layer sections {
+    #opening .opening__frame { animation: opening-open 1.05s cubic-bezier(.22, 1, .36, 1) backwards; }
+    #opening .opening__rise { animation: opening-rise 1s cubic-bezier(.22, 1, .36, 1) .1s backwards; }
+    #opening .opening__pan { animation: opening-pan 7s ease-in-out infinite alternate; }
+}
+@layer scenes {
+  #opening .opening__intro > * { animation: opening-intro-rise .9s cubic-bezier(.22, 1, .36, 1) backwards; animation-delay: calc((sibling-index() - 1) * .12s); }
+  #opening .opening__lane { --opening-lane-from: -46%; animation: opening-lane-in .95s cubic-bezier(.22, 1, .36, 1) backwards; animation-delay: calc(.18s + var(--i) * .08s); }
+  #opening .opening__lane:nth-child(even) { --opening-lane-from: 52%; }
+}
+}
+</style>
+<style data-8b-part="scene:passed" media="(prefers-reduced-motion: no-preference) and (scripting: enabled)">
+@supports (animation-timeline: view()) and (order: sibling-index()) {
+@layer scenes {
+  /* 8b.js copies the photos once (data-8b-copies="1 children"), so the row is two equal halves and wraps at -50%;
+     it rests while a pointer or focus is in it, and 8b.js pauses it off screen. */
+  #passed .passed__reel { overflow: hidden; }
+  #passed .passed__track { animation: passed-roll 48s linear infinite; }
+  #passed .passed__reel:hover .passed__track, #passed .passed__reel:focus-within .passed__track { animation-play-state: paused; }
+}
+}
+</style>
+</head>
+<body>
+<a class="skip-link m-btn-3" href="#main"><span class="m-btn__label">Skip to content</span></a>
+<!-- navigation: top bar with wordmark, Book a lesson button and menu button; from 1024 px a left side rail of four colour tiles, the button and the phone number -->
+<header id="navigation" data-8b-section="navigation" data-8b-bar="hide" data-8b-bar-after="72px">
+  <a class="nav__logo" href="#opening" aria-label="merge. driving school, back to the top">
+    <span class="nav__word">merge.</span>
+    <span class="nav__sub">Driving school, Manchester</span>
+  </a>
+  <nav aria-label="Main">
+    <ul class="nav__tiles">
+      <li><a class="nav__tile m-text-5" href="#included"><span class="nav__tile-top"><span>01</span><svg class="m-btn__icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 12 12 4M5.5 4H12v6.5"/></svg></span><span class="nav__tile-label">Lessons</span></a></li>
+      <li><a class="nav__tile m-text-5" href="#fleet"><span class="nav__tile-top"><span>02</span><svg class="m-btn__icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 12 12 4M5.5 4H12v6.5"/></svg></span><span class="nav__tile-label">Cars</span></a></li>
+      <li><a class="nav__tile m-text-5" href="#instructors"><span class="nav__tile-top"><span>03</span><svg class="m-btn__icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 12 12 4M5.5 4H12v6.5"/></svg></span><span class="nav__tile-label">Instructors</span></a></li>
+      <li><a class="nav__tile m-text-5" href="#prices"><span class="nav__tile-top"><span>04</span><svg class="m-btn__icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 12 12 4M5.5 4H12v6.5"/></svg></span><span class="nav__tile-label">Prices</span></a></li>
+    </ul>
+  </nav>
+  <a class="nav__book m-btn-3" href="#contact"><span class="m-btn__label">Book a lesson</span></a>
+  <a data-8b-placeholder="phone" class="nav__phone m-link" href="tel:+441610000000">0161 000 0000</a>
+  <button class="nav__menu m-icon-btn" type="button" aria-label="Open menu" popovertarget="menu"><svg class="m-icon-btn__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14M5 16h14"/></svg></button>
+  <div class="nav__sheet" id="menu" role="dialog" aria-modal="true" aria-label="Menu" popover>
+    <div class="nav__sheet-head">
+      <span class="nav__word" aria-hidden="true">merge.</span>
+      <button class="nav__close m-icon-btn" type="button" aria-label="Close menu" popovertarget="menu" popovertargetaction="hide" autofocus><svg class="m-icon-btn__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    </div>
+    <ul class="nav__sheet-tiles">
+      <li><a class="nav__tile m-text-5" href="#included"><span class="nav__tile-top"><span>01</span><svg class="m-btn__icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 12 12 4M5.5 4H12v6.5"/></svg></span><span class="nav__tile-label">Lessons</span></a></li>
+      <li><a class="nav__tile m-text-5" href="#fleet"><span class="nav__tile-top"><span>02</span><svg class="m-btn__icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 12 12 4M5.5 4H12v6.5"/></svg></span><span class="nav__tile-label">Cars</span></a></li>
+      <li><a class="nav__tile m-text-5" href="#instructors"><span class="nav__tile-top"><span>03</span><svg class="m-btn__icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 12 12 4M5.5 4H12v6.5"/></svg></span><span class="nav__tile-label">Instructors</span></a></li>
+      <li><a class="nav__tile m-text-5" href="#prices"><span class="nav__tile-top"><span>04</span><svg class="m-btn__icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 12 12 4M5.5 4H12v6.5"/></svg></span><span class="nav__tile-label">Prices</span></a></li>
+    </ul>
+    <div class="nav__sheet-foot">
+      <a class="m-btn-3" href="#contact"><span class="m-btn__label">Book a lesson</span></a>
+      <a data-8b-placeholder="phone" class="m-link m-text-5" href="tel:+441610000000">0161 000 0000</a>
+    </div>
+  </div>
+</header>
+
+<main id="main" class="page-main">
+<!-- opening: headline "Five lanes to a licence.", intro, two buttons, and five coloured lesson stages with hours (animation: scene:opening) -->
+<section id="opening" data-8b-section="opening">
+  
+  <div class="opening__stages">
+    <div class="opening__intro">
+      <h1 class="m-text-3" id="opening-title">Five lanes to a licence.</h1>
+      <div class="opening__aside"><p class="m-text">Every learner moves through the same five stages. How long each one takes is up to you; the hours below are what our learners usually need.</p>
+      <div class="opening__actions"><a class="m-btn" href="#contact"><span class="m-btn__label">Book a first lesson</span><svg class="m-btn__icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 12 12 4M5.5 4H12v6.5"/></svg></a><a class="m-btn-2" href="#prices"><span class="m-btn__label">See prices</span></a></div></div>
+    </div>
+    <ol class="opening__lanes" data-8b-items>
+      <li class="opening__lane"><span class="opening__num m-text-5">01</span><h3 class="opening__name m-text-4">Controls</h3><p class="opening__text m-text">An empty car park, walking pace, nobody watching. Clutch, steering and mirrors until they feel boring.</p><span class="opening__hours m-text-5">4–6 hours</span></li>
+      <li class="opening__lane"><span class="opening__num m-text-5">02</span><h3 class="opening__name m-text-4">Town roads</h3><p class="opening__text m-text">Junctions, roundabouts, cyclists and the school run, one new thing at a time.</p><span class="opening__hours m-text-5">8–12 hours</span></li>
+      <li class="opening__lane"><span class="opening__num m-text-5">03</span><h3 class="opening__name m-text-4">Faster roads</h3><p class="opening__text m-text">Dual carriageways, the motorway, driving at night and in proper Manchester rain.</p><span class="opening__hours m-text-5">6–10 hours</span></li>
+      <li class="opening__lane"><span class="opening__num m-text-5">04</span><h3 class="opening__name m-text-4">Mock tests</h3><p class="opening__text m-text">Real test routes, a real marking sheet and honest feedback on every minor.</p><span class="opening__hours m-text-5">2–4 hours</span></li>
+      <li class="opening__lane"><span class="opening__num m-text-5">05</span><h3 class="opening__name m-text-4">Test day</h3><p class="opening__text m-text">A warm-up drive in the car you learned in, and your instructor waiting outside.</p><span class="opening__hours m-text-5">2 hours</span></li>
+    </ol>
+  </div>
+</section>
+
+<!-- included: bento of tiles: one orange all-inclusive price card, two list tiles, a photo and an hours tile (animation: scene:unpack) -->
+<section id="included" data-8b-section="included">
+  <div class="included__grid">
+    <article class="included__main m-surface" data-8b-box="included-main@section">
+      <p class="m-badge">All-inclusive lessons</p>
+      <div class="included__main-copy">
+        <h2 class="m-text-3">One price. Everything in the car.</h2>
+        <p class="m-text-6">Your lesson price covers the dual-control car, fuel, insurance, pick-up and drop-off, and the theory app.</p>
+        <p class="m-text">No booking fee, no test-day surcharge, no hidden extras. You pay for the hours you drive, and those hours are all you pay for.</p>
+      </div>
+    </article>
+    <article class="included__unit included__unit--amber m-surface" data-8b-box="included-unit included-amber@section">
+      <h3 class="m-text-4">Door to door</h3>
+      <p class="m-text-5">Wherever your day starts</p>
+      <ul class="included__list m-text">
+        <li>Pick-up from home</li>
+        <li>Drop-off at college or work</li>
+        <li>Any address inside the zone</li>
+      </ul>
+    </article>
+    <article class="included__unit included__unit--lilac m-surface" data-8b-box="included-unit included-lilac@section">
+      <h3 class="m-text-4">Theory, sorted</h3>
+      <p class="m-text-5">On your phone, free for learners</p>
+      <ul class="included__list m-text">
+        <li>Every official practice question</li>
+        <li>Hazard perception clips</li>
+        <li>Progress your instructor can see</li>
+      </ul>
+    </article>
+    <figure class="included__unit included__photo" data-8b-box="included-unit included-photo@section">
+      <img src="img/photo-1670577835546-9e5607da332d-w880.webp" alt="An instructor in the passenger seat turning round with her lesson notes" width="1600" height="1067" loading="lazy">
+    </figure>
+    <article class="included__unit included__hours m-surface" data-8b-box="included-unit">
+      <h3 class="m-text-4">Hours that fit your week</h3>
+      <ul class="included__list included__list--row m-text">
+        <li>7am to 9pm, every day</li>
+        <li>Free changes up to 24 hours before</li>
+        <li>One, two or three-hour lessons</li>
+      </ul>
+    </article>
+  </div>
+</section>
+
+<!-- fleet: text card about the cars beside a 3D tunnel of colour cells and photos (animation: scene:tunnel) -->
+<section id="fleet" data-8b-section="fleet">
+  <div class="fleet__grid">
+    <article class="fleet__text m-surface-2">
+      <p class="m-badge">Our cars</p>
+      <div class="fleet__copy">
+        <h2 class="m-text-3">Dual controls in every car.</h2>
+        <p class="m-text">Six small, modern hatchbacks, manual and automatic, two of them electric. Each has a second set of pedals on the passenger side, so your instructor can step in long before you would need to worry.</p>
+        <ul class="fleet__features m-text-5">
+          <li>Dual pedals</li>
+          <li>Parking sensors</li>
+          <li>Manual or automatic</li>
+          <li>Two electric cars</li>
+          <li>A mirror for your instructor</li>
+          <li>The car you take your test in</li>
+        </ul>
+        <a class="m-btn" href="#contact"><span class="m-btn__label">Choose your car</span><svg class="m-btn__icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 12 12 4M5.5 4H12v6.5"/></svg></a>
+      </div>
+    </article>
+    <div class="fleet__tunnel">
+      <div class="fleet__space">
+        <div class="fleet__face fleet__face--floor" data-side="floor">
+          <div class="fleet__track">
+            <span class="fleet__item fleet__item--amber" style="--fleet-near:2;--fleet-len:2;left:25%;width:25%"></span>
+            <span class="fleet__item fleet__item--green" style="--fleet-near:8;--fleet-len:2;left:75%;width:25%"></span>
+            <span class="fleet__item fleet__item--orange" style="--fleet-near:15;--fleet-len:2;left:0;width:25%"></span>
+          </div>
+        </div>
+        <div class="fleet__face fleet__face--ceiling" data-side="ceiling">
+          <div class="fleet__track">
+            <span class="fleet__item fleet__item--purple" style="--fleet-near:5;--fleet-len:2;left:50%;width:25%"></span>
+            <span class="fleet__item fleet__item--blue" style="--fleet-near:13;--fleet-len:2;left:25%;width:25%"></span>
+          </div>
+        </div>
+        <div class="fleet__face fleet__face--left" data-side="left">
+          <div class="fleet__track">
+            <figure class="fleet__item" style="--fleet-near:1;--fleet-len:4;top:25%;height:50%"><img src="img/photo-1596649714492-a8f90ecb3776-w430.webp" alt="A learner's hands on the wheel of a modern hatchback with the sat-nav on" width="1600" height="1067" loading="lazy"></figure>
+            <span class="fleet__item fleet__item--red" style="--fleet-near:8;--fleet-len:2;top:50%;height:25%"></span>
+            <figure class="fleet__item" style="--fleet-near:13;--fleet-len:4;top:0;height:50%"><img src="img/photo-1590520745369-36d668d1ae20-w190.webp" alt="Traffic seen in a car's side mirror" width="1600" height="1067" loading="lazy"></figure>
+          </div>
+        </div>
+        <div class="fleet__face fleet__face--right" data-side="right">
+          <div class="fleet__track">
+            <span class="fleet__item fleet__item--blue" style="--fleet-near:0;--fleet-len:2;top:0;height:25%"></span>
+            <figure class="fleet__item" style="--fleet-near:4;--fleet-len:4;top:50%;height:50%"><img src="img/photo-1671785120538-c24cbe823ccc-w320.webp" alt="One of the electric school cars charging outside the office" width="1600" height="1067" loading="lazy"></figure>
+            <figure class="fleet__item" style="--fleet-near:11;--fleet-len:4;top:25%;height:50%"><img src="img/photo-1611508106567-6218ae6c5f6a-w210.webp" alt="A learner driving through town, seen from the back seat" width="1600" height="1067" loading="lazy"></figure>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- instructors: four instructor cards with a portrait, bio, gearbox and languages, and next free slots -->
+<section id="instructors" data-8b-section="instructors">
+  <div class="instructors__head">
+    <p class="m-badge">Instructors</p>
+    <h2 class="m-text-3" data-8b-motion="lanes" data-8b-split="lines">The calm voice in the passenger seat.</h2>
+    <p class="m-text">Four instructors, all approved by the DVSA, all chosen first for patience. Pick the one who sounds like you, or simply the one who is free.</p>
+  </div>
+  <ul class="instructors__list" data-8b-items>
+    <li class="instructors__person">
+      <figure class="instructors__photo" data-8b-motion="cell"><img src="img/photo-1787021029393-61daacd84de2-w590.webp" alt="Ravi Mistry, smiling, in a light blue shirt" width="1600" height="2843" loading="lazy"></figure>
+      <div class="instructors__card m-surface" data-8b-motion="cell">
+        <h3 class="m-text-4">Ravi Mistry</h3>
+        <p class="m-text">A former examiner. Knows every test route from Cheetham Hill to Sale, and tells you which roundabouts matter.</p>
+        <p class="m-text-5">Manual and automatic · English, Gujarati</p>
+        <div class="instructors__free"><p class="m-text-5">Next free</p><ul class="instructors__slots"><li class="m-badge">Tue 7:00</li><li class="m-badge">Thu 18:00</li></ul></div>
+      </div>
+    </li>
+    <li class="instructors__person">
+      <figure class="instructors__photo" data-8b-motion="cell"><img src="img/photo-1601831155536-39cc6afbd284-w590.webp" alt="Jess Okafor standing in a city street at sunset" width="1600" height="2400" loading="lazy"></figure>
+      <div class="instructors__card m-surface" data-8b-motion="cell">
+        <h3 class="m-text-4">Jess Okafor</h3>
+        <p class="m-text">Our nervous-beginners specialist. In nine years she has never once raised her voice in the car.</p>
+        <p class="m-text-5">Automatic · English</p>
+        <div class="instructors__free"><p class="m-text-5">Next free</p><ul class="instructors__slots"><li class="m-badge">Mon 16:00</li><li class="m-badge">Sat 9:00</li></ul></div>
+      </div>
+    </li>
+    <li class="instructors__person">
+      <figure class="instructors__photo" data-8b-motion="cell"><img src="img/photo-1770096951056-c94a812e9fd4-w590.webp" alt="Tom Brennan with his arms crossed, smiling outdoors" width="1600" height="2000" loading="lazy"></figure>
+      <div class="instructors__card m-surface" data-8b-motion="cell">
+        <h3 class="m-text-4">Tom Brennan</h3>
+        <p class="m-text">Fifteen years behind the wheel of a city bus. Teaches motorway lessons, night driving and the M60 at rush hour.</p>
+        <p class="m-text-5">Manual · English</p>
+        <div class="instructors__free"><p class="m-text-5">Next free</p><ul class="instructors__slots"><li class="m-badge">Wed 20:00</li><li class="m-badge">Sun 10:00</li></ul></div>
+      </div>
+    </li>
+    <li class="instructors__person">
+      <figure class="instructors__photo" data-8b-motion="cell"><img src="img/photo-1628125662164-e524f30e7403-w590.webp" alt="Ola Nowak in a maroon sweater, smiling" width="1600" height="2400" loading="lazy"></figure>
+      <div class="instructors__card m-surface" data-8b-motion="cell">
+        <h3 class="m-text-4">Ola Nowak</h3>
+        <p class="m-text">Runs our two-week intensive courses and teaches in English and Polish. Drives one of the electric cars.</p>
+        <p class="m-text-5">Manual and electric · English, Polish</p>
+        <div class="instructors__free"><p class="m-text-5">Next free</p><ul class="instructors__slots"><li class="m-badge">Fri 14:00</li><li class="m-badge">Sat 13:00</li></ul></div>
+      </div>
+    </li>
+  </ul>
+</section>
+
+<!-- areas: pick-up zone as a 24-cell district grid coloured by three test centres, with a legend (animation: scene:coverage) -->
+<section id="areas" data-8b-section="areas">
+  <div class="areas__grid">
+    <div class="areas__card m-surface">
+      <p class="m-badge">Pick-up zone</p>
+      <div class="areas__copy">
+        <h2 class="m-text-3">We come to you.</h2>
+        <p class="m-text">Lessons start and end wherever you are: home, college or work, anywhere in these twenty-four districts. Each district is coloured by its nearest test centre, so you practise on the roads your test will use.</p>
+        <ul class="areas__legend m-text-5">
+          <li class="areas__key--north">Cheetham Hill test centre</li>
+          <li class="areas__key--east">Openshaw test centre</li>
+          <li class="areas__key--south">West Didsbury test centre</li>
+        </ul>
+      </div>
+    </div>
+    <div class="areas__board">
+      <ul class="areas__cells" data-8b-items data-8b-fixed="24">
+      <li class="areas__cell areas__cell--north"><span class="m-text-5">Prestwich</span></li>
+      <li class="areas__cell areas__cell--north"><span class="m-text-5">Crumpsall</span></li>
+      <li class="areas__cell areas__cell--north"><span class="m-text-5">Blackley</span></li>
+      <li class="areas__cell areas__cell--east"><span class="m-text-5">Clayton</span></li>
+      <li class="areas__cell areas__cell--north"><span class="m-text-5">Salford</span></li>
+      <li class="areas__cell areas__cell--north areas__cell--centre"><span class="m-text-5">Cheetham Hill</span><span class="areas__note m-text-5">Test centre</span></li>
+      <li class="areas__cell areas__cell--north"><span class="m-text-5">Miles Platting</span></li>
+      <li class="areas__cell areas__cell--east areas__cell--centre"><span class="m-text-5">Openshaw</span><span class="areas__note m-text-5">Test centre</span></li>
+      <li class="areas__cell areas__cell--north"><span class="m-text-5">Northern Quarter</span></li>
+      <li class="areas__cell areas__cell--north"><span class="m-text-5">Ancoats</span></li>
+      <li class="areas__cell areas__cell--east"><span class="m-text-5">Ardwick</span></li>
+      <li class="areas__cell areas__cell--east"><span class="m-text-5">Gorton</span></li>
+      <li class="areas__cell areas__cell--south"><span class="m-text-5">Hulme</span></li>
+      <li class="areas__cell areas__cell--south"><span class="m-text-5">Moss Side</span></li>
+      <li class="areas__cell areas__cell--south"><span class="m-text-5">Rusholme</span></li>
+      <li class="areas__cell areas__cell--east"><span class="m-text-5">Longsight</span></li>
+      <li class="areas__cell areas__cell--south"><span class="m-text-5">Stretford</span></li>
+      <li class="areas__cell areas__cell--south"><span class="m-text-5">Chorlton</span></li>
+      <li class="areas__cell areas__cell--south"><span class="m-text-5">Fallowfield</span></li>
+      <li class="areas__cell areas__cell--east"><span class="m-text-5">Levenshulme</span></li>
+      <li class="areas__cell areas__cell--south"><span class="m-text-5">Sale</span></li>
+      <li class="areas__cell areas__cell--south areas__cell--centre"><span class="m-text-5">West Didsbury</span><span class="areas__note m-text-5">Test centre</span></li>
+      <li class="areas__cell areas__cell--south"><span class="m-text-5">Withington</span></li>
+      <li class="areas__cell areas__cell--south"><span class="m-text-5">Didsbury</span></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- nervous: three stacked colour panels that answer in turn: Nervous? Good. Let’s go. (animation: scene:signal) -->
+<section id="nervous" data-8b-section="nervous">
+  <div class="nervous__track">
+    <div class="nervous__stage">
+      <article class="nervous__panel nervous__panel--red">
+        <h2 class="nervous__word m-text-2" style="--len:8">Nervous?</h2>
+        <div class="nervous__foot"><p class="m-text-6">Most of our learners are. Sweaty palms at the first junction are normal, and we plan every first lesson around them.</p></div>
+      </article>
+      <article class="nervous__panel nervous__panel--amber">
+        <p class="nervous__word m-text-2" style="--len:5">Good.</p>
+        <div class="nervous__foot"><p class="m-text-6">Nerves mean you are paying attention. We start in an empty car park, at walking pace, with nobody watching but us.</p></div>
+      </article>
+      <article class="nervous__panel nervous__panel--green">
+        <p class="nervous__word m-text-2" style="--len:9">Let’s go.</p>
+        <div class="nervous__foot"><p class="m-text-6">When you are ready, and not a minute before, we head for real roads. Your instructor's pedals are there the whole way.</p></div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- method: driving jargon table: five terms and their plain-English translations (animation: scene:plain) -->
+<section id="method" data-8b-section="method">
+  <div class="method__head">
+    <p class="m-badge">How we teach</p>
+    <h2 class="m-text-3">We speak human.</h2>
+    <p class="m-text">Driving comes with its own jargon. Your instructor translates it before you need it, and never uses a word twice without checking you know it.</p>
+  </div>
+  <dl class="method__table" data-8b-items data-8b-fixed="5">
+    <div class="method__row" data-8b-box="method-m1@section">
+      <dt class="method__jargon"><span class="method__term"><span class="method__label m-text-4">Mirror, signal, manoeuvre</span><span class="method__strike" aria-hidden="true"></span></span></dt>
+      <dd class="method__plain" data-8b-box="method-p1@section"><span class="method__words m-text-4">Look, tell everyone, then go.</span></dd>
+    </div>
+    <div class="method__row" data-8b-box="method-m2@section">
+      <dt class="method__jargon"><span class="method__term"><span class="method__label m-text-4">Biting point</span><span class="method__strike" aria-hidden="true"></span></span></dt>
+      <dd class="method__plain" data-8b-box="method-p2@section"><span class="method__words m-text-4">The moment the car wants to move.</span></dd>
+    </div>
+    <div class="method__row" data-8b-box="method-m3@section">
+      <dt class="method__jargon"><span class="method__term"><span class="method__label m-text-4">Hazard perception</span><span class="method__strike" aria-hidden="true"></span></span></dt>
+      <dd class="method__plain" data-8b-box="method-p3@section"><span class="method__words m-text-4">Spotting trouble before it happens.</span></dd>
+    </div>
+    <div class="method__row" data-8b-box="method-m4@section">
+      <dt class="method__jargon"><span class="method__term"><span class="method__label m-text-4">Road positioning</span><span class="method__strike" aria-hidden="true"></span></span></dt>
+      <dd class="method__plain" data-8b-box="method-p4@section"><span class="method__words m-text-4">Where your car sits in its lane.</span></dd>
+    </div>
+    <div class="method__row" data-8b-box="method-m5@section">
+      <dt class="method__jargon"><span class="method__term"><span class="method__label m-text-4">Controlled stop</span><span class="method__strike" aria-hidden="true"></span></span></dt>
+      <dd class="method__plain" data-8b-box="method-p5@section"><span class="method__words m-text-4">Brake hard, stay straight, stay calm.</span></dd>
+    </div>
+  </dl>
+</section>
+
+<!-- passed: heading with a looping reel of eight photos and three pass quotes (animation: scene:passed) -->
+<section id="passed" data-8b-section="passed">
+  <div class="passed__head">
+    <p class="m-badge">Recent passes</p>
+    <h2 class="m-text-3" data-8b-motion="lanes" data-8b-split="lines">Passed. Recently.</h2>
+    <p class="m-text">Eighty-one of our learners passed this year, fifty-eight of them first time. Here are a few of them, the week they got their licence.</p>
+  </div>
+  <div class="passed__reel">
+    <ul class="passed__track" data-8b-items data-8b-copies="1 children">
+      <li class="passed__item"><img src="img/photo-1689866499732-db7dd5e77591-w750.webp" alt="A young woman leaning out of the driver's window, smiling" width="1600" height="1067" loading="lazy"></li>
+      <li class="passed__item"><img src="img/photo-1708347456816-f4d28505c855-w750.webp" alt="Friends celebrating around a red car" width="1600" height="1067" loading="lazy"></li>
+      <li class="passed__item"><img src="img/photo-1597724903883-84d0be041aa8-w750.webp" alt="A woman laughing in the driver's seat of a white car" width="1600" height="1067" loading="lazy"></li>
+      <li class="passed__item"><img src="img/photo-1608663642079-763dcc2e3b4d-w750.webp" alt="A smiling driver with sunglasses and a lanyard at the wheel" width="1600" height="1067" loading="lazy"></li>
+      <li class="passed__item"><img src="img/photo-1760068670115-6d4e415b0c7a-w750.webp" alt="A young woman looking out of a car window at sunset" width="1600" height="1067" loading="lazy"></li>
+      <li class="passed__item"><img src="img/photo-1656769539038-15c9799524c5-w750.webp" alt="A woman with glasses resting her chin on her hand in the driver's seat" width="1600" height="1067" loading="lazy"></li>
+      <li class="passed__item"><img src="img/photo-1739412847848-ac3ec73de1b3-w750.webp" alt="A driver in a cap smiling with one hand on the wheel" width="1600" height="1067" loading="lazy"></li>
+      <li class="passed__item"><img src="img/photo-1678899091039-9950e7f248b5-w750.webp" alt="A young woman holding the steering wheel, looking out of the window" width="1600" height="1067" loading="lazy"></li>
+    </ul>
+  </div>
+  <ul class="passed__quotes" data-8b-items>
+    <li class="passed__quote m-surface" data-8b-motion="cell"><blockquote class="m-text-6">“I failed twice with another school. Jess spent my first lesson in a car park talking about anything except driving. I passed first time with merge.”</blockquote><p class="m-text-5">Amira, passed in March</p></li>
+    <li class="passed__quote m-surface" data-8b-motion="cell"><blockquote class="m-text-6">“Ravi told me exactly which roundabout catches people out at Cheetham Hill. It came up on my test. I was ready for it.”</blockquote><p class="m-text-5">Daniel, passed in May</p></li>
+    <li class="passed__quote m-surface" data-8b-motion="cell"><blockquote class="m-text-6">“Two weeks, thirty hours, one test. Ola's intensive was the most tiring and the best fortnight of my summer.”</blockquote><p class="m-text-5">Kasia, passed in August</p></li>
+  </ul>
+</section>
+
+<!-- prices: three package cards with a price, hours, a description and a button, plus a row of squares per hour (animation: scene:hours) -->
+<section id="prices" data-8b-section="prices">
+  <div class="prices__head">
+    <p class="m-badge">Prices</p>
+    <h2 class="m-text-3" data-8b-motion="lanes" data-8b-split="lines">Pay for the driving, nothing else.</h2>
+    <p class="m-text">Every price includes the car, fuel, insurance and pick-up. Pay as you go at £42 an hour, or save with a package; each square below is one hour behind the wheel.</p>
+  </div>
+  <ul class="prices__list" data-8b-items data-8b-fixed="3">
+    <li class="prices__card m-surface">
+      <h3 class="m-text-4">First ten</h3>
+      <p class="prices__price m-text-3">£395</p>
+      <p class="m-text-5"><data class="prices__hours" value="10">10 hours</data> · saves £25</p>
+      <div class="prices__cells" aria-hidden="true"><span class="prices__cell"></span><span class="prices__cell"></span><span class="prices__cell"></span><span class="prices__cell"></span><span class="prices__cell"></span><span class="prices__cell"></span><span class="prices__cell"></span><span class="prices__cell"></span><span class="prices__cell"></span><span class="prices__cell"></span></div>
+      <p class="m-text">For complete beginners. The car park first, town roads by the sixth hour.</p>
+      <a class="m-btn" href="#contact"><span class="m-btn__label">Choose First ten</span><svg class="m-btn__icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 12 12 4M5.5 4H12v6.5"/></svg></a>
+    </li>
+    <li class="prices__card m-surface">
+      <h3 class="m-text-4">Test ready</h3>
+      <p class="prices__price m-text-3">£760</p>
+      <p class="m-text-5"><data class="prices__hours" value="20">20 hours</data> · saves £80</p>
+      <div class="prices__cells" aria-hidden="true"><span class="prices__cell"></span><span class="prices__cell"></span><span class="prices__cell"></span><span class="prices__cell"></span><span class="prices__cell"></span><span class="prices__cell"></span><span class="prices__cell"></span><span class="prices__cell"></span><span class="prices__cell"></span><span class="prices__cell"></span><span class="prices__cell"></span><span class="prices__cell"></span><span class="prices__cell"></span><span class="prices__cell"></span><span class="prices__cell"></span><span class="prices__cell"></span><span class="prices__cell"></span><span class="prices__cell"></span><span class="prices__cell"></span><span class="prices__cell"></span></div>
+      <p class="m-text">For learners who can drive but are not test-ready yet. Includes a full mock test on a real route.</p>
+      <a class="m-btn" href="#contact"><span class="m-btn__label">Choose Test ready</span><svg class="m-btn__icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 12 12 4M5.5 4H12v6.5"/></svg></a>
+    </li>
+    <li class="prices__card m-surface">
+      <h3 class="m-text-4">Two-week intensive</h3>
+      <p class="prices__price m-text-3">£1,150</p>
+      <p class="m-text-5"><data class="prices__hours" value="30">30 hours</data> · test-day car included</p>
+      <div class="prices__cells" aria-hidden="true"><span class="prices__cell"></span><span class="prices__cell"></span><span class="prices__cell"></span><span class="prices__cell"></span><span class="prices__cell"></span><span class="prices__cell"></span><span class="prices__cell"></span><span class="prices__cell"></span><span class="prices__cell"></span><span class="prices__cell"></span><span class="prices__cell"></span><span class="prices__cell"></span><span class="prices__cell"></span><span class="prices__cell"></span><span class="prices__cell"></span><span class="prices__cell"></span><span class="prices__cell"></span><span class="prices__cell"></span><span class="prices__cell"></span><span class="prices__cell"></span><span class="prices__cell"></span><span class="prices__cell"></span><span class="prices__cell"></span><span class="prices__cell"></span><span class="prices__cell"></span><span class="prices__cell"></span><span class="prices__cell"></span><span class="prices__cell"></span><span class="prices__cell"></span><span class="prices__cell"></span></div>
+      <p class="m-text">Ten weekdays, three hours a day, with your practical test booked for the end of the fortnight.</p>
+      <a class="m-btn" href="#contact"><span class="m-btn__label">Choose the intensive</span><svg class="m-btn__icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 12 12 4M5.5 4H12v6.5"/></svg></a>
+    </li>
+  </ul>
+</section>
+
+<!-- contact: dark booking card with a form, and a white card with phone, email, office and hours -->
+<section id="contact" data-8b-section="contact">
+  <div class="contact__grid">
+    <div class="contact__book m-surface-3" data-8b-motion="cell">
+      <h2 class="m-text-3" data-8b-motion="lanes" data-8b-split="lines">Book your first lesson.</h2>
+      <p class="m-text">Tell us when you are free and which gearbox you want. We call back within one working day and match you with an instructor.</p>
+      <form data-8b-placeholder="form" class="contact__form" action="#" method="post">
+        <label class="m-field"><span class="m-field__label">Your name</span><input class="m-field__control" name="name" type="text" autocomplete="name" required></label>
+        <label class="m-field"><span class="m-field__label">Phone</span><input class="m-field__control" name="phone" type="tel" autocomplete="tel" required></label>
+        <label class="m-field"><span class="m-field__label">Postcode</span><input class="m-field__control" name="postcode" type="text" autocomplete="postal-code"></label>
+        <label class="m-field"><span class="m-field__label">Gearbox</span><select class="m-field__control" name="gearbox"><option>Manual</option><option>Automatic</option><option>Not sure yet</option></select></label>
+        <label class="m-field contact__wide"><span class="m-field__label">When are you free?</span><textarea class="m-field__control" name="message" rows="3"></textarea></label>
+        <div class="contact__send contact__wide">
+          <button class="m-btn-3" type="submit"><span class="m-btn__label">Send request</span></button>
+          <p class="contact__status m-text-5" role="status" data-sent="Thank you. We will call you within one working day." data-missing="Please add your name and a phone number."></p>
+        </div>
+      </form>
+    </div>
+    <div class="contact__info m-surface" data-8b-motion="cell">
+      <h3 class="m-text-4">Or simply talk to us</h3>
+      <dl class="contact__list">
+        <div><dt class="m-text-5">Phone</dt><dd class="m-text-6"><a data-8b-placeholder="phone" class="m-link" href="tel:+441610000000">0161 000 0000</a></dd></div>
+        <div><dt class="m-text-5">Email</dt><dd class="m-text"><a data-8b-placeholder="email" class="m-link" href="mailto:hello@merge.example">hello@merge.example</a></dd></div>
+        <div><dt class="m-text-5">Office</dt><dd class="m-text">Example Street 1, Ancoats, Manchester M0 0AA</dd></div>
+        <div><dt class="m-text-5">Hours</dt><dd class="m-text">Lessons 7:00–21:00 every day. Office Monday to Saturday, 9:00–18:00.</dd></div>
+      </dl>
+    </div>
+  </div>
+</section>
+</main>
+
+<!-- footer: large wordmark with six small colour cells, legal line, DVSA note and four links (animation: scene:footer-cells) -->
+<footer id="footer" data-8b-section="footer" class="page-foot">
+  <div class="footer__field">
+    <span class="footer__cell" style="--footer-x:2;--footer-y:1;--footer-x-phone:1;--footer-y-phone:1" aria-hidden="true"></span>
+    <span class="footer__cell" style="--footer-x:12;--footer-y:0;--footer-x-phone:6;--footer-y-phone:0" aria-hidden="true"></span>
+    <span class="footer__cell" style="--footer-x:8;--footer-y:2;--footer-x-phone:4;--footer-y-phone:2" aria-hidden="true"></span>
+    <span class="footer__cell" style="--footer-x:14;--footer-y:3;--footer-x-phone:7;--footer-y-phone:3" aria-hidden="true"></span>
+    <span class="footer__cell" style="--footer-x:5;--footer-y:3;--footer-x-phone:2;--footer-y-phone:4" aria-hidden="true"></span>
+    <span class="footer__cell" style="--footer-x:10;--footer-y:1;--footer-x-phone:5;--footer-y-phone:5" aria-hidden="true"></span>
+    <p class="footer__word" style="--len:6" aria-hidden="true">merge.</p>
+  </div>
+  <div class="footer__bar">
+    <div class="footer__legal m-text-5">
+      <p>© 2026 merge. Driving School Ltd, Example Street 1, Manchester M0 0AA · Design: <a href="https://8b.com/" style="color:inherit" data-8b-credit>8B</a></p>
+      <p>All instructors are DVSA approved driving instructors.</p>
+    </div>
+    <ul class="footer__links m-text-5">
+      <li><a class="m-link" href="#prices">Prices</a></li>
+      <li><a class="m-link" href="#contact">Book a lesson</a></li>
+      <li><a data-8b-placeholder="email" class="m-link" href="mailto:hello@merge.example">hello@merge.example</a></li>
+      <li><a class="m-link" href="#opening">Back to the top</a></li>
+    </ul>
+  </div>
+</footer>
+
+
+
+<script data-8b-part="8b">
+(() => {
+const root = document.documentElement;
+const live = matchMedia('(prefers-reduced-motion: no-preference)').matches
+&& CSS.supports('animation-timeline: view()') && CSS.supports('order: sibling-index()');
+const ready = fn => document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', fn, { once: true }) : fn();
+const sheet = css => { const s = new CSSStyleSheet(); s.replaceSync(css); document.adoptedStyleSheets = [...document.adoptedStyleSheets, s]; };
+const guard = (name, fn) => { try { fn(); } catch (error) { console.error(`[8b] ${name} failed`, error); } };
+const measures = new Set();
+let queued = false;
+const measure = fn => { measures.add(fn); guard('measure', fn); };
+const remeasure = () => { if (queued) return; queued = true; requestAnimationFrame(() => { queued = false; measures.forEach(fn => guard('measure', fn)); }); };
+const box = element => {
+if (!(element instanceof HTMLElement)) { const r = element.getBoundingClientRect(); return { x: r.left + scrollX, y: r.top + scrollY, w: r.width, h: r.height }; }
+let x = 0, y = 0, node = element;
+while (node) { x += node.offsetLeft; y += node.offsetTop; node = node.offsetParent; }
+return { x, y, w: element.offsetWidth, h: element.offsetHeight };
+};
+let settled;
+window.motionReady = new Promise(resolve => { settled = resolve; });
+
+ready(() => {
+if (live) guard('copies', () => document.querySelectorAll('[data-8b-copies]').forEach(element => {
+const [count, mode] = element.getAttribute('data-8b-copies').trim().split(/\s+/);
+const n = Math.max(0, parseInt(count, 10) || 0);
+const sources = mode === 'children' ? [...element.children] : [element];
+const clean = copy => {
+copy.removeAttribute('data-8b-copies');
+copy.setAttribute('aria-hidden', 'true');
+copy.setAttribute('inert', '');
+copy.classList.add('is-copy');
+[copy, ...copy.querySelectorAll('[id]')].forEach(node => node.removeAttribute('id'));
+[copy, ...copy.querySelectorAll('[data-8b-box]')].forEach(node => node.removeAttribute('data-8b-box'));
+copy.querySelectorAll('img').forEach(img => { img.alt = ''; img.removeAttribute('fetchpriority'); });
+if (copy.tagName === 'IMG') { copy.alt = ''; copy.removeAttribute('fetchpriority'); }
+};
+sources.forEach(source => { source.style.setProperty('--copy', 0); source.style.setProperty('--copies', n); });
+let anchor = element;
+for (let k = 1; k <= n; k++) {
+const made = sources.map(source => { const copy = source.cloneNode(true); clean(copy); copy.style.setProperty('--copy', k); return copy; });
+if (mode === 'children') element.append(...made);
+else { anchor.after(made[0]); anchor = made[0]; }
+}
+}));
+
+new ResizeObserver(remeasure).observe(document.body);
+document.fonts.ready.then(remeasure);
+addEventListener('load', remeasure);
+
+guard('box', () => {
+const boxes = [...document.querySelectorAll('[data-8b-box]')];
+measure(() => {
+const writes = [[root, '--doc-h', root.scrollHeight + 'px']], bases = new Map();
+for (const element of boxes) {
+const section = element.closest('[data-8b-section]') || root;
+if (!bases.has(section)) bases.set(section, box(section));
+const own = box(element), base = bases.get(section);
+const values = { x: own.x - base.x, y: own.y - base.y, px: own.x, py: own.y, w: own.w, h: own.h, cw: element.clientWidth, ch: element.clientHeight, sw: element.scrollWidth, sh: element.scrollHeight };
+for (const token of element.getAttribute('data-8b-box').trim().split(/\s+/)) {
+const [name, where] = token.split('@');
+const target = where === 'section' ? section : where === 'html' ? root : element;
+for (const [key, value] of Object.entries(values)) {
+const rounded = Math.round(value * 100) / 100;
+writes.push([target, `--${name}-${key}`, rounded + 'px'], [target, `--${name}-${key}-n`, rounded]);
+}
+}
+}
+for (const [target, name, value] of writes) target.style.setProperty(name, value);
+});
+});
+
+if (live && matchMedia('(pointer: fine)').matches) guard('wheel', () => {
+let target = scrollY, current = scrollY, last = 0, running = false;
+const inner = (node, dy) => {
+for (; node && node !== document.body && node !== root; node = node.parentElement) {
+if (!/(auto|scroll)/.test(getComputedStyle(node).overflowY) || node.scrollHeight <= node.clientHeight) continue;
+if (dy > 0 ? node.scrollTop + node.clientHeight < node.scrollHeight - 1 : node.scrollTop > 0) return true;
+}
+return false;
+};
+const step = now => {
+current += (target - current) * (1 - Math.exp(-5.3 * Math.min(0.05, (now - last) / 1000)));
+last = now;
+if (Math.abs(target - current) < 0.5) current = target;
+scrollTo({ top: current, behavior: 'instant' });
+if (current !== target) requestAnimationFrame(step); else running = false;
+};
+addEventListener('wheel', event => {
+if (event.ctrlKey || document.querySelector(':popover-open') || Math.abs(event.deltaX) > Math.abs(event.deltaY) || inner(event.target, event.deltaY)) return;
+event.preventDefault();
+if (!running) target = current = scrollY;
+const unit = event.deltaMode === 1 ? 40 : event.deltaMode === 2 ? innerHeight : 1;
+target = Math.max(0, Math.min(root.scrollHeight - innerHeight, target + event.deltaY * unit * 0.95));
+if (!running) { running = true; last = performance.now(); requestAnimationFrame(step); }
+}, { passive: false });
+});
+
+if (live) guard('enter', () => {
+const at = element => { const own = parseFloat(element.getAttribute('data-8b-enter')); return own >= 0 && own <= 100 ? own / 100 : 0.88; };
+let pending = [...document.querySelectorAll('[data-8b-motion]')].map(element => ({ element, y: 0, at: at(element), back: /\btoggle\b/.test(element.getAttribute('data-8b-enter')) }));
+let checking = false;
+const check = () => {
+checking = false;
+pending = pending.filter(item => { const out = item.y >= scrollY + innerHeight * item.at; item.element.classList.toggle('is-in', !out); return out || item.back; });
+};
+const queue = () => { if (!checking) { checking = true; requestAnimationFrame(check); } };
+measure(() => { pending.forEach(item => { item.y = box(item.element).y; }); queue(); });
+addEventListener('scroll', queue, { passive: true });
+});
+
+if (live) guard('split', () => {
+sheet('[data-8b-split=lines]>.line{display:block;overflow:clip;padding-block:.12em;margin-block:-.12em}[data-8b-split=lines]>.line:not(:last-child){margin-bottom:0}[data-8b-split=lines]>.line+.line{margin-top:-.24em}.line+.line>.line__in{text-indent:0}:where(h1,h2,h3,h4,h5,h6,p,div,blockquote,figcaption,dd,dt):where([data-8b-split="lines"]:has(>.line)){display:flow-root}.line__in{display:block}.kit-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}');
+const sources = new WeakMap(), widths = new WeakMap(), segmenter = new Intl.Segmenter(undefined, { granularity: 'grapheme' });
+const span = (className, text) => { const element = document.createElement('span'); element.className = className; if (text != null) element.textContent = text; return element; };
+const split = element => {
+const mode = element.getAttribute('data-8b-split'), again = sources.has(element);
+if (again) element.innerHTML = sources.get(element); else sources.set(element, element.innerHTML);
+const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT), texts = [];
+while (walker.nextNode()) texts.push(walker.currentNode);
+let index = 0;
+for (const node of texts) {
+const fragment = document.createDocumentFragment();
+for (const piece of node.data.split(/(\s+)/)) {
+if (!piece) continue;
+if (/^\s+$/.test(piece)) { fragment.append(piece); continue; }
+const word = span('w');
+if (mode === 'chars') {
+word.setAttribute('aria-hidden', 'true');
+for (const part of segmenter.segment(piece)) { const c = span('c', part.segment); c.style.setProperty('--i', index++); word.append(c); }
+} else { word.textContent = piece; if (mode === 'words') word.style.setProperty('--i', index++); }
+fragment.append(word);
+}
+node.replaceWith(fragment);
+}
+if (mode === 'chars') element.append(span('kit-sr', element.textContent.replace(/\s+/g, ' ').trim()));
+if (mode === 'lines') {
+const lines = [];
+let top = null;
+for (const child of [...element.childNodes]) {
+const probe = child.nodeType === 1 ? child : null;
+const y = probe ? probe.getBoundingClientRect().top : top;
+if (probe && (top === null || Math.abs(y - top) > 2)) { lines.push([]); top = y; }
+if (!lines.length) lines.push([]);
+lines.at(-1).push(child);
+}
+lines.forEach((nodes, i) => { const line = span('line'), inner = span('line__in'); line.style.setProperty('--i', i); nodes[0].before(line); inner.append(...nodes); line.append(inner); });
+index = lines.length;
+widths.set(element, element.clientWidth);
+}
+element.style.setProperty('--n', index);
+if (again) element.getAnimations({ subtree: true }).forEach(animation => { if (animation.timeline === document.timeline) try { animation.finish(); } catch {} });
+};
+const pending = [];
+let busy = false;
+const drain = () => {
+if (busy) return;
+const element = pending.shift();
+if (!element) return;
+busy = true;
+setTimeout(() => { guard('split', () => split(element)); busy = false; drain(); }, 0);
+};
+const near = new IntersectionObserver(entries => entries.forEach(entry => { if (!entry.isIntersecting) return; near.unobserve(entry.target); pending.push(entry.target); drain(); }), { rootMargin: '100% 0px' });
+document.fonts.ready.then(() => document.querySelectorAll('[data-8b-split]').forEach(element => near.observe(element)));
+measures.add(() => document.querySelectorAll('[data-8b-split="lines"]').forEach(element => { if (sources.has(element) && widths.get(element) !== element.clientWidth) { pending.push(element); drain(); } }));
+});
+
+if (live) guard('loops', () => {
+sheet('[data-8b-off],[data-8b-off]::before,[data-8b-off]::after{animation-play-state:paused!important}');
+const seen = new Set(), loops = new Map(), started = new Set();
+let looking = false;
+const watch = new IntersectionObserver(entries => {
+entries.forEach(entry => entry.isIntersecting ? seen.add(entry.target) : seen.delete(entry.target));
+loops.forEach((section, element) => element.toggleAttribute('data-8b-off', !seen.has(element) && !seen.has(section)));
+});
+const look = animations => animations.forEach(animation => {
+const element = animation.effect?.target;
+if (!element || loops.has(element) || animation.timeline !== document.timeline || animation.effect.getTiming().iterations !== Infinity) return;
+const section = element.closest('[data-8b-section],section,header,footer') || element;
+loops.set(element, section); watch.observe(element); watch.observe(section);
+});
+look(document.getAnimations());
+addEventListener('load', () => look(document.getAnimations()));
+document.addEventListener('animationstart', event => {
+started.add(event.target);
+if (!looking) { looking = true; requestAnimationFrame(() => { looking = false; started.forEach(element => look(element.getAnimations({ subtree: true }))); started.clear(); }); }
+}, true);
+});
+
+document.querySelectorAll('[data-8b-bar~="hide"]').forEach(bar => guard('bar', () => {
+let after = 0, last = scrollY, travel = 0, frame = 0;
+measure(() => {
+const value = (bar.getAttribute('data-8b-bar-after') || '0px').trim();
+if (/h$/.test(value)) after = parseFloat(value) * bar.offsetHeight;
+else if (/px$|^\d/.test(value)) after = parseFloat(value);
+else { const element = document.querySelector(value); after = element ? box(element).y + element.offsetHeight - bar.offsetHeight : 0; }
+});
+const update = () => {
+frame = 0;
+const y = scrollY, dy = y - last;
+last = y;
+if (y <= after || document.querySelector(':popover-open')) { bar.removeAttribute('data-8b-hidden'); travel = 0; return; }
+if (Math.sign(dy) !== Math.sign(travel)) travel = 0;
+travel += dy;
+if (travel > 6) bar.setAttribute('data-8b-hidden', '');
+else if (travel < -6) bar.removeAttribute('data-8b-hidden');
+};
+addEventListener('scroll', () => { if (!frame) frame = requestAnimationFrame(update); }, { passive: true });
+bar.addEventListener('focusin', () => bar.removeAttribute('data-8b-hidden'));
+update();
+}));
+
+document.addEventListener('click', event => {
+const link = event.target.closest?.('a[href]');
+const open = link?.closest(':popover-open');
+if (open) open.hidePopover();
+});
+
+if (live) document.fonts.ready.then(() => requestAnimationFrame(() => requestAnimationFrame(settled))); else settled();
+});
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,13 @@
+{
+  "schema": "mos.company-profile/v1",
+  "slug": "beispiel-friseur",
+  "fictional": true,
+  "industry": "friseur",
+  "brand": { "name": "Salon Morgenrot", "logoText": "SM" },
+  "city": "Beispielstadt",
+  "subline": "Schnitt, Farbe und Ruhe in Beispielstadt",
+  "services": [],
+  "contact": { "email": "hallo@salon-morgenrot.example", "hours": "Di–Sa nach Vereinbarung (fiktiv)" },
+  "colors": { "accent": "#e3a86c" },
+  "sources": [{ "field": "subline", "origin": "sample", "ref": "fiktives Beispielprofil" }]
+}

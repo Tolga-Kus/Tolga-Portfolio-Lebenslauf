@@ -1,0 +1,119 @@
+{
+  "slug": "probe-friseursalon-angebot-665d71a9db",
+  "mode": "angebot",
+  "lang": "de",
+  "base": "undertone",
+  "business": {
+    "name": "Probe Friseursalon",
+    "niche": "friseur"
+  },
+  "sections": [
+    "undertone#opening",
+    "murmur#sources",
+    "onda#method",
+    "murmur#faq",
+    "murmur#contact"
+  ],
+  "material": {
+    "prices": false,
+    "references": false,
+    "team": false
+  },
+  "meta": {
+    "title": "Friseursalon für deinen neuen Look",
+    "description": "Für alle, die einen gepflegten, passenden Haarschnitt und ein Styling möchten, das zu ihrem Alltag passt."
+  },
+  "texts": {
+    "undertone#nav": {
+      "t1": "Zum Inhalt",
+      "t3": "Termin anfragen",
+      "t5": "Termin anfragen"
+    },
+    "undertone#opening": {
+      "t1": "Friseursalon für deinen neuen Look",
+      "t2": "Für alle, die einen gepflegten, passenden Haarschnitt und ein Styling möchten, das zu ihrem Alltag passt.",
+      "t3": "Termin anfragen",
+      "a1": "Beispielbild – eigenes Motiv offen",
+      "t4": "Ausgangslage",
+      "t5": "Viele Menschen wünschen sich einen Haarschnitt, der nicht nur gut aussieht, sondern auch im Alltag einfach zu stylen ist. Oft fehlt eine klare Beratung, was zur Haarstruktur, Gesichtsform und zum gewünschten Look passt.",
+      "t6": "Lösung",
+      "t7": "Unser Friseursalon bietet eine persönliche Beratung und sorgfältige Umsetzung vom Schnitt bis zum Styling. Ziel ist ein Ergebnis, das zu dir, deinem Haar und deinem gewünschten Auftritt passt."
+    },
+    "murmur#sources": {
+      "t1": "Ihre Vorteile",
+      "t2": "Viele Menschen wünschen sich einen Haarschnitt, der nicht nur gut aussieht, sondern auch im Alltag einfach zu stylen ist. Oft fehlt eine klare Beratung, was zur Haarstruktur, Gesichtsform und zum gewünschten Look passt.",
+      "t3": "Persönliche Beratung vor dem Schnitt",
+      "t4": "Entwurf",
+      "t5": "Vorteil 1",
+      "t6": "Haarschnitte und Styling passend zu deinem Typ",
+      "t7": "Entwurf",
+      "t8": "Vorteil 2",
+      "t9": "Sorgfältige Umsetzung für ein gepflegtes Ergebnis",
+      "t10": "Entwurf",
+      "t11": "Vorteil 3",
+      "t12": "Angenehme Salonatmosphäre mit professionellem Ablauf",
+      "t13": "Entwurf",
+      "t14": "Vorteil 4",
+      "t15": "Auf Wunsch Tipps für Pflege und Styling zu Hause",
+      "t16": "Entwurf",
+      "t17": "Vorteil 5"
+    },
+    "onda#method": {
+      "t1": "So funktioniert es",
+      "t2": "Unser Friseursalon bietet eine persönliche Beratung und sorgfältige Umsetzung vom Schnitt bis zum Styling. Ziel ist ein Ergebnis, das zu dir, deinem Haar und deinem gewünschten Auftritt passt.",
+      "t3": "Schritt 1",
+      "t4": "Termin anfragen und Wunsch nennen",
+      "t5": "Schritt 2",
+      "t6": "Beratung im Salon zu Schnitt, Styling und Pflege",
+      "t7": "Schritt 3",
+      "t8": "Haare schneiden, stylen und das Ergebnis gemeinsam ansehen",
+      "t9": "Weitere Schritte",
+      "t10": "Noch offen"
+    },
+    "murmur#faq": {
+      "t1": "Häufige Fragen",
+      "t2": "Offene Fragen klären",
+      "t3": "vor der Freigabe.",
+      "a1": "Beispielbild – eigenes Motiv offen",
+      "t4": "Für wen ist das Angebot geeignet?",
+      "t5": "Für alle, die einen neuen Haarschnitt, ein frisches Styling oder eine typgerechte Beratung im Friseursalon suchen.",
+      "t6": "Muss ich schon genau wissen, was ich möchte?",
+      "t7": "Nein. Du kannst mit einer Idee oder einem offenen Wunsch kommen und dir im Salon beraten lassen.",
+      "t8": "Wie läuft der Termin ab?",
+      "t9": "Zuerst gibt es eine kurze Beratung, danach folgt der Schnitt und das Styling passend zum gewünschten Ergebnis.",
+      "t10": "Kann ich auch nur Beratung oder Styling buchen?",
+      "t11": "Das hängt vom jeweiligen Salonangebot ab. Die genauen Leistungen werden vorab im Termin besprochen.",
+      "t12": "Wie bereite ich meinen Besuch vor?",
+      "t13": "Am besten kommst du mit sauberem, gut kämmbaren Haar und bringst bei Bedarf ein Foto oder eine grobe Vorstellung mit.",
+      "t14": "Weitere Frage offen",
+      "t15": "Noch offen"
+    },
+    "murmur#contact": {
+      "t1": "Termin anfragen",
+      "t2": "Kontakt",
+      "t3": "Adresse",
+      "t4": "Noch offen",
+      "t5": "Zeiten",
+      "t6": "Noch offen"
+    },
+    "undertone#footer": {
+      "a1": "Beispielbild – eigenes Motiv offen",
+      "t1": "Termin anfragen",
+      "t2": "—",
+      "t4": "Entwurf · Design:",
+      "t5": "8B",
+      "t6": "—",
+      "t7": "Nach oben"
+    }
+  },
+  "offer": {
+    "for": "Probe Friseursalon",
+    "until": "2027-01-18"
+  },
+  "contact": {
+    "intake": {
+      "endpoint": "https://auhccyenplvtcxxjicjg.supabase.co/functions/v1/inquiry-intake",
+      "privacyUrl": "https://tolgakus-rechtliches.vercel.app/datenschutz/"
+    }
+  }
+}

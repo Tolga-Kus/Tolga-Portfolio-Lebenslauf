@@ -1,0 +1,830 @@
+{
+  "schemaVersion": 1,
+  "repositoryCommit": "fcee0d35779450d6493216981d4b5d00357c6199",
+  "template": "hwaro",
+  "files": [
+    {
+      "path": "fonts/astasans-v3-01daf54f79.woff2",
+      "bytes": 23448,
+      "sha256": "20a31aa0d03d7e62a4d190d7effa46c1f26f64c7bf254cb4c597446cf5e0e5fe",
+      "gitBlob": "91d2b3dd58804b15796b65a226b31885ab2e791d"
+    },
+    {
+      "path": "fonts/astasans-v3-030c686d32.woff2",
+      "bytes": 31188,
+      "sha256": "2d6e59e17568675d95d05ddc06ef27b975121d22164b20a8e0a5ff7686273c57",
+      "gitBlob": "fb62f3a2c066d16f6dd52891d653cc28f668ccec"
+    },
+    {
+      "path": "fonts/astasans-v3-03dbf8c789.woff2",
+      "bytes": 24068,
+      "sha256": "d22cbe38a10a7031d97d28983441a2a098690fda7dd2b110f64d55ad5d3fb95c",
+      "gitBlob": "d37f544ed8ceda83a390edcabad702cc9b7dbd10"
+    },
+    {
+      "path": "fonts/astasans-v3-06d63959eb.woff2",
+      "bytes": 23300,
+      "sha256": "c3553790ca582519c76ad1df8238db3d612f28b8c36fd7d66e3bb469dde02c6b",
+      "gitBlob": "99a9263ba419110844b23a0e63bdf221430e2ff4"
+    },
+    {
+      "path": "fonts/astasans-v3-0751a24216.woff2",
+      "bytes": 33716,
+      "sha256": "7f021a48e9f65e523c9f5a951e64cd8063ae5860d5409c645a880eb71da6b257",
+      "gitBlob": "086609ab5880f825022f2c23ea435b125ffc5eff"
+    },
+    {
+      "path": "fonts/astasans-v3-0c37ca6589.woff2",
+      "bytes": 22948,
+      "sha256": "7292dd8895f3bdd29d95cb2b1cbb8bb1fc60cf8bcab4b56588cb88818410a4de",
+      "gitBlob": "ccc57cefc3331a224464f7e948179229607e2b7e"
+    },
+    {
+      "path": "fonts/astasans-v3-1251ae2e08.woff2",
+      "bytes": 30580,
+      "sha256": "6ff66f3921f89f91d11b4c6a9cb041ad442e81894a817410baedc2424bc19684",
+      "gitBlob": "cddcf13de9688653a964657d901ec4633a54e3a5"
+    },
+    {
+      "path": "fonts/astasans-v3-1390660de8.woff2",
+      "bytes": 11892,
+      "sha256": "7c92c214570df3ecec40782398820c6f02d41d75127cc6c7768a2f9c428f8def",
+      "gitBlob": "afc7214a9acaf29ccd39bd574164a327e9c8bc43"
+    },
+    {
+      "path": "fonts/astasans-v3-16abbc7a71.woff2",
+      "bytes": 25360,
+      "sha256": "2ddf9da2cb74536840acd2ce3e7d7315533899f0e3d4374f0341b258442c0d97",
+      "gitBlob": "6f44a56bbf5b3d6a7d2994b0aa0e5c1cc103a830"
+    },
+    {
+      "path": "fonts/astasans-v3-1ae7130e29.woff2",
+      "bytes": 17708,
+      "sha256": "7fae4635581d0fede91e8add89c9e8d9987ec04a2014e69f17a8b00954b55403",
+      "gitBlob": "d231cd90d6c37be99de1a164082c0c379181a261"
+    },
+    {
+      "path": "fonts/astasans-v3-20558ace51.woff2",
+      "bytes": 27852,
+      "sha256": "27dff63615cad719cb84b1ac11bbd470acd21a767d426b25b93aa94964b54618",
+      "gitBlob": "8d83eef0d11a8d92f1f5a331622ca90ab60f0722"
+    },
+    {
+      "path": "fonts/astasans-v3-2071b1cba8.woff2",
+      "bytes": 24744,
+      "sha256": "5c024718eff7f5dd07756671bde981775e2be403e3d9b80a63cd9587c2f21c11",
+      "gitBlob": "23963dced4787f29d32f77aa0bceeafe13c70866"
+    },
+    {
+      "path": "fonts/astasans-v3-2293f0f77e.woff2",
+      "bytes": 20000,
+      "sha256": "db2348dde2aa0295387f95cc45a5e9e3ad3ff1d17ed34bf840a3a45325a6d5d4",
+      "gitBlob": "a9b9ed2aa63367de48a860fab60241f8f29456a5"
+    },
+    {
+      "path": "fonts/astasans-v3-2432acb90f.woff2",
+      "bytes": 27080,
+      "sha256": "a46266d252832aef38f07f366d32206f6f5e476007175a7f7fa36c047edc8d41",
+      "gitBlob": "1748249ff41274b9af9591d3d1bf63f67b1d07fb"
+    },
+    {
+      "path": "fonts/astasans-v3-24d71fcb29.woff2",
+      "bytes": 15484,
+      "sha256": "064ff2c96d08671d71df3fbd69b38e6a64e3157e4bfd4e06447efdbf145ec4fc",
+      "gitBlob": "d9fd1f530fa568c5878926ee2147d7c8ebcbc417"
+    },
+    {
+      "path": "fonts/astasans-v3-24f61f5e43.woff2",
+      "bytes": 16172,
+      "sha256": "6800ce4e831c5f1255b11171db2eccbe9444862215dd1ca4bf42074bffe9ed6b",
+      "gitBlob": "a7831b3023c337cea0d32721710f4cbac494a095"
+    },
+    {
+      "path": "fonts/astasans-v3-2834637459.woff2",
+      "bytes": 22624,
+      "sha256": "03e92c45d756631583cdd8ea2e14227f73d6917f939204ccbadfca74e5c19bb3",
+      "gitBlob": "598489863a8a710f787c43aa5baa97c6131c72e6"
+    },
+    {
+      "path": "fonts/astasans-v3-2984933fba.woff2",
+      "bytes": 22692,
+      "sha256": "7b2bc7f7d6912de9720d215b395c3fe4a31662dc59c54bde8a48bc86c665a5e5",
+      "gitBlob": "0d5d9ae3a67ddce415b491c767780690f17f0956"
+    },
+    {
+      "path": "fonts/astasans-v3-33052be422.woff2",
+      "bytes": 10992,
+      "sha256": "7b34ec687226f2909a027059de88752965be300ba8ae102133532e451b647bef",
+      "gitBlob": "69b7699cd4eb5ee1fa62e798f8384e2f19580207"
+    },
+    {
+      "path": "fonts/astasans-v3-34f685fc1a.woff2",
+      "bytes": 12504,
+      "sha256": "d32f7dc9c7f8b6b9fc29152653d3198708e18ead888681b12aef986e3ae7b804",
+      "gitBlob": "d9036abfeae47e4d3ca4888a2f88862ccdf71f5e"
+    },
+    {
+      "path": "fonts/astasans-v3-3b0fcbf329.woff2",
+      "bytes": 29560,
+      "sha256": "61e098420d420927e65a28d0d16f9bdfc0492b96c836a07cab60a36b510cac45",
+      "gitBlob": "c5f934acb1705ce63e4367b66c60ef90fd4789b4"
+    },
+    {
+      "path": "fonts/astasans-v3-3c74677eec.woff2",
+      "bytes": 23636,
+      "sha256": "cbd98818e3eda40d011b0f25adf3649d16e2fdadad556d7fc2ad80e2ac45bdd7",
+      "gitBlob": "a675a805f4438abce934537c9b69c8c95ab0d921"
+    },
+    {
+      "path": "fonts/astasans-v3-3f29095b45.woff2",
+      "bytes": 24500,
+      "sha256": "498f4aedcc9ea2949bb165db2ca704ba07b94d4517611371988c731093530d7b",
+      "gitBlob": "194aba6c1aeac7d3e686d0b9eb003f172306cbfd"
+    },
+    {
+      "path": "fonts/astasans-v3-42bea649a3.woff2",
+      "bytes": 27576,
+      "sha256": "f791112688adbc2d9dc0b5336264c6efa2d305cf6869535b248b14ac98910469",
+      "gitBlob": "452a8a743464d479ba88289fff5a4e6d8ab65601"
+    },
+    {
+      "path": "fonts/astasans-v3-42c32c0e2f.woff2",
+      "bytes": 23420,
+      "sha256": "c076c3aa370495afa7bc1301af5a204f159cd04b1c21fc82b4f1bf2cf320b0f1",
+      "gitBlob": "a09e644b5cd9bc943a167c8179ead7a9d2ec18e9"
+    },
+    {
+      "path": "fonts/astasans-v3-47f76c247f.woff2",
+      "bytes": 28708,
+      "sha256": "7849d65e355cf753c06bdea166cd304f7e3ef55bb5b96b30716012ef511b160f",
+      "gitBlob": "b9cbc2526cc278e8329600f6df7da4a09b642688"
+    },
+    {
+      "path": "fonts/astasans-v3-4a860ffc42.woff2",
+      "bytes": 24396,
+      "sha256": "8f8e4d110abf8c0dea53c1f721de9cefba42b9527e6d7207490f077274947ecc",
+      "gitBlob": "6c7e7cd22096dd00ca557b1513bb31e65adc8d58"
+    },
+    {
+      "path": "fonts/astasans-v3-50967112b5.woff2",
+      "bytes": 20496,
+      "sha256": "cba6be806de7cd6f509a14d5a2d376fce45ebb5f9710e70a891762ee552a1439",
+      "gitBlob": "ed73e83d7ef141eaf414598c66bdb6954e4dd293"
+    },
+    {
+      "path": "fonts/astasans-v3-51f873a580.woff2",
+      "bytes": 17200,
+      "sha256": "cae0d3971c058630279d69904bc27b1d8a307fad3a84765585fc44db37feb558",
+      "gitBlob": "38a4596e959b009c142c08c44b5d81ded95f86d8"
+    },
+    {
+      "path": "fonts/astasans-v3-52d7636393.woff2",
+      "bytes": 6644,
+      "sha256": "c9e503d8eeb052a51a5f3e8d522201f238ca14130785af7cd283ffdd0c068148",
+      "gitBlob": "60873d8710b79fc947512ed44d626b0154ca0d18"
+    },
+    {
+      "path": "fonts/astasans-v3-557e9663a7.woff2",
+      "bytes": 13328,
+      "sha256": "2794d2c762dd8d690325fe922166f90fc54b87410437d838cc72ac2571f4fa11",
+      "gitBlob": "17032e78cb23241a045c8e113ec82699bf310736"
+    },
+    {
+      "path": "fonts/astasans-v3-558694f328.woff2",
+      "bytes": 18676,
+      "sha256": "222e4371c83c835f01b30cde1f9c9c552c97d6f22b0addc42098c788f15cdd0a",
+      "gitBlob": "e32fe5a3a178c5895a2b59792b7a8876b424fd76"
+    },
+    {
+      "path": "fonts/astasans-v3-56314b308f.woff2",
+      "bytes": 24296,
+      "sha256": "6e6c3d2e006ac77eb24eb525c9605fcefce68bc414d02fd366915e0f248cce30",
+      "gitBlob": "661fff7b48146aadcfece924b18cb7c5a10d8a0a"
+    },
+    {
+      "path": "fonts/astasans-v3-59bfdbaca0.woff2",
+      "bytes": 18968,
+      "sha256": "8e33dd67e046e96d5247e43b305ba17c7c48e2f55e118aeb81fbd916b93c9e1a",
+      "gitBlob": "b22247ddd452cc95ddde3dcb2aecc8fdb6200008"
+    },
+    {
+      "path": "fonts/astasans-v3-5c9be53ada.woff2",
+      "bytes": 23324,
+      "sha256": "c597e0c8c3d7d8575b97929b27c366d45393236b5731b87c366507c33f8a216e",
+      "gitBlob": "c4409fe5eafe9389b0cc57c4b6b5ed676283cc17"
+    },
+    {
+      "path": "fonts/astasans-v3-5e6e75231f.woff2",
+      "bytes": 14132,
+      "sha256": "afecca2d0ebd077b83de946c3cfdf482f4d302655afdf714c420dcf1e5dd7918",
+      "gitBlob": "257ac05b16699cb68b62a3a3b932337629ff7ebf"
+    },
+    {
+      "path": "fonts/astasans-v3-5e9fb74528.woff2",
+      "bytes": 24796,
+      "sha256": "fefae97f14fddd1de839b719328e950e46c1b1ce3c8f0f56d70427f43ae71925",
+      "gitBlob": "cfeb2ac61377ee1c6ce0bf5e19063d3ea2758872"
+    },
+    {
+      "path": "fonts/astasans-v3-5fa342f5a0.woff2",
+      "bytes": 21228,
+      "sha256": "7db15263f7c73627d627b7a147cdfb6ed7ec2f1e6e4ae905970d0400871260b7",
+      "gitBlob": "69e4433310713a9e49f16b1972df512de94eeefb"
+    },
+    {
+      "path": "fonts/astasans-v3-61bba540f8.woff2",
+      "bytes": 22032,
+      "sha256": "66dec7ef2005cfbc4dbb7c3afa796971cd18450523f7d84727d1a1b84674f464",
+      "gitBlob": "c83f5927124bd41f7bf6181ed28cc940d1d81f9a"
+    },
+    {
+      "path": "fonts/astasans-v3-6225985075.woff2",
+      "bytes": 15628,
+      "sha256": "09cfb69f10f16d6ee426e65646e9dcccfa1006a3ff12b6794e6bb20785747546",
+      "gitBlob": "a0c7fb452c8f0d1f9c591bbddf36fcb27b472386"
+    },
+    {
+      "path": "fonts/astasans-v3-62f94aebeb.woff2",
+      "bytes": 21828,
+      "sha256": "f1a47025c7bc01de63443b843801be98ad3c05af15b830204329a5103284965c",
+      "gitBlob": "99c3c106e447ae16a15395bae7c90b5738657d9a"
+    },
+    {
+      "path": "fonts/astasans-v3-66b6c21f7e.woff2",
+      "bytes": 18708,
+      "sha256": "4f77a3a9ce544437ea98e1db98414a3b3271c98b84552c39230e0eee7fafd57d",
+      "gitBlob": "a826b1ed0974f49b8b0b41cb8516406521ebcc01"
+    },
+    {
+      "path": "fonts/astasans-v3-6a3d0b88ee.woff2",
+      "bytes": 28052,
+      "sha256": "9b81fc1f06917ad8c22aa9c67943c09f5090822ff620433cccaa2dca0e36c1d1",
+      "gitBlob": "57ea1edf9c52b6c8a65fd0789803799ecf501cfe"
+    },
+    {
+      "path": "fonts/astasans-v3-7078b3a606.woff2",
+      "bytes": 24652,
+      "sha256": "eb16077ef4f07e13eb9dd503ce6ca52f484bb404c59f85604045710f60affc9e",
+      "gitBlob": "f896835390ad12f3c4df29b2613966d4b6b230e1"
+    },
+    {
+      "path": "fonts/astasans-v3-71dbd82ac6.woff2",
+      "bytes": 17976,
+      "sha256": "8ea017e1d8c99e71c78460086c37c19534563adb4ad7e79acc316692630ac4ea",
+      "gitBlob": "a26aa6b0b45b6de2d464a2666abe7172ded4df06"
+    },
+    {
+      "path": "fonts/astasans-v3-74afc7d2da.woff2",
+      "bytes": 18128,
+      "sha256": "24e062ea8d6e5aee98c642a356eb8e2bc792d8918bcdb3480107f0b51b73669c",
+      "gitBlob": "368fb9644a8d322fb3f37d41f804fe18b21ea7a3"
+    },
+    {
+      "path": "fonts/astasans-v3-79289f60d6.woff2",
+      "bytes": 17508,
+      "sha256": "a7bf3021b3a643f2800d1e1b0395dc2e59cfd6a9e237370e97dc1d37ecf9cd34",
+      "gitBlob": "f8d1f2314a61c5916203d7032341d5d2f4613770"
+    },
+    {
+      "path": "fonts/astasans-v3-79329355ad.woff2",
+      "bytes": 21396,
+      "sha256": "459224552f635fa14e861871e20e37469fe0c3ccdd80d5f1372837692c5c974c",
+      "gitBlob": "551ca9e2e471e0e34e3a622c6772428fd60af372"
+    },
+    {
+      "path": "fonts/astasans-v3-79f3b5179f.woff2",
+      "bytes": 11116,
+      "sha256": "4a222f6694aa4e238d6cfdc980588e2e972a2d9778bbb8401e5e4ddf5ddb3001",
+      "gitBlob": "57e8e2eb9d396c5d287c61ecd3f893de50bc4c8f"
+    },
+    {
+      "path": "fonts/astasans-v3-7f2c0fd6c3.woff2",
+      "bytes": 28312,
+      "sha256": "3fcf41334a0f98fd41acf8d69c097b6731517113179dd8d63ee8eea41cbbd3f0",
+      "gitBlob": "7991362f03e18204a9a26c00b529f514803d6742"
+    },
+    {
+      "path": "fonts/astasans-v3-825271c5c8.woff2",
+      "bytes": 18168,
+      "sha256": "094144d1b4d2827228708f4c6dbe6d64daf574f2aa8699815a87da439a465822",
+      "gitBlob": "b6c13148407a16dad17aee6da3e231e09d620871"
+    },
+    {
+      "path": "fonts/astasans-v3-851e20a3b3.woff2",
+      "bytes": 17504,
+      "sha256": "a2c5701207bbb99bdccb80ffc0d0744e0b808aee7b2c55d1d52b5d38b0ed2246",
+      "gitBlob": "d003842b0eeec156bc75924b68e2873580fbfe0e"
+    },
+    {
+      "path": "fonts/astasans-v3-8f38ae3dd9.woff2",
+      "bytes": 19640,
+      "sha256": "a75c9613c26c38b03687f0c8c832d17e121964cb514a2687924e4362a78d7794",
+      "gitBlob": "ae74ce01719627d0e3d372148bdebfbe9c6e47eb"
+    },
+    {
+      "path": "fonts/astasans-v3-901dc51cc3.woff2",
+      "bytes": 24568,
+      "sha256": "8088babda62c8300dfb8ed7fb548f8522a51defe23d64138719e12fb3ab2534e",
+      "gitBlob": "be5711758b30571e61c86de8138db0a29188300b"
+    },
+    {
+      "path": "fonts/astasans-v3-929919e749.woff2",
+      "bytes": 27600,
+      "sha256": "1f5b030ba484871441c5e22d502bb296fd899c5af45fdcaf754d5c441d511918",
+      "gitBlob": "2aac9eb664ca8a195b71f093aaaa9144f734b8bb"
+    },
+    {
+      "path": "fonts/astasans-v3-92aeba1cab.woff2",
+      "bytes": 16788,
+      "sha256": "fd8af3cb92cb44b62b1be149d65e4302bd07c60e7297d8f050f22828c69dbbf1",
+      "gitBlob": "6a7c3d4ca6807f85b3f65a349914cb3bbe74467f"
+    },
+    {
+      "path": "fonts/astasans-v3-9a4c793b24.woff2",
+      "bytes": 23612,
+      "sha256": "14cf15085ba5da68533bd812799da344f16daf7ac71855bb3a79a395bfeb7a2c",
+      "gitBlob": "25d65d6987977b443ea3ee61e4dcef250671c217"
+    },
+    {
+      "path": "fonts/astasans-v3-a4385a0a72.woff2",
+      "bytes": 17944,
+      "sha256": "9e8661244204dfcfd19816c1406e5d6c1c5ba0c625e78bb5fec097ffe1c4df99",
+      "gitBlob": "dc729a5ecee5d52cacef5163a1424e83544a89a8"
+    },
+    {
+      "path": "fonts/astasans-v3-a5ea6e8950.woff2",
+      "bytes": 5276,
+      "sha256": "87ce03f878d85048cf12bd601f78851eb897721dc1b0796a40a4d2c7188c854d",
+      "gitBlob": "6b424ca02a682798240e03a4a1a81df87811e888"
+    },
+    {
+      "path": "fonts/astasans-v3-af4a5a4e4d.woff2",
+      "bytes": 3148,
+      "sha256": "f1c2f743239479b34ee09bd1fc7f6ec39b91b9a3f581aa48586b64250ceb024f",
+      "gitBlob": "c1fb47b45fefa21f2caae4c12898a5308748430c"
+    },
+    {
+      "path": "fonts/astasans-v3-af541ea99e.woff2",
+      "bytes": 24320,
+      "sha256": "c7c1e856468049037dec68db6b332151dbf1a54b0d9b690a715127262ca0554e",
+      "gitBlob": "6c2237a79688e45607ba26383a2a8250f4b84920"
+    },
+    {
+      "path": "fonts/astasans-v3-afec3539be.woff2",
+      "bytes": 19048,
+      "sha256": "6d7999b429246275e926660f2dfcacee5269d5f2f31e9874730b9a840c50e2c7",
+      "gitBlob": "6d5f888ed8aa00214c56824f71ab8204188eee43"
+    },
+    {
+      "path": "fonts/astasans-v3-b15eae3df3.woff2",
+      "bytes": 27188,
+      "sha256": "bc59de11410e6f39620bd52f7404b7fc66505e886ede73b84b18836c3199dc2a",
+      "gitBlob": "4d984cf6c16e4945f90432831318ca502caf5dbe"
+    },
+    {
+      "path": "fonts/astasans-v3-b2b6b6427f.woff2",
+      "bytes": 25540,
+      "sha256": "a62bb2ac939ec30b50c943d1e0df127ec083bd61c72110cd7fb782b346c76a1c",
+      "gitBlob": "e811f471fdc85efd6fac1f034adc00efdabeaac8"
+    },
+    {
+      "path": "fonts/astasans-v3-b463c90246.woff2",
+      "bytes": 20596,
+      "sha256": "e3a4dfe37cbcff2869c8e3e55008afa410bd89820396c9f1e558e5901ac2da07",
+      "gitBlob": "a0ff8c9b24728e17ca909cda67734ea53dba6598"
+    },
+    {
+      "path": "fonts/astasans-v3-b6967d3cc6.woff2",
+      "bytes": 7304,
+      "sha256": "c97994554492f82dad70518cc4ffb8d0eaa76c732d9033b2953247624256863f",
+      "gitBlob": "87902755404d6e37a3b63fee37ca45072b286c1f"
+    },
+    {
+      "path": "fonts/astasans-v3-b8a8e9e704.woff2",
+      "bytes": 23632,
+      "sha256": "03bc1f16ce69cd20e0c1c0a7cda135b69630131c54c8ce2409f847017bd424d4",
+      "gitBlob": "ab39e676cf96dfdfd035d7b0350b2c97d8b7baa4"
+    },
+    {
+      "path": "fonts/astasans-v3-bcd2de6050.woff2",
+      "bytes": 25344,
+      "sha256": "7f8442ee070a849b5bb258e866d09a737dfeb67658d371655943a1850de7d7c1",
+      "gitBlob": "84fd06d42280cf206cd24656bae37273446fbb10"
+    },
+    {
+      "path": "fonts/astasans-v3-c02233bd03.woff2",
+      "bytes": 13588,
+      "sha256": "2a0f8f94be1286bc9d6a1a7a667eb44eea21121b3cd6862e07b19f5aeb976362",
+      "gitBlob": "0e6434cbcabb712ca76f720d53a899506e3c7b53"
+    },
+    {
+      "path": "fonts/astasans-v3-c128fbd9c7.woff2",
+      "bytes": 19452,
+      "sha256": "26a2044963058d002a8a4e461923164a86b7c9cabb1425db428cc011654cc7fe",
+      "gitBlob": "4454bab301ff8235c608b006fb75eb515fc7738b"
+    },
+    {
+      "path": "fonts/astasans-v3-c50044ea02.woff2",
+      "bytes": 27004,
+      "sha256": "3f2770b07168fe871b8e43ee2831d81b4281a292a10a5e71b9c2555f4ca0a4a6",
+      "gitBlob": "114eb831ab2d5fcc12e5aec04a80a2b928bc03c7"
+    },
+    {
+      "path": "fonts/astasans-v3-c759830505.woff2",
+      "bytes": 18172,
+      "sha256": "f346d27d4053ef03e168bf6eaed7f4c03dc995e533f7806629d9851c31056a83",
+      "gitBlob": "5958c7ab3d8118e8498614de0a798169142e6f6b"
+    },
+    {
+      "path": "fonts/astasans-v3-cb349eb84f.woff2",
+      "bytes": 24684,
+      "sha256": "fc3f2e9cec0f303e0805d4151885b2645a7616b333c22d56af7cce31aca278de",
+      "gitBlob": "4539983e6b92b5ccdbd273a0f15a3d669c4164ac"
+    },
+    {
+      "path": "fonts/astasans-v3-cb9e0d3943.woff2",
+      "bytes": 25748,
+      "sha256": "334fd1a2e676e7bdae48aa758bcb7d74c41411dec46dc0b589acd5e7df6b5ba7",
+      "gitBlob": "5ba3df48503bff0a6e7addc9fef8b3b16b7f47a1"
+    },
+    {
+      "path": "fonts/astasans-v3-cf326968d0.woff2",
+      "bytes": 19032,
+      "sha256": "885fe872c7d6d53a8ebf80c657ef94123d0c6ef868820b121fe1225e5943269b",
+      "gitBlob": "61906be2ce6e94472956ebe2d23bf2536823bacd"
+    },
+    {
+      "path": "fonts/astasans-v3-d14f3ac977.woff2",
+      "bytes": 23220,
+      "sha256": "4bd020bc22fa4519c91caf77e7f119fab7b4a0151150a26dbba0056653f472a6",
+      "gitBlob": "2097c803abe48c5f313e420c87dbc37657c2ff16"
+    },
+    {
+      "path": "fonts/astasans-v3-d38915ad9a.woff2",
+      "bytes": 26620,
+      "sha256": "4df18fd48724dd1479e797415f034a37c5db9bc3b90d912300c19211cb52c6fd",
+      "gitBlob": "a190ea9e1c989fc30940ee31f95df79fa95ec0c4"
+    },
+    {
+      "path": "fonts/astasans-v3-d42be58dbb.woff2",
+      "bytes": 31700,
+      "sha256": "48396f0a0985100bdf4ffecaf386106fbe531f73785c2a41ceb029c3daf5de14",
+      "gitBlob": "341911e7183efcb7e7a53b81f0841c6555170aad"
+    },
+    {
+      "path": "fonts/astasans-v3-d7c307a279.woff2",
+      "bytes": 22524,
+      "sha256": "b573e62df3ded89107e473b5aa743e82d4b4936467c9bcf3e905220f7c4d892b",
+      "gitBlob": "ff81e23c1738b9ace2bc7c48d45061ba314a235c"
+    },
+    {
+      "path": "fonts/astasans-v3-dd997f40dc.woff2",
+      "bytes": 26852,
+      "sha256": "d759d1c0b1decb947568644fb223a6175c9ab367a654122d4a04dfa9678a0122",
+      "gitBlob": "59895d48d2d64c3cb4b91855409d6e54f21f9212"
+    },
+    {
+      "path": "fonts/astasans-v3-dee423807b.woff2",
+      "bytes": 25524,
+      "sha256": "9852d171c3288b4d8e88d331315c5fd2aec907450d1e9e8801c85ddae2bc0cf2",
+      "gitBlob": "13b78e30e8e8954dd0c33d357b5dbadd49b7e411"
+    },
+    {
+      "path": "fonts/astasans-v3-df2c4285e0.woff2",
+      "bytes": 17732,
+      "sha256": "ec5967f2494a4c1251d4cbbccad92cc88e33fc8e13c855048e40d39fe7de12a0",
+      "gitBlob": "0d57f4a5bca416b105651de7c0f62ad2a12772e5"
+    },
+    {
+      "path": "fonts/astasans-v3-e5f555eed1.woff2",
+      "bytes": 22184,
+      "sha256": "ad3079a2c2cef53a0ba3598f7c5a4ae9289982c8b8a426872395846e9fa08e25",
+      "gitBlob": "13d2d0eb2c54bc9c6696dd66f923e4d71c4fdeb7"
+    },
+    {
+      "path": "fonts/astasans-v3-e7b5ba2d70.woff2",
+      "bytes": 21916,
+      "sha256": "66d9eb8e0bcbdbc98a4121ece15de1a2a8cbabc7edb9626338d1cf597c2f2826",
+      "gitBlob": "06b579c00e45d0f99c44bd432f84e816e349c27a"
+    },
+    {
+      "path": "fonts/astasans-v3-ec39d0493f.woff2",
+      "bytes": 23336,
+      "sha256": "19c2af945047bfa429acbaaea94fdb0ee825a464f782c4e61e56e5b0e8edc4a7",
+      "gitBlob": "2d0f4475904a2b04cfc84700d8e3dddbde417058"
+    },
+    {
+      "path": "fonts/astasans-v3-ecb243ccea.woff2",
+      "bytes": 23760,
+      "sha256": "6ddf9e9f31a980e398c6f9afef217ae0aa13427204ed82a3631a787a6b698e98",
+      "gitBlob": "22ecf5db50bca54f0d69360b751ef6d4bbf4d99b"
+    },
+    {
+      "path": "fonts/astasans-v3-ee3ba9145e.woff2",
+      "bytes": 21564,
+      "sha256": "4329049dae4cb4bc87761cf2c2c3384e3c610b278488d91033aab7491936507c",
+      "gitBlob": "12841ede10cb6e1b8d653f6e5a89cf25afe3afcb"
+    },
+    {
+      "path": "fonts/astasans-v3-f18af342ec.woff2",
+      "bytes": 29232,
+      "sha256": "df3a2be2dfa676fe15c5bd28d41e98d8c2277826dd42869d8deadc54b17499ac",
+      "gitBlob": "0aed0f47799ad0c4922ffc1aa0d42790ae68c344"
+    },
+    {
+      "path": "fonts/astasans-v3-f1bc9dfa8e.woff2",
+      "bytes": 23716,
+      "sha256": "b8fa413ca031eeabd3d42ae6fe7b4f49730a44f98662b0d950a4ac5aa770064f",
+      "gitBlob": "53d688b2ec6d74cfdecdaad0878280d49477b60b"
+    },
+    {
+      "path": "fonts/astasans-v3-f45219d5c0.woff2",
+      "bytes": 27804,
+      "sha256": "73e902c7d4a6f6446874645ac9682750cae9803dad77a509856e07bb905aec77",
+      "gitBlob": "a0d2e6bd7c84ef26556ab8b7236638ae1cffabb4"
+    },
+    {
+      "path": "fonts/astasans-v3-f598cade4c.woff2",
+      "bytes": 13024,
+      "sha256": "b6fc94504bb0e6c8fe87d2e79cebdf4e3aa7f872129e0118da462f4352e486a8",
+      "gitBlob": "a7b61e1eb272d14467835fbf36a324b354a05595"
+    },
+    {
+      "path": "fonts/astasans-v3-f68a976d73.woff2",
+      "bytes": 22984,
+      "sha256": "a030e46e805ce96a8048dc93f7393fd8d2c6b6806d11e3c8b1fe2d8052f172d1",
+      "gitBlob": "ae88084771ba94085a2ed0904b2c52ddcaf93a5f"
+    },
+    {
+      "path": "fonts/astasans-v3-fa44d853e8.woff2",
+      "bytes": 23612,
+      "sha256": "489745be84dd180a1249d13b043259da78632ce0433efdd8e116eeb335339f95",
+      "gitBlob": "7cd3ac8d7fbc1f64cc0f4c0fae271b3ec186d177"
+    },
+    {
+      "path": "fonts/playwriteustrad-v11-562e88937e.woff2",
+      "bytes": 43456,
+      "sha256": "f7b3e5abfd828f1bdec4bb6bcf4e1420ea8c407ffcd2363d9f8984210359a949",
+      "gitBlob": "7a3f160a6d67e12cf543c5be0938fe175736b9d2"
+    },
+    {
+      "path": "templates/hwaro/CREDITS.md",
+      "bytes": 2740,
+      "sha256": "7dd7f5c3ee2d2cf798490dab2b17b4e04d297930a9c2e3b6d00944e636aa9a7f",
+      "gitBlob": "66fd1d19ab538ae5bb11ca1ef27e1611cc473afb"
+    },
+    {
+      "path": "templates/hwaro/LICENSE",
+      "bytes": 1076,
+      "sha256": "bf6dc1ef87d6f84fe3962bf6a46179cd9bbeb4c713a6caf024add08be792578b",
+      "gitBlob": "f88bd5f31f9c756b28d741478845dd7d189c1efe"
+    },
+    {
+      "path": "templates/hwaro/img/photo-1566705474094-5bf047ce2754-w580.webp",
+      "bytes": 63510,
+      "sha256": "f1b74c1f0f7c6b1c7a68b63d07a9236e4ef230f907b8471f832dd0d5ea64a6a2",
+      "gitBlob": "85407eec26fb0f295b0fb04627c6b12b5b124f6d"
+    },
+    {
+      "path": "templates/hwaro/img/photo-1575396459069-9d188287fed2-w400.webp",
+      "bytes": 27328,
+      "sha256": "1a210358aee0456a8da70f3b1f56e0aeb55a5a3ec9a033bf1e814f16f6ec7fff",
+      "gitBlob": "8522799a44a84b60179fa11c9c53041a19cb84a9"
+    },
+    {
+      "path": "templates/hwaro/img/photo-1584278858536-52532423b9ea-w400.webp",
+      "bytes": 28288,
+      "sha256": "5bb0865d05c03f53d718eb64db4ae589254027d2abda2877b95dee3b757095bd",
+      "gitBlob": "924d156e79f1afc9579db56bbacf32623b86b56a"
+    },
+    {
+      "path": "templates/hwaro/img/photo-1589854880846-842b8fe2ba4b-w640.webp",
+      "bytes": 22148,
+      "sha256": "bdb06c4d101fe9528e0f37059e10436866597adfc10c4a28d6599a846105e517",
+      "gitBlob": "99bbba3603f326ebb51dc085f3c37d0d17e7b972"
+    },
+    {
+      "path": "templates/hwaro/img/photo-1590189182193-1fd44f2b4048-w1200.webp",
+      "bytes": 55970,
+      "sha256": "078ee58493b883078bae97c050b3ccc7620353fab3bc21fe7b0d88c7a8586a03",
+      "gitBlob": "de20b54246fc1b998c9f526e2d7689e958bab2e4"
+    },
+    {
+      "path": "templates/hwaro/img/photo-1590189182193-1fd44f2b4048-w320.webp",
+      "bytes": 14878,
+      "sha256": "983c0eb01f21c8f49c82dee7b757648650d27436662e1e0e2d6e4a92c6e30f6d",
+      "gitBlob": "2a29440faed08b12fb47385b59f6220ccea958b8"
+    },
+    {
+      "path": "templates/hwaro/img/photo-1590189599125-67138c6509ef-w640.webp",
+      "bytes": 55322,
+      "sha256": "f0a2e43ae0d00eef8aba30e699f8d21a10b8946a40f670f24b79ee21a78dec5a",
+      "gitBlob": "de0eb99bc7893e5410de4e0e99d149e98ef43541"
+    },
+    {
+      "path": "templates/hwaro/img/photo-1600657057535-86cb937b65df-w640.webp",
+      "bytes": 52286,
+      "sha256": "91d687fb802551cf17233b04350581db653df85cd18716f0e40571133d1aa088",
+      "gitBlob": "1af1143bf1ffa73dbf320ecd08ef4550223d134a"
+    },
+    {
+      "path": "templates/hwaro/img/photo-1614119068601-483274e9dcb7-w190.webp",
+      "bytes": 17236,
+      "sha256": "d3ead1dc80f9053889cc231598a1ba49f5c3b1c29aedccfb1ab27d16c846721f",
+      "gitBlob": "a5eeb8b0b2dc03bfb9053a7b574470c2e6180614"
+    },
+    {
+      "path": "templates/hwaro/img/photo-1614119068601-483274e9dcb7-w340.webp",
+      "bytes": 39674,
+      "sha256": "212a7fb192573651e6df93564a37bbf8ed26c3ad53b0938375481029e76035e4",
+      "gitBlob": "d839c54c7d29994e2a152c90de83cfdf7cd1c24c"
+    },
+    {
+      "path": "templates/hwaro/img/photo-1624639644241-fb03ff7b30ce-w1200.webp",
+      "bytes": 96066,
+      "sha256": "119ab3d4bd15463f3c038244a92609187d9cef6fa67d0428d80bb7ad0f8e8c15",
+      "gitBlob": "2e62f7d76d0e2d682ef0cc9cc88f0b5e6d071a72"
+    },
+    {
+      "path": "templates/hwaro/img/photo-1624639644241-fb03ff7b30ce-w320.webp",
+      "bytes": 19062,
+      "sha256": "b29059a7bda854394c6e5fcac204fa32414167d87dda44fc4def45ce9c3680fd",
+      "gitBlob": "840fe94f3032cfd78e7bdc468f4c4c670d4893ff"
+    },
+    {
+      "path": "templates/hwaro/img/photo-1635363638580-c2809d049eee-w640.webp",
+      "bytes": 73166,
+      "sha256": "ccaa429e225ccdb655f7b150f5a00f28e841abb13a48fd44284e83e9517cbfa6",
+      "gitBlob": "9d8dcd85d39f063599d1496c715716675610443b"
+    },
+    {
+      "path": "templates/hwaro/img/photo-1639450430961-ab006ffcae87-w630.webp",
+      "bytes": 22566,
+      "sha256": "bb89c3099ffb5381e6d902276bc53c8754223e7285c5844fdad11bbe39869e59",
+      "gitBlob": "6e4cd7fc83fb60d4a57a108c631182821c300f61"
+    },
+    {
+      "path": "templates/hwaro/img/photo-1655839916314-1f9d3a667b19-w320.webp",
+      "bytes": 6478,
+      "sha256": "e20f5773a8c2903705ef14e79a039041a8248685436a26781ae95fb0ab1daa54",
+      "gitBlob": "522223c2ac981ba152922796ac8289b4a719a0bb"
+    },
+    {
+      "path": "templates/hwaro/img/photo-1661177866127-6b0c0d9e42e9-w1200.webp",
+      "bytes": 186634,
+      "sha256": "475b437e98e8cfaa04263bc6486fadaab77e61981ab1d592b0e5b0bac1d04537",
+      "gitBlob": "2a8babd307a4ebcbde858ac1cf0efee33c861965"
+    },
+    {
+      "path": "templates/hwaro/img/photo-1661177866127-6b0c0d9e42e9-w320.webp",
+      "bytes": 20754,
+      "sha256": "019e6e69edfbe8f685514ba31ec417e75dbaf392aae9fbed496bf1998df68143",
+      "gitBlob": "45b81159b874668e31d84326bfa524b15b68fb28"
+    },
+    {
+      "path": "templates/hwaro/img/photo-1662141048633-b52c0f2174fd-w640.webp",
+      "bytes": 32652,
+      "sha256": "762987cac25ad181342c3246673abc9003b304cef248f17ca64436e08be401ff",
+      "gitBlob": "671792fe480dcd89078e7b00c662b66d26c50a1f"
+    },
+    {
+      "path": "templates/hwaro/img/photo-1674788851120-c32360e4168c-w640.webp",
+      "bytes": 30354,
+      "sha256": "31c6277528a89835be86b7fe190657f9e4ba661c42016fdef28e3abf2744695c",
+      "gitBlob": "6737a62741c3daf2aed862237683a15e79d38e91"
+    },
+    {
+      "path": "templates/hwaro/img/photo-1677029969065-c9f4003a9ad5-w570.webp",
+      "bytes": 63622,
+      "sha256": "85da49de84807a60ecdb98c10ef22035597b4a965f459ebba118b1fe62958560",
+      "gitBlob": "75bf311eb18c20fc8ab09f9e029c507eb4b5d947"
+    },
+    {
+      "path": "templates/hwaro/img/photo-1678269367584-975ae35c3b16-w400.webp",
+      "bytes": 27800,
+      "sha256": "83d9cf59869f4893c90d49f8cac7f9f1a63654d12d180d4c8ba911acc2686b95",
+      "gitBlob": "c27244021b43122f53da3515ff670c38b4e35f6e"
+    },
+    {
+      "path": "templates/hwaro/img/photo-1695606452994-744d28349d71-w400.webp",
+      "bytes": 45650,
+      "sha256": "0f780dc8b28e5958e67c1bd31d4eeeaa2d251b45189fae9b0853f879d90da65e",
+      "gitBlob": "47fcee90006de5e414cffa194e948e89065f32a0"
+    },
+    {
+      "path": "templates/hwaro/img/photo-1708388064672-6536507fdf6e-w400.webp",
+      "bytes": 39514,
+      "sha256": "69a3c164815bfcf3d2c74cd73d877f9ce543d6af6b45c680e814312f4ae4bd47",
+      "gitBlob": "fe4ec63ce19f61a0b5d283bee2878602d9dce3fb"
+    },
+    {
+      "path": "templates/hwaro/img/photo-1708388464743-80126e9cdecf-w400.webp",
+      "bytes": 53822,
+      "sha256": "a8023b0017dcf3a35a94ec24ca6e17aa356f2a70a1036d6afa6408304b33da3f",
+      "gitBlob": "3f1fd37921377146ebfc1cc61944f59340118333"
+    },
+    {
+      "path": "templates/hwaro/img/photo-1716732361381-4033d8257ed7-w650.webp",
+      "bytes": 37066,
+      "sha256": "5520957f76dcd248d2bfc36ea46de8f1111d60ae3a147f746d19cfbb09098329",
+      "gitBlob": "50ccede3e9f2fc720f8415316d4d28124f4bfdc1"
+    },
+    {
+      "path": "templates/hwaro/img/photo-1718458206458-e66f4b99ee1f-w680.webp",
+      "bytes": 22616,
+      "sha256": "9f3c2091cc8e6a7d5c7b6ba124d0ed134af7e0a2bc9ef072ed41764d4f4a2e1f",
+      "gitBlob": "a0bb50bc493446457c6005e084620e395b685fd7"
+    },
+    {
+      "path": "templates/hwaro/img/photo-1723893905879-0e309c2a8e06-w400.webp",
+      "bytes": 43622,
+      "sha256": "f3ea238906257801a27828d0af297271cbf5a53426e0d19cf502406573d5f656",
+      "gitBlob": "4660ac0b650597dae3144dbc4b40c3ad877a8478"
+    },
+    {
+      "path": "templates/hwaro/img/photo-1760228865341-675704c22a5b-w400.webp",
+      "bytes": 32612,
+      "sha256": "da8cf2d357cb1723f886c43d85d5b956dc36fa6c7334d3685c457d4e482675fc",
+      "gitBlob": "5a643a5a7b62289f7e860ed0a40b27265cf55dff"
+    },
+    {
+      "path": "templates/hwaro/img/photo-1761026968170-de145510ca84-w320.webp",
+      "bytes": 14842,
+      "sha256": "f90a5c69c5fe49d861f6ec523b8531e6301277a96d54936dce78e9691ef11eec",
+      "gitBlob": "2a7a161c6b063fa289e99bd01cca00bed605c9b0"
+    },
+    {
+      "path": "templates/hwaro/img/photo-1761303506087-9788d0a98e87-w800.webp",
+      "bytes": 110676,
+      "sha256": "1b7357268d64b0640045ac0ae3a61244fe01ffa95c26ad676cf762d909027474",
+      "gitBlob": "78c605fe059eeec64dc3a2147acb3de7d841216e"
+    },
+    {
+      "path": "templates/hwaro/img/photo-1765582870011-ff3cfdb06700-w640.webp",
+      "bytes": 80036,
+      "sha256": "bc6311e56812eef68d9b7252d890e8de2c06ea5f7cfa844d9a0914addae535d2",
+      "gitBlob": "67921beafafb8600baa9b1e21f2aa8ace6fc0ef6"
+    },
+    {
+      "path": "templates/hwaro/img/photo-1781934909002-e2df1f0caf76-w560.webp",
+      "bytes": 52524,
+      "sha256": "676a90b76d618db62dc21c74504a08dfe11d457f297dadde314ea1a2e3e752be",
+      "gitBlob": "2552e8e29efa1a27d15c6ce9dc3c074b2245fad5"
+    },
+    {
+      "path": "templates/hwaro/img/photo-1783254995749-e00bc71b5d21-w740.webp",
+      "bytes": 101888,
+      "sha256": "ec34aa07fe2478b8d058fa381d0415d4dac10ef98e32c49d25e79c5bfc9d7998",
+      "gitBlob": "a2ab97725d534478e54da3d5dcea3b90c0105a26"
+    },
+    {
+      "path": "templates/hwaro/img/photo-1786300737350-6610e1ba3733-w320.webp",
+      "bytes": 14974,
+      "sha256": "b63bff5852f6c166b221c1b277daa8b86c1d0ab06984367a0ce7b7de246e34a2",
+      "gitBlob": "ac383266cf3b5f8a3c2006d4a7d10d72ab4b4d44"
+    },
+    {
+      "path": "templates/hwaro/img/photo-1790427147937-50705ef373ec-w1200.webp",
+      "bytes": 147454,
+      "sha256": "8d19058488c74c66ba867a92c3b865a75560682c829c70dcc5d42376347c8e6b",
+      "gitBlob": "226dae8d3081566440157322af3ce32110eb5556"
+    },
+    {
+      "path": "templates/hwaro/img/photo-1790427147937-50705ef373ec-w320.webp",
+      "bytes": 19314,
+      "sha256": "f938ff21d259db09665a98f860560134da1e4d3520210c85e761d5fa3a43d22e",
+      "gitBlob": "5ff5997e53ec76ac3a3637bb18ad944c5d099ad5"
+    },
+    {
+      "path": "templates/hwaro/img/photo-1791122933975-5e1347f1eead-w680.webp",
+      "bytes": 53148,
+      "sha256": "a2529048a61f8ca1e4f1d315b6c4e853e168ae932015e8c67bf8e4c1e56725a3",
+      "gitBlob": "7f292aa7b9c481c9f294b95b410a727616f94be7"
+    },
+    {
+      "path": "templates/hwaro/index.html",
+      "bytes": 180570,
+      "sha256": "6b66feec4883708cc1fd0b08b9a52b301339d93cd1bfa22859e513a0381cc69d",
+      "gitBlob": "895caaa7aa93cc08a70bceb61e6402a551d718a2"
+    }
+  ],
+  "fontLicenses": [
+    {
+      "path": "astasans-OFL.txt",
+      "bytes": 4389,
+      "sha256": "2448ea782a6364d571a4848c34db8a042311f44c78cf00265888db19ea10d5a4",
+      "gitBlob": "9a672b7bf950586c6fa3741a0ea162bc1e98ae88"
+    },
+    {
+      "path": "playwriteustrad-OFL.txt",
+      "bytes": 4393,
+      "sha256": "0370f5946020846b0ca65e44950d11411ea3bd3c4c0d755916470f9f96cd8cb8",
+      "gitBlob": "1efea058d1f0a4b42bfb660f2077256bc43d6079"
+    }
+  ],
+  "designSource": {
+    "repo": "8bsite/korean-restaurant-website-template",
+    "commit": "f7aa00fd8ac36a9f4a66dba1d047ff90e5be99c1",
+    "license": "MIT"
+  }
+}

@@ -1,0 +1,28 @@
+# Verbindliche Qualitätsregel: Inhaltsänderung ist keine Neugestaltung
+
+**Entscheidung des Owners, 20.12.2026:** Die installierten zwölf Branchenvorlagen
+sollen vollständig und mit ihren ursprünglichen Animationen erhalten bleiben.
+Nur unsinnige, unprofessionelle oder unpassende Inhalte dürfen redaktionell
+korrigiert werden. Der vereinfachte Renderer aus PR #101 war für die
+Vorlagengalerie deshalb eine Regression.
+
+- Die gepinnten MIT-Quellvorlagen in `vendor/` sind unverändert und bleiben die
+  Referenz. CSS, Schriftarten, Bilder, Navigation, Abschnittsreihenfolge,
+  Layout-Markup, data-8b-Motion-Attribute und Originalruntime bleiben
+  unverändert. Keine automatische Entfernung vollständiger Abschnitte.
+- Die redaktionellen Änderungen stehen mit erwartetem Originaltext und Ersatz
+  in `composer/native-copy.mjs`. Bei einem geänderten Original muss der Build
+  abbrechen; niemals positionsblind überschreiben. Die Beispieltexte bleiben
+  in der Originalsprache, damit die Typografie und die Wortmarken passen.
+- Die veröffentlichten vollständigen Vorlagen unter `templates/` und
+  `branchen/` nutzen dieselbe geprüfte Textbasis. Die Abschnittsgalerie zeigt
+  dieselbe Version. Beispielpreise, Platzhalter, Team, Orte und Referenzen
+  sind ausdrücklich fiktiv; keine Buchung oder echte Kundenanfrage in einer
+  Branchenvorschau, aber die Formularstruktur und die native Bewegung bleiben.
+- Freigegebene echte Kundendaten (Leistungen, Preise, Standort, Qualifikationen,
+  Bilder und rechtliche Angaben) sind Voraussetzung für eine Kundenwebsite;
+  keine erfundenen Erfolge oder Garantien. Bestehende individuelle Angebote
+  behalten ihre separate Intake-, Ablauf- und Freigabelogik.
+- Regressionstest vergleicht **alle Originalabschnitte, Tagfolge, sämtliche
+  CSS-Blöcke und die exakte Originalruntime** auf jeder der zwölf Seiten.
+  Browserprüfung zusätzlich auf Desktop und Mobilgeräten.

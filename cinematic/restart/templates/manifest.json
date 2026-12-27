@@ -1,0 +1,264 @@
+{
+ "schema": "maschine-os/template-library@1",
+ "note": "Free open-source 3D/cinematic templates. Upstream files are kept verbatim under upstream/<dir>/ (sha256 below); every change is a documented patch in patches.mjs or an own file.",
+ "vendor": {
+  "three": {
+   "package": "three@0.186.1",
+   "license": "MIT",
+   "files": [
+    "build/three.webgpu.js",
+    "build/three.core.js",
+    "build/three.tsl.js",
+    "examples/jsm/geometries/RoundedBoxGeometry.js",
+    "examples/jsm/tsl/display/BloomNode.js",
+    "LICENSE"
+   ],
+   "servedAt": "cinematic-assets/vendor/three-r186/",
+   "note": "byte-identical to the copies bundled in the upstream template repos"
+  },
+  "lenis": {
+   "package": "lenis@1.3.30",
+   "license": "MIT",
+   "files": [
+    "dist/lenis.min.js",
+    "LICENSE"
+   ],
+   "servedAt": "cinematic-assets/vendor/lenis-1.3.30/"
+  },
+  "gsap": {
+   "package": "gsap@3.15.0",
+   "license": "GSAP Standard 'No Charge' License (https://gsap.com/standard-license) - not OSI; free incl. commercial use; GSAP already used site-wide",
+   "files": [
+    "dist/gsap.min.js",
+    "dist/ScrollTrigger.min.js",
+    "dist/ScrollSmoother.min.js",
+    "dist/SplitText.min.js"
+   ],
+   "servedAt": "cinematic-assets/vendor/gsap-3.15.0/",
+   "note": "byte-identical to the copies bundled in codrops/3DCarousel and codrops/CinemaSeatPreview"
+  }
+ },
+ "templates": [
+  {
+   "id": "kinosaal",
+   "version": "1.0.0",
+   "title": "Kinosaal & Event-Sitzwahl",
+   "profile": "experience",
+   "industry": [
+    "events",
+    "kino",
+    "theater",
+    "konferenz",
+    "stadion"
+   ],
+   "renderer": "three.js r186 WebGPURenderer (WebGL 2 fallback inside three.js)",
+   "upstream": {
+    "repo": "https://github.com/codrops/CinemaSeatPreview",
+    "commit": "c1944e38e6d83c6ef303b8f3a0ccc28288aaf9e7",
+    "license": "MIT",
+    "copyright": "Copyright (c) 2009 - 2026 Codrops",
+    "licenseFile": "licenses/codrops-CinemaSeatPreview-LICENSE.txt",
+    "dir": "cinema-seat-preview",
+    "files": {
+     "css/base.css": "a2be471d3cbf2404feaeea816de0c60c65a89be9e69ebb22596b5b35a21c3b84",
+     "js/app.js": "15fc5eff965a0c60ddf4217dbab17b73932dc12b90c66fbf8b3007f2680f46cb",
+     "js/audience.js": "4751625a65bfcf39fd980c58635599ea61fc01a98de26c712f0015035a7c3757",
+     "js/audio.js": "347063c3c1af4dd6e7aa8e88ad9cc1acc1c8c88e1edd4ee395da2146e2dba565",
+     "js/cues.js": "34a5620ee4978f997644608025ed75bc0e94ae035d23dc2f3614ef567bc82870",
+     "js/effects.js": "8ea3e95374297a33c7f6fbdaf9aac7ebfe159c4129d078739594db24b29eb0ab",
+     "js/film.js": "54deb36efe97299cc9a4eed8acc21cf655ac75291af007ce91c03dc65a0623c7",
+     "js/gyro.js": "1ef2147575e66e2117d4557887be28fdfc533e8e31dfd843dcb17a9cef2641cd",
+     "js/layout.js": "7eb11743ebef68f82a2e1b528e3544b625ce396fe45a5148e5e1ce571c28bad6",
+     "js/light.js": "42a1f328f895b0b84cfdaedbbc7b70d84e376193d38774784842fd37ada3c108",
+     "js/map.js": "603fbac5996303d3aada02135cde523e52a7183e9d07e281b0eab617984159bf",
+     "js/preview.js": "a8712693177dd6b066ba2b56f59367e5593fd2c845d15d243e402e8f9de51f68",
+     "js/rig.js": "b0ddedf7c7f104dd03faa50de88a73e9fe4638e042a54dcea80cbd87b7d1e40b",
+     "js/room.js": "aed6941fd90da133f997e1448abd6a4e2c0f2d27ef512bd352db0acf66a02259",
+     "js/seats.js": "6f27eae24a3c4b7d12317ea92bdcbdd54ed4f650e83a55a2b56e511e64d480ab"
+    },
+    "notShipped": [
+     "js/film.js"
+    ]
+   },
+   "ownFiles": [
+    "index.html",
+    "entry.mjs",
+    "kinosaal.css",
+    "js/showreel.js",
+    "js/showreel-audio.js"
+   ],
+   "droppedAssets": [
+    {
+     "path": "assets/charge.mp4",
+     "reason": "film cut of Blender Studio 'Charge' (CC BY 4.0, ~9 MB) - not in the permissive allow-list; replaced by own procedural showreel (showreel.js)"
+    },
+    {
+     "path": "assets/charge-poster.jpg",
+     "reason": "frame of the same film; replaced by a painted poster"
+    },
+    {
+     "path": "Google Fonts Inter (hotlink)",
+     "reason": "no remote fonts; system font stack"
+    },
+    {
+     "path": "js/lib/*",
+     "reason": "vendored three/gsap copies replaced by identical pinned npm packages (three@0.186.1, gsap@3.15.0)"
+    }
+   ],
+   "changes": [
+    "German UI copy and brand shell",
+    "booking turned into a clearly marked demo selection (no booking, no payment) with CTA to the contact path",
+    "film and poster replaced by own procedural showreel timed to the unchanged 4D cue track",
+    "film soundtrack replaced by a synthesized pad through the unchanged spatial audio chain"
+   ],
+   "contentSlots": [
+    "title",
+    "meta",
+    "showreel chapters",
+    "CTA href"
+   ],
+   "assetSlots": [
+    "showreel (procedural or own video)",
+    "seat layout (layout.js)"
+   ],
+   "fallback": "2D page with the same CTAs when reduced motion is set, WebGL 2 is missing, or the engine fails",
+   "integrations": "none (no booking, no payment, no network requests)",
+   "status": "Konzept-Schablone, technisch geprüft; nicht visuell abgenommen"
+  },
+  {
+   "id": "galerie",
+   "version": "1.0.0",
+   "title": "Leistungs-Galerie (begehbare Halle)",
+   "profile": "experience",
+   "industry": [
+    "portfolio",
+    "agentur",
+    "galerie",
+    "immobilien",
+    "handel"
+   ],
+   "renderer": "three.js r186 WebGPURenderer + TSL (WebGL 2 fallback inside three.js), Lenis endless scroll, GSAP ticker",
+   "upstream": {
+    "repo": "https://github.com/codrops/DepthScrollEffects",
+    "commit": "e785467bc847cd25d557aa35b40aa34df58160a7",
+    "variation": "10 (easels)",
+    "license": "MIT",
+    "copyright": "Copyright (c) 2009 - 2026 Codrops",
+    "licenseFile": "licenses/codrops-DepthScrollEffects-LICENSE.txt",
+    "dir": "depth-scroll-effects",
+    "files": {
+     "css/base.css": "ae4162d1ee915b59c046767610f9dcf5f3a6c3512dcc5c7f88b4925c089985ec",
+     "css/panel.css": "70c55d6be25598b9f8dd4a579d425c5d63780b79d61998214ca5f47cb68bddf2",
+     "js/corridor.js": "e7a609d8b9755e53da894919506867bd77a19669edbea90fe4bf742449766d47",
+     "js/demo.js": "191b07f21e23f700b185281db34ab35f647ad42e006b28649334443ccbd5954d",
+     "js/easels.js": "2638c78c175504c19e838f842d744f49d8483136cd5b6f6c9d6b8409d42ab96b",
+     "js/index10.js": "dafb5212278d2ff335b23a3b97065cb0517b4274655d2b827e2269ea854b2045",
+     "js/panel.js": "e5c06fc90bee47743be754e44458f6e074ab8e7c04ad5fea1a1f1cd8e6076616",
+     "js/scene.js": "8d024d390b89673e2f8beef605a0beea0577c9f260abf5081ca7843bad36aa88",
+     "js/spring.js": "73c3748a5c27bdd32d8f44c58bcd2dc58c1563cb98ddc9db41cdb44b7e0e141b",
+     "js/tilt.js": "133c7da3549bd094860847282a0ab66511bc41a0007cd39d3c3acd1330ddb852",
+     "js/utils.js": "246f9f924af7125cfe9457fecd706eb24c02cd5494d77bd2f3665ff730b9d12e",
+     "js/view.js": "82181bd2ebce975d93a9822b3e5bdff9c908cf788df18676591b4d830670b92f"
+    }
+   },
+   "ownFiles": [
+    "index.html",
+    "entry.mjs",
+    "galerie.css"
+   ],
+   "droppedAssets": [
+    {
+     "path": "img/*.webp",
+     "reason": "Midjourney-generated pictures without a reusable licence; replaced by own procedural service artwork (shared/brand-art.mjs)"
+    },
+    {
+     "path": "fonts/HostGrotesk-Latin.woff2",
+     "reason": "SIL OFL 1.1, not in the permissive allow-list; system font fallback"
+    },
+    {
+     "path": "js/three.*.min.js, gsap.min.js, lenis.min.js, Observer.min.js",
+     "reason": "replaced by pinned npm packages (three 0.186.1, lenis 1.3.30, gsap 3.15.0)"
+    }
+   ],
+   "changes": [
+    "German brand shell, service navigation and CTAs",
+    "pictures are the ten MASCHINE OS service worlds painted at runtime",
+    "designer settings panel hidden",
+    "font face points to a local font only"
+   ],
+   "contentSlots": [
+    "pictures (title, kicker, colour)",
+    "service links",
+    "CTA href"
+   ],
+   "assetSlots": [
+    "pictures (own photos or procedural)"
+   ],
+   "fallback": "2D service grid with the same links and CTAs",
+   "integrations": "none",
+   "status": "Konzept-Schablone, technisch geprüft; nicht visuell abgenommen"
+  },
+  {
+   "id": "karussell",
+   "version": "1.0.0",
+   "title": "3D-Produktkarussell",
+   "profile": "product",
+   "industry": [
+    "e-commerce",
+    "mode",
+    "produkt",
+    "katalog"
+   ],
+   "renderer": "CSS 3D transforms + GSAP ScrollTrigger/ScrollSmoother/SplitText, WebGL 2 grid transition",
+   "upstream": {
+    "repo": "https://github.com/codrops/3DCarousel",
+    "commit": "6b4ecd8d8609f170da38f7067767486fb70180ed",
+    "license": "MIT",
+    "copyright": "Copyright (c) 2009 - 2026 Codrops",
+    "licenseFile": "licenses/codrops-3DCarousel-LICENSE.txt",
+    "dir": "3d-carousel",
+    "files": {
+     "css/base.css": "5a399cdeddc4b4a1af6353f876efcb8caf69de75cbfbee25ac859145edbae4a0",
+     "js/gridTransition.js": "292b8adce372a7d7cc55a3e192371c0b6262fd093a69105f6ce1f992984719f7",
+     "js/index.js": "c35e270c012e88c05a3b1ac7e881b091ead09e5ac2ef1d046a4d01ef5ed97a05",
+     "js/utils.js": "435e5c1d18e605a281296e03f3cf0a04cb1cb3e8b275795c8d73ebcc44db111b"
+    }
+   },
+   "ownFiles": [
+    "index.html",
+    "entry.mjs",
+    "karussell.css"
+   ],
+   "droppedAssets": [
+    {
+     "path": "assets/img*.webp",
+     "reason": "Midjourney-generated pictures without a reusable licence; replaced by own procedural artwork"
+    },
+    {
+     "path": "Adobe Fonts forma-djr-mono (use.typekit.net hotlink)",
+     "reason": "proprietary font service; system monospace"
+    },
+    {
+     "path": "js/gsap.min.js 3.15 + plugins",
+     "reason": "gsap@3.15.0 from npm (identical)"
+    }
+   ],
+   "changes": [
+    "five service worlds as carousels, previews with service facts and CTAs",
+    "German brand shell and end CTA section"
+   ],
+   "contentSlots": [
+    "scenes (title, cards)",
+    "preview facts",
+    "CTA href"
+   ],
+   "assetSlots": [
+    "card pictures (own photos or procedural)"
+   ],
+   "fallback": "2D card grid with the same links and CTAs",
+   "integrations": "none",
+   "status": "Konzept-Schablone, technisch geprüft; nicht visuell abgenommen"
+  }
+ ],
+ "rollback": "Remove the V140 block from build.sh; nothing else on the site depends on the template library."
+}

@@ -1,0 +1,296 @@
+[
+  {
+    "id": "warehouse",
+    "area": "Logistik",
+    "title": "Wareneingang prüfen",
+    "project": "logistik",
+    "caseId": "wareneingang",
+    "fields": [
+      [
+        "article",
+        "Artikel",
+        "text",
+        "Artikel A"
+      ],
+      [
+        "ordered",
+        "Bestellte Menge",
+        "number",
+        120
+      ],
+      [
+        "delivered",
+        "Gelieferte Menge",
+        "number",
+        116
+      ]
+    ]
+  },
+  {
+    "id": "office",
+    "area": "Büro & Kundenservice",
+    "title": "E-Mail-Entwurf",
+    "project": "office",
+    "caseId": "mail",
+    "fields": [
+      [
+        "name",
+        "Anrede / Name",
+        "text",
+        "Kundenteam"
+      ],
+      [
+        "subject",
+        "Anliegen",
+        "text",
+        "Lieferstatus"
+      ],
+      [
+        "missing",
+        "Benötigte Information",
+        "text",
+        "Bestellnummer"
+      ]
+    ]
+  },
+  {
+    "id": "sales",
+    "area": "Vertrieb",
+    "title": "Angebot kalkulieren",
+    "project": "sales",
+    "caseId": "dachkraft",
+    "fields": [
+      [
+        "service",
+        "Leistung",
+        "text",
+        "Prozessanalyse"
+      ],
+      [
+        "hours",
+        "Stunden",
+        "number",
+        12
+      ],
+      [
+        "rate",
+        "Stundensatz in EUR",
+        "number",
+        75
+      ]
+    ]
+  },
+  {
+    "id": "shop",
+    "area": "E-Commerce",
+    "title": "Deckungsbeitrag berechnen",
+    "project": "shop",
+    "caseId": "shopify",
+    "fields": [
+      [
+        "product",
+        "Produkt / Angebot (Beispielname)",
+        "text",
+        "Musterprodukt"
+      ],
+      [
+        "price",
+        "Netto-Verkaufspreis (EUR)",
+        "number",
+        35
+      ],
+      [
+        "cost",
+        "Wareneinsatz (EUR)",
+        "number",
+        12
+      ],
+      [
+        "fees",
+        "Variable Kosten (EUR)",
+        "number",
+        5
+      ],
+      [
+        "units",
+        "Menge",
+        "number",
+        100
+      ]
+    ]
+  },
+  {
+    "id": "workflow",
+    "area": "Automatisierung",
+    "title": "Workflow spezifizieren",
+    "project": "automation",
+    "caseId": "make",
+    "fields": [
+      [
+        "trigger",
+        "Auslöser",
+        "text",
+        "Neue Bestellung"
+      ],
+      [
+        "source",
+        "Quelle",
+        "text",
+        "Shop"
+      ],
+      [
+        "target",
+        "Ziel",
+        "text",
+        "Auftragsverwaltung"
+      ],
+      [
+        "rule",
+        "Prüfregel",
+        "text",
+        "Bestellnummer vorhanden"
+      ]
+    ]
+  },
+  {
+    "id": "marketing",
+    "area": "Marketing",
+    "title": "Kampagnenbriefing",
+    "project": "social",
+    "caseId": "tiktok",
+    "fields": [
+      [
+        "product",
+        "Produkt / Angebot",
+        "text",
+        "Digitale Prozessberatung"
+      ],
+      [
+        "audience",
+        "Zielgruppe",
+        "text",
+        "Logistikbetriebe"
+      ],
+      [
+        "channel",
+        "Kanal",
+        "text",
+        "LinkedIn"
+      ],
+      [
+        "goal",
+        "Ziel",
+        "text",
+        "Projektanfragen"
+      ]
+    ]
+  },
+  {
+    "id": "web",
+    "area": "Web & Funnel",
+    "title": "Landingpage strukturieren",
+    "project": "web",
+    "caseId": "landing",
+    "fields": [
+      [
+        "offer",
+        "Angebot",
+        "text",
+        "Prozessoptimierung"
+      ],
+      [
+        "problem",
+        "Kundenproblem",
+        "text",
+        "Doppelte Datenerfassung"
+      ],
+      [
+        "benefit",
+        "Nutzen",
+        "text",
+        "Weniger Übertragungsarbeit"
+      ]
+    ]
+  },
+  {
+    "id": "dev",
+    "area": "Softwareentwicklung",
+    "title": "Review-Plan erstellen",
+    "project": "dev",
+    "caseId": "patch",
+    "fields": [
+      [
+        "scope",
+        "Änderungsumfang",
+        "text",
+        "Validierung des Eingabeformulars"
+      ],
+      [
+        "risk",
+        "Risiko",
+        "text",
+        "Fehlerhafte Datenübernahme"
+      ],
+      [
+        "test",
+        "Erfolgskriterium",
+        "text",
+        "Ungültige Eingaben werden abgewiesen"
+      ]
+    ]
+  },
+  {
+    "id": "media",
+    "area": "Medienproduktion",
+    "title": "Storyboard vorbereiten",
+    "project": "production",
+    "caseId": "media",
+    "fields": [
+      [
+        "topic",
+        "Thema",
+        "text",
+        "Vom Wareneingang zum Klärfall"
+      ],
+      [
+        "audience",
+        "Zielgruppe",
+        "text",
+        "Lagerleitung"
+      ],
+      [
+        "duration",
+        "Videolänge in Sekunden",
+        "number",
+        30
+      ]
+    ]
+  },
+  {
+    "id": "control",
+    "area": "Unternehmenssteuerung",
+    "title": "Auftrag & Freigabe vorbereiten",
+    "project": "control",
+    "caseId": "review",
+    "fields": [
+      [
+        "task",
+        "Auftrag",
+        "text",
+        "Bestandsdifferenzen prüfen"
+      ],
+      [
+        "owner",
+        "Verantwortlich",
+        "text",
+        "Lagerleitung"
+      ],
+      [
+        "acceptance",
+        "Abnahmekriterium",
+        "text",
+        "Abweichungen dokumentiert"
+      ]
+    ]
+  }
+]
