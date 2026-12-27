@@ -66,8 +66,12 @@ export async function makeDisposableV2Runtime({pool,commit}={}){
  return fromPool({pool,commit,database:'customer_ci',testOnly:true});
 }
 function repoReady(bindingRepo,artifactRepo,testOnly){
- const bk=testOnly?'synthetic_ci_binding':'private_verified_binding',ak=testOnly?'synthetic_ci_artifact':'private_html_artifact';
- return bindingRepo?.available===true&&bindingRepo.kind===bk&&typeof bindingRepo.loadStoredBinding==='function'&&artifactRepo?.available===true&&artifactRepo.kind===ak&&typeof artifactRepo.put==='function'&&typeof artifactRepo.get==='function';
+ // Shape labels are not proof of a real owner-bound binding or immutable
+ // private artifact store. Until a separately verified implementation exists,
+ // production must stay unavailable; the isolated disposable HTTP fixture is
+ // the only accepted synthetic repository context.
+ if(testOnly!==true)return false;
+ return bindingRepo?.available===true&&bindingRepo.kind==='synthetic_ci_binding'&&typeof bindingRepo.loadStoredBinding==='function'&&artifactRepo?.available===true&&artifactRepo.kind==='synthetic_ci_artifact'&&typeof artifactRepo.put==='function'&&typeof artifactRepo.get==='function';
 }
 /** Existing V2 draft receipt route only. Repository interfaces must be trusted
  * and independently provisioned before availability; do not pretend this

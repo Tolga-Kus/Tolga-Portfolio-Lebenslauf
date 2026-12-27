@@ -39,3 +39,27 @@ test('native runtime only resolves explicit, current, commit-bound tenant grants
 test('missing database driver does not activate or break public gateway',async()=>{
  const r=await makeNativeRuntime({env,loadPg:async()=>{throw Error('driver absent')}});assert.equal(r.available,false);assert.equal(r.resolveNativeCapability,null);
 });
+
+test('verified V2 runtime and structural repository labels cannot activate production',async()=>{
+ const {makeNativeV2Runtime,makeNativeV2GatewayService}=await import('./jarvis-v2-gateway-runtime.mjs');
+ const v2Env={CUSTOMER_JARVIS_NATIVE_PROTOCOL:'v2',CUSTOMER_JARVIS_V2_CORE_PROJECT_REF:'auhccyenplvtcxxjicjg',CUSTOMER_JARVIS_V2_CORE_COMMIT:commit,CUSTOMER_JARVIS_V2_DRAFT_CHANNEL_SECRET:'bc'.repeat(32),CUSTOMER_JARVIS_V2_DB_HOST:'db.nflwfylmyhyxsdozkkwy.supabase.co',CUSTOMER_JARVIS_V2_DB_PASSWORD:'fixture-only-not-a-real-password-0000',CUSTOMER_JARVIS_V2_DB_CA:'-----BEGIN CERTIFICATE-----fixture'};
+ for(const k of ['CUSTOMER_JARVIS_V2_ENABLED','CUSTOMER_JARVIS_V2_STORAGE_VERIFIED','CUSTOMER_JARVIS_V2_CORE_DESTINATION_VERIFIED','CUSTOMER_JARVIS_V2_DB_SSL_ENFORCEMENT_CONFIRMED','CUSTOMER_JARVIS_V2_BINDING_REPO_VERIFIED','CUSTOMER_JARVIS_V2_HTML_STORAGE_VERIFIED','CUSTOMER_AGENT_QUEUE_RLS_VERIFIED'])v2Env[k]='true';
+ let queries=0,effects=0;
+ const unavailable=()=>{effects++;throw Error('synthetic unavailable repository')};
+ class Pool{
+  async connect(){return {query:async(sql)=>{queries++;if(sql.startsWith('select current_user'))return {rows:[{...identity,runtime:'customer_jarvis_v2_runtime',login:'customer_jarvis_v2_login'}]};return {rows:[]}},release:()=>{}}}
+  async end(){}
+ }
+ const runtime=await makeNativeV2Runtime({env:v2Env,Pool});
+ assert.equal(runtime.available,true);assert.equal(runtime.testOnly,false);
+ const before=queries;
+ try{
+  for(const [bindingKind,artifactKind] of [['private_verified_binding','private_html_artifact'],['synthetic_ci_binding','synthetic_ci_artifact']]){
+   const service=makeNativeV2GatewayService({env:v2Env,runtime,bindingRepo:{available:true,kind:bindingKind,loadStoredBinding:unavailable},artifactRepo:{available:true,kind:artifactKind,put:unavailable,get:unavailable},upstream:unavailable});
+   assert.equal(service.available,false);
+   assert.equal((await service.history()).status,503);assert.equal((await service.exchange()).status,503);
+   assert.equal(service.resolveCapability,null);
+  }
+  assert.equal(queries,before);assert.equal(effects,0);
+ }finally{await runtime.close()}
+});
