@@ -1,0 +1,206 @@
+{
+  "schemaVersion": 1,
+  "repositoryCommit": "fcee0d35779450d6493216981d4b5d00357c6199",
+  "template": "undertone",
+  "files": [
+    {
+      "path": "fonts/bricolagegrotesque-v9-002c0a3fe9.woff2",
+      "bytes": 21368,
+      "sha256": "4795354a95ca15461f4192f65f77efe0543821f665eced9ee79c8355deb69828",
+      "gitBlob": "e900ae96d21a86a5323e27e38c3d9b6e9354178c"
+    },
+    {
+      "path": "fonts/bricolagegrotesque-v9-08151b2c31.woff2",
+      "bytes": 10280,
+      "sha256": "038c88afb2819e070926c1033223c4b3874e7dea0492b6fd8e612a384ef75cb3",
+      "gitBlob": "a17e57145f72b716a86cf22f5a9ac36c2bd3ea75"
+    },
+    {
+      "path": "fonts/bricolagegrotesque-v9-33ce96f85b.woff2",
+      "bytes": 4900,
+      "sha256": "265cd90382a9c5609ccf49edcd656e7ced5bc94adeb68ee440175af893939a4e",
+      "gitBlob": "dba89fd368b8362ee037dce9d0f5b50640b1842b"
+    },
+    {
+      "path": "fonts/geist-v5-12f11dbf30.woff2",
+      "bytes": 15084,
+      "sha256": "6894439694946a589d157ece003086960a6a4013d74a813dab7602efdb3d8c09",
+      "gitBlob": "4b7a2bec63a95ed108dd2e8e79337bb6a2bfaf77"
+    },
+    {
+      "path": "fonts/geist-v5-1ea7c16f7c.woff2",
+      "bytes": 16512,
+      "sha256": "824f485b5d26e2f2da3c2b236132ece1bc8e4e43373452950bb0e40548b4313f",
+      "gitBlob": "ba90e209496d19069f05deeedac672fe02e1314e"
+    },
+    {
+      "path": "fonts/geist-v5-553cbc164d.woff2",
+      "bytes": 29400,
+      "sha256": "19f9c92546aa300c312235e3125af1b81394d8db9a4bc4a425cd5b641d2d54e1",
+      "gitBlob": "991445d78ae619a7378ff219385588c7811c88ab"
+    },
+    {
+      "path": "fonts/geist-v5-79f5a1879f.woff2",
+      "bytes": 7420,
+      "sha256": "2317fa4bb293c9c0b110e18315d529235c47a0ddd3338cea3d8c7955e927899e",
+      "gitBlob": "4c462958aa6c743b29bfa5cd4d45d6931be218ed"
+    },
+    {
+      "path": "fonts/geist-v5-c8841878ad.woff2",
+      "bytes": 8004,
+      "sha256": "8fa40e5d248247735eb97a0bd593b8852440430600d6ba01364c31fe0abc1fe1",
+      "gitBlob": "ee965898ba8ee6c341808f471b1f0da88e47ecd4"
+    },
+    {
+      "path": "templates/undertone/CREDITS.md",
+      "bytes": 1924,
+      "sha256": "984b4556b66584b6dad10a8a3e03c14e64a467bd00ccd29328607533e0b97509",
+      "gitBlob": "356268d17e6dddffe082977e5c1804f1da7e77c1"
+    },
+    {
+      "path": "templates/undertone/LICENSE",
+      "bytes": 1076,
+      "sha256": "bf6dc1ef87d6f84fe3962bf6a46179cd9bbeb4c713a6caf024add08be792578b",
+      "gitBlob": "f88bd5f31f9c756b28d741478845dd7d189c1efe"
+    },
+    {
+      "path": "templates/undertone/img/photo-1558499720-bbfaebeeea9e-w270.webp",
+      "bytes": 22138,
+      "sha256": "bfb712a639b1f3aa823d1b3073ccfe6b23cd1c4e3356fc386bb56745704144de",
+      "gitBlob": "e700ca9f016e8f3bdf8325f7f040f5929bd82563"
+    },
+    {
+      "path": "templates/undertone/img/photo-1580975916115-b587adeebc22-w1600.webp",
+      "bytes": 148142,
+      "sha256": "9c80744cadaa9823d4f1cb43d7def2505f51288fcdbc5f94342e5d3314e58a9e",
+      "gitBlob": "d7db152dc5c4b37b83099cc9dd116e31c943d735"
+    },
+    {
+      "path": "templates/undertone/img/photo-1585581905588-9e91f63bdd47-w230.webp",
+      "bytes": 11684,
+      "sha256": "4928559407bd89762371493b3e1dca06a79156095cc937c8bf7507ccc98f6c0f",
+      "gitBlob": "4975e62cc0766c1e2d64e35ac500adb5ea675af0"
+    },
+    {
+      "path": "templates/undertone/img/photo-1595966211451-135760c0e4b6-w570.webp",
+      "bytes": 81484,
+      "sha256": "a9c5f86dbfac71361ee28dd774fa0378f75ec73ec2bd0af7435ac30eff960586",
+      "gitBlob": "f0cb846f9da3c7a7a49ce72531d5c47244971c1b"
+    },
+    {
+      "path": "templates/undertone/img/photo-1600456553180-755a72445743-w390.webp",
+      "bytes": 16860,
+      "sha256": "09ce9c632259644ae21f02b1501a1f08babedc3bf1ecf439692937a88b362cd8",
+      "gitBlob": "c02218925a7cfd0681684f5553fa8e127f01e3a6"
+    },
+    {
+      "path": "templates/undertone/img/photo-1612720779828-8ba209f069ff-w270.webp",
+      "bytes": 14650,
+      "sha256": "d95a57d0598ac29a75189f31cf53e9e891291154d23503ce714f6747bc0de07e",
+      "gitBlob": "33f6567f7674572be06a6ddaf6c6b0203fae63c9"
+    },
+    {
+      "path": "templates/undertone/img/photo-1617311454806-1b8b2b8af811-w990.webp",
+      "bytes": 62074,
+      "sha256": "e3705e2335863d0604234fff8aa2224687508171be352261af696af8f2500687",
+      "gitBlob": "2f031c812545761649cbf9734d3178a128d70885"
+    },
+    {
+      "path": "templates/undertone/img/photo-1620939391272-b03c1ccdd10c-w1210.webp",
+      "bytes": 230004,
+      "sha256": "0744b6cfbfa74d36150b1217ee931aa696dd8556e2e00c3d6ad04509286c856a",
+      "gitBlob": "a6004d4b2a17290b634ae5cf381103b14250710f"
+    },
+    {
+      "path": "templates/undertone/img/photo-1631198824665-9872caf6c6ae-w230.webp",
+      "bytes": 14818,
+      "sha256": "50d29dba3e27f39eef950f9801e64c6643f4a785e02aa177d171b1c48073a30a",
+      "gitBlob": "8649f8a6d06718c03a51b69351a01db5c6409875"
+    },
+    {
+      "path": "templates/undertone/img/photo-1633229032316-e9e88274e3fe-w290.webp",
+      "bytes": 19288,
+      "sha256": "3bfa8a86f8929aa64c3a1c300fa40b10c22c9d1b175f4158d2aa782021f63c8c",
+      "gitBlob": "18efe0827dfca89a17a4caf483b9044ef044cd70"
+    },
+    {
+      "path": "templates/undertone/img/photo-1633985918830-5a112c01cbd7-w230.webp",
+      "bytes": 27360,
+      "sha256": "2fb7303403521e40e46b60cecd473d29d9b1103d034f69bc7a092546f1c94e5b",
+      "gitBlob": "36ddf25454017620e94078ad07046367d899891c"
+    },
+    {
+      "path": "templates/undertone/img/photo-1674867688577-0ba3be4b7773-w270.webp",
+      "bytes": 16180,
+      "sha256": "7f875637780a66344bc002efd2deb02422eb0ca551ddf008761441d33d45f0e0",
+      "gitBlob": "b3a47108386da64a9ad66f314fe37255d94909ad"
+    },
+    {
+      "path": "templates/undertone/img/photo-1678199606078-2c4ae58434eb-w570.webp",
+      "bytes": 47664,
+      "sha256": "c9045df56064d4325db2e29c8852f34a53c4c2d9246f4547ef4ba8fc898b502e",
+      "gitBlob": "e865b1a3018ba7ee6a91de52af789b1eb6b36903"
+    },
+    {
+      "path": "templates/undertone/img/photo-1692899213302-dc0911eee10a-w250.webp",
+      "bytes": 29378,
+      "sha256": "9c903ea54d69e0186be2abd99a1c6f83e8ba9ab922ea4125468d93a264483512",
+      "gitBlob": "112f2d5bc59507072baef6be740a4cff267ce918"
+    },
+    {
+      "path": "templates/undertone/img/photo-1710787051760-1bd406b7c535-w320.webp",
+      "bytes": 18072,
+      "sha256": "6906de0cafc7687e64447762b48d0022df9e304513ebe382f1d6e52b29239219",
+      "gitBlob": "4854a65cb39072474087ce7c1a3e621ea609a527"
+    },
+    {
+      "path": "templates/undertone/img/photo-1712213396688-c6f2d536671f-w570.webp",
+      "bytes": 38624,
+      "sha256": "3415ee0d10a258068102e23f754e85bfd17b8f85734ef57f39383dbcfa44a280",
+      "gitBlob": "7881522457e1277d091cfe28ed924c766d6589c8"
+    },
+    {
+      "path": "templates/undertone/img/photo-1714132948890-ccc911d5b02e-w230.webp",
+      "bytes": 17204,
+      "sha256": "6801bac92cd5be6c04770630e50a7e474a66817b214cf7dad3a9396bbc9fa510",
+      "gitBlob": "03cc6d592eb626cb7d433bbdf278f015c7a3d468"
+    },
+    {
+      "path": "templates/undertone/img/photo-1730990712053-a8d89d2ac85a-w270.webp",
+      "bytes": 22594,
+      "sha256": "ac385dc3cc6742578a0ddaa3c6f5b4f5562df3a56ad610e008c7da1747c4f870",
+      "gitBlob": "e033b1047d50d8ea1bee4262891e8aa64c3e9fb9"
+    },
+    {
+      "path": "templates/undertone/img/photo-1746723378067-83a345ff3160-w570.webp",
+      "bytes": 21668,
+      "sha256": "df0cd52dc908ee7c7128ce64abac5934db9d657228497099678fa2a771918083",
+      "gitBlob": "753efe59cf8814c5a2255b83bc2c71adf79d324c"
+    },
+    {
+      "path": "templates/undertone/index.html",
+      "bytes": 121258,
+      "sha256": "6619db0668404bfba096012409a3c5e2909190abb65441bdf624cbc525296bda",
+      "gitBlob": "a4957d964490d7aa1af1ba4b6e8c64bd53d28507"
+    }
+  ],
+  "fontLicenses": [
+    {
+      "path": "bricolagegrotesque-OFL.txt",
+      "bytes": 4403,
+      "sha256": "4b5a7d8f37f5602621c8a8d7358a6a2e71317e6c231c661e15aef0275d3e07ba",
+      "gitBlob": "a397658a5c4ab27c349964553b7caca61a4346f6"
+    },
+    {
+      "path": "geist-OFL.txt",
+      "bytes": 4387,
+      "sha256": "1781d2806a07d91c4edf4740b88449fab7d0eadad53f7c351b94cd4d4eb8c00f",
+      "gitBlob": "61f6f4b7853081236aec6407f2dd3c7170997f84"
+    }
+  ],
+  "designSource": {
+    "repo": "8bsite/hair-salon-website-template",
+    "commit": "63806a8ae8987f7fa687d2c555ae27fc7d0316f3",
+    "license": "MIT"
+  }
+}

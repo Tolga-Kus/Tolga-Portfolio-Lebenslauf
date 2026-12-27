@@ -1,0 +1,248 @@
+{
+  "schemaVersion": 1,
+  "repositoryCommit": "fcee0d35779450d6493216981d4b5d00357c6199",
+  "template": "fellgate",
+  "files": [
+    {
+      "path": "fonts/hostgrotesk-v5-17c1ea248b.woff2",
+      "bytes": 11828,
+      "sha256": "194782c85ee857df4373f6c246e4da9c0ba3cccf85756f6d26e1e78de3479495",
+      "gitBlob": "a6b4c6b420224324ae612a189d5ea10bccd6ae8f"
+    },
+    {
+      "path": "fonts/hostgrotesk-v5-4795f85272.woff2",
+      "bytes": 20296,
+      "sha256": "ce9c9db8a488852eb7e4a52f51fd8ce0c93ef61a8d3bfa054b509ec92958dcfe",
+      "gitBlob": "44d652b50726ae572b4eff1ee44f0b0fe9c95b76"
+    },
+    {
+      "path": "fonts/sourceserif4-v15-13d3e35c84.woff2",
+      "bytes": 8304,
+      "sha256": "c42be4bc21e1b600cfbec95da9edc6ebe1025f2659b5f58d8a87aced7f945917",
+      "gitBlob": "e0ca8796e3ed32a58014871e1dedbf0b63d8e9b5"
+    },
+    {
+      "path": "fonts/sourceserif4-v15-929c7374f2.woff2",
+      "bytes": 7024,
+      "sha256": "0e09abaabfa57d62536c49ec6f04948e4da4a5fe6659a313829ff773be6dbf43",
+      "gitBlob": "834b5367ef0f66b510525c1de0ee423a3c073392"
+    },
+    {
+      "path": "fonts/sourceserif4-v15-a3e012fbf2.woff2",
+      "bytes": 6296,
+      "sha256": "10253b6b205197ddbc0f6c8110859df5a0cdbef7b50b1582329e3dc6088e9fdd",
+      "gitBlob": "cb8d670616ff8e874cdaec1a6eec344d2c940aa9"
+    },
+    {
+      "path": "fonts/sourceserif4-v15-ac47f7af20.woff2",
+      "bytes": 20644,
+      "sha256": "28a013fabfa662cf4b88a16a6a9f95392218486e172d2d6292ab3e25d5267ce6",
+      "gitBlob": "6b3c42b2cb8eb081455bae8885b4105b1c902352"
+    },
+    {
+      "path": "fonts/sourceserif4-v15-acb00e1a82.woff2",
+      "bytes": 17396,
+      "sha256": "36c4dd117d7ac622cff9db7ea958f03b1ceb8dd18a29c7836c85fd23de026640",
+      "gitBlob": "d3f173898d5de00c3b11226e6b8f6e3e26cf4ab6"
+    },
+    {
+      "path": "fonts/sourceserif4-v15-bd6c6a807a.woff2",
+      "bytes": 13896,
+      "sha256": "77c5af5a7f065f80447074cdce897ba748045d343ba69a21fa9263993cac0ee7",
+      "gitBlob": "93eec7430e518591b2d0adf7bdb6864bc0b64d59"
+    },
+    {
+      "path": "templates/fellgate/CREDITS.md",
+      "bytes": 7587,
+      "sha256": "3e088d6dd2db3ad58c1045560145244dd10304e872f59ed78ebbfbfcb217204c",
+      "gitBlob": "8079fda573b4fa1a5f12d72f081b5d445073a411"
+    },
+    {
+      "path": "templates/fellgate/LICENSE",
+      "bytes": 1076,
+      "sha256": "bf6dc1ef87d6f84fe3962bf6a46179cd9bbeb4c713a6caf024add08be792578b",
+      "gitBlob": "f88bd5f31f9c756b28d741478845dd7d189c1efe"
+    },
+    {
+      "path": "templates/fellgate/img/photo-1595036969386-a68369442612-w200.webp",
+      "bytes": 15836,
+      "sha256": "af39affc3436c569af6c476f28e01638c5c66b8d8c19ca347700b1951bcef94f",
+      "gitBlob": "4a13dbc27fb1858e66578b39f1585abb7aa57346"
+    },
+    {
+      "path": "templates/fellgate/img/photo-1612813560949-e1d3f2774c31-w380.webp",
+      "bytes": 19412,
+      "sha256": "38242140001a6086f63aa94e9d5bf3cee6814ca75bfd7564471613e0fbd41788",
+      "gitBlob": "6cff57bcc97bcfd86ddb901ef32faffd4ac3cb89"
+    },
+    {
+      "path": "templates/fellgate/img/photo-1634565055864-06ac02738f15-w180.webp",
+      "bytes": 11838,
+      "sha256": "3f95e783b1d134d331bb90960c8f73ce98d2ecdeea8dfed04f285b15d863ba26",
+      "gitBlob": "e5a6ad16d1ba968981230afc8a04f794cde234b3"
+    },
+    {
+      "path": "templates/fellgate/img/photo-1642105152226-1ab362672b18-w570.webp",
+      "bytes": 15704,
+      "sha256": "74f3dbb7e00971c93a996d70ad22320df3703697c03e44720112c352ebe4ae21",
+      "gitBlob": "c5c439eb1ff69856eff75c0dc9c5f1bf4a3dbf67"
+    },
+    {
+      "path": "templates/fellgate/img/photo-1643781410334-17360bb7bf2f-w520.webp",
+      "bytes": 26868,
+      "sha256": "39afbead69db89ae6828a9b9b3f9097c4c83403b575fa34eca878a614d61d0ad",
+      "gitBlob": "1b2e1fed528e5ded54fe1ae9941191458d9afd61"
+    },
+    {
+      "path": "templates/fellgate/img/photo-1644518877761-cfcc7b9f05fc-w210.webp",
+      "bytes": 17560,
+      "sha256": "cde2ec01fa7afe9ddcf846d8d0132e5e93904923d80d4a0a51e4cccf3e951e7a",
+      "gitBlob": "bdbd54facc012fe621e2732ec5964394946932f6"
+    },
+    {
+      "path": "templates/fellgate/img/photo-1648757766966-43d24bf7a264-w380.webp",
+      "bytes": 19924,
+      "sha256": "8eb4b5d7ade25ceb0e697834f78a84617fd6f4d6645e55d753cb3f7ae8901d7e",
+      "gitBlob": "165d5d2a9d5156c21dcb835e5f9883ae2011e034"
+    },
+    {
+      "path": "templates/fellgate/img/photo-1655249481446-25d575f1c054-w380.webp",
+      "bytes": 21920,
+      "sha256": "2f7489ad93d4c768a2022bd6641a5161ae0ae1f2f44bf2a0cc570b20b39ff761",
+      "gitBlob": "bf41ae084bfdab4512acab2571d59ce832f926a0"
+    },
+    {
+      "path": "templates/fellgate/img/photo-1662261896193-b4f8a02a9773-w270.webp",
+      "bytes": 24522,
+      "sha256": "1f7b845c7348c543a1e1411d732b36403f7141ca75d38ca37e109020f8e369b0",
+      "gitBlob": "905ee3dbf7722478ca459f586606953a5bd1d5f0"
+    },
+    {
+      "path": "templates/fellgate/img/photo-1699791912534-007c6ea82878-w180.webp",
+      "bytes": 19570,
+      "sha256": "fe7462d0bcf0e657c30899c37ebfa66a4dbf2232be1bb50fa6656dd50a6a4391",
+      "gitBlob": "77e6b72443c1544aff98efb61d635dfca3fd1c29"
+    },
+    {
+      "path": "templates/fellgate/img/photo-1701483807207-674bfac9f33e-w1600.webp",
+      "bytes": 24410,
+      "sha256": "3d6cc8855b5c7f2d52a68bbd9e92f830fcdc52a12682b956768a8e218bec29c0",
+      "gitBlob": "6d12b91c8b9aa2cfc7377842c3a003030b01fffe"
+    },
+    {
+      "path": "templates/fellgate/img/photo-1703870604716-70fa10dd2b3e-w210.webp",
+      "bytes": 13568,
+      "sha256": "95180e2147af3d1a75774568317b61d4e6c1a8e7c07fda255faac27e2d16f1ac",
+      "gitBlob": "6cbcc7edc0d3701d0c7efb44c97bb80e04c61342"
+    },
+    {
+      "path": "templates/fellgate/img/photo-1706601607561-f0b5b26a60e8-w460.webp",
+      "bytes": 19220,
+      "sha256": "af59f7ebf1f24f6f6b8afc902d8c2365b19797de47e28a0a5decca58a2b69f30",
+      "gitBlob": "3aada2ee524e86c9ea9503574df8741b5e76648b"
+    },
+    {
+      "path": "templates/fellgate/img/photo-1713190477173-2368e1291193-w380.webp",
+      "bytes": 19698,
+      "sha256": "b497b097360655a689f9dfe639f61f088e4a31e94a29d355a101a4ab8a120521",
+      "gitBlob": "fc925c298f379eeb8fdad146fe9d903cd922e724"
+    },
+    {
+      "path": "templates/fellgate/img/photo-1719220231909-e79c5c9d4871-w270.webp",
+      "bytes": 16562,
+      "sha256": "c3891284b7a597b3857619a375a212809a99d1ea12f94e5cbd35c6d5d389a816",
+      "gitBlob": "619f01116510327618a07078b9a8de0db46eacdc"
+    },
+    {
+      "path": "templates/fellgate/img/photo-1722089239079-562e29bac049-w170.webp",
+      "bytes": 15416,
+      "sha256": "5327436ee37931ebc60b5f95a46d15821efd247fc701f10a25872c8e46ceeaf7",
+      "gitBlob": "4ee87bb0e87f487801759cc2fcbf6b366b0939aa"
+    },
+    {
+      "path": "templates/fellgate/img/photo-1729907919631-02f92b37b0e4-w590.webp",
+      "bytes": 13374,
+      "sha256": "d0011d292b0ad418cbfdf5034f2697f4196841f64cc34c57d21f08b76806e74d",
+      "gitBlob": "aa14cb847d41995d30d3e847d1bd9c9936f69d94"
+    },
+    {
+      "path": "templates/fellgate/img/photo-1736247150811-689481e7a778-w220.webp",
+      "bytes": 18020,
+      "sha256": "1feb6cbf26da692406eed97641f85cc478d8a0b8b72884b4f52f833bf96f020e",
+      "gitBlob": "289389244c1b5637081e9bf618ebf7b6fffce84e"
+    },
+    {
+      "path": "templates/fellgate/img/photo-1739890806725-e9b82aeeb9ca-w200.webp",
+      "bytes": 10448,
+      "sha256": "496ed872428690027cb68362460f9bc4a28ab8063bb94347c0652b7f5a3d3296",
+      "gitBlob": "1fe48d1c874f68102f95dc12fffaef40cae595db"
+    },
+    {
+      "path": "templates/fellgate/img/photo-1754138343152-c9be9eb2b30f-w240.webp",
+      "bytes": 22506,
+      "sha256": "e1314fdb72647758aeb10b4a8639a9f4e1c31742398536920e66b50edeb17ae6",
+      "gitBlob": "5d608efa9f311ace618cc13bebea47f2bd175ec9"
+    },
+    {
+      "path": "templates/fellgate/img/photo-1758441395607-28172cc8d663-w170.webp",
+      "bytes": 12308,
+      "sha256": "06d62e631f9dd86c67efe6d0140e328d9f8237a82cec3b3671d1837a075adc01",
+      "gitBlob": "46512095cfff26d4bf71dcebe70860f7bd672dd7"
+    },
+    {
+      "path": "templates/fellgate/img/photo-1760543998147-117ae5649c5c-w380.webp",
+      "bytes": 20888,
+      "sha256": "df4ae9a75cb06c10c0cc46457a8ee7771e986f0e7a9df4ef2c04aaceca49ecc5",
+      "gitBlob": "630861e032642ce09d8dc10ec37cc6f21796d289"
+    },
+    {
+      "path": "templates/fellgate/img/photo-1764075832652-c05d571af505-w940.webp",
+      "bytes": 47894,
+      "sha256": "25e10e911e4077d99f4c8b34698f33866a600d8117218efbb2e9f687719f4087",
+      "gitBlob": "bd21770d74d0073015552ce2b4db894f583b0175"
+    },
+    {
+      "path": "templates/fellgate/img/photo-1765371512707-9e0e96fd9e5b-w270.webp",
+      "bytes": 15940,
+      "sha256": "a6791c2292659327b7d0cf6c0075c5c773304ee56ab5a08c8b170839baaee25f",
+      "gitBlob": "a4ef10ee69918c8bc70eb4a79008e08f97a1735f"
+    },
+    {
+      "path": "templates/fellgate/img/photo-1771270759486-1f7703945072-w270.webp",
+      "bytes": 12606,
+      "sha256": "dc15fef7493c3c66f0701b11183c731b162c13fa538f88dcb6792266d5e15ef9",
+      "gitBlob": "1857125cd2460f018b435d4a12c39c5c32d211a1"
+    },
+    {
+      "path": "templates/fellgate/img/photo-1784652952109-3004215f6303-w380.webp",
+      "bytes": 22224,
+      "sha256": "1cdddeb1264d5f85c40c4fbe2372529dcf50d98e9fa8effe5d6696f589985c00",
+      "gitBlob": "9dd4b1933b71e2c8c77562c1935a6dfa8c537f82"
+    },
+    {
+      "path": "templates/fellgate/index.html",
+      "bytes": 106600,
+      "sha256": "773200a3f6def127f4981f3ee1e615a5934b81a700e5e90b3f5e9d4110447d5c",
+      "gitBlob": "08471b5afe11a8d2cb8474fa2f3d12142c553837"
+    }
+  ],
+  "fontLicenses": [
+    {
+      "path": "hostgrotesk-OFL.txt",
+      "bytes": 4398,
+      "sha256": "f04ad0873907546e160c7a79b1e42bd3cd380c7e5ee4c1b3c11f43faca1675e7",
+      "gitBlob": "058e7cdd2b6cab179224ccd28ecf7f1d62be2ffe"
+    },
+    {
+      "path": "sourceserif4-OFL.txt",
+      "bytes": 4400,
+      "sha256": "5f94c3fd3a23131a417ab5a0c8452de57e70c3cfb9f604d88241f7065ebf9fd9",
+      "gitBlob": "318074ec9d43c936a56ee1dae92999f4df073ce8"
+    }
+  ],
+  "designSource": {
+    "repo": "8bsite/law-firm-website-template",
+    "commit": "a1ff1195a02367841fbf4b08e3258bc75fd10fe9",
+    "license": "MIT"
+  }
+}
