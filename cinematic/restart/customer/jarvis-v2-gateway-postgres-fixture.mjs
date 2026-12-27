@@ -5,6 +5,7 @@
 import assert from 'node:assert/strict';
 import {randomUUID,randomBytes,createHmac,createHash} from 'node:crypto';
 import {makeGateway} from '../visitor-ai/gateway.mjs';
+import {checkFixedV2Operations} from './jarvis-v2-fixed-operations-postgres-fixture.mjs';
 import {makeDisposableV2Runtime} from './jarvis-v2-gateway-runtime.mjs';
 import {pilotInput,pilotPayload} from './jarvis-v2-landing-validator.fixture.mjs';
 const origin='https://maschine-os-portfolio-preview.onrender.com',customer='https://nflwfylmyhyxsdozkkwy.supabase.co',core='https://auhccyenplvtcxxjicjg.supabase.co';
@@ -80,6 +81,7 @@ export async function checkCustomerV2GatewayHttp({query,Pool,coreCommit,proof}){
  const target={tenantId:people[1].tenant,orderId:people[1].order};
  const post=(base,path,body,bearer,site=origin)=>fetch(base+'/account/native-jarvis/'+path,{method:'POST',headers:{Origin:site,'Content-Type':'application/json',...(bearer?{Authorization:bearer}:{})},body:JSON.stringify(body)});
  try{
+  await checkFixedV2Operations({query,runtime,people,coreCommit,proof});
   await withServer(baseConfig,async base=>{
    const config=await fetch(base+'/account/config',{headers:{Origin:origin}});assert.equal((await config.json()).nativeJarvis,false);
    assert.equal((await post(base,'exchange',{...target,approved:true,input:pilotInput},people[1].bearer)).status,503);
