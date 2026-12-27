@@ -43,14 +43,21 @@ export async function checkSourceBoundary({query,exec,writer,reader,roleQuery}){
  const newSession=[...a.readArgs];newSession[3]=alternate;eq((await reader(readSql,newSession)).rows.length,0);
  for(const [index,value] of [[5,Date.now()-1],[6,'c'.repeat(40)],[7,'sha256:'+'2'.repeat(64)]]){const args=[...a.readArgs];args[index]=value;eq((await reader(readSql,args)).rows.length,0);}
  for(const role of ['ci_v2_source_writer','ci_v2_source_reader','anon','authenticated','customer_worker_runtime','customer_jarvis_runtime']){
-  for(const sql of ['select * from auth.sessions','select * from auth.users','select * from customer_private.ci_v2_source_provenance','select * from customer_private.jarvis_native_receipts','update customer_private.jarvis_native_approvals set input=\'{}\'','select customer_private.ci_v2_source_identity_locked(null,null)']){
-   await assert.rejects(roleQuery(role,sql),e=>e.code==='42501');checks++;
+  const deniedSql=['select * from auth.sessions','select * from auth.users','select * from customer_private.ci_v2_source_provenance','update customer_private.jarvis_native_approvals set input=\'{}\'','select customer_private.ci_v2_source_identity_locked(null,null)'];
+  // V95 already grants the legacy Jarvis runtime SELECT on the OLD receipt
+  // table. This is an existing positive control, not new source authority.
+  // All other tested roles must still be denied direct old receipt reads.
+  if(role==='customer_jarvis_runtime'){
+   eq((await roleQuery(role,'select request_id from customer_private.jarvis_native_receipts where request_id=$1',[a.approval])).rows,[{request_id:a.approval}]);
+  }else deniedSql.push('select * from customer_private.jarvis_native_receipts');
+  for(const sql of deniedSql){
+   await assert.rejects(roleQuery(role,sql),e=>e.code==='42501',role+' unexpectedly allowed: '+sql);checks++;
   }
  }
- await assert.rejects(writer(readSql,a.readArgs),e=>e.code==='42501');checks++;
+ await assert.rejects(writer(readSql,a.readArgs),e=>e.code==='42501','source writer unexpectedly allowed source read');checks++;
  // Reader cannot invoke writer; authorizer function cannot be called by old roles.
  const writeSql='select * from customer_private.ci_v2_source_complete(null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null)';
- for(const role of ['ci_v2_source_reader','anon','authenticated','customer_worker_runtime','customer_jarvis_runtime']){await assert.rejects(roleQuery(role,writeSql),e=>e.code==='42501');checks++;}
+ for(const role of ['ci_v2_source_reader','anon','authenticated','customer_worker_runtime','customer_jarvis_runtime']){await assert.rejects(roleQuery(role,writeSql),e=>e.code==='42501',role+' unexpectedly allowed source completion');checks++;}
  const m=await seedSourceBoundary(query,{role:'member'});eq((await m.run(writer)).status,409);eq(await count(m),0);
  const old=await seedSourceBoundary(query,{legacy:true});eq((await old.run(writer)).status,200);eq(await count(old),0);eq((await reader(readSql,old.readArgs)).rows.length,0);
  // Sidecar bytes must match the current persisted source, not a projection
