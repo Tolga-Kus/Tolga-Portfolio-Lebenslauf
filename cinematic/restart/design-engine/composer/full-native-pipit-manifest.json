@@ -1,0 +1,200 @@
+{
+  "schemaVersion": 1,
+  "repositoryCommit": "288e274118e4911e499d8d48019983e76ad46905",
+  "template": "pipit",
+  "files": [
+    {
+      "path": "fonts/mirandasans-v3-8ad3c65ea6.woff2",
+      "bytes": 18660,
+      "sha256": "b5b57cd42cfa4a61ef0bdd2a507bbe430743405615d201b76de106e720243641",
+      "gitBlob": "220270f3960abf0209fc0df21327742c2ad5411a"
+    },
+    {
+      "path": "fonts/mirandasans-v3-be8eba5f02.woff2",
+      "bytes": 12052,
+      "sha256": "0a0ce85ad11ffa6760edcea65024bef1e49a5e46f75d54031c5367e66c8d9c0d",
+      "gitBlob": "03e661884fede19199865a3c11b1329a15163bb9"
+    },
+    {
+      "path": "fonts/platypi-v6-2cee03bf72.woff2",
+      "bytes": 43192,
+      "sha256": "a50a271d9b565aa7fc2138b265798f71e62bd38ecad6552d96aa39512e42c2e5",
+      "gitBlob": "e1034bc81990c9617bafa423da4fde1c96a0c0cd"
+    },
+    {
+      "path": "fonts/platypi-v6-3f91def1c2.woff2",
+      "bytes": 22368,
+      "sha256": "112dfc73232890da9f183ea24e87cb710c8f045a446242921ec2b734220268f9",
+      "gitBlob": "a33fcdff97405bf7fe193bb9a77c35b5b51bfac5"
+    },
+    {
+      "path": "fonts/platypi-v6-514f0cdf61.woff2",
+      "bytes": 9544,
+      "sha256": "7fee1a3482e9037075f4083e6a7149683ce2940e8e09f5df0fb2ca968041433b",
+      "gitBlob": "ea474d2c1b5b534c04339e577f8599bfa4730ca1"
+    },
+    {
+      "path": "templates/pipit/CREDITS.md",
+      "bytes": 2022,
+      "sha256": "01bc87eb30f9c89d3cf5f97b04aaddb0d65479227ed12815bbeb9a35c819d811",
+      "gitBlob": "970e5ddc62d9293891daabfd766df280c212478c"
+    },
+    {
+      "path": "templates/pipit/LICENSE",
+      "bytes": 1076,
+      "sha256": "bf6dc1ef87d6f84fe3962bf6a46179cd9bbeb4c713a6caf024add08be792578b",
+      "gitBlob": "f88bd5f31f9c756b28d741478845dd7d189c1efe"
+    },
+    {
+      "path": "templates/pipit/img/photo-1578412004177-21321e29f735-w220.webp",
+      "bytes": 5596,
+      "sha256": "d5afa5506ec7073d1a50afbcae9256f862f39e0d0ec02bab0988bbf5a5abfc1b",
+      "gitBlob": "b971712a8af272403e0480b310621cd3b903c171"
+    },
+    {
+      "path": "templates/pipit/img/photo-1585917170055-e40d30c73414-w210.webp",
+      "bytes": 9068,
+      "sha256": "44a25b9085159f021efaebca2a1a2f6e91b86bf0e27b305b644c7865eaf26b56",
+      "gitBlob": "a59326e56861934e718e229385a246f83d931fcc"
+    },
+    {
+      "path": "templates/pipit/img/photo-1604241023927-f1449cb8a7e8-w710.webp",
+      "bytes": 48312,
+      "sha256": "9e829391e89607aa240ec186722ca308c2311f7dd1e1b15b29d7f6892affaeed",
+      "gitBlob": "cef69356b2a984e51c1f14f106990abf6cbc73ef"
+    },
+    {
+      "path": "templates/pipit/img/photo-1633104317310-97e79f474285-w580.webp",
+      "bytes": 20888,
+      "sha256": "e6ecb72f7b2e553ad57e82e5a176c2f6aab8a46f846fa0807d47f69cb5fe9cc4",
+      "gitBlob": "cd2c37bc99673c869d0cfa5c3ff3c7a67ab8455f"
+    },
+    {
+      "path": "templates/pipit/img/photo-1642449687660-edfa899f7618-w240.webp",
+      "bytes": 9496,
+      "sha256": "cff6c30008ee1bcc7ea409775ce402becbb519798adbe565cfd0d474901f07ff",
+      "gitBlob": "3b6c61ca31fcf5f2eb8e5fb5afb68f3821a0384f"
+    },
+    {
+      "path": "templates/pipit/img/photo-1648171124585-fc179fe7f108-w710.webp",
+      "bytes": 41534,
+      "sha256": "a32a96625ef41a7de73821aa9b02b0403a8055e0fccd18bd86b386202f166a94",
+      "gitBlob": "c3f24fef1130a27863fc07828742debfa5aea222"
+    },
+    {
+      "path": "templates/pipit/img/photo-1659352786602-cc3779db6690-w530.webp",
+      "bytes": 13974,
+      "sha256": "29985615cd9e5818cd9a570986577bdd6ee12d72b4916771eb2c0a44f386b5d1",
+      "gitBlob": "748bb983d6f23a4515901b7c6bc3986ab1877698"
+    },
+    {
+      "path": "templates/pipit/img/photo-1683921045416-3c511862e8de-w510.webp",
+      "bytes": 19698,
+      "sha256": "51b255d56327cf29af1ba078e07aebe1b79536a94f3689dff502c161f903cc61",
+      "gitBlob": "901ca72f73e56505cf14f0c85ef5d19df6e15427"
+    },
+    {
+      "path": "templates/pipit/img/photo-1707109533624-0faecae2c3ba-w210.webp",
+      "bytes": 9314,
+      "sha256": "c358163a33b7599f5bd96076fb1ffe5a0c882403e1cf3d570cd5be6a19366841",
+      "gitBlob": "4fcc264f280f2aecc78be848bb84c0f9e6412b62"
+    },
+    {
+      "path": "templates/pipit/img/photo-1713942590283-59867d5e3f8d-w570.webp",
+      "bytes": 40644,
+      "sha256": "d319e341bab28b9c639365eba01c8697f54e4c2926b1423f0527d81b14e83618",
+      "gitBlob": "9416048ae8298e1021740bba062d8c8a9b8154d2"
+    },
+    {
+      "path": "templates/pipit/img/photo-1728138127500-fb73c1313f76-w510.webp",
+      "bytes": 27032,
+      "sha256": "b46ce87de66f2b9ee62aa0a6a96844d2f5657f84a9dec3bce35636cf9269a74e",
+      "gitBlob": "cb1d9d19078a9b37e425429fc5fa8eea19f3ad33"
+    },
+    {
+      "path": "templates/pipit/img/photo-1728138240695-54ebc33215f2-w510.webp",
+      "bytes": 25808,
+      "sha256": "e81ef624d46d9db45a319ea5e67c4bdc538f84377d7db3b1c38f530eeb96aea2",
+      "gitBlob": "567c07bdd84f4fe6cb0262286ad5b3d0d2fad8d9"
+    },
+    {
+      "path": "templates/pipit/img/photo-1731922071636-ad7eff642658-w580.webp",
+      "bytes": 24028,
+      "sha256": "8f1dcc26a3ff510ebe91d903798a01af7fddcd9b66ceec732bd8371153aa6de8",
+      "gitBlob": "63ba12a907f8939b3ad6f2a4bc90b0c79ebaaf8a"
+    },
+    {
+      "path": "templates/pipit/img/photo-1758598738053-38fe05aa2f34-w840.webp",
+      "bytes": 55288,
+      "sha256": "d3e09c88282a3b8dd27df7b7d30d1735bf0701ff529c0b1bb6c1be6500f88415",
+      "gitBlob": "a111d7cdc7bbd9294b3cf1e0b1903c4026d73545"
+    },
+    {
+      "path": "templates/pipit/img/photo-1758598738092-a7cd486baadd-w560.webp",
+      "bytes": 30802,
+      "sha256": "64606a4e5228f2e18a0aa16ecbabc20808d4c72cd8c44501ae9c930cf767777f",
+      "gitBlob": "3948063b060cb4c0702bbebbd91546de569d8eab"
+    },
+    {
+      "path": "templates/pipit/img/photo-1758687126048-4790d3d7e4ea-w560.webp",
+      "bytes": 32894,
+      "sha256": "9437633b705026f78fd213d2357c2070236890e32c41fd17a733b81873debb43",
+      "gitBlob": "5ff5c61f9597b347a9885d351d256f08a0e68bb4"
+    },
+    {
+      "path": "templates/pipit/img/photo-1758874960809-0a28d83ceb54-w510.webp",
+      "bytes": 24940,
+      "sha256": "ba3d0db46787f8d542c4966fc04aa52e6d9dd7755fd80b27e90c5984fa3c61dc",
+      "gitBlob": "81126b6f594752f5a2052463c56fbac7d261f040"
+    },
+    {
+      "path": "templates/pipit/img/photo-1763310225537-f7161d5c93e9-w480.webp",
+      "bytes": 24138,
+      "sha256": "5cd16b30c23422bb116fc54fd30f578fdf573528a4caf67e2f3954e304665cfc",
+      "gitBlob": "d2fc71a661f99262f8c32ac7b605dc074804ce8a"
+    },
+    {
+      "path": "templates/pipit/img/photo-1771727683903-e19df9f195fa-w530.webp",
+      "bytes": 26210,
+      "sha256": "4e7df1d78097d1c85f03cb39613827643dc3c77fe2ff352436fa91e3d3ccd0dc",
+      "gitBlob": "e0a65910e98ab2822e19c1a0838dd8844c56c848"
+    },
+    {
+      "path": "templates/pipit/img/photo-1779117864334-0ca453940e1c-w380.webp",
+      "bytes": 31778,
+      "sha256": "04dfb9091578acaec9a9f732eca1b5a3ab29edd8a378d10cbf70bffe39bef4e0",
+      "gitBlob": "fec44764e22d0a59801835c65a6f174bdedf5666"
+    },
+    {
+      "path": "templates/pipit/img/photo-1779398422654-ea500a9649c3-w500.webp",
+      "bytes": 33326,
+      "sha256": "56be42955a5e81065f11e8000e8448eec8c423eacf1613d56324b0058fb90931",
+      "gitBlob": "79dcbdaa65d5d20e2008b635c662261c18881920"
+    },
+    {
+      "path": "templates/pipit/index.html",
+      "bytes": 119962,
+      "sha256": "f0635401f0237fe65909f16382ba9c7391e2e6a2dab6c086db4fe2828dab2940",
+      "gitBlob": "72a270a4b3addfe2050cb1d882847970dcefe8b9"
+    }
+  ],
+  "fontLicenses": [
+    {
+      "path": "mirandasans-OFL.txt",
+      "bytes": 4398,
+      "sha256": "0d0ac9b2ed19a9f999ff3c7a2ac9f7c88b21c00c6a4c34654f4fdf8c0cabbf2b",
+      "gitBlob": "c1a677ecf405bbf702e2f7c48fc7be0743675912"
+    },
+    {
+      "path": "platypi-OFL.txt",
+      "bytes": 4386,
+      "sha256": "ade68a34526aa802593c39d1ea9056337810d02663700c5a6bfebfab6b835e17",
+      "gitBlob": "95127a5001deb0dd1438519b5c4b695a9be5cfd1"
+    }
+  ],
+  "designSource": {
+    "repo": "8bsite/speech-therapist-website-template",
+    "commit": "95de8e309be3e1c1b4d66bd645db5dc169635df3",
+    "license": "MIT"
+  }
+}

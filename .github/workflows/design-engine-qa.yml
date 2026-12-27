@@ -25,6 +25,7 @@ jobs:
           node cinematic/restart/design-engine/registry.mjs --check
           node --test cinematic/restart/design-engine/composer/verified-studio-job-loader.test.mjs
           node --test cinematic/restart/design-engine/composer/full-native-merge-proof.test.mjs
+          node --test cinematic/restart/design-engine/composer/full-native-pipit-proof.test.mjs
           node --test cinematic/restart/design-engine/composer/full-native-ashlar-proof.test.mjs
           node --test cinematic/restart/design-engine/composer/full-native-glaze-proof.test.mjs
           node --test cinematic/restart/design-engine/composer/full-native-offline-proof.test.mjs
@@ -44,6 +45,7 @@ jobs:
           node cinematic/restart/design-engine/owner-private-browser-qa.mjs
           node cinematic/restart/design-engine/owner-display-browser-qa.mjs
           node cinematic/restart/design-engine/full-native-merge-browser-qa.mjs
+          node cinematic/restart/design-engine/full-native-pipit-browser-qa.mjs
           node cinematic/restart/design-engine/full-native-ashlar-browser-qa.mjs
           node cinematic/restart/design-engine/full-native-glaze-browser-qa.mjs
           node cinematic/restart/design-engine/prospect-source-browser-qa.mjs
