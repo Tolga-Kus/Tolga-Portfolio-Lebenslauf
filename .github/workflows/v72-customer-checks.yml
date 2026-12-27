@@ -29,6 +29,7 @@ jobs:
       - run: node --test cinematic/restart/customer/jarvis-v2-authority.test.mjs
       - run: node --test cinematic/restart/customer/jarvis-v2-fixed-operations.test.mjs
       - run: node --test cinematic/restart/customer/jarvis-v2-private-artifact-contract.test.mjs
+      - run: node --test cinematic/restart/customer/jarvis-v2-trusted-render-preparer.test.mjs
       - run: node --check cinematic/restart/customer/account.mjs
       - run: node --check cinematic/restart/customer/hosted-pilot-check.mjs
       - run: node --check cinematic/restart/customer/native-hosted-acceptance.mjs
@@ -69,6 +70,7 @@ jobs:
       - run: |
           export PG_TEST_MODULE="$GITHUB_WORKSPACE/node_modules/pg/lib/index.js"
           node cinematic/restart/customer/worker-postgres-ci.mjs
+          node cinematic/restart/customer/jarvis-v2-trusted-render-preparer.postgres-ci.mjs
   supabase-role-grants:
     # Applies all schema/role proposals as NON-superuser postgres on the real
     # Supabase Postgres image; fails on any WARNING (e.g. ineffective auth grants).
