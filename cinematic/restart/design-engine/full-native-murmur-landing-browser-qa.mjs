@@ -74,6 +74,18 @@ try{
    // approved native primary values can be seen with complete text fragments.
    const sceneGeometry=await page.evaluate(()=>[...document.querySelectorAll('[data-8b-section]')].map(e=>{const r=e.getBoundingClientRect();return {id:e.id,left:r.left,right:r.right,width:r.width,viewport:innerWidth}}));
    for(const g of sceneGeometry)assert(g.width>0&&g.left>=-1&&g.right<=g.viewport+1,JSON.stringify(g));
+   // The original navigation hides outside its top scene on scroll. Exercise
+   // the real mobile menu while the visitor is at the top, before traversing
+   // all twelve scenes and the review ledger; never force an off-screen click.
+   if(width===390){
+    await page.evaluate(async()=>{scrollTo({top:0,behavior:'instant'});await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))) });
+    const toggle=page.locator('button[popovertarget=menu]:not([popovertargetaction])');
+    assert.equal(await toggle.count(),1);
+    const bounds=await toggle.evaluate(e=>{const r=e.getBoundingClientRect();return {left:r.left,right:r.right,top:r.top,bottom:r.bottom,width:r.width,height:r.height,viewport:innerWidth,screenHeight:innerHeight}});
+    assert(bounds.width>0&&bounds.height>0&&bounds.left>=-1&&bounds.right<=bounds.viewport+1&&bounds.top>=-1&&bounds.bottom<=bounds.screenHeight+1,'mobile menu inaccessible at page top '+JSON.stringify(bounds));
+    await toggle.click();assert.equal(await page.locator('#menu:popover-open').count(),1);
+    await page.locator('#menu button[popovertargetaction=hide]').click();assert.equal(await page.locator('#menu:popover-open').count(),0);
+   }
    for(const [anchor,fields] of Object.entries(required)){
     for(const [selector,value]of fields){const el=page.locator('#'+anchor+' '+selector);assert.equal(await el.count(),1,anchor+' '+selector);assert.equal((await el.textContent()).trim(),value)}
     const visible=await page.evaluate(async({anchor,selectors})=>{
@@ -114,7 +126,6 @@ try{
    }));
    assert.equal(ledger.length,66);assert.equal(new Set(ledger.map(x=>x.path)).size,66);
    for(const x of ledger){assert(Object.hasOwn(expected,x.path));assert.deepEqual(x.value,expected[x.path]);assert(x.fits&&x.visible,'ledger clipping/invisibility '+x.path)}
-   if(width===390){const toggle=page.locator('button[popovertarget=menu]:not([popovertargetaction])');await toggle.click();assert.equal(await page.locator('#menu:popover-open').count(),1);await page.locator('#menu button[popovertargetaction=hide]').click();assert.equal(await page.locator('#menu:popover-open').count(),0)}
    const cta=page.locator('#pricing a[href="#contact"]').first();assert.equal((await cta.textContent()).trim(),p.cta.label);await cta.click();assert(page.url().endsWith('#contact'));
    assert.equal(await page.locator('iframe,object,embed,base,video,audio,a[href^="http"],a[href^="mailto:"],a[href^="tel:"]').count(),0);
    const form=page.locator('#contact form');assert.equal(await form.count(),1);assert.equal(await form.getAttribute('action'),null);assert.equal(await form.getAttribute('method'),null);assert.equal(await form.locator('input,textarea').count(),4);assert.equal(await form.locator('input:not([readonly]),textarea:not([readonly])').count(),0);
