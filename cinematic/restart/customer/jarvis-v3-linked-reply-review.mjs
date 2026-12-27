@@ -105,9 +105,20 @@ function trustedProof(q,a,l,at){
 // One-use local registry is bounded and fail-closed, NOT durable replay across
 // hosts/restarts. A valid signed exchange consumes the local reservation before
 // any async reader. No retry after uncertain trusted reads or stale state.
-export function makeLinkedV3ReplyReview({enabled=false,secret='',now,readCustomerAuthority,readCoreLink}={}){
- const available=enabled===true&&match(secret,HEX)&&[now,readCustomerAuthority,readCoreLink].every(f=>typeof f==='function');
- const requests=new Set(),links=new Set();
+export function makeLinkedV3ReplyReview(options={}){
+ return makeReview(options,false);
+}
+// Independent durable consumer path: no in-memory fallback or V2 receipt.
+// reserveCommitted is a trusted server-only autocommit port; it must return
+// the exact hash-only reservation after its durable commit. Never use a
+// transaction-bound query callback whose success can later be rolled back.
+export function makeDurableLinkedV3ReplyReview(options={}){
+ return makeReview(options,true);
+}
+const RESERVATION=['requestKey','linkKey','requestHash','responseHash','authorityDigest','linkDigest','issuedAt','sourceExpiresAt'];
+function makeReview({enabled=false,secret='',now,readCustomerAuthority,readCoreLink,reserveCommitted}={},durable){
+ const available=enabled===true&&match(secret,HEX)&&[now,readCustomerAuthority,readCoreLink].every(f=>typeof f==='function')&&(!durable||typeof reserveCommitted==='function');
+ const local=durable?null:{requests:new Set(),links:new Set()};
  return Object.freeze({available,async verify(args){
   try{
    if(!available||!exact(args,['requestRaw','requestSignature','responseRaw','signature']))return deny();
@@ -118,8 +129,10 @@ export function makeLinkedV3ReplyReview({enabled=false,secret='',now,readCustome
    if(!validSig(secret,'request',requestRaw,requestSignature)||!validSig(secret,'response',responseRaw,signature)||p.sourceExpiresAt<=at)return deny();
    const tick=()=>{const t=now();if(!pos(t)||t<at||t-q.issuedAt>WINDOW||t>=p.sourceExpiresAt)return deny();at=t;return t};
    tick();
-   if(requests.has(q.requestId)||links.has(q.linkId)||requests.size>=CAPACITY)return deny();
-   requests.add(q.requestId);links.add(q.linkId);
+   if(local){
+    if(local.requests.has(q.requestId)||local.links.has(q.linkId)||local.requests.size>=CAPACITY)return deny();
+    local.requests.add(q.requestId);local.links.add(q.linkId);
+   }
    const scope=Object.freeze(Object.fromEntries(SCOPE.map(k=>[k,q[k]])));
    const read=async()=>{
     const a=snapshot(await readCustomerAuthority(scope),AUTH);tick();
@@ -127,7 +140,20 @@ export function makeLinkedV3ReplyReview({enabled=false,secret='',now,readCustome
     const proof=trustedProof(q,a,l,at);
     return {authorityDigest:hash(canonical(a)),linkDigest:hash(canonical(l)),proof};
    };
-   const first=await read(),second=await read();
+   const first=await read();
+   if(durable){
+    if(canonical(first.proof)!==canonical(p))return deny();
+    tick();
+    const reservation=Object.freeze({requestKey:hash('mos-v3-consumer-request\n'+q.requestId),linkKey:hash('mos-v3-consumer-link\n'+q.linkId),
+     requestHash:hash(requestRaw),responseHash:hash(responseRaw),authorityDigest:first.authorityDigest,linkDigest:first.linkDigest,
+     issuedAt:q.issuedAt,sourceExpiresAt:p.sourceExpiresAt});
+    // Reserve BEFORE the second independent read; after an uncertain commit,
+    // a duplicate or any later error no success or local fallback is allowed.
+    const committed=snapshot(await reserveCommitted(reservation),RESERVATION);
+    if(!RESERVATION.every(k=>committed[k]===reservation[k]))return deny();
+    tick();
+   }
+   const second=await read();
    if(first.authorityDigest!==second.authorityDigest||first.linkDigest!==second.linkDigest||
     canonical(first.proof)!==canonical(second.proof)||canonical(second.proof)!==canonical(p))return deny();
    tick();
