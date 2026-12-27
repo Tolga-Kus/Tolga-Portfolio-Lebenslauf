@@ -26,6 +26,11 @@ test('every one of the twelve templates retains all original sections, tags, sty
    const html=readFileSync(join(dir,'design-engine','branchen',t.id,'index.html'),'utf8');
    const direct=readFileSync(join(dir,'design-engine',t.path,'index.html'),'utf8');
    assert.equal(direct,html.replaceAll('../../templates/'+t.id+'/img/','img/'),t.id+' same corrected copy at original URL');
+   if(t.id==='two-buckets'){
+    assert.match(html,/<style data-mos-price-semantics>/);
+    assert.match(html,/<script data-mos-price-semantics>/);
+    assert.doesNotMatch(readFileSync(join(dir,'frontend-studio','jarvis','sources',t.id+'.txt'),'utf8'),/data-mos-price-semantics/);
+   }else assert.doesNotMatch(html,/data-mos-price-semantics/);
    const before=engine.templates.get(t.id), after=parseTemplate(t.id,html);
    assert.deepEqual([...after.sections.keys()],[...before.sections.keys()],t.id+' all original sections');
    assert.equal(after.runtime,before.runtime,t.id+' native animation runtime');
