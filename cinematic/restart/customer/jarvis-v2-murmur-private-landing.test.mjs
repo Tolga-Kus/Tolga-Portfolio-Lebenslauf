@@ -79,3 +79,30 @@ test('foreign binding, altered actual persisted bytes, expired/revoked source, w
  const x=setup();x.row.inputBytes=Buffer.from(JSON.stringify(pilotInput));await assert.rejects(()=>x.preparer.prepare(x.binding),/UNCONFIRMED/);
  const y=setup();y.outcome.payload.offer_text='Manipuliert';y.row.outcomeBytes=Buffer.from(JSON.stringify(y.outcome));await assert.rejects(()=>y.preparer.prepare(y.binding),/UNCONFIRMED/);
 });
+
+test('second five-by-five private brief survives a fresh preparer without reusing the pilot or a foreign session',async()=>{
+ const {prepareNordsteg}=await import('./jarvis-v2-murmur-private-landing.qa-fixture.mjs');
+ const {proof,input,payload,binding}=await prepareNordsteg();
+ assert(validateCustomerLandingDraft(payload,input));
+ checkMapped({html:proof.bytes.toString('utf8'),receipt:proof.receipt},payload);
+ assert.equal(proof.receipt.fullApprovedFields,70);
+ assert.equal(proof.receipt.mappedNativeFields.length,18);
+ assert.equal(proof.receipt.contentHash,'a2511015e5f3dba4c602545bc2eec4cfa835bdc0b0bfa5dcf13a0bdab3ed84b0');
+ assert.equal(proof.receipt.scope.tenantId,binding.tenantId);
+ assert.equal(proof.receipt.scope.missionId,binding.missionId);
+ assert(!proof.bytes.includes(pilotInput.topic));
+ const {receiptHash,...body}=proof.receipt;
+ assert.equal(receiptHash,hash(JSON.stringify(body)));
+ const wrong=setup(input,payload);
+ const token=await wrong.preparer.prepare(wrong.binding);
+ const other=wrong.preparer.inspect(token,wrong.binding);
+ // Same visible page, separate mission. A page digest alone is not a handoff.
+ assert.equal(other.receipt.contentHash,proof.receipt.contentHash);
+ assert.notEqual(other.receipt.receiptHash,receiptHash);
+ assert.notEqual(other.sourceOutcomeHash,proof.sourceOutcomeHash);
+ assert.throws(()=>wrong.preparer.inspect(token,binding),/UNCONFIRMED/);
+ proof.bytes.fill(0);
+ const fresh=await prepareNordsteg();
+ assert.equal(fresh.proof.receipt.receiptHash,receiptHash);
+ assert.equal(hash(fresh.proof.bytes),other.receipt.contentHash);
+});

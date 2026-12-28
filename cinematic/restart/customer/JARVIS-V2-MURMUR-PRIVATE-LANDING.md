@@ -65,3 +65,29 @@ visible 66-field review ledger, local CTA, mobile menu and readonly form
 with prevented submit. The receipt is still browserQa=not_run until a
 separate verified browser verdict; code alone is not proof of actual
 browser execution or a live chain.
+
+## Second private scenario in the customer browser pilot
+
+The fictional Nordsteg shift handoff exercises five benefits and five steps
+through the existing trusted preparer. A fresh instance must recreate the
+same proof. A different mission may render identical HTML, so the input,
+outcome and receipt hashes must travel with the content hash. The unit test
+checks this distinction and rejects token reuse across bindings.
+
+From the repository root, use Node 22 or 24 and the existing V72 customer
+pilot Playwright installation with Chromium. The CLI accepts the same
+absolute PLAYWRIGHT_MODULE as the pilot, or a local Playwright dependency.
+
+```sh
+node --test cinematic/restart/customer/jarvis-v2-murmur-private-landing.test.mjs
+node cinematic/restart/customer/jarvis-v2-murmur-private-landing.browser-qa.mjs
+```
+
+The V72 browser pilot also runs this check on customer PRs. Each case uses
+a fresh offline context, 390×844 with touch or 1440×900 with keyboard, with
+normal and reduced motion. The separate JSON verdict binds all four cases
+to the exact fixture. A missing browser fails the command. No HTML is
+stored or served. The render receipt stays unchanged, with no authority
+for publication, delivery, or a customer-specific browser approval. No
+Edge, migration, configuration, CI workflow or public build changes.
+Revert this test commit to remove the additional case.
