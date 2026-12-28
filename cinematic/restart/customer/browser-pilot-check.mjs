@@ -1,5 +1,6 @@
 // Real Chromium, entirely mocked network. Never contacts a deployed service.
 import assert from 'node:assert/strict';
+import {checkNordsteg} from './jarvis-v2-murmur-private-landing.browser-qa.mjs';
 import {readFile} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
 import {buildShopHandoff,storedZip} from '../visitor-ai/customer-product-handoff.mjs';
@@ -250,5 +251,6 @@ try{
  assert.equal(await page.locator('#tenant').textContent(),'');
  assert.equal(logout,4);
  assert.deepEqual(errors,[]);assert.deepEqual(unexpected,[]);
+ console.log(JSON.stringify(await checkNordsteg(browser)));
  console.log('BROWSER PILOT PASS: invite-only login, modules, local Jarvis, durable draft creation/cancellation/removal, tenant switch, logout, revocation, stale login, no persisted tokens; mock network only.');
 }finally{await browser.close()}
